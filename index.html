@@ -124,6 +124,19 @@
     <script src="js/classificacao.js"></script>
     <script src="js/app.js"></script>
     <script src="js/footer.js"></script>
+   <div id="installBar" style="display:none;position:fixed;bottom:0;left:0;right:0;padding:12px;background:#006400;color:#fff;text-align:center;z-index:9999;font-family:sans-serif">
+  <span id="installMsg"></span>
+  <button id="installBtn" style="display:none;margin-left:8px">Instalar</button>
+  <button onclick="this.parentNode.style.display='none'" style="margin-left:8px">✕</button>
+</div>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+var bar=document.getElementById('installBar'),msg=document.getElementById('installMsg'),btn=document.getElementById('installBtn'),pedido;
+var instalada=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();pedido=e;msg.textContent='Instale a app do GRCC!';btn.style.display='inline';bar.style.display='block';});
+btn.onclick=function(){pedido.prompt();bar.style.display='none';};
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!instalada){msg.textContent='Para instalar: toque em Partilhar ⬆️ e depois "Adicionar ao ecrã principal".';bar.style.display='block';}
+</script> 
 </body>
 
 </html>

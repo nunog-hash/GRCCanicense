@@ -26,7 +26,11 @@ a { color: #fff; }
 .botao.claro { background: none; color: #fff; }
 .botao + .botao { margin-top: 10px; }
 .botao:disabled { opacity: .6; }
-#instalar, #avisos, #wifi { margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .3); }
+#avisos, #wifi { margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .3); }
+#instalar { margin-bottom: 20px; padding: 18px; background: #fff; color: #010101; }
+#instalar h2 { color: #1D2756; }
+#instalar .botao { margin-top: 12px; border-color: #1D2756; background: #1D2756; color: #fff; }
+.instalar-nota { margin-bottom: 8px; font-size: .98rem; line-height: 1.4; }
 #instalar ol { padding-left: 1.3em; }
 #instalar li { margin: 5px 0; }
 #instalar svg { vertical-align: -4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

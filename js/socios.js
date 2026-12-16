@@ -1016,6 +1016,15 @@ async function carregarSocios() {
                 : 'Sem ligação ao clube. Este é o cartão guardado na última visita.', true);
         }
     }
+    // com a página aberta, acompanha o que o clube confirmar na folha
+    let ultimaVez = Date.now();
+    const acompanhar = () => {
+        if (!URL_SOCIOS || !cartao?.codigo || document.hidden || $id('o-meu-cartao').hidden) return;
+        ultimaVez = Date.now();
+        atualizarCartao(cartao.codigo).catch(err => console.error('socios.js:', err));
+    };
+    document.addEventListener('visibilitychange', () => { if (Date.now() - ultimaVez > 5000) acompanhar(); });
+    setInterval(() => { if (Date.now() - ultimaVez > (cartao?.valido ? 120000 : 20000)) acompanhar(); }, 5000);
 }
 
 carregarSocios().catch(err => {

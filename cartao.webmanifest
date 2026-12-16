@@ -4,7 +4,7 @@
   "short_name": "Cartão GRCC",
   "description": "Cartão digital de sócio do GRC Canicense, confirmado no clube ao abrir.",
   "lang": "pt-PT",
-  "start_url": "cartao.html",
+  "start_url": "cartao.html?app=1",
   "scope": "cartao.html",
   "display": "standalone",
   "orientation": "portrait",

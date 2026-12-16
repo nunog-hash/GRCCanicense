@@ -1,7 +1,7 @@
 // Cartão de sócio instalado: deixa-o abrir sem rede. Só trata de cartao.html.
 // Vai sempre à rede primeiro; a cópia guardada só serve quando não há ligação.
 // A resposta do clube (Google) nunca passa por aqui: sem rede, o cartão não aparece como válido.
-const CAIXA = 'cartao-grcc-2';
+const CAIXA = 'cartao-grcc-3';
 const FICHEIROS = ['cartao.html', 'css/cartao.css', 'css/cartao-app.css', 'js/socios-endereco.js', 'js/cartao-socio.js', 'js/cartao-app.js', 'js/wifi.js',
     'Gilroy-Regular.ttf', 'Gilroy-Bold.ttf', 'LibreBarcode128Text.woff2', 'images/socios/cartao-classico.webp', 'images/socios/cartao-jovem.webp',
     'images/socios/cartao-atleta.webp', 'images/socios/cartao-premium.webp', 'images/socios/cartao-verso.webp', 'images/socios/senha.webp', 'images/socios/app-192.png'];
@@ -33,10 +33,11 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
     let a = {};
     try { a = e.data.json(); } catch { /* sem conteúdo: mostra-se o aviso geral */ }
-    e.waitUntil(self.registration.showNotification(a.titulo || 'GRC Canicense', {
+    const avisar = self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.forEach(c => c.postMessage('cartao')));
+    e.waitUntil(Promise.all([avisar, self.registration.showNotification(a.titulo || 'GRC Canicense', {
         body: a.texto || 'Há novidades do clube.', icon: 'images/socios/app-192.png', badge: 'images/socios/app-sinal.png', lang: 'pt-PT',
-        tag: a.id || 'grcc', data: { ligacao: /^https:\/\//.test(a.ligacao) ? a.ligacao : 'cartao.html' }
-    }));
+        tag: a.id || 'grcc', data: { ligacao: /^https:\/\//.test(a.ligacao) ? a.ligacao : 'cartao.html?app=1' }
+    })]));
 });
 self.addEventListener('notificationclick', e => {
     e.notification.close();

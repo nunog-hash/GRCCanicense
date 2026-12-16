@@ -23,6 +23,35 @@
     <main>
         <h1>Cartão de sócio</h1>
 
+        <!-- aparece logo no início, e nunca dentro da aplicação já instalada -->
+        <section id="instalar" hidden>
+            <h2>Instala o cartão neste telemóvel</h2>
+            <p class="instalar-nota">Fica com um ícone no ecrã e abre sem navegador. Não usa cookies: guarda só o teu cartão neste telemóvel.</p>
+            <div data-caso="android" hidden>
+                <button type="button" class="botao" id="instalar-botao">Instalar</button>
+            </div>
+            <ol data-caso="ios" hidden>
+                <li>Toca em <strong>Partilhar</strong> <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>.</li>
+                <li>Escolhe <strong>Adicionar ao ecrã principal</strong>.</li>
+                <li>Toca em <strong>Adicionar</strong>.</li>
+            </ol>
+            <ol data-caso="menu" hidden>
+                <li>Abre o menu do navegador (<strong>⋮</strong>).</li>
+                <li>Escolhe <strong>Instalar aplicação</strong> ou <strong>Adicionar ao ecrã principal</strong>.</li>
+                <li>Se já a instalaste, abre-a pelo ícone <strong>Cartão GRCC</strong>.</li>
+            </ol>
+            <!-- dentro da aplicação do site não há menu do navegador: o cartão instala-se a partir do Chrome ou do Safari -->
+            <div data-caso="site-android" hidden>
+                <p>Estás na aplicação do clube. O cartão instala-se a partir do Chrome.</p>
+                <a class="botao" id="abrir-chrome">Abrir no Chrome e instalar</a>
+            </div>
+            <div data-caso="site-ios" hidden>
+                <p>Estás na aplicação do clube. Copia a ligação, abre o Safari e cola-a lá para instalares o cartão.</p>
+                <button type="button" class="botao" id="copiar-ligacao">Copiar ligação</button>
+            </div>
+            <p data-caso="computador" hidden>Abre a ligação do email no telemóvel para instalares lá o cartão.</p>
+        </section>
+
         <section id="com-cartao" hidden>
             <div id="selo" role="status" data-estado="espera">
                 <strong id="selo-titulo">A confirmar…</strong>
@@ -61,24 +90,6 @@
             <p id="avisos-texto"></p>
             <button type="button" class="botao" id="avisos-botao"></button>
             <p class="erro" id="avisos-erro" role="alert"></p>
-        </section>
-
-        <section id="instalar" hidden>
-            <h2>Instala no telemóvel</h2>
-            <div data-caso="android" hidden>
-                <p>O cartão fica com um ícone no ecrã, como uma aplicação.</p>
-                <button type="button" class="botao" id="instalar-botao">Instalar</button>
-            </div>
-            <ol data-caso="ios" hidden>
-                <li>Toca em <strong>Partilhar</strong> <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg> no Safari.</li>
-                <li>Escolhe <strong>Adicionar ao ecrã principal</strong>.</li>
-                <li>Toca em <strong>Adicionar</strong>.</li>
-            </ol>
-            <ol data-caso="menu" hidden>
-                <li>Abre o menu do navegador (<strong>⋮</strong>).</li>
-                <li>Escolhe <strong>Instalar aplicação</strong> ou <strong>Adicionar ao ecrã principal</strong>.</li>
-            </ol>
-            <p data-caso="computador" hidden>Abre a ligação do email no telemóvel para instalares lá o cartão.</p>
         </section>
 
         <nav>

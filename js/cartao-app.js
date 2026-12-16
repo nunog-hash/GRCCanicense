@@ -9,9 +9,12 @@
 
 (() => {
     const GAVETA = 'grcc-cartao-socio'; // a mesma da zona de sócio
-    const VALE = 10 * 60 * 1000;        // ao fim deste tempo aberto, confirma outra vez
+    // com o cartão aberto, volta a perguntar ao clube: depressa enquanto espera pela confirmação, mais devagar depois de válido
+    const ESPERA = 20 * 1000, VALE = 2 * 60 * 1000;
     const $id = id => document.getElementById(id);
-    const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const semNavegador = ['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone === true;
+    // aberto pelo ícone do cartão não há página anterior. Dentro da aplicação do site chega-se aqui por uma ligação
+    const instalado = semNavegador && (/[?&]app=1/.test(location.search) || !document.referrer);
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const codigoEm = t => (/(?:cartao=|^)([a-f0-9]{32})\b/.exec(t) || [])[1];
     const peca = CartaoSocio.rodar($id('cartao'));
@@ -32,7 +35,7 @@
     function hora() {
         const valido = $id('selo').dataset.estado === 'valido';
         $id('selo-hora').textContent = valido ? new Date().toLocaleTimeString('pt-PT') : '';
-        if (confirmado && !document.hidden && Date.now() - confirmado > VALE) confirmar();
+        if (confirmado && !document.hidden && Date.now() - confirmado > (valido ? VALE : ESPERA)) confirmar(true);
     }
 
     function mostrar() {
@@ -54,7 +57,8 @@
         ]).catch(err => console.error('cartao-app.js:', err));
     }
 
-    async function confirmar() {
+    // calado: confirma por trás, sem tirar do ecrã o que lá está
+    async function confirmar(calado = false) {
         if (!cartao || aConfirmar) return;
         aConfirmar = true;
         confirmado = 0;
@@ -64,9 +68,11 @@
             return selo('aviso', 'Demonstração', 'Não é um cartão de sócio válido');
         }
         $id('confirmar').hidden = false;
-        $id('confirmar').disabled = true;
-        $id('pagar').hidden = true;
-        selo('espera', 'A confirmar…', 'A perguntar ao clube');
+        if (!calado) {
+            $id('confirmar').disabled = true;
+            $id('pagar').hidden = true;
+            selo('espera', 'A confirmar…', 'A perguntar ao clube');
+        }
         const codigo = cartao.codigo;
         try {
             const r = await Promise.race([pedirSocios({ acao: 'cartao', codigo }), new Promise((_, nao) => setTimeout(() => nao(new Error('sem resposta')), 20000))]);
@@ -75,11 +81,13 @@
                 return;
             }
             if (!r.ok) throw new Error(r.erro);
+            const igual = ['estado', 'quotaPaga', 'epoca', 'quota', 'cartao', 'numero', 'tema'].every(c => r[c] === cartao[c]);
             guardar({ ...r, ok: undefined, codigo, push: cartao.push, visto: Date.now(), foto: r.foto ? 'data:image/jpeg;base64,' + r.foto : '' });
-            mostrar();
+            if (!calado || !igual) mostrar();
             confirmado = Date.now();
             mostrarAvisos();
             $id('wifi').hidden = !r.wifi;
+            $id('pagar').hidden = true;
             if (r.valido) selo('valido', 'Válido', `Quota ${r.epoca} em dia`);
             else if (r.estado === 'PROVISÓRIO') selo('aviso', 'Provisório', 'À espera da confirmação da direção');
             else if (r.estado === 'EFETIVO') {
@@ -88,6 +96,7 @@
             } else selo('mau', 'Sem validade', `Estado: ${r.estado || 'por definir'}`);
         } catch (err) {
             console.error('cartao-app.js:', err);
+            confirmado = Date.now(); // tenta outra vez daqui a pouco
             const visto = cartao.visto && new Date(cartao.visto).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
             selo('aviso', 'Por confirmar', visto ? `Sem ligação ao clube. Última confirmação: ${visto}` : 'Sem ligação ao clube. Verifica a internet');
         } finally {
@@ -125,9 +134,9 @@
 
     async function mostrarAvisos() {
         const temas = cartao.avisos || [], botao = $id('avisos-botao');
-        $id('avisos').hidden = !temas.length || !cartao.chavePush;
+        $id('avisos').hidden = !cartao.chavePush;
         if ($id('avisos').hidden) return;
-        const lista = temas.map(t => t.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' e $1');
+        const lista = ['confirmação do cartão e da quota', ...temas.map(t => t.toLowerCase())].join(', ').replace(/, ([^,]*)$/, ' e $1');
         botao.hidden = !podeAvisos;
         if (!podeAvisos) {
             $id('avisos-texto').textContent = ios && !instalado ? `O teu cartão inclui avisos de ${lista}. Para os receberes, instala primeiro o cartão e abre-o pelo ícone.`
@@ -184,8 +193,14 @@
         document.head.append(m);
     }
     if (!ios) juntarManifesto('cartao.webmanifest');
-    caso(ios ? 'ios' : matchMedia('(pointer: coarse)').matches ? 'menu' : 'computador');
+    caso(semNavegador ? (ios ? 'site-ios' : 'site-android') : ios ? 'ios' : matchMedia('(pointer: coarse)').matches ? 'menu' : 'computador');
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pronto = e; caso('android'); });
+    // intent: é a forma de uma aplicação Android passar uma página ao Chrome. A memória é a mesma, por isso o cartão vai com ela
+    $id('abrir-chrome').href = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+    $id('copiar-ligacao').addEventListener('click', async e => {
+        const ligacao = location.href.split('#')[0] + (cartao?.codigo ? '#cartao=' + cartao.codigo : '#demo');
+        try { await navigator.clipboard.writeText(ligacao); e.target.textContent = 'Ligação copiada'; } catch { prompt('Copia a ligação:', ligacao); }
+    });
     window.addEventListener('appinstalled', () => { $id('instalar').hidden = true; });
     $id('instalar-botao').addEventListener('click', async () => {
         if (!pronto) return;
@@ -199,7 +214,9 @@
 
     /* ---------- arranque ---------- */
 
-    $id('confirmar').addEventListener('click', confirmar);
+    $id('confirmar').addEventListener('click', () => confirmar());
+    // o clube confirmou na folha: a notificação chega e o cartão aberto muda logo
+    navigator.serviceWorker?.addEventListener('message', e => { if (e.data === 'cartao') confirmar(true); });
     $id('retirar').addEventListener('click', async () => {
         if (!confirm('Retirar o cartão deste telemóvel? Podes voltar a abri-lo com a ligação do email.')) return;
         await desligarAvisos().catch(err => console.error('cartao-app.js:', err));
@@ -214,7 +231,7 @@
         if (codigo) { e.target.reset(); abrir(codigo); }
     });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) confirmar(); });
-    window.addEventListener('online', confirmar);
+    window.addEventListener('online', () => confirmar());
     window.addEventListener('hashchange', () => { const c = codigoEm(location.hash); if (c && c !== cartao?.codigo) abrir(c); });
     setInterval(hora, 1000);
     cartao = ler();

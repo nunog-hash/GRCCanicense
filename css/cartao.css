@@ -54,8 +54,7 @@
 .foto-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 18px 0; }
 .foto-acoes .loja-btn { padding: 15px 8px; font-size: .95rem; }
 .foto-dialogo[data-modo=camara] :is(canvas, .foto-zoom), .foto-dialogo[data-modo=ajuste] :is(video, .sombra, .tempo, .ombros),
-.foto-dialogo:is([data-modo=semcamara], [data-modo=pedir]) :is(video, canvas, .foto-zoom, .tempo) { display: none; }
-.foto-dialogo[data-modo=pedir] .foto-instrucao { bottom: auto; top: 50%; width: 82%; padding: 16px; transform: translate(-50%, -50%); background: #fff; color: #010101; font-size: 1.1rem; line-height: 1.4; }
+.foto-dialogo[data-modo=semcamara] :is(video, canvas, .foto-zoom, .tempo) { display: none; }
 .foto-molde:not(.certo) .tempo { display: none; }
 /* no telemóvel, a câmara ocupa o ecrã inteiro */
 @media (max-width: 600px) {

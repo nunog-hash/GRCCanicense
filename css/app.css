@@ -5235,6 +5235,9 @@ html {
 #produtos .section-dropdown {
   margin-bottom: 8px;
 }
+#produtos .section-dropdown::before {
+  height: 1px;
+}
 #produtos .section-dropdown__menu a:focus-visible {
   outline-offset: -3px;
 }

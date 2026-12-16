@@ -100,6 +100,10 @@ html {
 
   .section-dropdown {
     margin-bottom: 8px;
+
+    &::before {
+      height: 1px;
+    }
   }
 
   .section-dropdown__menu {

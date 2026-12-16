@@ -1,0 +1,47 @@
+/* CARTÃO INSTALADO NO TELEMÓVEL (cartao.html). O cartão que roda está em css/cartao.css */
+@font-face { font-family: Gilroy-Regular; src: url("../Gilroy-Regular.ttf"); }
+@font-face { font-family: Gilroy-Bold; src: url("../Gilroy-Bold.ttf"); font-weight: bold; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { background: #1D2756; }
+body { min-height: 100dvh; padding: calc(22px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom)); background: #1D2756; color: #fff; font: 1.05rem/1.5 "Gilroy-Regular", sans-serif; }
+main { display: flex; flex-direction: column; width: 100%; max-width: 430px; min-height: calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); margin: auto; }
+h1, h2, strong, label, .botao { font-family: "Gilroy-Bold", sans-serif; font-weight: bold; }
+h1 { margin-bottom: 18px; font-size: 1.35rem; line-height: 1.2; }
+h2 { margin-bottom: 8px; font-size: 1.2rem; line-height: 1.25; }
+a { color: #fff; }
+:focus-visible { outline: 3px solid #6fd0ff; outline-offset: 3px; }
+
+/* validade: só fica verde com a resposta do clube */
+#selo { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 14px; margin-bottom: 20px; padding: 13px 16px; background: #3a4470; transition: background .3s; }
+#selo strong { font-size: 1.35rem; line-height: 1.2; }
+#selo span { grid-column: 1; font-size: .98rem; line-height: 1.35; }
+#selo time { grid-area: 1 / 2 / 3; font: bold 1.5rem/1 "Gilroy-Bold", sans-serif; font-variant-numeric: tabular-nums; }
+#selo[data-estado=valido] { background: #0d7a3c; }
+#selo[data-estado=aviso] { background: #f2b632; color: #1b1b1b; }
+#selo[data-estado=mau] { background: #c21d27; }
+.cartao-face { box-shadow: 0 12px 30px rgba(0, 0, 0, .45); }
+
+.botao { display: block; width: 100%; margin-top: 18px; padding: 15px 18px; border: 2px solid #fff; border-radius: 0; background: #fff; color: #1D2756; font-size: 1rem; line-height: 1.2; text-align: center; text-decoration: none; text-transform: uppercase; cursor: pointer; }
+.botao.claro { background: none; color: #fff; }
+.botao + .botao { margin-top: 10px; }
+.botao:disabled { opacity: .6; }
+#instalar, #avisos, #wifi { margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .3); }
+#instalar ol { padding-left: 1.3em; }
+#instalar li { margin: 5px 0; }
+#instalar svg { vertical-align: -4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+form { margin: 18px 0; }
+label { display: block; margin-bottom: 6px; }
+input { width: 100%; height: 50px; padding: 0 14px; border: 0; border-radius: 0; background: #fff; color: #010101; font: inherit; }
+.erro { margin-top: 8px; color: #ffc4c7; }
+.erro:empty { display: none; }
+nav { display: flex; justify-content: space-between; gap: 20px; margin-top: auto; padding-top: 28px; }
+nav a, nav button { padding: 10px 0; border: 0; background: none; color: #fff; font: inherit; font-size: 1rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* código do Wi-Fi */
+.wifi-codigo { margin: 10px 0 0; padding: 16px; background: #fff; color: #1D2756; }
+.wifi-codigo dt { font-size: .95rem; line-height: 1.3; }
+.wifi-codigo dd { margin: 0 0 12px; font: bold 1.25rem/1.25 "Gilroy-Bold", sans-serif; overflow-wrap: anywhere; }
+.wifi-codigo dd:last-of-type { margin: 0; font-size: 2rem; letter-spacing: 1px; }
+.wifi-codigo + p { margin-top: 10px; }
+#form-wifi input + label { margin-top: 14px; }

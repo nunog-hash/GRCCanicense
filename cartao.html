@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#1D2756">
+    <title>Cartão GRCC</title>
+    <!-- o manifesto é junto por js/cartao-app.js: no iPhone é outro, para o endereço com o código ir no ícone -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Cartão GRCC">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/socios/app-180.png">
+    <link rel="icon" type="image/png" href="images/socios/app-192.png">
+    <link rel="stylesheet" href="css/cartao.css">
+    <link rel="stylesheet" href="css/cartao-app.css">
+</head>
+
+<body>
+    <main>
+        <h1>Cartão de sócio</h1>
+
+        <section id="com-cartao" hidden>
+            <div id="selo" role="status" data-estado="espera">
+                <strong id="selo-titulo">A confirmar…</strong>
+                <span id="selo-texto"></span>
+                <time id="selo-hora"></time>
+            </div>
+            <div id="cartao"></div>
+            <a class="botao" id="pagar" href="socios.html#quotas" target="_blank" hidden>Pagar quota</a>
+            <button type="button" class="botao claro" id="confirmar">Confirmar outra vez</button>
+        </section>
+
+        <section id="sem-cartao" hidden>
+            <h2>Abre o teu cartão</h2>
+            <p>Cola aqui a ligação que recebeste no email do clube.</p>
+            <form id="form-ligacao">
+                <label for="ligacao">Ligação do cartão</label>
+                <input id="ligacao" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+                <p class="erro" role="alert"></p>
+                <button class="botao">Abrir cartão</button>
+            </form>
+            <p>Não tens a ligação? <a href="socios.html#o-meu-cartao" target="_blank">Pede-a na zona de sócio</a>.</p>
+            <!-- só enquanto a Google Sheet não está ligada -->
+            <p id="ver-demo" hidden><button type="button" class="botao claro" id="demo-botao">Ver cartão de demonstração</button></p>
+        </section>
+
+        <section id="wifi" hidden>
+            <h2>Wi-Fi nos jogos em casa</h2>
+            <div id="wifi-dados" aria-live="polite"><p>O código é só teu e dá para um aparelho.</p></div>
+            <button type="button" class="botao" id="wifi-botao">Ver o meu código</button>
+            <p class="erro" id="wifi-erro" role="alert"></p>
+        </section>
+
+        <!-- só nos cartões que incluem notificações: folha Quotas, coluna notificacoes -->
+        <section id="avisos" hidden>
+            <h2>Notificações</h2>
+            <p id="avisos-texto"></p>
+            <button type="button" class="botao" id="avisos-botao"></button>
+            <p class="erro" id="avisos-erro" role="alert"></p>
+        </section>
+
+        <section id="instalar" hidden>
+            <h2>Instala no telemóvel</h2>
+            <div data-caso="android" hidden>
+                <p>O cartão fica com um ícone no ecrã, como uma aplicação.</p>
+                <button type="button" class="botao" id="instalar-botao">Instalar</button>
+            </div>
+            <ol data-caso="ios" hidden>
+                <li>Toca em <strong>Partilhar</strong> <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg> no Safari.</li>
+                <li>Escolhe <strong>Adicionar ao ecrã principal</strong>.</li>
+                <li>Toca em <strong>Adicionar</strong>.</li>
+            </ol>
+            <ol data-caso="menu" hidden>
+                <li>Abre o menu do navegador (<strong>⋮</strong>).</li>
+                <li>Escolhe <strong>Instalar aplicação</strong> ou <strong>Adicionar ao ecrã principal</strong>.</li>
+            </ol>
+            <p data-caso="computador" hidden>Abre a ligação do email no telemóvel para instalares lá o cartão.</p>
+        </section>
+
+        <nav>
+            <a href="socios.html" target="_blank">Zona de sócio</a>
+            <button type="button" id="retirar" hidden>Retirar cartão</button>
+        </nav>
+    </main>
+
+    <script src="js/socios-endereco.js"></script>
+    <script src="js/cartao-socio.js"></script>
+    <script src="js/wifi.js"></script>
+    <script src="js/cartao-app.js"></script>
+</body>
+
+</html>

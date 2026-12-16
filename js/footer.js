@@ -225,6 +225,9 @@
         });
     }
 
+    // institucionais: aparecem na faixa, mas não levam aos descontos dos sócios
+    const SEM_DESCONTO = ['SANTACRUZ.png', 'FREGUESIACANICO.png', 'MADEIRATAOTUA.png'];
+
     async function init() {
         const files = await getFiles();
 
@@ -238,7 +241,14 @@
                 img.addEventListener('load', scheduleUpdate);
                 img.addEventListener('error', scheduleUpdate);
                 img.src = `images/sponsors/scroll/${encodeURIComponent(n)}`;
-                li.append(img);
+                if (SEM_DESCONTO.includes(n)) li.append(img);
+                else {
+                    const a = document.createElement('a');
+                    a.href = 'socios.html#beneficios';
+                    a.title = 'Ver descontos para sócios';
+                    a.append(img);
+                    li.append(a);
+                }
                 list.append(li);
             });
 

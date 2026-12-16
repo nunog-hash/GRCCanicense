@@ -1172,49 +1172,223 @@ a.loja-btn.loja-btn-claro {
   }
 }
 
-.loja-sucesso {
-  background: var(--azul);
-  color: $color-1;
-  padding: 50px 15px;
-
-  >div {
-    max-width: 640px;
-    margin: auto;
-  }
-
-  h2 {
-    font: 2.8rem/1 Sportecs, Impact, sans-serif;
-    text-transform: uppercase;
-    text-align: left;
-    margin-bottom: 16px;
-  }
-
-  p {
-    text-align: left;
-    line-height: 1.5;
-    margin-bottom: 10px;
-    font-size: 1rem;
-  }
-
-  ul {
-    border-left: 3px solid var(--azul-claro);
-    padding-left: 14px;
-    margin: 14px 0;
-    line-height: 1.6;
-  }
-
-  strong {
-    font-family: $font-family-2;
-    overflow-wrap: anywhere;
-  }
+/* entrada: o brasão ganha cor de baixo para cima enquanto a loja carrega */
+.loja-entrada {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 26px;
+  background: radial-gradient(circle at 50% 44%, #2b3a7c, #1D2756 58%);
+  color: #fff;
+  transition: opacity 0.5s, visibility 0s 0.5s;
+}
+.loja-entrada.sai {
+  opacity: 0;
+  visibility: hidden;
+}
+.entrada-brasao {
+  position: relative;
+  width: 150px;
+  transition: transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.4);
+  animation: entrada-respira 2.4s ease-in-out infinite;
+}
+.sai .entrada-brasao {
+  animation: none;
+  transform: scale(1.35);
+}
+.entrada-brasao img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: grayscale(1) brightness(0.75);
+  opacity: 0.28;
+}
+.entrada-brasao .entrada-cor {
+  position: absolute;
+  inset: 0;
+  filter: none;
+  opacity: 1;
+  animation: entrada-enche 2.4s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+.sai .entrada-brasao .entrada-cor {
+  animation: none;
+}
+/* reflexo que atravessa o brasão, cortado pela forma dele */
+.entrada-brasao span {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: url(../images/loja/brasao.webp) center / 100% 100%;
+  mask: url(../images/loja/brasao.webp) center / 100% 100%;
+  background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, 0.75) 50%, transparent 60%) no-repeat 170% 0 / 260% 100%;
+  animation: entrada-brilho 2.4s ease-in-out infinite;
+}
+.loja-entrada p {
+  margin: 0;
+  font: bold 15px/1.2 "Gilroy-Bold", sans-serif;
+  letter-spacing: 3px;
+  text-align: center;
+  text-transform: uppercase;
+}
+@keyframes entrada-respira {
+  50% { transform: scale(1.05); }
+}
+@keyframes entrada-enche {
+  0% { clip-path: inset(100% 0 0); opacity: 1; }
+  55%, 88% { clip-path: inset(0); opacity: 1; }
+  100% { clip-path: inset(0); opacity: 0; }
+}
+@keyframes entrada-brilho {
+  0%, 52% { background-position: 170% 0; }
+  88%, 100% { background-position: -70% 0; }
+}
+@media (min-width: 768px) {
+  .entrada-brasao { width: 200px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entrada-brasao, .entrada-brasao .entrada-cor, .entrada-brasao span { animation: none; }
 }
 
-.loja {
-  .loja-sucesso {
-    &:focus {
-      outline: 0;
-    }
-  }
+/* janela "Enviado", igual à dos contactos, com o resumo da compra */
+.loja-enviado {
+  width: min(460px, 100vw - 30px);
+  max-height: calc(100vh - 30px);
+  margin: auto;
+  padding: 38px 28px 30px;
+  overflow-y: auto;
+  border: 0;
+  border-top: 5px solid #0f8fc6;
+  background: #fff;
+  text-align: center;
+  color: #010101;
+}
+.loja-enviado::backdrop {
+  background: rgba(16, 22, 50, 0.8);
+}
+.loja-enviado[open] {
+  animation: enviado-abre 0.3s ease-out;
+}
+.enviado-visto {
+  width: 74px;
+  height: 74px;
+  fill: none;
+  stroke: #0f8fc6;
+  stroke-width: 4;
+}
+.enviado-visto path {
+  stroke-dasharray: 42;
+  animation: enviado-visto 0.5s ease-out 0.25s both;
+}
+@keyframes enviado-abre {
+  from { opacity: 0; transform: translateY(25px); }
+}
+@keyframes enviado-visto {
+  from { stroke-dashoffset: 42; }
+}
+.loja-enviado h2 {
+  margin: 12px 0 16px;
+  font: bold 34px/1 "Gilroy-Bold", sans-serif;
+  text-align: center;
+  text-transform: uppercase;
+  color: #1D2756;
+}
+.loja-enviado p {
+  margin: 0 0 12px;
+  font-size: 17px;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.loja-enviado strong {
+  font-family: "Gilroy-Bold", sans-serif;
+}
+.loja-enviado ul {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #d3d6de;
+  text-align: left;
+}
+.loja-enviado li {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid #d3d6de;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.loja-enviado li img {
+  display: block;
+  width: 76px;
+  height: auto;
+}
+.loja-enviado li div > * {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.loja-enviado li b {
+  font-family: "Gilroy-Bold", sans-serif;
+  white-space: nowrap;
+}
+.loja-enviado .enviado-total {
+  display: flex;
+  justify-content: space-between;
+  margin: 14px 0 18px;
+  font: bold 20px/1.2 "Gilroy-Bold", sans-serif;
+  color: #1D2756;
+}
+.loja-enviado .loja-aviso {
+  font-size: 15px;
+}
+.enviado-botoes {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+.enviado-botoes button {
+  min-height: 52px;
+  padding: 15px 28px;
+  border: 0;
+  background: #1D2756;
+  color: #fff;
+  font: bold 15px/1.4 "Gilroy-Bold", sans-serif;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.enviado-botoes button:hover {
+  background: #0b76a5;
+}
+.enviado-botoes .contorno {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #1D2756;
+  color: #1D2756;
+}
+.enviado-botoes .contorno:hover {
+  background: #1D2756;
+  color: #fff;
+}
+.enviado-x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1D2756;
+  font: bold 34px/1 "Gilroy-Bold", sans-serif;
+  cursor: pointer;
+}
+.loja-enviado button:focus-visible {
+  outline: 3px solid #0f8fc6;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loja-enviado[open], .enviado-visto path { animation: none; }
 }
 
 .loja-cesto {

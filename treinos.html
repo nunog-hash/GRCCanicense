@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-PT">
 
 <head>
     <meta charset="UTF-8">
@@ -22,17 +22,37 @@
 
     <link rel="stylesheet" href="css/foundation.css">
     <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/treinos.css">
 </head>
 
 <body>
     <header id="header"></header>
-    <main>
-        <div class="section-container">
-            <section class="section-wrapper treinos">
-                <h2 class="title-with-bar">Treinos</h2>
-                <iframe id="treinos-pdf" width="100%" height="600" title="Plano semanal de treinos"></iframe>
-                <p><a id="treinos-link" href="#" target="_blank" rel="noopener">Abrir PDF</a></p>
-            </section>
+    <main class="tr">
+        <section class="tr-topo">
+            <img class="tr-emblema" src="images/GRCC_emblema.webp" alt="" width="1200" height="1200">
+            <div class="tr-largura">
+                <h1>Treinos</h1>
+                <p class="tr-semana" id="tr-semana"></p>
+                <p class="tr-epoca" id="tr-epoca"></p>
+                <div class="tr-semanas" id="tr-semanas" role="group" aria-label="Escolher a semana" hidden></div>
+            </div>
+        </section>
+        <div class="tr-largura tr-filtro" id="tr-filtro" role="group" aria-label="Escolher o escalão"></div>
+
+        <!-- O plano vem da folha Google. O endereço está em js/treinos.js -->
+        <div class="tr-largura tr-corpo">
+            <p class="tr-aviso" id="tr-desatualizado" hidden></p>
+            <p class="tr-aviso tr-aviso--clube" id="tr-aviso" hidden></p>
+            <button type="button" class="tr-todos" id="tr-todos" hidden>Ver todos os escalões</button>
+            <div class="tr-dias" id="tr-dias" role="group" aria-label="Escolher o dia"></div>
+            <div id="tr-plano" aria-live="polite"><p class="tr-espera">A carregar o plano…</p></div>
+            <div class="tr-fundo">
+                <ul class="tr-legenda" aria-label="Legenda">
+                    <li class="t-treino">Treino</li><li class="t-jogo">Jogo</li><li class="t-cancelado">Cancelado</li><li class="t-adiado">Adiado</li>
+                </ul>
+                <button type="button" id="tr-imprimir">Imprimir ou guardar PDF</button>
+            </div>
+            <section class="tr-infos" id="tr-infos" aria-label="Informações" hidden></section>
         </div>
     </main>
     <footer id="footer"></footer>
@@ -43,6 +63,7 @@
     <script src="js/foundation.js"></script>
     <script src="js/app.js"></script>
     <script src="js/header.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <script src="js/treinos.js"></script>
     <script src="js/footer.js"></script>
 </body>

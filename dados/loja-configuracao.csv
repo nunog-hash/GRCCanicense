@@ -10,6 +10,7 @@ telefone,291 934 017,Telefone fixo. Sai na loja e no email
 telemovel,900 000 000,"POR PREENCHER. Ao tocar, pergunta se quer ligar, enviar mensagem ou WhatsApp. Vazio = não aparece"
 segundos destaques,6,Tempo de cada imagem do topo
 preco nome,15,"Valor a somar, em euros"
+preco numero,15,"Valor a somar, em euros, só com número"
 preco nome e numero,20,"Valor a somar, em euros"
 efeito camisolas,simples,3d = roda com volume | simples = só vira | especial = dá volta e meia com fundo azul e riscas
 aviso pagamento,As encomendas só são processadas depois de comprovado o recebimento do pagamento.,Texto mostrado na loja e no email

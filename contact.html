@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-PT">
 
 <head>
     <meta charset="UTF-8">
@@ -22,84 +22,107 @@
 
     <link rel="stylesheet" href="css/foundation.css">
     <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/contactos.css">
 </head>
 
 <body>
     <header id="header"></header>
-    <main>
-        <!-- contact Info Section Start -->
-        <div class="section-container">
-            <section class="section-wrapper contact">
-                <h2 class="title-with-bar">Contactos</h2>
-                <div class="contacts-wrapper">
-                    <div class="email-now">
-                        <h3>Envie-nos um email</h3>
-                        <a href="mailto:geral@grccanicense.pt">geral@grccanicense.pt</a>
-                    </div>
-                    <div class="location">
-                        <h3>Localização</h3>
-                        <span>Rua Padre Agostinho Freitas, nº 7 <br>9125-020 Caniço</span>
-                    </div>
-                    <div class="phone">
-                        <h3>Ligue-nos</h3>
-                        <a href="tel:291934017">291 934 017</a>
-                    </div>
-                </div>
-            </section>
-        </div>
+    <main class="ct">
+        <section class="ct-topo">
+            <img class="ct-emblema" src="images/GRCC_emblema.webp" alt="" width="1200" height="1200">
+            <div class="ct-largura">
+                <h1 data-ct="Título"><span>Fala</span> <span>connosco</span></h1>
+                <p data-ct="Texto de entrada">Dúvidas, inscrições, sócios ou parcerias. Escreve-nos e respondemos por e-mail.</p>
+            </div>
+        </section>
 
-        <div class="section-container">
-            <section class="section-wrapper contact">
-                <div class="map-wrapper">
-                    <iframe
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d5243.990024057787!2d-16.838580423100872!3d32.66070168991918!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xc6061df520e7be7%3A0xec6a805f7cf06bac!2sEst%C3%A1dio%20do%20G.R.%20Cruzado%20Canicense!5e1!3m2!1spt-PT!2spt!4v1796302645209!5m2!1spt-PT!2spt"
-                        allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-                </div>
-            </section>
-        </div>
+        <!-- Estes dados vêm da folha Google "Página". O que está aqui aparece enquanto ela não responde. -->
+        <section class="ct-largura ct-dados" aria-label="Contactos do clube">
+            <div>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4.500-2 1.500a12 12 0 0 0 5.500 5.500l1.500-2 4.500 1.500v3a2 2 0 0 1-2.200 2C10.500 19 5 13.500 4.500 5.700a2 2 0 0 1 2-2.200z"/></svg>
+                <h2>Liga-nos</h2>
+                <a href="tel:+351291934017" data-ct="Telefone">291 934 017</a>
+                <small data-ct="Nota do telefone">Chamada para a rede fixa nacional</small>
+            </div>
+            <div>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 5.500h17v13h-17zM4 6l8 7 8-7"/></svg>
+                <h2>Escreve-nos</h2>
+                <a href="mailto:geral@grccanicense.pt" data-ct="E-mail">geral@grccanicense.pt</a>
+            </div>
+            <div>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.500-7-11.500a7 7 0 0 1 14 0C19 14.500 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>
+                <h2>Visita-nos</h2>
+                <span data-ct="Morada">Rua Padre Agostinho Freitas, nº 7
+9125-020 Caniço</span>
+                <!-- no telemóvel abre as direções no Google Maps; no computador desce até ao mapa -->
+                <a class="ct-ir" id="ct-visita" data-direcoes href="https://www.google.com/maps/dir/?api=1&amp;destination=Est%C3%A1dio%20do%20G.R.%20Cruzado%20Canicense%2C%20Cani%C3%A7o" target="_blank" rel="noopener">Como chegar</a>
+            </div>
+            <div hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/></svg>
+                <h2>Horário</h2>
+                <span data-ct="Horário"></span>
+            </div>
+        </section>
 
-        <div class="section-container">
-            <section class="section-wrapper contact">
-                <div class="form-megawrapper">
-                    <h2>Envia-nos uma mensagem!</h2>
-                </div>
-                <form target="_blank" action="https://formsubmit.co/geral@grccanicense.pt" method="POST"
-                    class="form-wrapper" enctype="multipart/form-data">
+        <div class="ct-largura ct-colunas">
+            <section class="ct-painel" id="mensagem">
+                <h2 class="title-with-bar">Envia-nos uma mensagem</h2>
+                <!-- Sem o endereço da folha Google em js/contactos.js, segue pelo FormSubmit, como até aqui. -->
+                <form id="ct-form" action="https://formsubmit.co/geral@grccanicense.pt" method="POST" target="_blank" enctype="multipart/form-data">
                     <input type="hidden" name="_captcha" value="false">
                     <input type="hidden" name="_template" value="table">
-                    <div class="your-name-wrapper">
-                        <h3>Nome</h3>
-                        <input type="text" name="name" class="form-control" id="name" placeholder="Nome" required>
+                    <div class="ct-par">
+                        <div>
+                            <label for="ct-nome">Nome</label>
+                            <input type="text" id="ct-nome" name="name" autocomplete="name" maxlength="80" required>
+                        </div>
+                        <div>
+                            <label for="ct-telefone">Contacto móvel</label>
+                            <input type="tel" id="ct-telefone" name="phone" autocomplete="tel" maxlength="25" required>
+                        </div>
                     </div>
-                    <div class="phone-wrapper">
-                        <h3>Contacto móvel</h3>
-                        <input type="tel" name="phone" id="phone" class="form-control" placeholder="Contacto móvel" required>
-                    </div>
-                    <div class="email-wrapper">
-                        <h3>E-mail</h3>
-                        <input type="email" name="email" id="email" class="form-control" placeholder="E-mail" required>
-                    </div>
-                    <!--<div class="selector-wrapper">
-                        <h3>Destinatário</h3>
-                        <select class="form-control" id="selector" required>
-                            <option selected="selected" value="Geral">Geral</option>
-                            <option value="Marketing">Marketing</option>
-                            <option value="Administrativo">Administrativo</option>
-                        </select>
-                    </div>-->
-                    <div class="message-wrapper">
-                        <h3>Mensagem</h3>
-                        <textarea name="message" id="message" placeholder="Escreva a sua mensagem" required></textarea>
-                    </div>
-                    <div class="file-wrapper">
-                        <input type="file" name="attachment" accept="image/png, image/jpeg">
-                    </div>
-                    <div class="button-wrapper">
-                        <button type="submit" class="button-inner">ENVIAR MENSAGEM</button>
-                    </div>
+                    <label for="ct-email">E-mail</label>
+                    <input type="email" id="ct-email" name="email" autocomplete="email" maxlength="120" required>
+                    <label for="ct-assunto">Assunto</label>
+                    <select id="ct-assunto" name="assunto" required>
+                        <option value="">Escolhe um assunto</option>
+                        <option>Sócio</option>
+                        <option>Formação</option>
+                        <option>Loja</option>
+                        <option>Modalidades</option>
+                        <option>Outro</option>
+                    </select>
+                    <label for="ct-mensagem">Mensagem</label>
+                    <textarea id="ct-mensagem" name="message" rows="6" maxlength="4000" required></textarea>
+                    <label for="ct-anexo">Anexo (opcional: PDF, JPG ou PNG, até 9 MB)</label>
+                    <input type="file" id="ct-anexo" name="attachment" accept="application/pdf,image/jpeg,image/png">
+                    <!-- invisível: só os robôs o preenchem -->
+                    <input type="text" name="_honey" class="ct-mel" tabindex="-1" autocomplete="off" aria-hidden="true">
+                    <p class="ct-erro" id="ct-erro" role="alert"></p>
+                    <button type="submit" id="ct-enviar">Enviar mensagem</button>
+                    <p class="ct-nota">Usamos estes dados só para te responder. Vê a <a href="privacidade.html">Política de Privacidade</a>.</p>
                 </form>
             </section>
+
+            <section class="ct-mapa" id="ct-mapa">
+                <h2 class="title-with-bar">Onde estamos</h2>
+                <iframe title="Mapa: Estádio do G.R. Cruzado Canicense" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d5243.990024057787!2d-16.838580423100872!3d32.66070168991918!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xc6061df520e7be7%3A0xec6a805f7cf06bac!2sEst%C3%A1dio%20do%20G.R.%20Cruzado%20Canicense!5e1!3m2!1spt-PT!2spt!4v1796302645209!5m2!1spt-PT!2spt" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                <a class="ct-direcoes" data-direcoes href="https://www.google.com/maps/dir/?api=1&amp;destination=Est%C3%A1dio%20do%20G.R.%20Cruzado%20Canicense%2C%20Cani%C3%A7o" target="_blank" rel="noopener">Como chegar</a>
+            </section>
         </div>
+
+        <!-- Abre depois do envio. Fechar volta à página de entrada do site. -->
+        <dialog class="ct-janela" id="ct-janela" aria-labelledby="ct-janela-titulo">
+            <button type="button" class="ct-x" id="ct-x" aria-label="Fechar e voltar à página de entrada">&times;</button>
+            <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 18-20"/></svg>
+            <h2 id="ct-janela-titulo">Enviado</h2>
+            <p id="ct-janela-texto"></p>
+            <p>Referência: <strong id="ct-janela-ref"></strong></p>
+            <div>
+                <button type="button" id="ct-nova">Enviar nova mensagem</button>
+                <button type="button" class="ct-contorno" id="ct-fechar">Fechar</button>
+            </div>
+        </dialog>
     </main>
     <footer id="footer"></footer>
     <!-- SCRIPTS -->
@@ -110,6 +133,7 @@
     <script src="js/app.js"></script>
     <script src="js/header.js"></script>
     <script src="js/footer.js"></script>
+    <script src="js/contactos.js"></script>
 </body>
 
 </html>

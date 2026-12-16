@@ -9,7 +9,7 @@
 
 // Endereço do programa da Google Sheet (folha "Instruções"): começa por https://script.google.com/ e acaba em /exec
 // Enquanto estiver vazio, a loja mostra os dados de exemplo da pasta dados/ e não aceita encomendas.
-const URL_LOJA = 'https://script.google.com/macros/s/AKfycby8-ZeZwq2tTuougzggwM1ronbLV4NkIx6fDwrFiRlsWuoKlGhpKF1Axc_aid3uyI0Efw/exec';
+const URL_LOJA = 'https://script.google.com/macros/s/AKfycbzRLS2iJFjJlaXwQTiOuVLUi-vo0Ilp3GVG6gX5aQGKLbB6cuR0EAnUSyCCovMw-Sig/exec';
 
 /* ---------- não é preciso mexer daqui para baixo ---------- */
 
@@ -83,7 +83,7 @@ async function carregarLoja() {
         };
     }
 
-    const { produtos: linhas, configuracao, destaques, mbwayAutomatico } = await lerDados();
+    const { produtos: linhas, configuracao, destaques, mbwayAutomatico, soNumero = !URL_LOJA } = await lerDados();
     const conf = {};
     configuracao.forEach(l => { conf[semAcentos(l.chave)] = String(l.valor ?? '').trim(); });
 
@@ -131,12 +131,28 @@ async function carregarLoja() {
         email: conf.email || 'geral@grccanicense.pt',
         pagamento: { titular: conf.titular, nif: conf.nif, iban: conf.iban, mbway: conf['mb way'] },
         efeito: semAcentos(conf['efeito camisolas']),
-        personalizacao: { nome: lerPreco(conf['preco nome']), nomeNumero: lerPreco(conf['preco nome e numero']) },
+        personalizacao: { nome: lerPreco(conf['preco nome']), nomeNumero: lerPreco(conf['preco nome e numero']),
+            numero: soNumero ? lerPreco(conf['preco numero']) : null }, // só número: precisa do programa da folha atualizado
         avisoPagamento: conf['aviso pagamento']
             || 'As encomendas só são processadas depois de comprovado o recebimento do pagamento.',
         avisoPersonalizacao: conf['aviso personalizacao']
             || 'Em caso de erro, a personalização é da inteira responsabilidade do cliente.'
     };
+}
+
+// o brasão fica no ecrã até a loja estar pronta: produtos desenhados e imagens à vista carregadas
+async function tirarEntrada(esperarImagens) {
+    const entrada = document.getElementById('loja-entrada');
+    if (!entrada) return;
+    if (esperarImagens) {
+        const aVista = [...document.querySelectorAll('.loja-hero img, .loja-grelha:not([hidden]) .produto:nth-child(-n+3) img')].filter(i => i.loading !== 'lazy');
+        await Promise.race([
+            Promise.all([document.fonts.ready, ...aVista.map(i => i.decode().catch(() => { }))]),
+            new Promise(r => setTimeout(r, 8000)) // uma imagem lenta não prende a loja
+        ]);
+    }
+    entrada.classList.add('sai');
+    setTimeout(() => entrada.remove(), 600);
 }
 
 (async function () {
@@ -149,6 +165,7 @@ async function carregarLoja() {
         document.getElementById('loja-paineis').innerHTML = `
             <p class="loja-estado">Não foi possível carregar a loja. Atualiza a página ou liga para o
             <a href="tel:+351291934017">291 934 017</a>.</p>`;
+        tirarEntrada(false);
         return;
     }
 
@@ -186,7 +203,7 @@ async function carregarLoja() {
         if (!p.stock.has(l.tamanho)) return false;
         if (p.extra ? !p.extra.valores.includes(l.escolha) : l.escolha) return false;
         if (l.nome && !(p.personalizar && NOME_OK.test(l.nome))) return false;
-        return !l.numero || (!!l.nome && NUMERO_OK.test(l.numero));
+        return !l.numero || (NUMERO_OK.test(l.numero) && !!p.personalizar && (!!l.nome || !!LOJA.personalizacao.numero));
     });
 
     // o stock pode ter mudado desde a última visita
@@ -201,7 +218,9 @@ async function carregarLoja() {
         });
     }
 
-    const extra = l => l.numero ? LOJA.personalizacao.nomeNumero : l.nome ? LOJA.personalizacao.nome : 0;
+    const personalizada = l => !!(l.nome || l.numero);
+    const extra = l => l.nome && l.numero ? LOJA.personalizacao.nomeNumero : l.nome ? LOJA.personalizacao.nome
+        : l.numero ? LOJA.personalizacao.numero : 0;
     const precoUnidade = l => produto(l.id).preco + extra(l);
     const total = () => carrinho.reduce((s, l) => s + precoUnidade(l) * l.qtd, 0);
     const unidades = () => carrinho.reduce((s, l) => s + l.qtd, 0);
@@ -252,7 +271,7 @@ async function carregarLoja() {
     }
 
     function htmlPersonalizar(p) {
-        const { nome, nomeNumero } = LOJA.personalizacao;
+        const { nome, numero, nomeNumero } = LOJA.personalizacao;
         const opcao = (valor, texto, preco) => `
             <label><input type="radio" name="pers-${p.id}" value="${valor}" ${valor ? '' : 'checked'}>
                 <span>${texto}</span>${preco ? `<em>+${euros(preco)}</em>` : ''}</label>`;
@@ -260,11 +279,12 @@ async function carregarLoja() {
             <fieldset class="produto-personalizar">
                 <legend>Personalizar</legend>
                 ${opcao('', 'Sem personalização')}
-                ${nome ? opcao('nome', 'Nome', nome) : ''}
+                ${nome ? opcao('nome', numero ? 'Só nome' : 'Nome', nome) : ''}
+                ${numero ? opcao('so-numero', 'Só número', numero) : ''}
                 ${nomeNumero ? opcao('numero', 'Nome e número', nomeNumero) : ''}
             </fieldset>
             <div class="produto-campos" hidden>
-                <label>Nome <input type="text" class="campo-nome" maxlength="12" autocomplete="off" spellcheck="false"></label>
+                <label class="so-nome">Nome <input type="text" class="campo-nome" maxlength="12" autocomplete="off" spellcheck="false"></label>
                 <label class="so-numero">Número <input type="text" class="campo-numero" maxlength="2" inputmode="numeric" autocomplete="off"></label>
                 <p class="produto-responsabilidade">${escapar(LOJA.avisoPersonalizacao)}</p>
             </div>`;
@@ -299,7 +319,7 @@ async function carregarLoja() {
                     ${p.extra.valores.map(v => `
                     <label><input type="radio" name="extra-${p.id}" value="${escapar(v)}"><span>${escapar(v)}</span></label>`).join('')}
                 </fieldset>` : ''}
-                ${p.personalizar && (LOJA.personalizacao.nome || LOJA.personalizacao.nomeNumero) ? htmlPersonalizar(p) : ''}
+                ${p.personalizar && Object.values(LOJA.personalizacao).some(Boolean) ? htmlPersonalizar(p) : ''}
                 <p class="produto-erro" role="alert"></p>
                 <button type="button" class="loja-btn produto-adicionar">Comprar</button>`}
             </div>
@@ -615,6 +635,10 @@ async function carregarLoja() {
 
     const marcado = (cartao, nome) => cartao.querySelector(`input[name^="${nome}-"]:checked`);
 
+    // tipos de personalização: 'nome', 'so-numero' e 'numero' (os dois)
+    const levaNome = tipo => tipo === 'nome' || tipo === 'numero';
+    const levaNumero = tipo => tipo === 'so-numero' || tipo === 'numero';
+
     // lê as escolhas do cartão e atualiza o preço e a pré-visualização das costas
     function escolhas(cartao) {
         const tipo = (marcado(cartao, 'pers') || {}).value || '';
@@ -624,8 +648,8 @@ async function carregarLoja() {
             tipo,
             tamanho: (marcado(cartao, 'tam') || {}).value || '',
             escolha: (marcado(cartao, 'extra') || {}).value || '',
-            nome: tipo ? campo('.campo-nome') : '',
-            numero: tipo === 'numero' ? campo('.campo-numero') : ''
+            nome: levaNome(tipo) ? campo('.campo-nome') : '',
+            numero: levaNumero(tipo) ? campo('.campo-numero') : ''
         };
     }
 
@@ -635,18 +659,19 @@ async function carregarLoja() {
         const { tipo, nome, numero } = escolhas(cartao);
         const { personalizacao } = LOJA;
         cartao.querySelector('.produto-campos').hidden = !tipo;
-        cartao.querySelector('.so-numero').hidden = tipo !== 'numero';
+        cartao.querySelector('.so-nome').hidden = !levaNome(tipo);
+        cartao.querySelector('.so-numero').hidden = !levaNumero(tipo);
         cartao.querySelector('.produto-preco').textContent =
-            euros(p.preco + (tipo === 'numero' ? personalizacao.nomeNumero : tipo ? personalizacao.nome : 0));
+            euros(p.preco + ({ nome: personalizacao.nome, numero: personalizacao.nomeNumero, 'so-numero': personalizacao.numero }[tipo] || 0));
         cartao.classList.toggle('virado', !!tipo);
         cartao.querySelector('.produto-ampliar').hidden = !tipo;
         const peca = pecas3d.get(cartao);
         if (peca) {
             peca.fixarCostas(!!tipo);
-            peca.estampar(tipo ? nome || 'NOME' : '', tipo === 'numero' ? numero || '10' : '');
+            peca.estampar(levaNome(tipo) ? nome || 'NOME' : '', levaNumero(tipo) ? numero || '10' : '');
         }
 
-        estampar(cartao, tipo ? nome || 'NOME' : '', tipo === 'numero' ? numero || '10' : '');
+        estampar(cartao, levaNome(tipo) ? nome || 'NOME' : '', levaNumero(tipo) ? numero || '10' : '');
     }
 
     // escreve o nome e o número nas costas da camisola, encolhendo os nomes compridos
@@ -681,7 +706,7 @@ async function carregarLoja() {
             ${iconeZoom('')}`;
         $id('confirmar-imagem').onclick = () => ampliar(p, escolha.nome, escolha.numero);
         $id('confirmar-dados').innerHTML = `
-            <div><dt>Nome</dt><dd>${escapar(escolha.nome)}</dd></div>
+            ${escolha.nome ? `<div><dt>Nome</dt><dd>${escapar(escolha.nome)}</dd></div>` : ''}
             ${escolha.numero ? `<div><dt>Número</dt><dd>${escapar(escolha.numero)}</dd></div>` : ''}
             <div><dt>Camisola</dt><dd>${escapar(p.nome)}${escolha.tamanho ? ', ' + escapar(escolha.tamanho) : ''}</dd></div>`;
         $id('confirmar-aviso').textContent = LOJA.avisoPersonalizacao;
@@ -704,7 +729,7 @@ async function carregarLoja() {
             if (caixa.dataset.arrastou) {
                 caixa.dataset.arrastou = ''; // esteve a rodar a camisola, não é um clique
             } else if (tipo) {
-                ampliar(produto(cartao.dataset.id), nome || 'NOME', tipo === 'numero' ? numero || '10' : '');
+                ampliar(produto(cartao.dataset.id), levaNome(tipo) ? nome || 'NOME' : '', levaNumero(tipo) ? numero || '10' : '');
             } else if (window.matchMedia('(hover: none)').matches) {
                 // em ecrãs táteis não há rato: um toque na imagem mostra as costas
                 const virado = cartao.classList.toggle('virado');
@@ -723,8 +748,8 @@ async function carregarLoja() {
         if (tamanhosDe(produto(id)).length && !tamanho) return falha('Escolhe primeiro o tamanho.', 'input[name^="tam-"]:not(:disabled)');
         const { extra: segunda } = produto(id);
         if (segunda && !escolha) return falha(`Falta escolher: ${segunda.nome.toLowerCase()}.`, 'input[name^="extra-"]');
-        if (tipo && !NOME_OK.test(nome)) return falha('Escreve o nome a estampar, só com letras.', '.campo-nome');
-        if (tipo === 'numero' && !NUMERO_OK.test(numero)) return falha('Escreve um número de 0 a 99.', '.campo-numero');
+        if (levaNome(tipo) && !NOME_OK.test(nome)) return falha('Escreve o nome a estampar, só com letras.', '.campo-nome');
+        if (levaNumero(tipo) && !NUMERO_OK.test(numero)) return falha('Escreve um número de 0 a 99.', '.campo-numero');
 
         if (restante(id, tamanho) < 1) return falha('Já tens na encomenda todas as unidades disponíveis.', '.produto-adicionar');
 
@@ -997,14 +1022,14 @@ async function carregarLoja() {
         $id('carrinho-stock').textContent = avisoStock;
         $id('carrinho-stock').hidden = !avisoStock;
         $id('carrinho-personalizacao').textContent = LOJA.avisoPersonalizacao;
-        $id('carrinho-personalizacao').hidden = !carrinho.some(l => l.nome);
+        $id('carrinho-personalizacao').hidden = !carrinho.some(personalizada);
         mostrarPagamento();
 
         $id('carrinho-linhas').innerHTML = carrinho.map((l, i) => {
             const p = produto(l.id);
             return `
             <li>
-                <div class="linha-imagem${l.nome ? ' costas' : ''}" data-i="${i}" style="background-color:${p.fundo}">${l.nome
+                <div class="linha-imagem${personalizada(l) ? ' costas' : ''}" data-i="${i}" style="background-color:${p.fundo}">${personalizada(l)
                     ? `<div class="linha-peca"><img src="${escapar(p.costas)}" alt="">${svgCostas(p)}</div>`
                     : `<img src="${escapar(p.imagem)}" alt="">`}</div>
                 <div class="linha-nome">
@@ -1012,7 +1037,7 @@ async function carregarLoja() {
                     ${p.referencia ? `<span>Ref. ${escapar(p.referencia)}</span>` : ''}
                     ${l.tamanho ? `<span>Tamanho ${escapar(l.tamanho)}</span>` : ''}
                     ${l.escolha ? `<span>${escapar(p.extra.nome)} ${escapar(l.escolha)}</span>` : ''}
-                    ${l.nome ? `<span>Com ${escapar(l.nome)}${l.numero ? ' ' + escapar(l.numero) : ''} (+${euros(extra(l))})</span>` : ''}
+                    ${personalizada(l) ? `<span>Com ${escapar([l.nome, l.numero && (l.nome ? '' : 'número ') + l.numero].filter(Boolean).join(' '))} (+${euros(extra(l))})</span>` : ''}
                     <button type="button" class="linha-remover" data-i="${i}" data-acao="remover"
                         aria-label="Remover ${escapar(nomeLinha(l))}">Remover</button>
                 </div>
@@ -1210,6 +1235,49 @@ async function carregarLoja() {
         });
     }
 
+    // fotografia de cada artigo para o email. As personalizadas levam as costas com o nome e o número escolhidos
+    async function fotografar(l) {
+        const p = produto(l.id), comNome = personalizada(l);
+        const W = 360, H = 440, FOLGA = 22;
+        try {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.src = comNome ? p.costas : p.imagem;
+            await img.decode();
+            if (comNome) await document.fonts.load('150px Sportecs', 'A1');
+            const tela = document.createElement('canvas');
+            tela.width = W;
+            tela.height = H;
+            const c = tela.getContext('2d');
+            c.fillStyle = p.fundo;
+            c.fillRect(0, 0, W, H);
+            const largura = img.naturalWidth || 400, altura = img.naturalHeight || 400;
+            const escala = Math.min((W - 2 * FOLGA) / largura, (H - 2 * FOLGA) / altura);
+            const w = largura * escala, h = altura * escala, x = (W - w) / 2, y = (H - h) / 2;
+            c.drawImage(img, x, y, w, h);
+            if (comNome) {
+                // as mesmas medidas de svgCostas e estampar
+                const u = w / 900;
+                c.fillStyle = p.personalizar;
+                c.textAlign = 'center';
+                if ('letterSpacing' in c) c.letterSpacing = 6 * u + 'px';
+                let corpo = 150;
+                const letra = t => { c.font = `${t * u}px Sportecs, Impact, sans-serif`; };
+                letra(corpo);
+                const comprimento = c.measureText(l.nome).width / u;
+                if (comprimento > 470) letra(corpo *= 470 / comprimento);
+                c.fillText(l.nome, x + w / 2, y + 370 * u);
+                if ('letterSpacing' in c) c.letterSpacing = '0px';
+                letra(400);
+                c.fillText(l.numero, x + w / 2, y + 750 * u);
+            }
+            return tela.toDataURL('image/jpeg', .84);
+        } catch (err) {
+            console.error('loja.js: artigo sem fotografia no email', err);
+            return ''; // a encomenda segue na mesma, com o texto
+        }
+    }
+
     // text/plain evita o pedido prévio de CORS, a que o Google não responde
     async function enviarPedido(pedido) {
         const res = await fetch(URL_LOJA, {
@@ -1239,13 +1307,15 @@ async function carregarLoja() {
         try {
             const automatico = comMbwayAutomatico();
             const anexo = automatico ? null : await lerComprovativo();
+            const fotografias = await Promise.all(carrinho.map(fotografar));
             const resposta = await enviarPedido({
                 referencia, email,
                 nome: campo('Nome'), contacto: campo('Contacto'), observacoes: campo('Observações'),
                 pagamento: campo('Pagamento'), telemovel: automatico ? campo('Telemovel') : '', armadilha: campo('armadilha'),
-                total: total(), linhas: carrinho, comprovativo: anexo
+                total: total(), linhas: carrinho, comprovativo: anexo,
+                imagens: fotografias.map(f => f.split(',')[1] || '')
             });
-            if (resposta.ok) concluir(email, !!anexo, resposta.emails, resposta.mbway === 'pedido' ? campo('Telemovel') : '');
+            if (resposta.ok) concluir(email, !!anexo, resposta.emails, resposta.mbway === 'pedido' ? campo('Telemovel') : '', fotografias);
             else erro.textContent = resposta.erro;
         } catch (err) {
             console.error('loja.js: envio falhou', err);
@@ -1258,25 +1328,45 @@ async function carregarLoja() {
         if (erro.textContent) erro.scrollIntoView({ block: 'center' });
     });
 
+    /* ---------- janela "Enviado" ---------- */
+
+    const enviado = $id('enviado');
+    const sair = () => { location.href = 'index.html'; };
+    $id('enviado-x').addEventListener('click', sair);
+    $id('enviado-fechar').addEventListener('click', sair);
+    enviado.addEventListener('cancel', e => { e.preventDefault(); sair(); }); // tecla Esc
+    $id('enviado-nova').addEventListener('click', () => {
+        enviado.close();
+        $id('produtos').scrollIntoView({ behavior: semMovimento.matches ? 'instant' : 'smooth' });
+    });
+
     // telemovel só vem preenchido quando seguiu um pedido MB WAY automático
-    function concluir(email, anexado, emailsEnviados, telemovel) {
-        const personalizada = carrinho.some(l => l.nome);
-        const caixa = $id('loja-sucesso');
-        caixa.innerHTML = `
-            <div>
-                <h2>Encomenda enviada</h2>
-                <p>Referência <strong>${referencia}</strong></p>
-                <ul>${carrinho.map(l => `
-                    <li>${l.qtd} x ${escapar(nomeLinha(l))} (${euros(precoUnidade(l) * l.qtd)})</li>`).join('')}</ul>
-                <p>Total: <strong>${euros(total())}</strong></p>
-                ${telemovel ? '<div class="mbway-espera" id="mbway-espera" role="status"></div>' : ''}
-                <p>${escapar(AVISO)} ${anexado || telemovel ? '' : `
-                    Falta o comprovativo: envia-o para ${escapar(LOJA.email)} com a referência ${referencia}.`}</p>
-                ${personalizada ? `<p>${escapar(LOJA.avisoPersonalizacao)}</p>` : ''}
-                <p>Contactamos-te quando estiver pronta a levantar na sede. ${emailsEnviados
-                    ? `Enviámos o resumo da encomenda para <strong>${escapar(email)}</strong>. Se não o vires, procura no spam.`
-                    : 'A encomenda ficou registada, mas não conseguimos enviar o email com o resumo. Guarda a referência.'}</p>
-            </div>`;
+    function concluir(email, anexado, emailsEnviados, telemovel, fotografias) {
+        $id('enviado-texto').innerHTML = `
+            <p>${emailsEnviados
+                ? `Recebemos a tua encomenda e enviámos o resumo para ${escapar(email)}. Se não o vires, procura no spam.`
+                : 'Recebemos a tua encomenda, mas não conseguimos enviar o e-mail com o resumo. Guarda a referência.'}</p>
+            <p>Referência: <strong>${referencia}</strong></p>
+            ${telemovel ? '<div class="mbway-espera" id="mbway-espera" role="status"></div>' : ''}
+            <ul>${carrinho.map((l, i) => {
+                const p = produto(l.id);
+                return `
+                <li>
+                    ${fotografias[i] ? `<img src="${fotografias[i]}" alt="" width="360" height="440">` : '<span></span>'}
+                    <div>
+                        <strong>${escapar(p.nome)}</strong>
+                        <span>Quantidade: ${l.qtd}</span>
+                        ${l.tamanho ? `<span>Tamanho: ${escapar(l.tamanho)}</span>` : ''}
+                        ${l.escolha ? `<span>${escapar(p.extra.nome)}: ${escapar(l.escolha)}</span>` : ''}
+                        ${l.nome ? `<span>Nome: ${escapar(l.nome)}</span>` : ''}
+                        ${l.numero ? `<span>Número: ${escapar(l.numero)}</span>` : ''}
+                    </div>
+                    <b>${euros(precoUnidade(l) * l.qtd)}</b>
+                </li>`;
+            }).join('')}</ul>
+            <p class="enviado-total"><span>Total</span><strong>${euros(total())}</strong></p>
+            ${anexado || telemovel ? '' : `<p class="loja-aviso">Falta o comprovativo. Envia-o para ${escapar(LOJA.email)} com a referência ${referencia}.</p>`}
+            <p>Contactamos-te quando estiver pronta para levantar na sede.</p>`;
 
         if (telemovel) acompanharMbway(referencia, email, telemovel);
 
@@ -1292,10 +1382,8 @@ async function carregarLoja() {
         outroNumero = false;
         atualizar();
         dialogo.close();
-        caixa.hidden = false;
-        document.querySelector('.loja-hero').hidden = true;
-        window.scrollTo(0, 0);
-        caixa.focus({ preventScroll: true });
+        enviado.showModal();
+        enviado.scrollTop = 0;
     }
 
     // espera que o cliente aceite o pedido no telemóvel e mostra o resultado
@@ -1340,4 +1428,8 @@ async function carregarLoja() {
     }
 
     atualizar();
-})();
+    tirarEntrada(true);
+})().catch(err => {
+    console.error('loja.js', err);
+    tirarEntrada(false);
+});

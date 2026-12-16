@@ -1,138 +1,568 @@
 @use "variables" as *;
 
-.section-wrapper.contact {
-    @include small-wrapper;
+$font-family-1: Gilroy-Bold, sans-serif;
+$color-1: #fff;
+$border-color-1: #dfe3ee;
+$background-color-1: #fff;
+$background-color-2: #eef6fa;
+$color-2: #555;
+$border-color-2: #8a90a3;
+$font-family-2: Gilroy-Regular, sans-serif;
+$color-3: #b5121b;
+$color-4: #444;
+$background-color-3: rgba(16, 22, 50, .8);
+$background-color-4: #dfe3ee;
 
-    .contacts-wrapper {
-        display: grid;
-        grid-gap: 20px;
-        grid-template-columns: repeat(1, 1fr);
+.ct {
+    --bloo: #1D2756;
+    --light: #0f8fc6;
+    --escuro: #0b6f9b;
+    --texto: #010101;
 
-        @include mediumScreen {
-            grid-template-columns: repeat(3, 1fr);
-        }
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
 
-        .email-now,
-        .location,
-        .phone {
+    a {
+        text-decoration: none;
+    }
 
-            h3 {
-                text-align: left;
-            }
+    p {
+        text-align: left;
+    }
+
+    .title-with-bar {
+        position: relative;
+        margin: 0 0 30px;
+        font-family: $font-family-1;
+        font-size: clamp(22px, 2.6vw, 28px);
+        line-height: 1.2;
+        text-align: left;
+        text-transform: uppercase;
+        color: var(--texto);
+
+        &::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -10px;
+            width: 50px;
+            height: 5px;
+            background: var(--light);
         }
     }
 
-    .map-wrapper {
-        iframe {
+    [hidden] {
+        display: none !important;
+    }
+
+    label {
+        display: block;
+        margin: 16px 0 5px;
+        font-family: $font-family-1;
+        font-size: 15px;
+        line-height: 1.3;
+        color: var(--texto);
+    }
+
+    form {
+
+        input:not([type=hidden]),
+        select,
+        textarea {
+            display: block;
             width: 100%;
-            height: 300px;
-            border-radius: 5px;
+            height: auto;
+            min-height: 50px;
+            margin: 0;
+            padding: 11px 13px;
+            border: 1px solid $border-color-2;
+            border-radius: 0;
+            background-color: $background-color-1;
+            box-shadow: none;
+            font-family: $font-family-2;
+            font-size: 16px;
+            line-height: 1.4;
+            color: var(--texto);
+        }
 
-            @include mediumScreen {
-                height: 500px;
-            }
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        select {
+            padding-right: 34px;
+        }
+
+        :is(input, select, textarea):focus {
+            border-color: var(--light);
+            outline: 2px solid var(--light);
+            outline-offset: 0;
+        }
+
+        input[type=file] {
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .ct-mel {
+            position: absolute !important;
+            left: -9999px;
+            width: 1px !important;
+            min-height: 0 !important;
+            height: 1px !important;
         }
     }
 
-    .form-wrapper {
-        display: grid;
-        grid-gap: 20px;
-        grid-template-columns: repeat(1, 1fr);
-        grid-template-areas: "name"
-            "phone"
-            "email"
-            "selector"
-            "message"
-            "file"
-            "submit";
+    button,
+    .ct-direcoes {
+        display: inline-block;
+        min-height: 52px;
+        margin-top: 20px;
+        padding: 15px 28px;
+        border: 0;
+        border-radius: 0;
+        background: var(--bloo);
+        font-family: $font-family-1;
+        font-size: 15px;
+        line-height: 1.4;
+        text-transform: uppercase;
+        color: $color-1;
+        cursor: pointer;
+        transition: background .2s;
+    }
 
-        @include mediumScreen {
-            grid-template-columns: repeat(2, 1fr);
-            grid-template-areas: "name phone"
-                "email email"
-                "selector selector"
-                "message message"
-                "file file"
-                "submit submit";
+    button:hover,
+    .ct-direcoes:hover {
+        background: var(--escuro);
+        color: $color-1;
+    }
+
+    button {
+        &:disabled {
+            opacity: .6;
+            cursor: default;
+        }
+    }
+
+    :is(a, button):focus-visible {
+        outline: 3px solid var(--light);
+        outline-offset: 3px;
+    }
+
+    .ct-janela {
+        button {
+            width: 100%;
+            margin: 0;
         }
 
-        h1,
-        h2,
-        h3,
-        h4 {
-            text-align: left;
-            margin-bottom: 10px;
-        }
-
-        .your-name-wrapper {
-            grid-area: name;
-
-            input {
-                border-radius: 5px;
-                margin-bottom: 0;
-            }
-        }
-
-        .email-wrapper {
-            grid-area: email;
-
-            input {
-                border-radius: 5px;
-                margin-bottom: 0;
-            }
-        }
-
-        .phone-wrapper {
-            grid-area: phone;
-
-            input {
-                border-radius: 5px;
-                margin-bottom: 0;
-            }
-        }
-
-        .selector-wrapper {
-            grid-area: selector;
-
-            select {
-                border-radius: 5px;
-            }
-        }
-
-        .message-wrapper {
-            grid-area: message;
-
-            #message {
-                padding-bottom: 110px;
-                border-radius: 5px;
-                margin-bottom: 0;
-            }
-        }
-
-        .file-wrapper {
-            grid-area: file;
-
-            input[type="file"] {
-                margin-bottom: 0;
-            }
-        }
-
-        .button-wrapper {
-            background: $bloo;
-            grid-area: submit;
-            cursor: pointer;
-            max-width: fit-content;
+        .ct-contorno {
+            background: $background-color-1;
+            box-shadow: inset 0 0 0 2px var(--bloo);
+            color: var(--bloo);
 
             &:hover {
-                background: lighten($bloo, 10%);
+                background: var(--bloo);
+                color: $color-1;
             }
+        }
 
-            button {
-                padding: 20px;
-                color: $bg-color;
-                font-weight: bold;
-                cursor: pointer;
+        .ct-x {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 46px;
+            min-height: 46px;
+            padding: 0;
+            background: none;
+            font-size: 32px;
+            line-height: 1;
+            color: var(--bloo);
+        }
+    }
+}
+
+.ct-largura {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.ct-topo {
+    position: relative;
+    overflow: hidden;
+    background: var(--bloo);
+    color: $color-1;
+
+    .ct-largura {
+        position: relative;
+        padding-top: 45px;
+        padding-bottom: 95px;
+    }
+
+    h1 {
+        margin: 0;
+        font-family: $font-family-1;
+        font-weight: bold;
+        font-size: clamp(38px, 6vw, 76px);
+        line-height: 1.05;
+        text-align: left;
+        text-transform: uppercase;
+        color: $color-1;
+
+        span {
+            display: block;
+            width: -webkit-fit-content;
+            width: fit-content;
+            font: inherit;
+            color: inherit;
+            animation: ct-entra .7s cubic-bezier(.2, .8, .2, 1) both;
+
+            +span {
+                animation-delay: .12s;
             }
+        }
+
+        &::after {
+            content: "";
+            display: block;
+            width: 50px;
+            height: 5px;
+            margin-top: 18px;
+            background: var(--light);
+            animation: ct-barra .5s ease-out .5s both;
+        }
+    }
+
+    p {
+        max-width: 400px;
+        margin: 20px 0 0;
+        font-size: 17px;
+        line-height: 1.45;
+        color: $color-1;
+    }
+}
+
+.ct-emblema {
+    position: absolute;
+    right: -130px;
+    top: 50%;
+    width: 330px;
+    max-width: none;
+    height: auto;
+    opacity: .28;
+    transform: translateY(-50%) rotate(-25deg);
+}
+
+@keyframes ct-entra {
+    from {
+        opacity: 0;
+        transform: translateX(-90px);
+    }
+}
+
+@keyframes ct-barra {
+    from {
+        width: 0;
+    }
+}
+
+.ct-dados {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: -55px;
+
+    >div {
+        flex: 1 1 100%;
+        display: grid;
+        grid-template-columns: 34px 1fr;
+        column-gap: 14px;
+        align-content: start;
+        padding: 18px 20px;
+        border: solid $border-color-1;
+        border-width: 0 0 1px;
+        background: $background-color-1;
+        position: relative;
+
+        &:has(.ct-ir):hover {
+            background: $background-color-2;
+        }
+    }
+
+    svg {
+        grid-row: 1 / span 4;
+        width: 30px;
+        height: 30px;
+        fill: none;
+        stroke: var(--light);
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    h2 {
+        margin: 0 0 4px;
+        font-family: $font-family-1;
+        font-size: 15px;
+        line-height: 1.3;
+        text-align: left;
+        text-transform: uppercase;
+        color: var(--escuro);
+    }
+
+    a,
+    span {
+        font-size: 17px;
+        line-height: 1.4;
+        color: var(--texto);
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    a {
+        font-family: $font-family-1;
+
+        &:hover {
+            color: var(--escuro);
+        }
+    }
+
+    a.ct-ir {
+        margin-top: 4px;
+        font-size: 15px;
+        color: var(--escuro);
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+        }
+    }
+
+    small {
+        font-size: 13px;
+        line-height: 1.4;
+        color: $color-2;
+    }
+}
+
+.ct-colunas {
+    display: grid;
+    gap: 40px;
+    padding-top: 40px;
+    padding-bottom: 50px;
+
+    >* {
+        min-width: 0;
+    }
+}
+
+.ct-painel {
+    padding: 24px 20px;
+    background: $background-color-1;
+}
+
+.ct-par {
+    display: grid;
+    gap: 0 18px;
+}
+
+.ct-erro {
+    margin: 14px 0 0;
+    font-size: 15px;
+    line-height: 1.4;
+    color: $color-3;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.ct-nota {
+    margin: 14px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: $color-4;
+
+    a {
+        font-family: $font-family-1;
+        color: var(--escuro);
+    }
+}
+
+.ct-janela {
+    width: min(460px, calc(100vw - 30px));
+    max-height: calc(100vh - 30px);
+    margin: auto;
+    padding: 38px 28px 30px;
+    overflow-y: auto;
+    border: 0;
+    border-top: 5px solid var(--light);
+    background: $background-color-1;
+    text-align: center;
+    color: var(--texto);
+
+    &::backdrop {
+        background: $background-color-3;
+    }
+
+    svg {
+        width: 74px;
+        height: 74px;
+        fill: none;
+        stroke: var(--light);
+        stroke-width: 4;
+
+        path {
+            stroke-dasharray: 42;
+            animation: ct-visto .5s ease-out .25s both;
+        }
+    }
+
+    h2 {
+        margin: 12px 0 16px;
+        font-family: $font-family-1;
+        font-weight: bold;
+        font-size: 34px;
+        line-height: 1;
+        text-align: center;
+        text-transform: uppercase;
+        color: var(--bloo);
+    }
+
+    p {
+        margin: 0 0 12px;
+        font-size: 17px;
+        line-height: 1.5;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    div {
+        display: grid;
+        gap: 10px;
+        margin-top: 22px;
+    }
+}
+
+.ct-janela[open] {
+    animation: ct-abre .3s ease-out;
+}
+
+@keyframes ct-abre {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+}
+
+@keyframes ct-visto {
+    from {
+        stroke-dashoffset: 42;
+    }
+}
+
+.ct-mapa {
+    iframe {
+        display: block;
+        width: 100%;
+        height: 320px;
+        border: 0;
+        background: $background-color-4;
+    }
+}
+
+@media (min-width: 640px) {
+    .ct-par {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .ct-dados {
+        >div {
+            flex-basis: 50%;
+        }
+    }
+
+    .ct-painel {
+        padding: 34px;
+    }
+}
+
+@media (min-width: 992px) {
+    .ct-topo {
+        .ct-largura {
+            padding-top: 70px;
+            padding-bottom: 125px;
+        }
+
+        p {
+            font-size: 19px;
+        }
+    }
+
+    .ct-emblema {
+        right: 2%;
+        width: 560px;
+        opacity: 1;
+    }
+
+    .ct-dados {
+        margin-top: -65px;
+
+        >div {
+            flex: 1 1 0;
+            min-width: max-content;
+            grid-template-columns: 30px 1fr;
+            padding: 26px 20px;
+            border-width: 0 0 0 1px;
+
+            &:first-child {
+                border-left: 0;
+            }
+        }
+
+        small,
+        span {
+            max-width: 190px;
+        }
+    }
+
+    .ct-colunas {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 45px;
+        padding-top: 50px;
+        padding-bottom: 170px;
+
+        @include mediumScreen {
+            padding-bottom: 180px;
+        }
+    }
+
+    .ct-mapa {
+        padding-top: 34px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+
+        iframe {
+            flex: 1;
+            min-height: 420px;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ct {
+
+        *,
+        *::before,
+        *::after {
+            animation: none !important;
+            transition: none !important;
         }
     }
 }

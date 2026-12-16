@@ -146,11 +146,11 @@
                                 <label>Número de sócio
                                     <input type="text" name="numero" inputmode="numeric" pattern="\d{1,8}" title="Só algarismos" required></label>
                                 <label>Nome do sócio
-                                    <input type="text" name="nome" autocomplete="name" maxlength="100" required></label>
+                                    <input type="text" name="nome" autocomplete="off" maxlength="100" required></label>
                                 <label>E-mail
-                                    <input type="email" name="email" autocomplete="email" maxlength="120" required></label>
+                                    <input type="email" name="email" autocomplete="off" maxlength="120" required></label>
                                 <label>Contacto móvel
-                                    <input type="tel" name="contacto" autocomplete="tel" data-telefone required></label>
+                                    <input type="tel" name="contacto" autocomplete="off" data-telefone required></label>
                                 <div class="largo" data-pagamento></div>
                                 <div class="largo" data-enviar="Enviar pagamento"></div>
                             </div>
@@ -186,9 +186,9 @@
                                 </div>
                                 <h4>Quem paga</h4>
                                 <label>E-mail
-                                    <input type="email" name="email" autocomplete="email" maxlength="120" required></label>
+                                    <input type="email" name="email" autocomplete="off" maxlength="120" required></label>
                                 <label>Contacto móvel
-                                    <input type="tel" name="contacto" autocomplete="tel" data-telefone required></label>
+                                    <input type="tel" name="contacto" autocomplete="off" data-telefone required></label>
                                 <div class="largo" data-pagamento></div>
                                 <div class="largo" data-enviar="Enviar pagamento"></div>
                             </div>
@@ -231,7 +231,7 @@
                                     <label>Número de sócio
                                         <input type="text" name="numero" inputmode="numeric" pattern="\d{1,8}" title="Só algarismos" required></label>
                                     <label>E-mail
-                                        <input type="email" name="email" autocomplete="email" maxlength="120" required></label>
+                                        <input type="email" name="email" autocomplete="off" maxlength="120" required></label>
                                     <div class="largo" data-enviar="Receber o cartão por email"></div>
                                 </div>
                             </form>
@@ -290,7 +290,7 @@
                             <div class="opcoes-lista" id="ins-quotas"></div>
                         </fieldset>
                         <label class="largo">Nome completo
-                            <input type="text" name="nome" autocomplete="name" maxlength="100" required></label>
+                            <input type="text" name="nome" autocomplete="off" maxlength="100" required></label>
                         <label class="largo">Nome no cartão
                             <input type="text" name="cartao" maxlength="34" autocomplete="off" required></label>
                         <div class="foto-escolha largo" data-foto>
@@ -306,7 +306,7 @@
 
                     <section class="form-campos" data-etapa aria-label="Dados" hidden>
                         <label class="largo">Data de nascimento
-                            <input type="date" name="nascimento" autocomplete="bday" min="1900-01-01" required></label>
+                            <input type="date" name="nascimento" autocomplete="off" min="1900-01-01" required></label>
                         <div class="so-menores largo" id="menores" hidden>
                             <label>Encarregado de educação
                                 <input type="text" name="encarregado" maxlength="100"></label>
@@ -316,27 +316,28 @@
                         <label>Género <select name="genero" required></select></label>
                         <label>Estado civil <select name="civil" required></select></label>
                         <label>Nacionalidade
-                            <input type="text" name="nacionalidade" value="Portuguesa" maxlength="50" required></label>
+                            <input type="text" name="nacionalidade" maxlength="50" required></label>
                         <label>Profissão
-                            <input type="text" name="profissao" autocomplete="organization-title" maxlength="80" required></label>
+                            <input type="text" name="profissao" autocomplete="off" maxlength="80" required></label>
                         <label class="largo">Habilitações literárias <select name="habilitacoes" required></select></label>
                     </section>
 
                     <section class="form-campos" data-etapa aria-label="Morada e contactos" hidden>
                         <label class="largo">Morada
-                            <input type="text" name="morada" autocomplete="street-address" maxlength="140" required></label>
+                            <input type="text" name="morada" autocomplete="off" maxlength="140" required></label>
                         <label>Código postal
-                            <input type="text" name="postal" autocomplete="postal-code" inputmode="numeric" maxlength="8"
+                            <input type="text" name="postal" autocomplete="off" inputmode="numeric" maxlength="8"
                                 pattern="\d{4}-\d{3}" title="Formato: 9125-020" placeholder="0000-000" required></label>
                         <label>Freguesia e concelho
                             <input type="text" name="freguesia" maxlength="80" required></label>
                         <label class="largo">E-mail
-                            <input type="email" name="email" autocomplete="email" maxlength="120" required></label>
+                            <input type="email" name="email" autocomplete="off" maxlength="120" required></label>
                         <label class="largo">Contacto móvel
-                            <input type="tel" name="contacto" autocomplete="tel" data-telefone required></label>
+                            <input type="tel" name="contacto" autocomplete="off" data-telefone required></label>
                     </section>
 
                     <section class="form-campos" data-etapa aria-label="Pagamento" hidden>
+                        <div class="largo" id="aderir-contas"></div>
                         <div class="largo" data-pagamento></div>
                         <label class="largo consentir"><input type="checkbox" name="consentimento" required>
                             <span id="texto-consentimento"></span></label>
@@ -367,19 +368,22 @@
                 <div class="carrinho-corpo">
                     <section class="form-campos" data-etapa aria-label="Presente">
                         <div class="aderir-cartao" id="previa-oferta"></div>
+                        <div class="oferta-tipos largo" id="oferta-tipos" role="radiogroup" aria-label="Que cartão queres oferecer"></div>
+                        <div class="largo" id="oferta-contas"></div>
+                        <p class="nota largo" id="oferta-idade"></p>
                         <p class="nota largo">Pagas tu e enviamos-te uma ligação para entregares. Quem a recebe junta a fotografia e os dados e fica logo com o cartão.</p>
                         <label class="largo">Para quem é
                             <input type="text" name="para" maxlength="100" autocomplete="off" required></label>
                         <label class="largo">Quem oferece
-                            <input type="text" name="de" maxlength="60" autocomplete="name" required></label>
+                            <input type="text" name="de" maxlength="60" autocomplete="off" required></label>
                         <label class="largo">Mensagem (opcional)
                             <input type="text" name="mensagem" maxlength="200" autocomplete="off"></label>
                     </section>
                     <section class="form-campos" data-etapa aria-label="Pagamento" hidden>
                         <label class="largo">O teu e-mail
-                            <input type="email" name="email" autocomplete="email" maxlength="120" required></label>
+                            <input type="email" name="email" autocomplete="off" maxlength="120" required></label>
                         <label class="largo">O teu contacto móvel
-                            <input type="tel" name="contacto" autocomplete="tel" data-telefone required></label>
+                            <input type="tel" name="contacto" autocomplete="off" data-telefone required></label>
                         <div class="largo" data-pagamento></div>
                     </section>
                 </div>

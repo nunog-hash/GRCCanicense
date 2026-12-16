@@ -63,6 +63,8 @@ async function carregarSocios() {
     // folha Configuração, "cartoes a lancar": Todos, ou o nome do único tipo a lançar
     const unica = todasQuotas.find(q => simples(q.nome) === simples(conf['cartoes a lancar']));
     const quotas = unica ? [unica] : todasQuotas.filter(q => q.visivel);
+    // quem entra de novo vê as duas parcelas: a quota e o cartão físico
+    const contas = (q, soma = true) => q.cartao ? `<dl class="contas"><div><dt>Quota${conf.epoca ? ' ' + escapar(conf.epoca) : ''}</dt><dd>${euros(q.preco)}</dd></div><div><dt>Cartão físico</dt><dd>+ ${euros(q.cartao)}</dd></div>${soma ? `<div class="soma"><dt>Novo sócio</dt><dd>${euros(precoNovo(q))}</dd></div>` : ''}</dl>` : '';
     const precoNovo = q => Math.round((q.preco + q.cartao) * 100) / 100; // quem entra paga também o cartão
     const temaDe = nome => (todasQuotas.find(q => simples(q.nome) === simples(nome)) || {}).tema || 'classico';
     const mensalidades = linhas(dados.mensalidades).map(m => ({ escalao: m.escalao, preco: lerPreco(m.preco) })).filter(m => m.escalao && m.preco);
@@ -97,10 +99,10 @@ async function carregarSocios() {
             </div>
             <div class="nivel-aderir">
                 <p class="nivel-valor"><strong>${euros(q.preco)}</strong> ${escapar(q.periodo || '')}</p>
-                ${q.cartao ? `<p>Novo sócio: <b>${euros(precoNovo(q))}</b>, com o cartão incluído</p>` : ''}
+                ${contas(q)}
                 <p class="nivel-idade">${idades(q)}</p>
                 <button type="button" class="loja-btn" data-aderir="${i}">Aderir</button>
-                ${q.oferecer ? `<button type="button" class="loja-btn socios-btn-claro" data-oferecer="${i}">Oferecer este cartão</button>` : ''}
+                ${q.oferecer ? `<button type="button" class="loja-btn socios-btn-claro" data-oferecer="${i}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7S10.5 3 8 3a2 2 0 0 0 0 4zM12 7s1.5-4 4-4a2 2 0 0 1 0 4z"/></svg>Oferecer este cartão</button>` : ''}
                 <a class="socios-ligacao" href="#beneficios" data-tipo="${i}">Ver rede de parceiros e patrocinadores</a>
             </div>
         </article>`).join('');
@@ -586,24 +588,39 @@ async function carregarSocios() {
         formInscricao.querySelector('[data-pagamento]').hidden = !!oferta;
         $id('oferta-faixa').hidden = !oferta;
         if (oferta) {
-            $id('oferta-faixa').innerHTML = `<strong>${escapar(oferta.de)} ofereceu-te este cartão.</strong>${oferta.mensagem ? `<span>“${escapar(oferta.mensagem)}”</span>` : ''}`;
-            formInscricao.elements.nome.value = oferta.para;
-            formInscricao.elements.nome.dispatchEvent(new Event('input', { bubbles: true }));
+            $id('oferta-faixa').innerHTML = `<strong>${oferta.para ? escapar(oferta.para.split(/\s+/)[0]) + ', ' : ''}${escapar(oferta.de)} ofereceu-te este cartão.</strong>${oferta.mensagem ? `<span>“${escapar(oferta.mensagem)}”</span>` : ''}`;
         }
         $id('aderir').querySelector('[data-passos] li:last-child button').textContent = oferta ? '4. Enviar' : '4. Pagar';
         pagInscricao.atualizar();
         verTotal();
         verIdade();
-        previa.virar(false);
+        previa.virar(!!oferta); // um cartão oferecido aparece de costas e vira-se
         desenharPrevia();
         painelAderir.abrir();
+        if (oferta) setTimeout(() => previa.virar(false), semMovimento.matches ? 0 : 1100);
         if (oferta) $id('aderir').querySelector('[data-voltar]').textContent = 'Agora não';
+    }
+
+    // o valor sobe ou desce até ao novo, em vez de saltar
+    function contarAte(el, valorFinal) {
+        const de = Number(el.dataset.valor) || 0, inicio = performance.now(), vez = (el.vez || 0) + 1;
+        el.vez = vez;
+        el.dataset.valor = valorFinal;
+        if (!de || semMovimento.matches) { el.textContent = euros(valorFinal); return; }
+        (function passo(agora) {
+            if (el.vez !== vez) return;
+            const t = Math.min(1, (agora - inicio) / 380);
+            el.textContent = t < 1 ? euros(Math.round(de + (valorFinal - de) * (1 - (1 - t) ** 3))) : euros(valorFinal);
+            if (t < 1) requestAnimationFrame(passo);
+        })(inicio);
     }
 
     function verTotal() {
         const q = quotaEscolhida(formInscricao);
         $id('aderir-tipo').textContent = q ? q.nome : '';
-        $id('aderir-total').textContent = oferta ? 'Oferta' : q ? euros(precoNovo(q)) : '';
+        $id('aderir-contas').innerHTML = q && !oferta ? contas(q, false) : '';
+        if (oferta || !q) $id('aderir-total').textContent = oferta ? 'Oferta' : '';
+        else contarAte($id('aderir-total'), precoNovo(q));
     }
     $id('ins-quotas').addEventListener('change', verTotal);
 
@@ -687,11 +704,34 @@ async function carregarSocios() {
     };
     formOferecer.elements.para.addEventListener('input', desenharOferta);
 
-    function abrirOferecer(q) {
+    const tiposOferta = $id('oferta-tipos'), ofereciveis = quotas.filter(q => q.oferecer);
+    tiposOferta.innerHTML = ofereciveis.map((q, i) => `<label class="tema-${q.tema}"><input type="radio" name="cartaoOferta" value="${i}"><span>${escapar(q.nome.replace(/^s[óo]cio\s+/i, ''))}</span></label>`).join('');
+    tiposOferta.hidden = ofereciveis.length < 2;
+
+    function escolherOferta(q) {
         quotaOferta = q;
         $id('oferecer-tipo').textContent = q.nome;
-        $id('oferecer-total').textContent = euros(precoNovo(q));
+        $id('oferta-contas').innerHTML = contas(q, false); // a soma está no rodapé do painel
+        $id('oferta-idade').textContent = `Idade de quem recebe: ${idades(q).toLowerCase()}.`;
+        contarAte($id('oferecer-total'), precoNovo(q));
         pagOferta.atualizar();
+    }
+    // o cartão roda de lado e volta com o desenho do tipo escolhido
+    tiposOferta.addEventListener('change', async e => {
+        const q = ofereciveis[e.target.value], toque = $id('previa-oferta').querySelector('.cartao-toque');
+        escolherOferta(q);
+        previaOferta.virar(false);
+        if (semMovimento.matches) return desenharOferta();
+        toque.getAnimations().forEach(a => a.cancel());
+        await toque.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg)' }], { duration: 190, easing: 'ease-in' }).finished.catch(() => { });
+        if (q !== quotaOferta) return;
+        desenharOferta();
+        toque.animate([{ transform: 'rotateY(-90deg)' }, { transform: 'rotateY(0)' }], { duration: 420, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+    });
+
+    function abrirOferecer(q) {
+        tiposOferta.querySelectorAll('input')[ofereciveis.indexOf(q)].checked = true;
+        escolherOferta(q);
         previaOferta.virar(false);
         desenharOferta();
         painelOferecer.abrir();
@@ -849,8 +889,6 @@ async function carregarSocios() {
 
     function preencherQuota() {
         if (!cartao) return;
-        formQuota.elements.numero.value = cartao.numero;
-        if (!formQuota.elements.nome.value) formQuota.elements.nome.value = cartao.cartao;
         if (quotas.some(q => q.nome === cartao.quota)) formQuota.elements.quota.value = cartao.quota;
         pagQuota.atualizar();
     }
@@ -960,6 +998,12 @@ async function carregarSocios() {
     if (quotas.length) verTipo(0);
     $id('texto-rede').textContent = lista(conf['texto rede']).join(' ');
     $id('texto-rede').hidden = !conf['texto rede'];
+
+    document.querySelectorAll('.socios form').forEach(f => {
+        f.setAttribute('autocomplete', 'off');
+        f.querySelectorAll('input:not([type=radio], [type=checkbox], [type=file])').forEach(c => c.setAttribute('autocomplete', 'grcc-' + (c.name || c.id)));
+    });
+    window.addEventListener('pageshow', e => { if (e.persisted) document.querySelectorAll('.socios form').forEach(f => f.reset()); });
 
     $id('estado').hidden = true;
     paineis.hidden = false;

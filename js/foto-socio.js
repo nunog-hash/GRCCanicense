@@ -101,6 +101,7 @@ const FotoSocio = (() => {
                     <path class="tempo" pathLength="1" d="${cabeca}"/>
                 </svg>
                 <p class="foto-instrucao" role="status"></p>
+                <button type="button" class="foto-trocar" data-acao="trocar" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5"/></svg>Trocar câmara</button>
             </div></div>
             <ul class="foto-matriz">${Object.entries(CRITERIOS).map(([c, t]) => `<li data-criterio="${c}">${t}</li>`).join('')}</ul>
             <label class="foto-zoom">Aproximar <input type="range" min="1" max="3.5" step="0.01" value="1"></label>
@@ -117,7 +118,7 @@ const FotoSocio = (() => {
         const [camara, ficheiro] = caixa.querySelectorAll('[type=file]');
         d = {
             caixa, camara, ficheiro, titulo: q('h2'), video: q('video'), tela: q('canvas'), molde: q('.foto-molde'), tempo: q('.tempo'), texto: q('.foto-instrucao'),
-            matriz: q('.foto-matriz'), zoomCaixa: q('.foto-zoom'), zoom: q('[type=range]'), aviso: q('.foto-aviso'), ok: q('[data-acao=ok]'), outra: q('[data-acao=outra]')
+            matriz: q('.foto-matriz'), zoomCaixa: q('.foto-zoom'), zoom: q('[type=range]'), aviso: q('.foto-aviso'), ok: q('[data-acao=ok]'), trocar: q('[data-acao=trocar]'), camaras: [], espelho: true, outra: q('[data-acao=outra]')
         };
         d.ctx = d.tela.getContext('2d');
         [camara, ficheiro].forEach(c => c.addEventListener('change', () => { const f = c.files[0]; if (f) f.daCamara = c === camara; abrirFicheiro(f); c.value = ''; }));
@@ -125,14 +126,16 @@ const FotoSocio = (() => {
         caixa.addEventListener('close', () => { vez++; desligar(); });
         d.ok.addEventListener('click', () => {
             if (modo === 'camara') fotografar();
+            else if (modo === 'semcamara' && d.repetir) abrirCamara();
             else if (modo === 'semcamara') camara.click();
             else { caixa.close(); aoEscolher(d.tela.toDataURL('image/jpeg', .86)); }
         });
         d.outra.addEventListener('click', () => {
-            if ((modo === 'ajuste' && d.daCamara && !d.nativa) || (modo === 'semcamara' && d.repetir)) abrirCamara();
-            else if (modo === 'ajuste' && d.daCamara) camara.click();
+            if (modo === 'ajuste' && d.daCamara && !d.nativa) abrirCamara();
+            else if ((modo === 'ajuste' && d.daCamara) || (modo === 'semcamara' && d.repetir && telemovel())) camara.click();
             else ficheiro.click();
         });
+        d.trocar.addEventListener('click', trocarCamara);
         d.zoom.addEventListener('input', () => { desenhar(); conferirDepois(); });
         d.tela.addEventListener('pointerdown', e => {
             d.tela.setPointerCapture(e.pointerId);
@@ -198,22 +201,53 @@ const FotoSocio = (() => {
     }
 
     function semCamara(texto) {
-        mudarModo('semcamara', d.recusada ? 'Autoriza a câmara' : 'Tirar fotografia', telemovel() ? 'Usar a câmara do telemóvel' : 'Escolher fotografia', podePedir() ? 'Tentar outra vez' : 'Escolher fotografia');
+        mudarModo('semcamara', d.recusada ? 'Autoriza a câmara' : 'Tirar fotografia', podePedir() ? 'Tentar outra vez' : telemovel() ? 'Usar a câmara do telemóvel' : 'Escolher fotografia', podePedir() && telemovel() ? 'Câmara do telemóvel' : 'Escolher fotografia');
         d.repetir = podePedir();
-        d.aviso.textContent = texto;
+        d.aviso.textContent = texto + (podePedir() && telemovel() ? ' Na câmara do telemóvel, roda para a da frente.' : '');
     }
 
-    // a da frente. Alguns telemóveis recusam os pedidos mais exatos, por isso vai do melhor para o mais simples
+    const pedir = video => navigator.mediaDevices.getUserMedia({ audio: false, video });
+    const MEDIDAS = { width: { ideal: 1280 }, height: { ideal: 960 } };
+    const recusada = err => err.name === 'NotAllowedError' || err.name === 'SecurityError';
+
+    // 'frente', 'tras' ou '' se o telemóvel não disser. O nome da câmara só vem depois de autorizada
+    function ladoDe(faixa) {
+        const lado = faixa.getSettings?.().facingMode || '', nome = faixa.label || '';
+        if (lado === 'user' || /front|frente|frontal|selfie|user/i.test(nome)) return 'frente';
+        return lado === 'environment' || /back|rear|tr[aá]s|traseira|environment/i.test(nome) ? 'tras' : '';
+    }
+
+    // há Androids que, ao pedido da câmara da frente, entregam a de trás. Por isso confirma-se qual veio e, se não for, procura-se a outra
     async function abrirDaFrente() {
-        const medidas = { width: { ideal: 1280 }, height: { ideal: 960 } };
-        let erro;
-        for (const video of [{ facingMode: { exact: 'user' }, ...medidas }, { facingMode: 'user' }, true]) {
-            try { return await navigator.mediaDevices.getUserMedia({ audio: false, video }); } catch (err) {
+        let c, erro;
+        for (const video of [{ facingMode: { exact: 'user' }, ...MEDIDAS }, { facingMode: 'user' }, true]) {
+            try { c = await pedir(video); break; } catch (err) {
                 erro = err;
-                if (err.name === 'NotAllowedError' || err.name === 'SecurityError') break; // recusada: insistir não adianta
+                if (recusada(err)) break; // insistir não adianta
             }
         }
-        throw erro;
+        if (!c) throw erro;
+        const todas = (await navigator.mediaDevices.enumerateDevices().catch(() => [])).filter(x => x.kind === 'videoinput' && x.deviceId);
+        const usada = () => c.getVideoTracks()[0]?.getSettings?.().deviceId;
+        d.camaras = todas.map(x => x.deviceId);
+        d.trocar.hidden = todas.length < 2;
+        if (ladoDe(c.getVideoTracks()[0]) !== 'tras') return c;
+        const primeira = usada(), porVer = todas.filter(x => x.deviceId !== primeira).sort((a, b) => /front|frente|user/i.test(b.label) - /front|frente|user/i.test(a.label));
+        for (const x of porVer) {
+            c.getTracks().forEach(t => t.stop()); // muitos telemóveis só abrem uma de cada vez
+            try {
+                c = await pedir({ deviceId: { exact: x.deviceId }, ...MEDIDAS });
+                if (ladoDe(c.getVideoTracks()[0]) !== 'tras') return c;
+            } catch (err) { console.error('foto-socio.js:', err); }
+        }
+        c.getTracks().forEach(t => t.stop());
+        return pedir({ facingMode: 'user' }); // não há outra: fica a que houver, com o botão de trocar
+    }
+
+    async function trocarCamara() {
+        const agora = corrente?.getVideoTracks()[0]?.getSettings?.().deviceId;
+        const seguinte = d.camaras[(d.camaras.indexOf(agora) + 1) % d.camaras.length];
+        if (seguinte) abrirCamara(seguinte);
     }
 
     function desligar() {
@@ -222,7 +256,7 @@ const FotoSocio = (() => {
         if (d) d.video.srcObject = null;
     }
 
-    async function abrirCamara() {
+    async function abrirCamara(qual = '') {
         const esta = ++vez;
         desligar();
         d.recusada = d.nativa = false;
@@ -231,9 +265,11 @@ const FotoSocio = (() => {
         d.ok.disabled = true;
         try {
             if (!navigator.mediaDevices?.getUserMedia) throw new Error('sem câmara');
-            const c = await abrirDaFrente();
+            const c = qual ? await pedir({ deviceId: { exact: qual }, ...MEDIDAS }) : await abrirDaFrente();
             if (esta !== vez) return c.getTracks().forEach(t => t.stop()); // fecharam entretanto
             corrente = c;
+            d.espelho = ladoDe(c.getVideoTracks()[0]) !== 'tras'; // só a da frente se vê ao espelho
+            d.video.classList.toggle('direita', !d.espelho);
             d.video.srcObject = c;
             await Promise.race([d.video.play(), new Promise((_, nao) => setTimeout(() => nao(new DOMException('a câmara não respondeu', 'TimeoutError')), 8000))]);
         } catch (err) {
@@ -257,7 +293,7 @@ const FotoSocio = (() => {
     // a parte 3:4 do vídeo que se vê no ecrã, ao espelho
     function doVideo(ctx, l, a) {
         const v = d.video, e = Math.max(l / v.videoWidth, a / v.videoHeight);
-        ctx.setTransform(-1, 0, 0, 1, l, 0);
+        if (d.espelho) ctx.setTransform(-1, 0, 0, 1, l, 0);
         ctx.drawImage(v, (l - v.videoWidth * e) / 2, (a - v.videoHeight * e) / 2, v.videoWidth * e, v.videoHeight * e);
         ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
@@ -286,7 +322,7 @@ const FotoSocio = (() => {
         c.width = d.video.videoWidth;
         c.height = d.video.videoHeight;
         const x = c.getContext('2d');
-        x.setTransform(-1, 0, 0, 1, c.width, 0); // ao espelho, como a pessoa se viu
+        if (d.espelho) x.setTransform(-1, 0, 0, 1, c.width, 0); // ao espelho, como a pessoa se viu
         x.drawImage(d.video, 0, 0);
         d.daCamara = true;
         d.nativa = false;

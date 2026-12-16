@@ -219,7 +219,7 @@
     setInterval(hora, 1000);
     cartao = ler();
     if (cartao && !cartao.demo && !codigoEm(cartao.codigo || '')) cartao = null;
-    if (location.hash === '#demo' && (!cartao || cartao.demo)) guardar(DEMO);
+    if (location.hash === '#demo' && !cartao) guardar(DEMO); // experimentar-socios.html pode já ter deixado um com nome e fotografia
     if (cartao?.demo && URL_SOCIOS && location.hash !== '#demo') guardar(null); // já há cartões a sério
     $id('ver-demo').hidden = !!URL_SOCIOS;
     $id('demo-botao').addEventListener('click', () => { guardar(DEMO); abrir(); });

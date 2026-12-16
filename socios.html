@@ -34,6 +34,8 @@
     <main class="loja socios">
         <!-- título e texto: folha Configuração -->
         <section class="socios-hero">
+            <!-- fundo do topo quando se fala da rede: os logótipos dos parceiros em fitas, a desvanecer para azul do lado do texto -->
+            <div class="hero-fitas" id="hero-fitas" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div><div></div></div>
             <div class="socios-hero-inner">
                 <div>
                     <!-- os três textos ocupam o mesmo lugar: cartões, rede de parceiros e telemóvel -->
@@ -61,30 +63,17 @@
                     <!-- o verso fica parado e as frentes passam, uma por tipo de sócio (folha Quotas). No fim, o telemóvel -->
                     <div class="socios-hero-cartoes" id="hero-cartoes">
                         <canvas id="hero-verso" width="900" height="1391"></canvas>
-                        <!-- a rede: o emblema ao centro, ligado aos parceiros da folha. Desenhada por js/socios.js, passa depois dos cartões -->
-                        <div class="hero-frente hero-rede" id="hero-rede" aria-hidden="true">
-                            <svg id="rede-linhas"></svg>
-                            <img class="rede-emblema" src="images/socios/emblema.webp" alt="" draggable="false">
-                        </div>
-                        <!-- outras duas formas de promover a rede. Quais passam escolhe-se em js/socios.js, PROMOCOES -->
-                        <div class="hero-frente hero-parede" id="hero-parede" aria-hidden="true">
-                            <div class="parede-plano"></div>
-                            <canvas width="1340" height="868"></canvas>
-                        </div>
+                        <!-- a rede: um cartão e o número de parceiros da folha, passa depois dos cartões -->
                         <div class="hero-frente hero-conta" id="hero-conta" aria-hidden="true">
-                            <div class="conta-cima">
-                                <canvas width="1340" height="868"></canvas>
-                                <p><span>1 cartão</span><strong>0</strong><span>parceiros</span></p>
-                            </div>
-                            <div class="conta-fita"></div>
-                            <div class="conta-fita"></div>
+                            <canvas width="1340" height="868"></canvas>
+                            <p><span>1 cartão</span><strong>0</strong><span>parceiros</span></p>
                         </div>
                         <!-- telemóvel: escolhe a aplicação do cartão e abre-a (fases em js/socios.js) -->
                         <div class="hero-telemovel" id="hero-telemovel" aria-hidden="true">
                             <div class="tlm">
                                 <div class="tlm-casa">
                                     <time id="tlm-hora"></time>
-                                    <div id="tlm-icones"></div>
+                                    <span class="tlm-icone"><img id="tlm-icone" alt="">Cartão GRCC</span>
                                 </div>
                                 <div class="tlm-app">
                                     <div class="tlm-selo">

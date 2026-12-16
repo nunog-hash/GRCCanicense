@@ -8,10 +8,6 @@
    e js/foto-socio.js.
    ========================================================= */
 
-// Formas de promover a rede de parceiros no topo, pela ordem em que passam:
-// 1 = emblema ligado aos parceiros, 2 = parede de logótipos, 3 = um cartão e o número de parceiros
-const PROMOCOES = [1, 2, 3];
-
 async function carregarSocios() {
     const $id = id => document.getElementById(id);
     const simples = t => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
@@ -887,73 +883,34 @@ async function carregarSocios() {
         return c;
     });
     tipos.innerHTML = quotas.map((q, i) => `<button type="button" data-tipo="${i}">${escapar(q.nome.replace(/^s[óo]cio\s+/i, ''))}</button>`).join('');
-    /* a seguir aos cartões passa a rede: do emblema saem ligações para oito parceiros, corre luz por elas e a meio
-       os logótipos viram-se para os oito seguintes. Da vez seguinte continua onde ficou, até passarem todos */
-    const [fraseRede, ...restoRede] = lista(conf['texto rede']), cartaoRede = $id('hero-rede');
+    /* a seguir aos cartões passa a rede de parceiros, com os logótipos em fitas por todo o topo */
+    const [fraseRede, ...restoRede] = lista(conf['texto rede']), conta = $id('hero-conta'), fitas = $id('hero-fitas');
     const comLogo = parceiros.filter(p => p.logotipo).map(p => caminho('images/sponsors/scroll/', p.logotipo));
-    const LUGARES = [[50, 12], [83, 21], [93, 54], [79, 84], [50, 88], [21, 84], [7, 54], [17, 21]]; // em % do espaço, à volta do emblema
-    let nos = [], proximo = 0, luzes = [], trocaRede = 0;
-    if (fraseRede && comLogo.length) {
+    const temRede = !!(fraseRede && comLogo.length && quotas.length);
+    const exemplo = (tela, q) => CartaoSocio.frente(tela, { cartao: 'O teu nome', data: hoje, numero: 1938, estado: 'EFETIVO', tema: q.tema, tipo: q.nome, foto: q.exemplo }).catch(console.error);
+    if (temRede) {
         $id('rede-frase').textContent = fraseRede;
         $id('rede-resto').textContent = restoRede.join(' ');
-        const svg = $id('rede-linhas');
-        nos = LUGARES.slice(0, comLogo.length).map(([x, y], i) => {
-            const no = document.createElement('span');
-            no.className = 'rede-no';
-            no.style.cssText = `left:${x}%;top:${y}%;--i:${i}`;
-            no.innerHTML = '<img alt="" draggable="false">';
-            cartaoRede.append(no);
-            return no;
+        const n = [...fitas.children].length, logo = f => `<span><img src="${escapar(f)}" alt="" draggable="false"></span>`;
+        [...fitas.children].forEach((f, i) => {
+            // cada fita começa num parceiro diferente e vai duas vezes, para a volta não se notar
+            const de = Math.round(i * comLogo.length / n), l = [...comLogo.slice(de), ...comLogo.slice(0, de)];
+            while (l.length < 14) l.push(...comLogo);
+            f.innerHTML = `<div>${[...l, ...l].map(logo).join('')}</div>`;
         });
-        const ponta = i => LUGARES[i].map(v => v + '%');
-        svg.innerHTML = nos.map((_, i) => {
-            const [x, y] = ponta(i), [x2, y2] = ponta((i + 1) % nos.length);
-            return `<line class="rede-volta" x1="${x}" y1="${y}" x2="${x2}" y2="${y2}"/><line class="rede-raio" style="--i:${i}" x1="50%" y1="51%" x2="${x}" y2="${y}"/>`;
-        }).join('') + nos.map(() => '<circle class="rede-luz" r="3.5" cx="0" cy="0"/>').join('');
-    }
-    const porLogos = () => nos.forEach(n => { n.firstChild.src = comLogo[proximo++ % comLogo.length]; });
+        tipos.insertAdjacentHTML('beforeend', `<button type="button" data-tipo="${frentes.length}" aria-label="Rede de parceiros">Rede</button>`);
+        frentes.push(conta);
+        conta.addEventListener('click', () => { if (!arrastou) irPara('#beneficios', true); });
+    } else { conta.remove(); fitas.remove(); }
+    // um cartão, tantos parceiros: o número conta até ao total da folha, e o cartão muda de tipo de cada vez
+    let contagem = 0, voltasRede = quotas.length - 1;
     function verRede(sim) {
-        clearTimeout(trocaRede);
-        luzes.forEach(a => a.cancel());
-        luzes = [];
-        if (!sim) return;
-        porLogos();
-        if (semMovimento.matches) return;
-        const l = cartaoRede.clientWidth / 100, a = cartaoRede.clientHeight / 100;
-        luzes = [...cartaoRede.querySelectorAll('.rede-luz')].map((c, i) => c.animate([
-            { transform: `translate(${50 * l}px, ${51 * a}px)`, opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .75 },
-            { transform: `translate(${LUGARES[i][0] * l}px, ${LUGARES[i][1] * a}px)`, opacity: 0 }], { duration: 1500, delay: 900 + i * 190, iterations: Infinity, easing: 'ease-in-out', fill: 'backwards' }));
-        if (comLogo.length > nos.length) trocaRede = setTimeout(() => nos.forEach((n, i) => {
-            const img = n.firstChild, seguinte = comLogo[proximo++ % comLogo.length];
-            new Image().src = seguinte;
-            n.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg)' }], { duration: 200, delay: i * 70, easing: 'ease-in', composite: 'add' }).finished.then(() => {
-                img.src = seguinte;
-                n.animate([{ transform: 'rotateY(-90deg)' }, { transform: 'rotateY(0)' }], { duration: 320, easing: 'cubic-bezier(.16, 1, .3, 1)', composite: 'add' });
-            }).catch(() => { });
-        }), 3900);
-    }
-
-    // 2: parede de logótipos em perspetiva, com o cartão à frente
-    const parede = $id('hero-parede'), conta = $id('hero-conta');
-    const logo = f => `<span><img src="${escapar(f)}" alt="" draggable="false"></span>`;
-    const exemplo = (tela, q) => CartaoSocio.frente(tela, { cartao: 'O teu nome', data: hoje, numero: 1938, estado: 'EFETIVO', tema: q.tema, tipo: q.nome, foto: q.exemplo }).catch(console.error);
-    function montarParede() {
-        const colunas = [0, 1, 2, 3, 4].map(c => comLogo.filter((_, i) => i % 5 === c));
-        // cada coluna vai duas vezes, para a volta não se notar
-        parede.firstElementChild.innerHTML = colunas.map(c => { const l = (c.length < 5 ? [...c, ...comLogo.slice(0, 5 - c.length)] : c).map(logo).join(''); return `<div>${l}${l}</div>`; }).join('');
-        exemplo(parede.querySelector('canvas'), quotas[0]);
-    }
-    // 3: um cartão, tantos parceiros. O número conta até ao total da folha
-    function montarConta() {
-        const meio = Math.ceil(comLogo.length / 2);
-        conta.querySelectorAll('.conta-fita').forEach((f, n) => { const l = comLogo.slice(n * meio, (n + 1) * meio).map(logo).join(''); f.innerHTML = `<div>${l}${l}</div>`; });
-        exemplo(conta.querySelector('canvas'), quotas[quotas.length - 1]);
-    }
-    let contagem = 0;
-    function verConta(sim) {
         cancelAnimationFrame(contagem);
-        const n = conta.querySelector('strong'), total = parceiros.length;
+        palco.classList.toggle('com-rede', sim);
+        fitas.classList.toggle('ativo', sim);
         if (!sim) return;
+        exemplo(conta.querySelector('canvas'), quotas[voltasRede++ % quotas.length]);
+        const n = conta.querySelector('strong'), total = parceiros.length;
         if (semMovimento.matches) { n.textContent = total; return; }
         const inicio = performance.now() + 500;
         (function passo(agora) {
@@ -962,16 +919,6 @@ async function carregarSocios() {
             if (t < 1) contagem = requestAnimationFrame(passo);
         })(performance.now());
     }
-    const promocoes = fraseRede && comLogo.length && quotas.length ? PROMOCOES.map(n => ({ 1: [cartaoRede, verRede, 7500], 2: [parede, () => { }, 7000], 3: [conta, verConta, 7000] })[n]) : [];
-    [cartaoRede, parede, conta].filter(e => !promocoes.some(p => p[0] === e)).forEach(e => e.remove());
-    if (promocoes.some(p => p[0] === parede)) montarParede();
-    if (promocoes.some(p => p[0] === conta)) montarConta();
-    promocoes.forEach(([el], n) => {
-        tipos.insertAdjacentHTML('beforeend', `<button type="button" data-tipo="${frentes.length}" aria-label="Rede de parceiros${promocoes.length > 1 ? ', opção ' + (n + 1) : ''}">Rede${promocoes.length > 1 ? ' ' + (n + 1) : ''}</button>`);
-        frentes.push(el);
-        el.addEventListener('click', () => { if (!arrastou) irPara('#beneficios', true); });
-    });
-    const promocaoDe = n => promocoes.find(p => p[0] === frentes[n]);
     const verTexto = n => [...textos.children].forEach((t, i) => t.classList.toggle('ativo', i === n));
     tipos.insertAdjacentHTML('beforeend', `<button type="button" data-tipo="${frentes.length}" aria-label="Ver o cartão no telemóvel">App</button>`);
     const comRato = window.matchMedia('(hover: hover)');
@@ -979,57 +926,35 @@ async function carregarSocios() {
 
     // depois dos cartões passa o telemóvel: toca na aplicação, ela abre, o clube confirma e o cartão vira
     const telemovel = $id('hero-telemovel'), textos = $id('hero-textos');
-    // um ícone por tipo de sócio. Abrem-se um a um: toca, abre, o clube confirma, vira-se para o verso e volta ao ecrã
-    const PASSO = 3300, icones = $id('tlm-icones'), duracaoTelemovel = 900 + quotas.length * PASSO + 500;
-    let horas = [];
-    icones.innerHTML = quotas.map(q => `<span class="tlm-icone"><img src="${CartaoSocio.icone(q.tema)}" alt="">${escapar(q.nome)}</span>`).join('');
-    icones.classList.toggle('um', quotas.length === 1);
+    const FASES = [['toca', 1400], ['abre', 1620], ['valido', 2350], ['vira', 4600]], DURACAO_TELEMOVEL = 7800;
+    let horas = [], vezes = 0;
     CartaoSocio.verso($id('tlm-verso'), { senha: conf.epoca, numero: 1938, prefixo: conf['prefixo codigo de barras'] }).catch(console.error);
     function verTelemovel(sim) {
         horas.forEach(clearTimeout);
         horas = [];
-        const fase = (...f) => ['toca', 'abre', 'valido'].forEach(c => telemovel.classList.toggle(c, f.includes(c)));
-        fase();
+        telemovel.classList.remove(...FASES.map(f => f[0]));
         $id('tlm-cartao').classList.remove('virado');
         telemovel.classList.toggle('ativo', sim);
         palco.classList.toggle('com-telemovel', sim);
         if (!sim || !quotas.length) return;
+        const q = quotas[vezes++ % quotas.length]; // de cada vez mostra um tipo de sócio diferente, com o seu ícone
+        $id('tlm-icone').src = CartaoSocio.icone(q.tema);
         $id('tlm-hora').textContent = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
-        const app = telemovel.querySelector('.tlm-app');
-        const escolher = n => {
-            const icone = icones.children[n], img = icone.firstChild;
-            [...icones.children].forEach((c, k) => c.classList.toggle('escolhido', k === n));
-            // a aplicação cresce a partir do ícone tocado
-            let x = img.offsetLeft, y = img.offsetTop;
-            for (let p = img.offsetParent; p && !p.classList.contains('tlm'); p = p.offsetParent) { x += p.offsetLeft; y += p.offsetTop; }
-            app.style.setProperty('--de', `inset(${y}px ${app.offsetWidth - x - img.offsetWidth}px ${app.offsetHeight - y - img.offsetHeight}px ${x}px round 14px)`);
-            exemplo($id('tlm-frente'), quotas[n]);
-        };
-        if (semMovimento.matches) { escolher(0); return fase('abre', 'valido'); }
-        const em = (t, f) => horas.push(setTimeout(f, t));
-        quotas.forEach((_, n) => {
-            const t = 900 + n * PASSO, ultimo = n === quotas.length - 1;
-            em(t - 250, () => escolher(n));
-            em(t, () => fase('toca'));
-            em(t + 200, () => fase('abre'));
-            em(t + 750, () => fase('abre', 'valido'));
-            em(t + 1650, () => $id('tlm-cartao').classList.add('virado'));
-            if (!ultimo) {
-                em(t + PASSO - 650, () => fase());
-                em(t + PASSO - 300, () => $id('tlm-cartao').classList.remove('virado'));
-            }
-        });
+        CartaoSocio.frente($id('tlm-frente'), { cartao: 'O teu nome', data: hoje, numero: 1938, estado: 'EFETIVO', tema: q.tema, tipo: q.nome, foto: q.exemplo }).catch(console.error);
+        if (semMovimento.matches) telemovel.classList.add('abre', 'valido');
+        else horas = FASES.map(([fase, t]) => setTimeout(() => {
+            telemovel.classList.add(fase);
+            if (fase === 'vira') $id('tlm-cartao').classList.add('virado');
+        }, t));
     }
     function mostrarFrente(i) {
         const antes = naFrente;
         const total = frentes.length + 1; // o último é o telemóvel
         naFrente = (i + total) % total;
         if (antes === naFrente) return;
-        const promocao = promocaoDe(naFrente);
-        promocaoDe(antes)?.[1](false);
-        promocao?.[1](true);
-        palco.classList.toggle('com-rede', !!promocao);
-        verTexto(promocao ? 1 : naFrente === frentes.length ? 2 : 0);
+        const naRede = frentes[naFrente] === conta, eraRede = frentes[antes] === conta;
+        if (naRede || eraRede) verRede(naRede);
+        verTexto(naRede ? 1 : naFrente === frentes.length ? 2 : 0);
         if (naFrente === frentes.length || antes === frentes.length) verTelemovel(naFrente === frentes.length);
         // o verso recolhe para trás do cartão que sai e volta a aparecer com o que entra
         const verso = $id('hero-verso');
@@ -1048,7 +973,7 @@ async function carregarSocios() {
         relogio = setTimeout(() => {
             if (!document.hidden && !document.querySelector('dialog[open]') && !(comRato.matches && palco.matches(':hover'))) mostrarFrente(naFrente + 1);
             passarFrentes();
-        }, naFrente === frentes.length ? duracaoTelemovel : promocaoDe(naFrente)?.[2] || 3800);
+        }, naFrente === frentes.length ? DURACAO_TELEMOVEL : frentes[naFrente] === conta ? 8000 : 3800);
     }
     if (frentes.length) mostrarFrente(0);
     passarFrentes();

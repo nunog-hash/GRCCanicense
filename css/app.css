@@ -6237,62 +6237,6 @@ a.loja-btn.loja-btn-claro:hover {
   display: none;
 }
 
-/* entrada: o brasão ganha cor de baixo para cima enquanto a loja carrega */
-.loja-entrada {
-  position: fixed;
-  inset: 0;
-  z-index: 100000;
-  display: grid;
-  place-content: center;
-  background: #1D2756;
-  transition: opacity 0.5s, visibility 0s 0.5s;
-}
-.loja-entrada.sai {
-  opacity: 0;
-  visibility: hidden;
-}
-.entrada-brasao {
-  position: relative;
-  width: 150px;
-  transition: transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.4);
-  animation: entrada-respira 2.4s ease-in-out infinite;
-}
-.sai .entrada-brasao {
-  animation: none;
-  transform: scale(1.35);
-}
-.entrada-brasao img {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: grayscale(1) brightness(0.75);
-  opacity: 0.28;
-}
-.entrada-brasao .entrada-cor {
-  position: absolute;
-  inset: 0;
-  filter: none;
-  opacity: 1;
-  animation: entrada-enche 2.4s cubic-bezier(0.45, 0, 0.3, 1) infinite;
-}
-.sai .entrada-brasao .entrada-cor {
-  animation: none;
-}
-@keyframes entrada-respira {
-  50% { transform: scale(1.05); }
-}
-@keyframes entrada-enche {
-  0% { clip-path: inset(100% 0 0); opacity: 1; }
-  55%, 88% { clip-path: inset(0); opacity: 1; }
-  100% { clip-path: inset(0); opacity: 0; }
-}
-@media (min-width: 768px) {
-  .entrada-brasao { width: 200px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .entrada-brasao, .entrada-brasao .entrada-cor { animation: none; }
-}
-
 /* janela "Enviado", igual à dos contactos, com o resumo da compra */
 .loja-enviado {
   width: min(460px, 100vw - 30px);

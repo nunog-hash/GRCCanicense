@@ -142,7 +142,7 @@ async function carregarLoja() {
 
 // o brasão fica no ecrã até a loja estar pronta: produtos desenhados e imagens à vista carregadas
 async function tirarEntrada(esperarImagens) {
-    const entrada = document.getElementById('loja-entrada');
+    const entrada = document.getElementById('loja-carrega');
     if (!entrada) return;
     if (esperarImagens) {
         const aVista = [...document.querySelectorAll('.loja-hero img, .loja-grelha:not([hidden]) .produto:nth-child(-n+3) img')].filter(i => i.loading !== 'lazy');

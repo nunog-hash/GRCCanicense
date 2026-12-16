@@ -1176,14 +1176,13 @@ a.loja-btn.loja-btn-claro {
   }
 }
 
-/* entrada: faixas com as cores do clube atravessam o ecrã por trás do brasão */
+/* entrada: o brasão ganha cor de baixo para cima enquanto a loja carrega */
 .loja-entrada {
   position: fixed;
   inset: 0;
   z-index: 100000;
   display: grid;
   place-content: center;
-  overflow: hidden;
   background: #1D2756;
   transition: opacity 0.5s, visibility 0s 0.5s;
 }
@@ -1191,46 +1190,46 @@ a.loja-btn.loja-btn-claro {
   opacity: 0;
   visibility: hidden;
 }
-.entrada-faixas {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  display: grid;
-  align-content: center;
-  gap: 10px;
-  width: 200vmax;
-  height: 200px;
-  transform: translate(-50%, -50%) rotate(-18deg);
-}
-.entrada-faixas i {
-  width: 42%;
-  height: 16px;
-  background: #0f8fc6;
-  animation: faixa-passa 1.7s cubic-bezier(0.5, 0.1, 0.5, 0.9) infinite both;
-}
-.entrada-faixas i:nth-child(2) { background: #d8232f; animation-delay: 0.14s; }
-.entrada-faixas i:nth-child(3) { height: 34px; background: #2f4190; animation-delay: 0.05s; }
-.entrada-faixas i:nth-child(4) { background: #fff; animation-delay: 0.22s; }
-.entrada-faixas i:nth-child(5) { background: #0f8fc6; animation-delay: 0.1s; }
-.entrada-emblema {
+.entrada-brasao {
   position: relative;
-  width: 160px;
-  height: auto;
-  filter: drop-shadow(0 10px 22px rgba(3, 6, 22, 0.65));
-}
-@keyframes faixa-passa {
-  from { transform: translateX(-45%); }
-  to { transform: translateX(182%); }
-}
-.sai .entrada-emblema {
-  transform: scale(1.25);
+  width: 150px;
   transition: transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.4);
+  animation: entrada-respira 2.4s ease-in-out infinite;
+}
+.sai .entrada-brasao {
+  animation: none;
+  transform: scale(1.35);
+}
+.entrada-brasao img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: grayscale(1) brightness(0.75);
+  opacity: 0.28;
+}
+.entrada-brasao .entrada-cor {
+  position: absolute;
+  inset: 0;
+  filter: none;
+  opacity: 1;
+  animation: entrada-enche 2.4s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+.sai .entrada-brasao .entrada-cor {
+  animation: none;
+}
+@keyframes entrada-respira {
+  50% { transform: scale(1.05); }
+}
+@keyframes entrada-enche {
+  0% { clip-path: inset(100% 0 0); opacity: 1; }
+  55%, 88% { clip-path: inset(0); opacity: 1; }
+  100% { clip-path: inset(0); opacity: 0; }
 }
 @media (min-width: 768px) {
-  .entrada-emblema { width: 200px; }
+  .entrada-brasao { width: 200px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .entrada-faixas i { animation: none; }
+  .entrada-brasao, .entrada-brasao .entrada-cor { animation: none; }
 }
 
 /* janela "Enviado", igual à dos contactos, com o resumo da compra */

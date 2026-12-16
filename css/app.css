@@ -403,6 +403,17 @@ p {
 ul {
   list-style: none;
   margin: 0;
+  font-size: 0.8rem;
+}
+@media (min-width: 768px) {
+  ul {
+    font-size: 0.9rem;
+  }
+}
+@media (min-width: 992px) {
+  ul {
+    font-size: 1rem;
+  }
 }
 
 body {
@@ -434,6 +445,9 @@ body {
     padding: 20px 80px;
   }
 }
+.section-container p {
+  margin-bottom: 10px;
+}
 .section-container h2.title-with-bar {
   font-size: 1.25rem;
   text-align: left;
@@ -462,7 +476,7 @@ body {
 .section-container h2 {
   text-align: left;
   font-size: 1rem;
-  margin-bottom: 10px;
+  margin-bottom: 5px;
   text-transform: uppercase;
 }
 @media (min-width: 768px) {
@@ -478,7 +492,7 @@ body {
 .section-container h3 {
   text-align: left;
   font-size: 1rem;
-  margin-bottom: 10px;
+  margin-bottom: 5px;
   text-transform: uppercase;
   color: #0f8fc6;
 }
@@ -491,6 +505,19 @@ body {
   .section-container h3 {
     font-size: 1.1rem;
   }
+}
+.section-container h4 {
+  text-align: left;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+.section-container h5 {
+  text-align: left;
+  opacity: 0.5;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  font-size: 0.8rem;
 }
 .section-container:first-child {
   padding-top: 30px;
@@ -522,9 +549,6 @@ body {
   max-width: 500px;
   margin: auto;
 }
-.section-container .section-wrapper p {
-  margin-bottom: 10px;
-}
 @media (min-width: 768px) {
   .section-container .section-wrapper {
     max-width: 1400px;
@@ -540,9 +564,21 @@ body {
   }
 }
 .section-container .section-wrapper h3 {
-  font-size: 1rem;
   text-align: left;
-  margin-bottom: 10px;
+  font-size: 1rem;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  color: #0f8fc6;
+}
+@media (min-width: 768px) {
+  .section-container .section-wrapper h3 {
+    font-size: 1rem;
+  }
+}
+@media (min-width: 992px) {
+  .section-container .section-wrapper h3 {
+    font-size: 1.1rem;
+  }
 }
 .section-container .grid {
   display: -ms-grid;
@@ -1205,7 +1241,7 @@ main .carousel-dots .dot.active {
   margin-bottom: 10px;
   text-align: left;
   font-size: 1rem;
-  margin-bottom: 10px;
+  margin-bottom: 5px;
   text-transform: uppercase;
   color: #0f8fc6;
 }
@@ -2675,6 +2711,7 @@ a.loja-btn.loja-btn-claro:hover {
 .hero-slide .loja-hero-inner {
   position: relative;
   min-height: 100%;
+  max-height: calc(100vh - 80px - 140px);
 }
 
 .hero-slide.claro {
@@ -5049,73 +5086,49 @@ body:has(dialog[open]) {
   -ms-flex-item-align: start;
       align-self: flex-start;
 }
-.section-wrapper.historia .historia-wrapper > * p,
-.section-wrapper.historia .about-wrapper > * p,
-.section-wrapper.about .historia-wrapper > * p,
-.section-wrapper.about .about-wrapper > * p {
-  margin-bottom: 10px;
-}
-.section-wrapper.historia .historia-wrapper > * p.quote,
-.section-wrapper.historia .about-wrapper > * p.quote,
-.section-wrapper.about .historia-wrapper > * p.quote,
-.section-wrapper.about .about-wrapper > * p.quote {
+.section-wrapper.historia .historia-wrapper > *.quote,
+.section-wrapper.historia .about-wrapper > *.quote,
+.section-wrapper.about .historia-wrapper > *.quote,
+.section-wrapper.about .about-wrapper > *.quote {
   font-style: italic;
   opacity: 0.75;
 }
-.section-wrapper.historia .historia-wrapper > * p.assinatura,
-.section-wrapper.historia .about-wrapper > * p.assinatura,
-.section-wrapper.about .historia-wrapper > * p.assinatura,
-.section-wrapper.about .about-wrapper > * p.assinatura {
+.section-wrapper.historia .historia-wrapper > *.assinatura,
+.section-wrapper.historia .about-wrapper > *.assinatura,
+.section-wrapper.about .historia-wrapper > *.assinatura,
+.section-wrapper.about .about-wrapper > *.assinatura {
   font-style: italic;
   opacity: 0.75;
   text-align: right;
   -ms-flex-item-align: end;
       align-self: flex-end;
 }
-.section-wrapper.historia .historia-wrapper,
-.section-wrapper.historia .about-wrapper,
-.section-wrapper.about .historia-wrapper,
-.section-wrapper.about .about-wrapper {
+.section-wrapper.historia,
+.section-wrapper.about {
   /* História */
 }
-.section-wrapper.historia .historia-wrapper ul,
-.section-wrapper.historia .about-wrapper ul,
-.section-wrapper.about .historia-wrapper ul,
-.section-wrapper.about .about-wrapper ul {
+.section-wrapper.historia ul,
+.section-wrapper.about ul {
   padding-left: 20px;
   position: relative;
   border-left: 2px solid rgba(15, 143, 198, 0.5);
 }
-.section-wrapper.historia .historia-wrapper ul li,
-.section-wrapper.historia .about-wrapper ul li,
-.section-wrapper.about .historia-wrapper ul li,
-.section-wrapper.about .about-wrapper ul li {
+.section-wrapper.historia ul li,
+.section-wrapper.about ul li {
   position: relative;
   margin-bottom: 30px;
 }
-.section-wrapper.historia .historia-wrapper ul li:last-child,
-.section-wrapper.historia .about-wrapper ul li:last-child,
-.section-wrapper.about .historia-wrapper ul li:last-child,
-.section-wrapper.about .about-wrapper ul li:last-child {
+.section-wrapper.historia ul li:last-child,
+.section-wrapper.about ul li:last-child {
   margin-bottom: 0;
 }
-.section-wrapper.historia .historia-wrapper ul li h4,
-.section-wrapper.historia .about-wrapper ul li h4,
-.section-wrapper.about .historia-wrapper ul li h4,
-.section-wrapper.about .about-wrapper ul li h4 {
+.section-wrapper.historia ul li h4,
+.section-wrapper.about ul li h4 {
   text-align: left;
   line-height: 1.2rem;
 }
-.section-wrapper.historia .historia-wrapper ul li p,
-.section-wrapper.historia .about-wrapper ul li p,
-.section-wrapper.about .historia-wrapper ul li p,
-.section-wrapper.about .about-wrapper ul li p {
-  margin-bottom: 10px;
-}
-.section-wrapper.historia .historia-wrapper ul li::after,
-.section-wrapper.historia .about-wrapper ul li::after,
-.section-wrapper.about .historia-wrapper ul li::after,
-.section-wrapper.about .about-wrapper ul li::after {
+.section-wrapper.historia ul li::after,
+.section-wrapper.about ul li::after {
   position: absolute;
   display: block;
   background: #0f8fc6;
@@ -5174,6 +5187,34 @@ body:has(dialog[open]) {
   max-height: 100px;
   max-width: 100%;
   margin-bottom: 10px;
+}
+
+/* Estadio */
+.section-wrapper.estadio .hero-image-wrapper {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  margin-bottom: 20px;
+}
+.section-wrapper.estadio .hero-image-wrapper img {
+  max-height: 400px;
+}
+.section-wrapper.estadio ul {
+  margin-left: 20px;
+  list-style-type: disc;
+  margin-bottom: 10px;
+}
+
+/* Institucional */
+.section-wrapper.institucional {
+  max-width: 850px;
+  margin: auto;
 }
 
 .section-wrapper.privacidade {
@@ -5319,7 +5360,7 @@ body:has(dialog[open]) {
   grid-column: 1/-1;
   text-align: left;
   font-size: 1rem;
-  margin-bottom: 10px;
+  margin-bottom: 5px;
   text-transform: uppercase;
 }
 @media (min-width: 768px) {
@@ -5724,7 +5765,7 @@ iframe {
   -webkit-box-align: center;
       -ms-flex-align: center;
           align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 20px;
 }
 .section-wrapper.bilhar .hero-image-wrapper img, .section-wrapper.atletismo .hero-image-wrapper img, .section-wrapper.padel .hero-image-wrapper img {
   max-height: 400px;

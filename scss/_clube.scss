@@ -22,58 +22,50 @@
                 align-self: flex-start;
             }
 
-            p {
-                margin-bottom: 10px;
+            &.quote {
+                font-style: italic;
+                opacity: 0.75;
+            }
 
-                &.quote {
-                    font-style: italic;
-                    opacity: 0.75;
-                }
-
-                &.assinatura {
-                    font-style: italic;
-                    opacity: 0.75;
-                    text-align: right;
-                    align-self: flex-end
-                }
+            &.assinatura {
+                font-style: italic;
+                opacity: 0.75;
+                text-align: right;
+                align-self: flex-end
             }
         }
+    }
 
-        /* História */
+    /* História */
 
-        ul {
-            padding-left: 20px;
+    ul {
+        padding-left: 20px;
+        position: relative;
+        border-left: 2px solid rgba($lightbloo, 0.5);
+
+        li {
             position: relative;
-            border-left: 2px solid rgba($lightbloo, 0.5);
+            margin-bottom: 30px;
 
-            li {
-                position: relative;
-                margin-bottom: 30px;
+            &:last-child {
+                margin-bottom: 0;
+            }
 
-                &:last-child {
-                    margin-bottom: 0;
-                }
+            h4 {
+                text-align: left;
+                line-height: 1.2rem;
+            }
 
-                h4 {
-                    text-align: left;
-                    line-height: 1.2rem;
-                }
-
-                p {
-                    margin-bottom: 10px;
-                }
-
-                &::after {
-                    position: absolute;
-                    display: block;
-                    background: $lightbloo;
-                    left: -26px;
-                    top: 6px;
-                    content: "";
-                    height: 10px;
-                    width: 10px;
-                    border-radius: 50%;
-                }
+            &::after {
+                position: absolute;
+                display: block;
+                background: $lightbloo;
+                left: -26px;
+                top: 6px;
+                content: "";
+                height: 10px;
+                width: 10px;
+                border-radius: 50%;
             }
         }
     }
@@ -83,7 +75,7 @@
 
 .section-wrapper.palmares {
     @include small-wrapper;
-    
+
     ul {
         display: flex;
         flex-wrap: wrap;
@@ -125,4 +117,31 @@
             }
         }
     }
+}
+
+/* Estadio */
+
+.section-wrapper.estadio {
+    .hero-image-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 20px;
+
+        img {
+            max-height: 400px;
+        }
+    }
+
+    ul {
+        margin-left: 20px;
+        list-style-type: disc;
+        margin-bottom: 10px;
+    }
+}
+
+/* Institucional */
+
+.section-wrapper.institucional {
+    @include small-wrapper;
 }

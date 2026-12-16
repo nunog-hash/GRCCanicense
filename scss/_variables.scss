@@ -123,7 +123,7 @@ $smooth-bg: background .2s, color .2s;
 @mixin h2 {
     text-align: left;
     font-size: 1rem;
-    margin-bottom: 10px;
+    margin-bottom: 5px;
     text-transform: uppercase;
 
     @include mediumScreen {
@@ -138,7 +138,7 @@ $smooth-bg: background .2s, color .2s;
 @mixin h3 {
     text-align: left;
     font-size: 1rem;
-    margin-bottom: 10px;
+    margin-bottom: 5px;
     text-transform: uppercase;
     color: $lightbloo;
 

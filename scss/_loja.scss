@@ -1,3 +1,5 @@
+@use "variables" as *;
+
 $color-1: #fff;
 $background-color-1: #2b3a7c;
 $background-color-2: #fff;
@@ -196,6 +198,7 @@ a.loja-btn.loja-btn-claro {
   .loja-hero-inner {
     position: relative;
     min-height: 100%;
+    max-height: calc(100vh - 80px - $footer-small);
   }
 }
 

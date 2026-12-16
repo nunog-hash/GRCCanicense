@@ -937,6 +937,15 @@ async function carregarSocios() {
         return c;
     });
     tipos.innerHTML = quotas.map((q, i) => `<button type="button" data-tipo="${i}">${escapar(q.nome.replace(/^s[óo]cio\s+/i, ''))}</button>`).join('');
+    // a seguir aos cartões passa a mensagem da rede de parceiros
+    const [fraseRede, ...restoRede] = lista(conf['texto rede']), cartaoRede = $id('hero-rede');
+    if (fraseRede) {
+        $id('rede-frase').textContent = fraseRede;
+        $id('rede-resto').textContent = restoRede.join(' ');
+        tipos.insertAdjacentHTML('beforeend', `<button type="button" data-tipo="${frentes.length}" aria-label="Vantagens de ser sócio">Rede</button>`);
+        frentes.push(cartaoRede);
+        cartaoRede.addEventListener('click', () => { if (!arrastou) irPara('#beneficios', true); });
+    } else cartaoRede.remove();
     tipos.insertAdjacentHTML('beforeend', `<button type="button" data-tipo="${frentes.length}" aria-label="Ver o cartão no telemóvel">App</button>`);
     const comRato = window.matchMedia('(hover: hover)');
     let naFrente = -1, relogio = 0;
@@ -970,6 +979,7 @@ async function carregarSocios() {
         const total = frentes.length + 1; // o último é o telemóvel
         naFrente = (i + total) % total;
         if (antes === naFrente) return;
+        palco.classList.toggle('com-rede', frentes[naFrente] === cartaoRede);
         if (naFrente === frentes.length || antes === frentes.length) verTelemovel(naFrente === frentes.length);
         frentes.forEach((c, n) => {
             c.classList.toggle('ativo', n === naFrente);
@@ -983,21 +993,19 @@ async function carregarSocios() {
         relogio = setTimeout(() => {
             if (!document.hidden && !document.querySelector('dialog[open]') && !(comRato.matches && palco.matches(':hover'))) mostrarFrente(naFrente + 1);
             passarFrentes();
-        }, naFrente === frentes.length ? DURACAO_TELEMOVEL : 3500);
+        }, naFrente === frentes.length ? DURACAO_TELEMOVEL : frentes[naFrente] === cartaoRede ? 5500 : 3500);
     }
     if (frentes.length) mostrarFrente(0);
     passarFrentes();
     tipos.addEventListener('click', e => { const b = e.target.closest('[data-tipo]'); if (b) { mostrarFrente(Number(b.dataset.tipo)); passarFrentes(); } });
-    let toque = null; // dedo ou rato: arrastar para o lado muda de cartão
-    palco.addEventListener('pointerdown', e => { toque = e.clientX; });
+    let toque = null, arrastou = false; // dedo ou rato: arrastar para o lado muda de cartão
+    palco.addEventListener('pointerdown', e => { toque = e.clientX; arrastou = false; });
     window.addEventListener('pointerup', e => {
-        if (toque !== null && Math.abs(e.clientX - toque) > 40) { mostrarFrente(naFrente + (e.clientX < toque ? 1 : -1)); passarFrentes(); }
+        if (toque !== null && Math.abs(e.clientX - toque) > 40) { arrastou = true; mostrarFrente(naFrente + (e.clientX < toque ? 1 : -1)); passarFrentes(); }
         toque = null;
     });
     CartaoSocio.verso($id('hero-verso'), { senha: conf.epoca }).catch(console.error);
     if (quotas.length) verTipo(0);
-    $id('texto-rede').textContent = lista(conf['texto rede']).join(' ');
-    $id('texto-rede').hidden = !conf['texto rede'];
 
     document.querySelectorAll('.socios form').forEach(f => {
         f.setAttribute('autocomplete', 'off');

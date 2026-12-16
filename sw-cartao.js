@@ -1,14 +1,15 @@
 // Cartão de sócio instalado: deixa-o abrir sem rede. Só trata de cartao.html.
 // Vai sempre à rede primeiro; a cópia guardada só serve quando não há ligação.
 // A resposta do clube (Google) nunca passa por aqui: sem rede, o cartão não aparece como válido.
-const CAIXA = 'cartao-grcc-9';
-const FICHEIROS = ['cartao.html', 'css/cartao.css', 'css/cartao-app.css', 'js/socios-endereco.js', 'js/cartao-socio.js', 'js/cartao-app.js', 'js/wifi.js',
+const CAIXA = 'cartao-grcc-10';
+const FICHEIROS = ['cartao.html', 'css/foundation.css', 'css/app.css', 'css/cartao-app.css', 'js/socios-endereco.js', 'js/cartao-socio.js', 'js/cartao-app.js', 'js/wifi.js',
     'Gilroy-Regular.ttf', 'Gilroy-Bold.ttf', 'LibreBarcode128Text.woff2', 'images/socios/cartao-classico.webp', 'images/socios/cartao-jovem.webp',
     'images/socios/cartao-atleta.webp', 'images/socios/cartao-premium.webp', 'images/socios/cartao-verso.webp', 'images/socios/senha.webp', 'images/socios/app-classico-192.png'];
 
 self.addEventListener('install', e => {
     self.skipWaiting();
-    e.waitUntil(caches.open(CAIXA).then(c => c.addAll(FICHEIROS)));
+    // um ficheiro que falte não pode impedir a instalação nem as notificações
+    e.waitUntil(caches.open(CAIXA).then(c => Promise.allSettled(FICHEIROS.map(f => c.add(f)))));
 });
 self.addEventListener('activate', e => e.waitUntil(
     caches.keys().then(nomes => Promise.all(nomes.filter(n => n.startsWith('cartao-grcc-') && n !== CAIXA).map(n => caches.delete(n)))).then(() => self.clients.claim())

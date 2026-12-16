@@ -1273,7 +1273,11 @@ a.loja-btn.loja-btn-claro {
   gap: 10px;
   margin-top: 22px;
 }
-.enviado-botoes button {
+.enviado-botoes :is(button, a) {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-decoration: none;
   min-height: 52px;
   padding: 15px 28px;
   border: 0;
@@ -1283,7 +1287,22 @@ a.loja-btn.loja-btn-claro {
   text-transform: uppercase;
   cursor: pointer;
 }
-.enviado-botoes button:hover {
+.loja-enviado #enviado-texto .enviado-botoes {
+  margin: 0 0 18px;
+}
+.enviado-botoes .destaque {
+  background: #0b76a5;
+}
+.loja-enviado canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 6px 0 16px;
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(29, 39, 86, 0.28);
+}
+.enviado-botoes :is(button, a):hover {
+  color: #fff;
   background: #0b76a5;
 }
 .enviado-botoes .contorno {

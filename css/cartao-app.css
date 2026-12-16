@@ -6,6 +6,11 @@
 html { background: #1D2756; }
 body { min-height: 100dvh; padding: calc(22px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom)); background: #1D2756; color: #fff; font: 1.05rem/1.5 "Gilroy-Regular", sans-serif; }
 main { display: flex; flex-direction: column; width: 100%; max-width: 430px; min-height: calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); margin: auto; }
+/* css/app.css é do site inteiro e traz outras regras para textos, listas e ligações */
+main :is(p, li, h2) { text-align: left; }
+main p { font-size: 1.05rem; line-height: 1.45; color: inherit; }
+main ol { list-style: decimal; }
+main nav a { color: #fff !important; }
 h1, h2, strong, label, .botao { font-family: "Gilroy-Bold", sans-serif; font-weight: bold; }
 h1 { margin-bottom: 18px; font-size: 1.35rem; line-height: 1.2; }
 h2 { margin-bottom: 8px; font-size: 1.2rem; line-height: 1.25; }
@@ -39,6 +44,9 @@ a { color: #fff; }
 .botao + .botao { margin-top: 10px; }
 .botao:disabled { opacity: .6; }
 #avisos, #wifi { margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .3); }
+/* enquanto espera pela confirmação, o pedido de notificação vem logo a seguir ao cartão */
+.a-espera :is(h1, #instalar, #com-cartao) { order: -2; }
+.a-espera #avisos { order: -1; }
 #instalar { margin-bottom: 20px; padding: 18px; background: #fff; color: #010101; }
 #instalar h2 { color: #1D2756; }
 #instalar .botao { margin-top: 12px; border-color: #1D2756; background: #1D2756; color: #fff; }

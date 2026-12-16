@@ -2,6 +2,7 @@
    FOTOGRAFIA DE SÓCIO: câmara de selfie com molde, ou ficheiro
    ---------------------------------------------------------
    FotoSocio.tirar(aoEscolher)     pede autorização e abre a câmara da frente, com o molde da cara
+   FotoSocio.convidar(aoEscolher)  o mesmo, mas só nos telemóveis e uma vez por visita: para quando se começa a fazer o cartão
    FotoSocio.escolher(aoEscolher)  abre as fotografias do aparelho
    Nos dois casos dá para ajustar antes de usar. aoEscolher recebe um JPEG 3:4 (data URL).
 
@@ -102,6 +103,11 @@ const FotoSocio = (() => {
                 </svg>
                 <p class="foto-instrucao" role="status"></p>
                 <button type="button" class="foto-trocar" data-acao="trocar" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5"/></svg>Trocar câmara</button>
+            </div>
+            <div class="foto-pedir">
+                <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 38h22l9-13h30l9 13h22v58H14z"/><circle cx="60" cy="65" r="20"/><path class="cara" d="M52 62v.5M68 62v.5M52 71c4 5 12 5 16 0"/></svg>
+                <p></p>
+                <ol></ol>
             </div></div>
             <ul class="foto-matriz">${Object.entries(CRITERIOS).map(([c, t]) => `<li data-criterio="${c}">${t}</li>`).join('')}</ul>
             <label class="foto-zoom">Aproximar <input type="range" min="1" max="3.5" step="0.01" value="1"></label>
@@ -118,7 +124,7 @@ const FotoSocio = (() => {
         const [camara, ficheiro] = caixa.querySelectorAll('[type=file]');
         d = {
             caixa, camara, ficheiro, titulo: q('h2'), video: q('video'), tela: q('canvas'), molde: q('.foto-molde'), tempo: q('.tempo'), texto: q('.foto-instrucao'),
-            matriz: q('.foto-matriz'), zoomCaixa: q('.foto-zoom'), zoom: q('[type=range]'), aviso: q('.foto-aviso'), ok: q('[data-acao=ok]'), trocar: q('[data-acao=trocar]'), camaras: [], espelho: true, outra: q('[data-acao=outra]')
+            matriz: q('.foto-matriz'), zoomCaixa: q('.foto-zoom'), zoom: q('[type=range]'), aviso: q('.foto-aviso'), ok: q('[data-acao=ok]'), trocar: q('[data-acao=trocar]'), pedirTexto: q('.foto-pedir p'), passos: q('.foto-pedir ol'), camaras: [], espelho: true, outra: q('[data-acao=outra]')
         };
         d.ctx = d.tela.getContext('2d');
         [camara, ficheiro].forEach(c => c.addEventListener('change', () => { const f = c.files[0]; if (f) f.daCamara = c === camara; abrirFicheiro(f); c.value = ''; }));
@@ -126,13 +132,15 @@ const FotoSocio = (() => {
         caixa.addEventListener('close', () => { vez++; desligar(); });
         d.ok.addEventListener('click', () => {
             if (modo === 'camara') fotografar();
+            else if (modo === 'pedir') abrirCamara();
+            else if (modo === 'semcamara' && d.noChrome) location.href = d.noChrome;
             else if (modo === 'semcamara' && d.repetir) abrirCamara();
             else if (modo === 'semcamara') camara.click();
             else { caixa.close(); aoEscolher(d.tela.toDataURL('image/jpeg', .86)); }
         });
         d.outra.addEventListener('click', () => {
             if (modo === 'ajuste' && d.daCamara && !d.nativa) abrirCamara();
-            else if ((modo === 'ajuste' && d.daCamara) || (modo === 'semcamara' && d.repetir && telemovel())) camara.click();
+            else if ((modo === 'ajuste' && d.daCamara) || (modo === 'semcamara' && (d.repetir || d.noChrome) && telemovel())) camara.click();
             else ficheiro.click();
         });
         d.trocar.addEventListener('click', trocarCamara);
@@ -160,6 +168,9 @@ const FotoSocio = (() => {
         d.outra.textContent = outra;
         d.aviso.textContent = '';
         d.texto.textContent = '';
+        d.pedirTexto.textContent = '';
+        d.passos.replaceChildren();
+        d.noChrome = '';
         mostrarCriterios(null);
         if (!d.caixa.open) d.caixa.showModal();
     }
@@ -182,28 +193,61 @@ const FotoSocio = (() => {
 
     const semNavegador = () => ['standalone', 'fullscreen', 'minimal-ui'].some(m => window.matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone === true;
 
-    // o toque em "Tirar fotografia" faz logo aparecer a pergunta do telemóvel. Só onde ela não é possível se explica e se usa a câmara dele
-    function pedirCamara() {
+    // dentro do Instagram, do Facebook e de outras aplicações, as páginas não costumam poder usar a câmara
+    const dentroDeApp = () => /; wv\)|FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly/i.test(navigator.userAgent);
+    const ios = () => /iPhone|iPad/.test(navigator.userAgent);
+
+    // já autorizada: abre logo. Por autorizar: explica e pede. Bloqueada: o navegador já não pergunta, diz-se onde se desbloqueia
+    async function pedirCamara() {
         d.recusada = false;
-        if (podePedir()) return abrirCamara();
-        d.nativa = true;
-        semCamara('Esta página não pode abrir a câmara diretamente. Na câmara do telemóvel, escolhe a da frente.');
+        if (!podePedir() || (dentroDeApp() && /Android/.test(navigator.userAgent))) {
+            d.nativa = true;
+            return semCamara();
+        }
+        let estado = 'prompt';
+        try { estado = (await navigator.permissions.query({ name: 'camera' })).state; } catch { /* há navegadores que não dizem */ }
+        if (estado === 'granted') return abrirCamara();
+        if (estado === 'denied') {
+            d.recusada = true;
+            semCamara();
+            return vigiarAutorizacao();
+        }
+        mudarModo('pedir', 'Fotografia para o cartão', 'Permitir câmara', 'Escolher fotografia');
+        d.pedirTexto.textContent = 'Para tirares a selfie, precisamos da câmara da frente. Toca em Permitir câmara e, quando o telemóvel perguntar, escolhe Permitir.';
+    }
+
+    // autorizada entretanto nas definições: a câmara abre sozinha
+    function vigiarAutorizacao() {
+        navigator.permissions?.query({ name: 'camera' }).then(p => { p.onchange = () => { if (p.state === 'granted' && modo === 'semcamara' && d.caixa.open) abrirCamara(); }; }).catch(() => { });
     }
 
     // como autorizar depende de onde a página está aberta: numa aplicação instalada não há barra de endereço
     function comoAutorizar(erro) {
-        const ios = /iPhone|iPad/.test(navigator.userAgent), app = semNavegador();
-        if (/system/i.test(erro.message)) return 'O telemóvel não deixa o navegador usar a câmara. Abre as Definições do telemóvel, Aplicações, Chrome, Permissões, Câmara, e escolhe Permitir.';
-        if (ios) return app ? 'Abre as Definições do iPhone, Apps, Safari, Câmara, e escolhe Permitir. Depois volta aqui e toca em Tentar outra vez.'
-            : 'Toca no símbolo à esquerda do endereço, abre Definições do site, escolhe Câmara e depois Permitir.';
-        return app ? 'Carrega sem largar no ícone desta aplicação, abre Informações (i), Permissões, Câmara, e escolhe Permitir. Depois volta aqui e toca em Tentar outra vez.'
-            : 'Toca no símbolo à esquerda do endereço, abre Permissões, escolhe Câmara e depois Permitir.';
+        const app = semNavegador();
+        if (/system/i.test(erro?.message)) return ['Abre as Definições do telemóvel', 'Aplicações, e escolhe o teu navegador (Chrome)', 'Permissões, Câmara, Permitir'];
+        if (ios()) return app ? ['Abre as Definições do iPhone', 'Apps, Safari, Câmara', 'Escolhe Permitir e volta aqui']
+            : ['Toca no símbolo ao lado do endereço', 'Abre as Definições do site', 'Em Câmara, escolhe Permitir'];
+        return app ? ['Carrega sem largar no ícone desta aplicação', 'Toca em Informações (i), Permissões', 'Em Câmara, escolhe Permitir e volta aqui']
+            : ['Toca no símbolo à esquerda do endereço, lá em cima', 'Toca em Permissões', 'Liga a Câmara e volta aqui'];
     }
 
-    function semCamara(texto) {
-        mudarModo('semcamara', d.recusada ? 'Autoriza a câmara' : 'Tirar fotografia', podePedir() ? 'Tentar outra vez' : telemovel() ? 'Usar a câmara do telemóvel' : 'Escolher fotografia', podePedir() && telemovel() ? 'Câmara do telemóvel' : 'Escolher fotografia');
-        d.repetir = podePedir();
-        d.aviso.textContent = texto + (podePedir() && telemovel() ? ' Na câmara do telemóvel, roda para a da frente.' : '');
+    // não dá para usar a câmara na página: diz porquê, o que fazer, e deixa usar a câmara do telemóvel
+    function semCamara(erro) {
+        const pode = podePedir(), chrome = /Android/.test(navigator.userAgent) && (dentroDeApp() || !pode);
+        mudarModo('semcamara', d.recusada ? 'A câmara está bloqueada' : 'Fotografia para o cartão',
+            chrome ? 'Abrir no Chrome' : pode ? 'Já permiti, abrir câmara' : telemovel() ? 'Câmara do telemóvel' : 'Escolher fotografia',
+            (chrome || pode) && telemovel() ? 'Câmara do telemóvel' : 'Escolher fotografia');
+        d.repetir = pode && !chrome;
+        // intent: é a forma de uma aplicação Android passar uma página ao Chrome
+        if (chrome) d.noChrome = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+        d.pedirTexto.textContent = chrome ? 'Estás a ver o site dentro de outra aplicação, que não deixa abrir a câmara. Abre-o no Chrome para tirares a selfie.'
+            : !pode ? 'Esta página não pode abrir a câmara diretamente.'
+                : d.recusada ? 'O navegador não deixa esta página usar a câmara. Para a desbloquear:'
+                    : erro?.name === 'NotReadableError' ? 'Outra aplicação está a usar a câmara. Fecha-a e tenta outra vez.'
+                        : erro?.name === 'NotFoundError' ? 'Não encontrámos nenhuma câmara neste aparelho.' : 'Não conseguimos abrir a câmara. Tenta outra vez.';
+        if (d.recusada && pode) comoAutorizar(erro).forEach(t => { const li = document.createElement('li'); li.textContent = t; d.passos.append(li); });
+        if (pode && !d.recusada && !chrome) d.ok.textContent = 'Tentar outra vez';
+        d.aviso.textContent = (telemovel() ? 'Se usares a câmara do telemóvel, roda para a da frente.' : '') + (erro ? ` (${erro.name})` : '');
     }
 
     const pedir = video => navigator.mediaDevices.getUserMedia({ audio: false, video });
@@ -279,10 +323,8 @@ const FotoSocio = (() => {
             desligar();
             d.recusada = err.name === 'NotAllowedError';
             d.nativa = true;
-            semCamara((d.recusada ? comoAutorizar(err) : err.name === 'NotReadableError' ? 'Outra aplicação está a usar a câmara. Fecha-a e toca em Tentar outra vez.'
-                : 'Não conseguimos abrir a câmara.') + ` (${err.name})`);
-            // autorizada entretanto nas definições: abre sozinha
-            navigator.permissions?.query({ name: 'camera' }).then(p => { p.onchange = () => { if (p.state === 'granted' && modo === 'semcamara') abrirCamara(); }; }).catch(() => { });
+            semCamara(err);
+            vigiarAutorizacao();
             return;
         }
         d.ok.disabled = false;
@@ -411,11 +453,17 @@ const FotoSocio = (() => {
         if (!d) criar();
         pedirCamara();
     }
+    let convidado = false;
+    function convidar(fn) {
+        if (convidado || !telemovel()) return;
+        convidado = true;
+        tirar(fn);
+    }
     function escolher(fn) {
         aoEscolher = fn;
         if (!d) criar();
         modo = '';
         d.ficheiro.click();
     }
-    return { tirar, escolher, _avaliar: avaliar };
+    return { tirar, convidar, escolher, _avaliar: avaliar };
 })();

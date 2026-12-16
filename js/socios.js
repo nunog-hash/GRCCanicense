@@ -8,6 +8,14 @@
    e js/foto-socio.js.
    ========================================================= */
 
+// o brasão fica no ecrã até a página estar pronta, como na loja
+function tirarEntrada() {
+    const entrada = document.getElementById('loja-carrega');
+    if (!entrada || entrada.classList.contains('sai')) return;
+    entrada.classList.add('sai');
+    setTimeout(() => entrada.remove(), 600);
+}
+
 async function carregarSocios() {
     const $id = id => document.getElementById(id);
     const simples = t => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
@@ -504,11 +512,13 @@ async function carregarSocios() {
         const n = e.target.value.replace(/\D/g, '').slice(0, 7);
         e.target.value = n.length > 4 ? n.slice(0, 4) + '-' + n.slice(4) : n;
     });
-    ligarFoto(formInscricao.querySelector('[data-foto]'), f => {
+    const usarFoto = f => {
+        $id('erro-foto').textContent = '';
         foto = f;
         formInscricao.querySelector('[data-foto-tirar]').textContent = 'Tirar outra';
         desenharPrevia();
-    });
+    };
+    ligarFoto(formInscricao.querySelector('[data-foto]'), usarFoto);
 
     infos.addEventListener('click', e => {
         const b = e.target.closest('[data-aderir]');
@@ -622,6 +632,8 @@ async function carregarSocios() {
         painelAderir.abrir();
         if (oferta) setTimeout(() => previa.virar(false), semMovimento.matches ? 0 : 1100);
         if (oferta) $id('aderir').querySelector('[data-voltar]').textContent = 'Agora não';
+        // no telemóvel, o cartão começa pela selfie: pede logo a câmara
+        if (!foto) setTimeout(() => { if ($id('aderir').open && !foto) FotoSocio.convidar(usarFoto); }, oferta ? 2400 : 900);
     }
 
     // o valor sobe ou desce até ao novo, em vez de saltar
@@ -674,9 +686,8 @@ async function carregarSocios() {
         };
     }, (r, pedido) => {
         guardarCartao({ ...r, foto });
-        avisar(`<strong>Bem-vindo ao GRC Canicense!</strong> O teu número provisório é ${CartaoSocio.seisDigitos(r.numero)}. Quando a direção confirmar a inscrição, o cartão passa a efetivo.
-            ${pedido.comprovativo || pedido.oferta ? '' : `Falta o comprovativo: envia-o para ${escapar(conf.email)} com a referência ${pedido.referencia}.`}
-            ${r.emails ? `Enviámos o acesso ao cartão para ${escapar(pedido.email)}.` : 'Não conseguimos enviar o email. Guarda o cartão no telemóvel.'}`);
+        avisar('');
+        mostrarEnviado(r, pedido, foto);
         formInscricao.reset();
         painelAderir.fechar();
         oferta = null;
@@ -685,9 +696,34 @@ async function carregarSocios() {
         nomeMexido = false;
         pagInscricao.renovar();
         verIdade();
-        irPara('#o-meu-cartao', true);
-        $id('cartao-aviso').focus({ preventScroll: true });
+        irPara('#o-meu-cartao', false);
     });
+
+    /* ---------- janela "Enviado", igual à da loja e à dos contactos ---------- */
+
+    const enviado = $id('enviado');
+    const sair = () => { location.href = 'index.html'; };
+    $id('enviado-x').addEventListener('click', sair);
+    $id('enviado-fechar').addEventListener('click', sair);
+    enviado.addEventListener('cancel', e => { e.preventDefault(); sair(); }); // tecla Esc
+
+    function mostrarEnviado(r, pedido, fotografia) {
+        // o cartão instala-se a partir da página dele, que já sabe de quem é
+        const q = quotas.find(x => x.nome === r.quota) || {}, telemovel = window.matchMedia('(pointer: coarse)').matches;
+        $id('enviado-texto').innerHTML = `
+            <p>Bem-vindo, ${escapar(pedido.nome.split(/\s+/)[0])}! O teu cartão provisório está pronto. Aguarda a confirmação do clube.</p>
+            <canvas width="1340" height="868" role="img" aria-label="O teu cartão provisório"></canvas>
+            ${telemovel ? `<div class="enviado-botoes"><a class="destaque" href="cartao.html#cartao=${r.codigo}">Instalar o cartão</a></div>`
+                : '<p>Para instalares o cartão, abre no telemóvel a ligação que enviámos por e-mail.</p>'}
+            <p>N.º provisório: <strong>${CartaoSocio.seisDigitos(r.numero)}</strong><br>Referência: <strong>${escapar(pedido.referencia)}</strong></p>
+            ${pedido.oferta ? '<p class="loja-estado-pagamento verde"><strong>Cartão oferecido</strong>Já está pago.</p>'
+                : pedido.comprovativo ? '<p class="loja-estado-pagamento verde"><strong>Comprovativo enviado</strong>Vamos confirmar o pagamento.</p>'
+                    : `<p class="loja-estado-pagamento vermelho"><strong>Falta o comprovativo</strong>Envia-o para ${escapar(conf.email)} com a referência ${escapar(pedido.referencia)}.</p>`}
+            <p>${r.emails ? `Enviámos o acesso ao cartão para ${escapar(pedido.email)}. Vê também no spam.` : 'Não conseguimos enviar o e-mail. Instala já o cartão ou guarda a referência.'}</p>`;
+        CartaoSocio.frente($id('enviado-texto').querySelector('canvas'), { ...r, tema: q.tema || 'classico', tipo: r.quota, foto: fotografia }).catch(console.error);
+        enviado.showModal();
+        enviado.scrollTop = 0;
+    }
 
     /* ---------- pagamentos ---------- */
 
@@ -994,6 +1030,7 @@ async function carregarSocios() {
 
     $id('estado').hidden = true;
     paineis.hidden = false;
+    Promise.race([document.fonts.ready, new Promise(ok => setTimeout(ok, 3000))]).then(tirarEntrada);
 
     // ligação do email: #cartao=código. O código sai logo do endereço, para não ficar à vista nem no histórico
     const recebido = codigoEm(location.hash);
@@ -1032,6 +1069,7 @@ async function carregarSocios() {
 }
 
 carregarSocios().catch(err => {
+    tirarEntrada();
     console.error('socios.js:', err);
     document.getElementById('estado').textContent = 'Não foi possível carregar a zona de sócio. Atualiza a página ou liga para o 291 934 017.';
 });

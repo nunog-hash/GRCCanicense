@@ -105,8 +105,9 @@
             mostrarAvisos();
             $id('wifi').hidden = !r.wifi;
             $id('pagar').hidden = true;
+            document.querySelector('main').classList.toggle('a-espera', r.estado === 'PROVISÓRIO');
             if (r.valido) selo('valido', 'Cartão válido', `Quota da época ${r.epoca} em dia`);
-            else if (r.estado === 'PROVISÓRIO') selo('aviso', 'Cartão provisório', 'À espera da confirmação da direção');
+            else if (r.estado === 'PROVISÓRIO') selo('aviso', 'Cartão provisório', 'Aguarda a confirmação do clube. O cartão atualiza-se sozinho.');
             else if (r.estado === 'EFETIVO') {
                 selo('mau', 'Quota por pagar', `Falta a senha da época ${r.epoca}`);
                 $id('pagar').hidden = false;
@@ -161,10 +162,14 @@
         }
         const s = await subscricao();
         const ligado = !!s && Notification.permission === 'granted';
-        botao.textContent = ligado ? 'Desativar notificações' : 'Ativar notificações';
+        const espera = cartao.estado === 'PROVISÓRIO';
+        $id('avisos-titulo').textContent = espera ? (ligado ? 'Avisamos-te aqui' : 'Queres saber quando for confirmado?') : 'Notificações';
+        botao.textContent = ligado ? 'Desativar notificações' : espera ? 'Avisar-me no telemóvel' : 'Ativar notificações';
         botao.classList.toggle('claro', ligado);
         botao.dataset.ligado = ligado ? 'sim' : '';
-        $id('avisos-texto').textContent = ligado ? `Ativas neste telemóvel: ${lista}.` : `O teu cartão inclui avisos de ${lista}.`;
+        if (espera) $id('avisos-texto').textContent = ligado ? 'Assim que o clube confirmar a tua inscrição, recebes uma notificação e o cartão passa a efetivo.'
+            : 'Assim que o clube confirmar a tua inscrição, enviamos uma notificação para este telemóvel.';
+        else $id('avisos-texto').textContent = ligado ? `Ativas neste telemóvel: ${lista}.` : `O teu cartão inclui avisos de ${lista}.`;
         if (ligado && cartao.push !== s.endpoint) registarAvisos(s).catch(err => console.error('cartao-app.js:', err)); // o navegador muda o endereço de vez em quando
     }
 

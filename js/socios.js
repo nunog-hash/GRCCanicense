@@ -8,6 +8,10 @@
    e js/foto-socio.js.
    ========================================================= */
 
+// Formas de promover a rede de parceiros no topo, pela ordem em que passam:
+// 1 = emblema ligado aos parceiros, 2 = parede de logótipos, 3 = um cartão e o número de parceiros
+const PROMOCOES = [1, 2, 3];
+
 async function carregarSocios() {
     const $id = id => document.getElementById(id);
     const simples = t => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
@@ -93,7 +97,8 @@ async function carregarSocios() {
             <div>
                 <h3>${escapar(q.nome)}</h3>
                 <p>${escapar(q.descricao || '')}</p>
-                <ul>${q.direitos.map(x => `<li>${escapar(x)}</li>`).join('')}</ul>
+                <button type="button" class="ver-direitos" aria-expanded="false" aria-controls="direitos-${i}">Benefícios<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+                <div class="direitos" id="direitos-${i}"><ul>${q.direitos.map(x => `<li>${escapar(x)}</li>`).join('')}</ul></div>
             </div>
             <div class="nivel-aderir">
                 <p class="nivel-valor"><strong>${euros(q.preco)}</strong> ${escapar(q.periodo || '')}</p>
@@ -106,14 +111,11 @@ async function carregarSocios() {
         </article>`).join('');
     const botoes = [...abas.querySelectorAll('.nivel')];
     quotas.forEach(q => {
-        const casa = document.createElement('div'), c = document.createElement('canvas');
-        c.width = 1340;
-        c.height = 868;
-        c.setAttribute('role', 'img');
-        c.setAttribute('aria-label', `Cartão ${q.nome}`);
-        casa.append(c);
+        const casa = document.createElement('div');
+        casa.innerHTML = `<div class="arte"><canvas class="arte-verso" width="900" height="1391"></canvas><canvas class="arte-frente" width="1340" height="868" role="img" aria-label="Cartão ${escapar(q.nome)}"></canvas></div>`;
         artes.append(casa);
-        CartaoSocio.frente(c, { cartao: 'O teu nome', data: hoje, numero: 1938, estado: 'EFETIVO', tema: q.tema, tipo: q.nome, foto: q.exemplo }).catch(console.error);
+        CartaoSocio.frente(casa.querySelector('.arte-frente'), { cartao: 'O teu nome', data: hoje, numero: 1938, estado: 'EFETIVO', tema: q.tema, tipo: q.nome, foto: q.exemplo }).catch(console.error);
+        CartaoSocio.verso(casa.querySelector('.arte-verso'), { senha: conf.epoca, numero: 1938, prefixo: conf['prefixo codigo de barras'] }).catch(console.error);
     });
 
     // o fundo de cor desliza até à opção escolhida
@@ -124,12 +126,32 @@ async function carregarSocios() {
         fundo.style.width = b.offsetWidth + 'px';
         fundo.style.transform = `translateX(${b.offsetLeft}px)`;
     }
+    // o cartão chega de frente, o verso sai de trás dele e vem à frente, e depois ficam os dois à vista
+    let horasArte = [];
+    function mostrarArte(i) {
+        horasArte.forEach(clearTimeout);
+        const cartoes = [...artes.querySelectorAll('.arte')];
+        cartoes.forEach(c => c.classList.remove('verso-sai', 'verso-cima'));
+        if (semMovimento.matches) return cartoes[i].classList.add('verso-sai');
+        horasArte = [[950, 'verso-sai', true], [1500, 'verso-cima', true], [3700, 'verso-cima', false]]
+            .map(([t, classe, sim]) => setTimeout(() => cartoes[i].classList.toggle(classe, sim), t));
+    }
+    // a passar de um para o outro, os cartões rodam em profundidade
+    function inclinar() {
+        const x = artes.scrollLeft / (artes.clientWidth || 1);
+        [...artes.children].forEach((c, n) => c.style.setProperty('--longe', Math.max(-1, Math.min(1, n - x)).toFixed(3)));
+    }
+
     // rolar = leva também o cartão. Quando é o dedo a passá-lo, já lá está
     function verNivel(i, rolar) {
         nivel = i;
         botoes.forEach((b, n) => { b.setAttribute('aria-selected', n === i); b.tabIndex = n === i ? 0 : -1; });
-        [...infos.children].forEach((a, n) => a.classList.toggle('ativo', n === i));
+        [...infos.children].forEach((a, n) => {
+            a.classList.toggle('ativo', n === i);
+            if (n !== i) a.querySelectorAll('.ver-direitos').forEach(b => { b.setAttribute('aria-expanded', false); b.nextElementSibling.classList.remove('aberto'); });
+        });
         medirNivel();
+        mostrarArte(i);
         if (!rolar) return;
         alvo = i;
         artes.scrollTo({ left: i * artes.clientWidth, behavior: semMovimento.matches ? 'instant' : 'smooth' });
@@ -144,6 +166,7 @@ async function carregarSocios() {
     });
     artes.addEventListener('scroll', () => {
         if (!artes.clientWidth) return;
+        if (!semMovimento.matches) inclinar();
         const x = artes.scrollLeft / artes.clientWidth, i = Math.round(x);
         if (alvo >= 0) { if (Math.abs(x - alvo) < .02) alvo = -1; return; }
         if (i !== nivel && quotas[i]) verNivel(i);
@@ -153,6 +176,26 @@ async function carregarSocios() {
     document.fonts.ready.then(medirNivel);
     abas.hidden = quotas.length < 2;
     if (quotas.length) verNivel(0);
+
+    /* no telemóvel os benefícios abrem ao toque. Se ninguém mexer, recolhem e passa o tipo de sócio seguinte */
+    const telemovelEstreito = window.matchMedia('(max-width: 899.98px)');
+    const abrirDireitos = (b, sim) => { b.setAttribute('aria-expanded', sim); b.nextElementSibling.classList.toggle('aberto', sim); };
+    const recolher = () => infos.querySelectorAll('.ver-direitos[aria-expanded=true]').forEach(b => abrirDireitos(b, false));
+    infos.addEventListener('click', e => {
+        const b = e.target.closest('.ver-direitos');
+        if (b) abrirDireitos(b, b.getAttribute('aria-expanded') !== 'true');
+    });
+    let ultimoGesto = Date.now(), niveisAVista = false;
+    ['pointerdown', 'touchmove', 'wheel', 'keydown', 'scroll'].forEach(t => window.addEventListener(t, () => { ultimoGesto = Date.now(); }, { passive: true }));
+    new IntersectionObserver(([e]) => { niveisAVista = e.isIntersecting; ultimoGesto = Date.now(); }, { threshold: .3 }).observe(artes);
+    setInterval(() => {
+        if (!telemovelEstreito.matches || !niveisAVista || quotas.length < 2 || semMovimento.matches || document.hidden || document.querySelector('dialog[open]')) return;
+        const aberto = infos.querySelector('.ver-direitos[aria-expanded=true]');
+        if (Date.now() - ultimoGesto < (aberto ? 10000 : 7000)) return;
+        ultimoGesto = Date.now() + (aberto ? 450 : 0);
+        recolher();
+        setTimeout(() => verNivel((nivel + 1) % quotas.length, true), aberto ? 450 : 0);
+    }, 500);
 
     const opcoesQuota = preco => quotas.map((q, i) => `
         <label class="opcao"><input type="radio" name="quota" value="${escapar(q.nome)}" ${i ? '' : 'required'} ${quotas.length > 1 ? '' : 'checked'}>
@@ -867,16 +910,12 @@ async function carregarSocios() {
             const [x, y] = ponta(i), [x2, y2] = ponta((i + 1) % nos.length);
             return `<line class="rede-volta" x1="${x}" y1="${y}" x2="${x2}" y2="${y2}"/><line class="rede-raio" style="--i:${i}" x1="50%" y1="51%" x2="${x}" y2="${y}"/>`;
         }).join('') + nos.map(() => '<circle class="rede-luz" r="3.5" cx="0" cy="0"/>').join('');
-        tipos.insertAdjacentHTML('beforeend', `<button type="button" data-tipo="${frentes.length}" aria-label="Rede de parceiros">Rede</button>`);
-        frentes.push(cartaoRede);
-        cartaoRede.addEventListener('click', () => { if (!arrastou) irPara('#beneficios', true); });
-    } else cartaoRede.remove();
+    }
     const porLogos = () => nos.forEach(n => { n.firstChild.src = comLogo[proximo++ % comLogo.length]; });
     function verRede(sim) {
         clearTimeout(trocaRede);
         luzes.forEach(a => a.cancel());
         luzes = [];
-        palco.classList.toggle('com-rede', sim);
         if (!sim) return;
         porLogos();
         if (semMovimento.matches) return;
@@ -893,43 +932,110 @@ async function carregarSocios() {
             }).catch(() => { });
         }), 3900);
     }
+
+    // 2: parede de logótipos em perspetiva, com o cartão à frente
+    const parede = $id('hero-parede'), conta = $id('hero-conta');
+    const logo = f => `<span><img src="${escapar(f)}" alt="" draggable="false"></span>`;
+    const exemplo = (tela, q) => CartaoSocio.frente(tela, { cartao: 'O teu nome', data: hoje, numero: 1938, estado: 'EFETIVO', tema: q.tema, tipo: q.nome, foto: q.exemplo }).catch(console.error);
+    function montarParede() {
+        const colunas = [0, 1, 2, 3, 4].map(c => comLogo.filter((_, i) => i % 5 === c));
+        // cada coluna vai duas vezes, para a volta não se notar
+        parede.firstElementChild.innerHTML = colunas.map(c => { const l = (c.length < 5 ? [...c, ...comLogo.slice(0, 5 - c.length)] : c).map(logo).join(''); return `<div>${l}${l}</div>`; }).join('');
+        exemplo(parede.querySelector('canvas'), quotas[0]);
+    }
+    // 3: um cartão, tantos parceiros. O número conta até ao total da folha
+    function montarConta() {
+        const meio = Math.ceil(comLogo.length / 2);
+        conta.querySelectorAll('.conta-fita').forEach((f, n) => { const l = comLogo.slice(n * meio, (n + 1) * meio).map(logo).join(''); f.innerHTML = `<div>${l}${l}</div>`; });
+        exemplo(conta.querySelector('canvas'), quotas[quotas.length - 1]);
+    }
+    let contagem = 0;
+    function verConta(sim) {
+        cancelAnimationFrame(contagem);
+        const n = conta.querySelector('strong'), total = parceiros.length;
+        if (!sim) return;
+        if (semMovimento.matches) { n.textContent = total; return; }
+        const inicio = performance.now() + 500;
+        (function passo(agora) {
+            const t = Math.max(0, Math.min(1, (agora - inicio) / 1500));
+            n.textContent = Math.round(total * (1 - (1 - t) ** 3));
+            if (t < 1) contagem = requestAnimationFrame(passo);
+        })(performance.now());
+    }
+    const promocoes = fraseRede && comLogo.length && quotas.length ? PROMOCOES.map(n => ({ 1: [cartaoRede, verRede, 7500], 2: [parede, () => { }, 7000], 3: [conta, verConta, 7000] })[n]) : [];
+    [cartaoRede, parede, conta].filter(e => !promocoes.some(p => p[0] === e)).forEach(e => e.remove());
+    if (promocoes.some(p => p[0] === parede)) montarParede();
+    if (promocoes.some(p => p[0] === conta)) montarConta();
+    promocoes.forEach(([el], n) => {
+        tipos.insertAdjacentHTML('beforeend', `<button type="button" data-tipo="${frentes.length}" aria-label="Rede de parceiros${promocoes.length > 1 ? ', opção ' + (n + 1) : ''}">Rede${promocoes.length > 1 ? ' ' + (n + 1) : ''}</button>`);
+        frentes.push(el);
+        el.addEventListener('click', () => { if (!arrastou) irPara('#beneficios', true); });
+    });
+    const promocaoDe = n => promocoes.find(p => p[0] === frentes[n]);
     const verTexto = n => [...textos.children].forEach((t, i) => t.classList.toggle('ativo', i === n));
     tipos.insertAdjacentHTML('beforeend', `<button type="button" data-tipo="${frentes.length}" aria-label="Ver o cartão no telemóvel">App</button>`);
     const comRato = window.matchMedia('(hover: hover)');
-    let naFrente = -1, relogio = 0;
+    let naFrente = -1, relogio = 0, voltaVerso = 0;
 
     // depois dos cartões passa o telemóvel: toca na aplicação, ela abre, o clube confirma e o cartão vira
     const telemovel = $id('hero-telemovel'), textos = $id('hero-textos');
-    const FASES = [['toca', 1400], ['abre', 1620], ['valido', 2350], ['vira', 4600]], DURACAO_TELEMOVEL = 7800;
-    let horas = [], vezes = 0;
+    // um ícone por tipo de sócio. Abrem-se um a um: toca, abre, o clube confirma, vira-se para o verso e volta ao ecrã
+    const PASSO = 3300, icones = $id('tlm-icones'), duracaoTelemovel = 900 + quotas.length * PASSO + 500;
+    let horas = [];
+    icones.innerHTML = quotas.map(q => `<span class="tlm-icone"><img src="${CartaoSocio.icone(q.tema)}" alt="">${escapar(q.nome)}</span>`).join('');
+    icones.classList.toggle('um', quotas.length === 1);
     CartaoSocio.verso($id('tlm-verso'), { senha: conf.epoca, numero: 1938, prefixo: conf['prefixo codigo de barras'] }).catch(console.error);
     function verTelemovel(sim) {
         horas.forEach(clearTimeout);
         horas = [];
-        telemovel.classList.remove(...FASES.map(f => f[0]));
+        const fase = (...f) => ['toca', 'abre', 'valido'].forEach(c => telemovel.classList.toggle(c, f.includes(c)));
+        fase();
         $id('tlm-cartao').classList.remove('virado');
         telemovel.classList.toggle('ativo', sim);
         palco.classList.toggle('com-telemovel', sim);
         if (!sim || !quotas.length) return;
-        const q = quotas[vezes++ % quotas.length]; // de cada vez mostra um tipo de sócio diferente, com o seu ícone
-        $id('tlm-icone').src = CartaoSocio.icone(q.tema);
         $id('tlm-hora').textContent = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
-        CartaoSocio.frente($id('tlm-frente'), { cartao: 'O teu nome', data: hoje, numero: 1938, estado: 'EFETIVO', tema: q.tema, tipo: q.nome, foto: q.exemplo }).catch(console.error);
-        if (semMovimento.matches) telemovel.classList.add('abre', 'valido');
-        else horas = FASES.map(([fase, t]) => setTimeout(() => {
-            telemovel.classList.add(fase);
-            if (fase === 'vira') $id('tlm-cartao').classList.add('virado');
-        }, t));
+        const app = telemovel.querySelector('.tlm-app');
+        const escolher = n => {
+            const icone = icones.children[n], img = icone.firstChild;
+            [...icones.children].forEach((c, k) => c.classList.toggle('escolhido', k === n));
+            // a aplicação cresce a partir do ícone tocado
+            let x = img.offsetLeft, y = img.offsetTop;
+            for (let p = img.offsetParent; p && !p.classList.contains('tlm'); p = p.offsetParent) { x += p.offsetLeft; y += p.offsetTop; }
+            app.style.setProperty('--de', `inset(${y}px ${app.offsetWidth - x - img.offsetWidth}px ${app.offsetHeight - y - img.offsetHeight}px ${x}px round 14px)`);
+            exemplo($id('tlm-frente'), quotas[n]);
+        };
+        if (semMovimento.matches) { escolher(0); return fase('abre', 'valido'); }
+        const em = (t, f) => horas.push(setTimeout(f, t));
+        quotas.forEach((_, n) => {
+            const t = 900 + n * PASSO, ultimo = n === quotas.length - 1;
+            em(t - 250, () => escolher(n));
+            em(t, () => fase('toca'));
+            em(t + 200, () => fase('abre'));
+            em(t + 750, () => fase('abre', 'valido'));
+            em(t + 1650, () => $id('tlm-cartao').classList.add('virado'));
+            if (!ultimo) {
+                em(t + PASSO - 650, () => fase());
+                em(t + PASSO - 300, () => $id('tlm-cartao').classList.remove('virado'));
+            }
+        });
     }
     function mostrarFrente(i) {
         const antes = naFrente;
         const total = frentes.length + 1; // o último é o telemóvel
         naFrente = (i + total) % total;
         if (antes === naFrente) return;
-        const naRede = frentes[naFrente] === cartaoRede, eraRede = frentes[antes] === cartaoRede;
-        if (naRede || eraRede) verRede(naRede);
-        verTexto(naRede ? 1 : naFrente === frentes.length ? 2 : 0);
+        const promocao = promocaoDe(naFrente);
+        promocaoDe(antes)?.[1](false);
+        promocao?.[1](true);
+        palco.classList.toggle('com-rede', !!promocao);
+        verTexto(promocao ? 1 : naFrente === frentes.length ? 2 : 0);
         if (naFrente === frentes.length || antes === frentes.length) verTelemovel(naFrente === frentes.length);
+        // o verso recolhe para trás do cartão que sai e volta a aparecer com o que entra
+        const verso = $id('hero-verso');
+        verso.classList.add('guardado');
+        clearTimeout(voltaVerso);
+        voltaVerso = setTimeout(() => verso.classList.remove('guardado'), antes < 0 ? 50 : 620);
         frentes.forEach((c, n) => {
             c.classList.toggle('ativo', n === naFrente);
             c.classList.toggle('sai', n === antes);
@@ -942,7 +1048,7 @@ async function carregarSocios() {
         relogio = setTimeout(() => {
             if (!document.hidden && !document.querySelector('dialog[open]') && !(comRato.matches && palco.matches(':hover'))) mostrarFrente(naFrente + 1);
             passarFrentes();
-        }, naFrente === frentes.length ? DURACAO_TELEMOVEL : frentes[naFrente] === cartaoRede ? 7500 : 3500);
+        }, naFrente === frentes.length ? duracaoTelemovel : promocaoDe(naFrente)?.[2] || 3800);
     }
     if (frentes.length) mostrarFrente(0);
     passarFrentes();

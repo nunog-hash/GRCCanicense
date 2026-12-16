@@ -66,12 +66,25 @@
                             <svg id="rede-linhas"></svg>
                             <img class="rede-emblema" src="images/socios/emblema.webp" alt="" draggable="false">
                         </div>
+                        <!-- outras duas formas de promover a rede. Quais passam escolhe-se em js/socios.js, PROMOCOES -->
+                        <div class="hero-frente hero-parede" id="hero-parede" aria-hidden="true">
+                            <div class="parede-plano"></div>
+                            <canvas width="1340" height="868"></canvas>
+                        </div>
+                        <div class="hero-frente hero-conta" id="hero-conta" aria-hidden="true">
+                            <div class="conta-cima">
+                                <canvas width="1340" height="868"></canvas>
+                                <p><span>1 cartão</span><strong>0</strong><span>parceiros</span></p>
+                            </div>
+                            <div class="conta-fita"></div>
+                            <div class="conta-fita"></div>
+                        </div>
                         <!-- telemóvel: escolhe a aplicação do cartão e abre-a (fases em js/socios.js) -->
                         <div class="hero-telemovel" id="hero-telemovel" aria-hidden="true">
                             <div class="tlm">
                                 <div class="tlm-casa">
                                     <time id="tlm-hora"></time>
-                                    <span class="tlm-icone"><img id="tlm-icone" alt="">Cartão GRCC</span>
+                                    <div id="tlm-icones"></div>
                                 </div>
                                 <div class="tlm-app">
                                     <div class="tlm-selo">

@@ -6237,7 +6237,7 @@ a.loja-btn.loja-btn-claro:hover {
   display: none;
 }
 
-/* entrada: o brasão ganha cor de baixo para cima enquanto a loja carrega */
+/* entrada: o brasão bate como um coração (duas batidas e uma pausa) enquanto a loja carrega */
 .loja-entrada {
   position: fixed;
   inset: 0;
@@ -6245,8 +6245,8 @@ a.loja-btn.loja-btn-claro:hover {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 26px;
-  background: radial-gradient(circle at 50% 44%, #2b3a7c, #1D2756 58%);
+  gap: 34px;
+  background: #1D2756;
   color: #fff;
   transition: opacity 0.5s, visibility 0s 0.5s;
 }
@@ -6258,62 +6258,50 @@ a.loja-btn.loja-btn-claro:hover {
   position: relative;
   width: 150px;
   transition: transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.4);
-  animation: entrada-respira 2.4s ease-in-out infinite;
 }
 .sai .entrada-brasao {
-  animation: none;
   transform: scale(1.35);
 }
 .entrada-brasao img {
+  position: relative;
   display: block;
   width: 100%;
   height: auto;
-  filter: grayscale(1) brightness(0.75);
-  opacity: 0.28;
+  animation: entrada-bate 1.3s infinite;
 }
-.entrada-brasao .entrada-cor {
-  position: absolute;
-  inset: 0;
-  filter: none;
-  opacity: 1;
-  animation: entrada-enche 2.4s cubic-bezier(0.45, 0, 0.3, 1) infinite;
-}
-.sai .entrada-brasao .entrada-cor {
-  animation: none;
-}
-/* reflexo que atravessa o brasão, cortado pela forma dele */
+/* clarão atrás do brasão, que acende a cada batida */
 .entrada-brasao span {
   position: absolute;
-  inset: 0;
-  -webkit-mask: url(../images/loja/brasao.webp) center / 100% 100%;
-  mask: url(../images/loja/brasao.webp) center / 100% 100%;
-  background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, 0.75) 50%, transparent 60%) no-repeat 170% 0 / 260% 100%;
-  animation: entrada-brilho 2.4s ease-in-out infinite;
+  inset: -55%;
+  background: radial-gradient(closest-side, rgba(111, 208, 255, 0.6), rgba(111, 208, 255, 0));
+  opacity: 0.2;
+  animation: entrada-clarao 1.3s infinite;
 }
 .loja-entrada p {
+  position: relative;
   margin: 0;
   font: bold 15px/1.2 "Gilroy-Bold", sans-serif;
   letter-spacing: 3px;
   text-align: center;
   text-transform: uppercase;
 }
-@keyframes entrada-respira {
-  50% { transform: scale(1.05); }
+@keyframes entrada-bate {
+  0%, 44%, 100% { transform: scale(1); animation-timing-function: ease-out; }
+  12% { transform: scale(1.16); animation-timing-function: ease-in; }
+  23% { transform: scale(1.02); animation-timing-function: ease-out; }
+  32% { transform: scale(1.1); animation-timing-function: ease-in-out; }
 }
-@keyframes entrada-enche {
-  0% { clip-path: inset(100% 0 0); opacity: 1; }
-  55%, 88% { clip-path: inset(0); opacity: 1; }
-  100% { clip-path: inset(0); opacity: 0; }
-}
-@keyframes entrada-brilho {
-  0%, 52% { background-position: 170% 0; }
-  88%, 100% { background-position: -70% 0; }
+@keyframes entrada-clarao {
+  0%, 60%, 100% { opacity: 0.2; transform: scale(0.85); }
+  12% { opacity: 1; transform: scale(1.05); }
+  23% { opacity: 0.5; transform: scale(0.95); }
+  32% { opacity: 0.8; transform: scale(1.08); }
 }
 @media (min-width: 768px) {
   .entrada-brasao { width: 200px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .entrada-brasao, .entrada-brasao .entrada-cor, .entrada-brasao span { animation: none; }
+  .entrada-brasao img, .entrada-brasao span { animation: none; }
 }
 
 /* janela "Enviado", igual à dos contactos, com o resumo da compra */
@@ -6454,6 +6442,33 @@ a.loja-btn.loja-btn-claro:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   .loja-enviado[open], .enviado-visto path { animation: none; }
+}
+
+/* estado do comprovativo: vermelho = falta, verde = enviado ou pago */
+.loja-carrinho form .loja-estado-pagamento,
+.loja-enviado .loja-estado-pagamento {
+  margin: 12px 0 18px;
+  padding: 13px 16px;
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: #fff;
+}
+.loja-estado-pagamento strong {
+  display: block;
+  font: bold 17px/1.3 "Gilroy-Bold", sans-serif;
+  text-transform: uppercase;
+}
+.loja-carrinho form .vermelho,
+.loja-enviado .vermelho {
+  background: #c21d27;
+}
+.loja-carrinho form .verde,
+.loja-enviado .verde,
+.mbway-espera.paga {
+  background: #1b7a3d;
+  color: #fff;
 }
 
 .loja-cesto {
@@ -6942,13 +6957,6 @@ body:has(dialog[open]) {
   cursor: pointer;
 }
 
-#sem-comprovativo {
-  margin: 10px 0 0;
-  font-size: 0.9rem;
-  color: var(--texto-suave);
-  overflow-wrap: anywhere;
-}
-
 .loja-estado {
   padding: 40px 0;
 }
@@ -7417,6 +7425,7 @@ body:has(dialog[open]) {
 }
 
 .mbway-espera {
+  color: #fff;
   margin: 18px 0;
   padding: 18px 20px;
   background: #0f8fc6;

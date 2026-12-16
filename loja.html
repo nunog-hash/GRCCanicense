@@ -31,9 +31,8 @@
     <!-- Brasão do clube enquanto a loja carrega: js/loja.js tira-o quando os produtos e as imagens estão prontos -->
     <div class="loja-entrada" id="loja-entrada" role="status">
         <div class="entrada-brasao" aria-hidden="true">
-            <img src="images/loja/brasao.webp" alt="" width="419" height="420">
-            <img class="entrada-cor" src="images/loja/brasao.webp" alt="" width="419" height="420">
             <span></span>
+            <img src="images/loja/brasao.webp" alt="" width="419" height="420">
         </div>
         <p>A carregar a loja</p>
     </div>
@@ -287,7 +286,7 @@
                         <label for="enc-comprovativo">Comprovativo de pagamento (PDF ou imagem, até 9 MB)</label>
                         <input type="file" id="enc-comprovativo" name="attachment"
                             accept="application/pdf,image/jpeg,image/png">
-                        <p class="carrinho-nota" id="sem-comprovativo"></p>
+                        <p id="sem-comprovativo" role="status"></p>
                     </div>
 
                     <!-- invisível: só os robôs o preenchem -->

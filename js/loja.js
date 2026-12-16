@@ -1174,8 +1174,17 @@ async function tirarEntrada(esperarImagens) {
         $id('pagamento-dados').innerHTML = linhas.map(([nome, valor, copiar]) => `
             <div><dt>${nome}</dt><dd><span>${escapar(valor)}</span>${copiar
                 ? `<button type="button" data-copiar="${escapar(valor)}" aria-label="Copiar ${nome}">Copiar</button>` : ''}</dd></div>`).join('');
-        $id('sem-comprovativo').textContent =
-            `Se ainda não tens o comprovativo, envia-o depois para ${LOJA.email} com a referência ${referencia}.`;
+        mostrarComprovativo();
+    }
+
+    // vermelho enquanto falta, verde quando está anexado
+    function mostrarComprovativo() {
+        const f = $id('enc-comprovativo').files[0], anexado = f && $id('enc-comprovativo').validity.valid;
+        const nota = $id('sem-comprovativo');
+        nota.className = 'loja-estado-pagamento ' + (anexado ? 'verde' : 'vermelho');
+        nota.innerHTML = anexado
+            ? `<strong>Comprovativo anexado</strong>${escapar(f.name)}`
+            : `<strong>Falta o comprovativo</strong>Anexa-o aqui ou envia-o depois para ${escapar(LOJA.email)} com a referência ${referencia}.`;
     }
 
     $id('pagamento-dados').addEventListener('click', async e => {
@@ -1198,6 +1207,7 @@ async function tirarEntrada(esperarImagens) {
         else if (f && f.size > 9 * 1024 * 1024) erro = 'O ficheiro tem mais de 9 MB. Escolhe um mais pequeno.';
         comprovativo.setCustomValidity(erro);
         if (erro) comprovativo.reportValidity();
+        mostrarComprovativo();
     });
 
     /* ---------- envio ---------- */
@@ -1365,7 +1375,9 @@ async function tirarEntrada(esperarImagens) {
                 </li>`;
             }).join('')}</ul>
             <p class="enviado-total"><span>Total</span><strong>${euros(total())}</strong></p>
-            ${anexado || telemovel ? '' : `<p class="loja-aviso">Falta o comprovativo. Envia-o para ${escapar(LOJA.email)} com a referência ${referencia}.</p>`}
+            ${telemovel ? '' : anexado
+                ? '<p class="loja-estado-pagamento verde"><strong>Comprovativo enviado</strong>Vamos confirmar o pagamento.</p>'
+                : `<p class="loja-estado-pagamento vermelho"><strong>Falta o comprovativo</strong>Envia-o para ${escapar(LOJA.email)} com a referência ${referencia}.</p>`}
             <p>Contactamos-te quando estiver pronta para levantar na sede.</p>`;
 
         if (telemovel) acompanharMbway(referencia, email, telemovel);
@@ -1406,7 +1418,7 @@ async function tirarEntrada(esperarImagens) {
 
         if (estado === 'paga') {
             caixa.classList.add('paga');
-            caixa.innerHTML = '<strong>Pagamento confirmado</strong><p>Recebemos o teu pagamento. Obrigado!</p>';
+            caixa.innerHTML = '<strong>Pago MB WAY</strong><p>Recebemos o teu pagamento. Obrigado!</p>';
             return;
         }
         caixa.classList.add('falhou');

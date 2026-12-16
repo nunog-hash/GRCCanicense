@@ -9,7 +9,7 @@
     <title>GRCC - Palmarés</title>
     <!-- Social -->
     <meta property="og:title" content="G. R. C. Canicense">
-    <meta property="og:description" content="VPalmarés do Grupo Recreativo Cruzado Canicense.">
+    <meta property="og:description" content="Palmarés do Grupo Recreativo Cruzado Canicense.">
     <meta property="og:image" content="https://diogofreitascastro.github.io/GRCCanicense/images/GRCC_thumb.jpg">
     <meta property="og:url" content="https://diogofreitascastro.github.io/GRCCanicense/">
     <!-- favicon -->
@@ -22,51 +22,48 @@
 
     <link rel="stylesheet" href="css/foundation.css">
     <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/palmares.css">
 </head>
 
 <body>
     <header id="header"></header>
     <main>
+        <!-- Topo: bandeira a ondular (js/topo.js), frase e totais (js/palmares.js) -->
+        <div class="pm-topo" data-emblema="images/GRCC_emblema.webp">
+            <div class="pm-topo__texto">
+                <p class="pm-frase">
+                    <span>Alma de Cruzado</span>
+                    <span>na conquista</span>
+                    <span>da vitória</span>
+                </p>
+                <div class="pm-totais"></div>
+            </div>
+        </div>
+
+        <!-- Menu, troféus e linha do tempo: js/palmares.js -->
         <div class="section-container">
-            <section class="section-wrapper palmares">
-                <h2 class="title-with-bar">Palmarés</h2>
-                <ul>
-                    <li>
-                        <img src="images/taca_de_portugal.png" alt="Taça de Portugal">
-                        <span class="number">1</span>
-                        <p>Taça de Portugal</p>
-                    </li>
-                    <li>
-                        <img src="images/trofeu_default.svg" alt="Taça de Prata">
-                        <span class="number">1</span>
-                        <p>Taça AF Madeira</p>
-                    </li>
-                    <li>
-                        <img src="images/trofeu_default.svg" alt="Taça de Prata">
-                        <span class="number">2</span>
-                        <p>Taça	AF Madeira 1ª Divisão</p>
-                    </li>
-                    <li>
-                        <img src="images/trofeu_default.svg" alt="Taça de Prata">
-                        <span class="number">1</span>
-                        <p>Taça de Prata - Sub 15</p>
-                    </li>
-                    <li>
-                        <img src="images/trofeu_default.svg" alt="Taça de Bronze">
-                        <span class="number">1</span>
-                        <p>Taça de Bronze - Sub 12</p>
-                    </li>
-                    <li>
-                        <img src="images/trofeu_default.svg" alt="Taça de Prata">
-                        <span class="number">1</span>
-                        <p>	AF Madeira Juniores C 1ªDivisão</p>
-                    </li>
-                </ul>
+            <section class="section-wrapper pm" id="palmares">
+                <div class="section-dropdown">
+                    <h2 class="title-with-bar">
+                        <button class="section-dropdown__toggle" type="button" aria-expanded="false"
+                            aria-controls="palmares-menu">
+                            <span class="section-dropdown__titulo"><span>Palmarés</span></span>
+                            <svg class="section-dropdown__arrow" viewBox="0 0 24 24" width="22" height="22"
+                                aria-hidden="true">
+                                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+                    </h2>
+                    <nav class="section-dropdown__menu" id="palmares-menu" aria-label="Modalidades"></nav>
+                </div>
+                <div class="pm-conteudo"></div>
             </section>
         </div>
     </main>
     <footer id="footer"></footer>
     <!-- SCRIPTS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
     <script src="js/jquery.js"></script>
     <script src="js/vendor.js"></script>
@@ -74,6 +71,8 @@
     <script src="js/app.js"></script>
     <script src="js/header.js"></script>
     <script src="js/footer.js"></script>
+    <script src="js/topo.js"></script>
+    <script src="js/palmares.js"></script>
 </body>
 
 </html>

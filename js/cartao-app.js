@@ -26,6 +26,22 @@
         try { c ? localStorage.setItem(GAVETA, JSON.stringify(c)) : localStorage.removeItem(GAVETA); } catch { /* navegação privada */ }
     }
 
+    // o ícone da aplicação tem as cores do cartão da pessoa. Só se sabe qual é depois de o clube responder
+    const MANIFESTOS = { classico: 'cartao.webmanifest', jovem: 'cartao-jovem.webmanifest', atleta: 'cartao-atleta.webmanifest', premium: 'cartao-premium.webmanifest' };
+    function vestir(tema) {
+        if (!tema) return;
+        const icone = CartaoSocio.icone(tema);
+        document.querySelector('link[rel=icon]').href = icone.replace('-192', '-64');
+        document.querySelector('link[rel=apple-touch-icon]').href = icone.replace('-192', '-180');
+        const m = document.querySelector('link[rel=manifest]') || document.createElement('link');
+        // o do iPhone não diz por onde começar: o ícone fica com o endereço desta página, que leva o código
+        const href = ios ? 'cartao-ios.webmanifest' : MANIFESTOS[tema] || MANIFESTOS.classico;
+        if (m.getAttribute('href') === href) return;
+        m.rel = 'manifest';
+        m.href = href;
+        document.head.append(m);
+    }
+
     function selo(estado, titulo, texto) {
         $id('selo').dataset.estado = estado;
         $id('selo-titulo').textContent = titulo;
@@ -45,6 +61,7 @@
         $id('retirar').hidden = !tem;
         $id('cartao').hidden = !completo;
         $id('instalar').hidden = instalado || !tem;
+        if (tem) vestir(cartao.tema);
         $id('avisos').hidden = true;
         $id('wifi').hidden = true;
         if (!completo) return;
@@ -88,8 +105,8 @@
             mostrarAvisos();
             $id('wifi').hidden = !r.wifi;
             $id('pagar').hidden = true;
-            if (r.valido) selo('valido', 'Válido', `Quota ${r.epoca} em dia`);
-            else if (r.estado === 'PROVISÓRIO') selo('aviso', 'Provisório', 'À espera da confirmação da direção');
+            if (r.valido) selo('valido', 'Cartão válido', `Quota da época ${r.epoca} em dia`);
+            else if (r.estado === 'PROVISÓRIO') selo('aviso', 'Cartão provisório', 'À espera da confirmação da direção');
             else if (r.estado === 'EFETIVO') {
                 selo('mau', 'Quota por pagar', `Falta a senha da época ${r.epoca}`);
                 $id('pagar').hidden = false;
@@ -113,7 +130,6 @@
         // no iPhone, o ícone guarda o endereço e não a memória do Safari: o código tem de lá estar ao instalar
         const hash = cartao && ios ? (cartao.demo ? '#demo' : '#cartao=' + cartao.codigo) : '';
         if (location.hash !== hash) history.replaceState(null, '', location.pathname + location.search + hash);
-        if (ios && !document.querySelector('link[rel=manifest]')) juntarManifesto('cartao-ios.webmanifest');
         mostrar();
         confirmar();
     }
@@ -185,14 +201,6 @@
     /* ---------- instalar ---------- */
 
     const caso = nome => document.querySelectorAll('[data-caso]').forEach(e => { e.hidden = e.dataset.caso !== nome; });
-    // o do iPhone não diz por onde começar: o ícone fica com o endereço desta página, que leva o código
-    function juntarManifesto(href) {
-        const m = document.createElement('link');
-        m.rel = 'manifest';
-        m.href = href;
-        document.head.append(m);
-    }
-    if (!ios) juntarManifesto('cartao.webmanifest');
     caso(semNavegador ? (ios ? 'site-ios' : 'site-android') : ios ? 'ios' : matchMedia('(pointer: coarse)').matches ? 'menu' : 'computador');
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pronto = e; caso('android'); });
     // intent: é a forma de uma aplicação Android passar uma página ao Chrome. A memória é a mesma, por isso o cartão vai com ela

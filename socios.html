@@ -56,24 +56,23 @@
                     <!-- o verso fica parado e as frentes passam, uma por tipo de sócio (folha Quotas). No fim, o telemóvel -->
                     <div class="socios-hero-cartoes" id="hero-cartoes">
                         <canvas id="hero-verso" width="900" height="1391"></canvas>
-                        <!-- mensagem da rede de parceiros: folha Configuração, "texto rede". Passa depois dos cartões -->
-                        <div class="hero-frente hero-rede" id="hero-rede">
-                            <p><strong id="rede-frase"></strong><span id="rede-resto"></span></p>
-                            <div class="rede-logos" id="rede-logos" aria-hidden="true"></div>
-                        </div>
                         <!-- telemóvel: escolhe a aplicação do cartão e abre-a (fases em js/socios.js) -->
                         <div class="hero-telemovel" id="hero-telemovel" aria-hidden="true">
                             <div class="tlm">
-                                <div class="tlm-casa" id="tlm-casa"></div>
+                                <div class="tlm-casa">
+                                    <time id="tlm-hora"></time>
+                                    <span class="tlm-icone"><img id="tlm-icone" alt="">Cartão GRCC</span>
+                                </div>
                                 <div class="tlm-app">
-                                    <b>Cartão de sócio</b>
-                                    <div class="tlm-selo"><span>A confirmar…</span><span><b>Válido</b> <i data-epoca></i></span></div>
+                                    <div class="tlm-selo">
+                                        <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/><path pathLength="1" d="M14.5 24.5l6.5 6.5 13-14"/></svg>
+                                        <p><b>Cartão válido</b>Época <span data-epoca></span></p>
+                                    </div>
                                     <div class="cartao-roda" id="tlm-cartao"><div class="cartao-toque"><div class="cartao-corpo">
                                         <div class="cartao-face"><canvas id="tlm-frente" width="1340" height="868"></canvas></div>
                                         <div class="cartao-face cartao-tras"><canvas id="tlm-verso" width="900" height="1391"></canvas></div>
                                     </div></div></div>
                                 </div>
-                                <span class="tlm-dedo"></span>
                             </div>
                         </div>
                     </div>
@@ -217,9 +216,8 @@
                                         <a class="loja-btn" id="cartao-pagar" href="#quotas">Pagar quota</a>
                                         <a class="loja-btn" id="cartao-wallet" target="_blank" rel="noopener" hidden>Adicionar à Google Wallet</a>
                                         <a class="loja-btn" id="cartao-instalar">Instalar o cartão no telemóvel</a>
-                                        <button type="button" class="loja-btn socios-btn-claro" id="cartao-guardar">Guardar como imagem</button>
                                     </div>
-                                    <p class="nota">Instalado, o cartão abre como uma aplicação e confirma no clube se está válido. A imagem é só uma recordação: não mostra se a quota está em dia.</p>
+                                    <p class="nota">Instalado, o cartão abre como uma aplicação e confirma no clube se está válido.</p>
                                     <button type="button" class="socios-ligacao" id="cartao-sair">Retirar o cartão deste aparelho</button>
                                 </div>
                             </div>
@@ -260,6 +258,7 @@
                         </section>
                         <section id="bloco-parceiros">
                             <h3 class="socios-subtitulo">Rede de parceiros e patrocinadores</h3>
+                            <p class="nota" id="texto-rede"></p>
                             <p class="nota">Mostra o cartão digital para teres o desconto.</p>
                             <div class="parceiros" id="lista-parceiros"></div>
                         </section>

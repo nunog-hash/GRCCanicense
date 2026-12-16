@@ -13,8 +13,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Cartão GRCC">
-    <link rel="apple-touch-icon" sizes="180x180" href="images/socios/app-180.png">
-    <link rel="icon" type="image/png" href="images/socios/app-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/socios/app-classico-180.png">
+    <link rel="icon" type="image/png" href="images/socios/app-classico-64.png">
     <link rel="stylesheet" href="css/cartao.css">
     <link rel="stylesheet" href="css/cartao-app.css">
 </head>
@@ -53,10 +53,18 @@
         </section>
 
         <section id="com-cartao" hidden>
-            <div id="selo" role="status" data-estado="espera">
-                <strong id="selo-titulo">A confirmar…</strong>
-                <span id="selo-texto"></span>
-                <time id="selo-hora"></time>
+            <!-- validade: o sinal, o que o clube respondeu e a hora a andar -->
+            <div id="selo" data-estado="espera">
+                <svg class="selo-sinal" viewBox="0 0 48 48" aria-hidden="true">
+                    <circle cx="24" cy="24" r="22"/>
+                    <path class="certo" pathLength="1" d="M14.5 24.5l6.5 6.5 13-14"/>
+                    <path class="falta" d="M24 13.5v13M24 33v.5"/>
+                </svg>
+                <div role="status">
+                    <strong id="selo-titulo">A confirmar…</strong>
+                    <span id="selo-texto"></span>
+                </div>
+                <p id="selo-rodape"><span>Confirmado pelo clube</span><time id="selo-hora"></time></p>
             </div>
             <div id="cartao"></div>
             <a class="botao" id="pagar" href="socios.html#quotas" target="_blank" hidden>Pagar quota</a>

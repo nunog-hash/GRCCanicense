@@ -6,23 +6,5 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#1D2756",
-  "theme_color": "#1D2756",
-  "icons": [
-    {
-      "src": "images/socios/app-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "images/socios/app-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    },
-    {
-      "src": "images/socios/app-512-recorte.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ]
+  "theme_color": "#1D2756"
 }

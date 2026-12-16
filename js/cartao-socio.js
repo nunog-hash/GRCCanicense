@@ -10,10 +10,10 @@ const CartaoSocio = (() => {
     const FUNDOS = { verso: 'images/socios/cartao-verso.webp', senha: 'images/socios/senha.webp' };
     // um tema por tipo de sócio (folha Quotas, coluna tema). Só muda a frente
     const TEMAS = {
-        classico: { fundo: 'images/socios/cartao-classico.webp', letra: '#1D2756' },
-        jovem: { fundo: 'images/socios/cartao-jovem.webp', letra: '#1D2756' },
-        atleta: { fundo: 'images/socios/cartao-atleta.webp', letra: '#ffffff' },
-        premium: { fundo: 'images/socios/cartao-premium.webp', letra: '#f0cf85' }
+        classico: { fundo: 'images/socios/cartao-classico.webp', icone: 'images/socios/app-classico-192.png', letra: '#1D2756' },
+        jovem: { fundo: 'images/socios/cartao-jovem.webp', icone: 'images/socios/app-jovem-192.png', letra: '#1D2756' },
+        atleta: { fundo: 'images/socios/cartao-atleta.webp', icone: 'images/socios/app-atleta-192.png', letra: '#ffffff' },
+        premium: { fundo: 'images/socios/cartao-premium.webp', icone: 'images/socios/app-premium-192.png', letra: '#f0cf85' }
     };
     const imagens = {};
 
@@ -225,22 +225,8 @@ const CartaoSocio = (() => {
         return { frente: telaFrente, verso: telaVerso, virar };
     }
 
-    // frente e verso numa só imagem, com os cantos redondos dos cartões de crédito
-    function juntar(telaFrente, telaVerso) {
-        const t = folhaGrande(1460, 868 + 1391 + 180);
-        const ctx = t.getContext('2d');
-        ctx.fillStyle = '#1D2756';
-        ctx.fillRect(0, 0, t.width, t.height);
-        [[grandes.get(telaFrente), 60, 60], [grandes.get(telaVerso), 280, 988]].forEach(([img, x, y]) => {
-            ctx.save();
-            ctx.beginPath();
-            ctx.roundRect(x, y, img.width, img.height, 50);
-            ctx.clip();
-            ctx.drawImage(img, x, y);
-            ctx.restore();
-        });
-        return new Promise(r => t.toBlob(r, 'image/png'));
-    }
+    // ícone da aplicação, com as cores do cartão
+    const icone = tema => (TEMAS[tema] || TEMAS.classico).icone;
 
-    return { frente, verso, rodar, juntar, seisDigitos, codigo128 };
+    return { frente, verso, rodar, icone, seisDigitos, codigo128 };
 })();

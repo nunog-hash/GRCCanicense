@@ -855,25 +855,6 @@ async function carregarSocios() {
         pagQuota.atualizar();
     }
 
-    $id('cartao-guardar').addEventListener('click', async e => {
-        const botao = e.currentTarget;
-        botao.disabled = true;
-        try {
-            const imagem = await CartaoSocio.juntar(cartaoMeu.frente, cartaoMeu.verso);
-            const f = new File([imagem], `cartao-socio-${CartaoSocio.seisDigitos(cartao.numero)}.png`, { type: 'image/png' });
-            if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] });
-            else {
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(f);
-                a.download = f.name;
-                a.click();
-                setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-            }
-        } catch (err) {
-            if (err.name !== 'AbortError') avisar('Não conseguimos guardar a imagem. Experimenta outra vez.', true);
-        }
-        botao.disabled = false;
-    });
     $id('cartao-sair').addEventListener('click', () => {
         if (confirm('Retirar o cartão deste aparelho? Podes voltar a pedi-lo por email.')) { avisar(''); esquecerCartao(); }
     });
@@ -918,26 +899,14 @@ async function carregarSocios() {
         return c;
     });
     tipos.innerHTML = quotas.map((q, i) => `<button type="button" data-tipo="${i}">${escapar(q.nome.replace(/^s[óo]cio\s+/i, ''))}</button>`).join('');
-    // a seguir aos cartões passa a mensagem da rede de parceiros
-    const [fraseRede, ...restoRede] = lista(conf['texto rede']), cartaoRede = $id('hero-rede');
-    if (fraseRede) {
-        $id('rede-frase').textContent = fraseRede;
-        $id('rede-resto').textContent = restoRede.join(' ');
-        $id('rede-logos').innerHTML = parceiros.filter(p => p.logotipo).slice(0, 5).map(p => `<img src="${escapar(caminho('images/sponsors/scroll/', p.logotipo))}" alt="">`).join('');
-        tipos.insertAdjacentHTML('beforeend', `<button type="button" data-tipo="${frentes.length}" aria-label="Rede de parceiros">Rede</button>`);
-        frentes.push(cartaoRede);
-        cartaoRede.addEventListener('click', () => { if (!arrastou) irPara('#beneficios', true); });
-    } else cartaoRede.remove();
     tipos.insertAdjacentHTML('beforeend', `<button type="button" data-tipo="${frentes.length}" aria-label="Ver o cartão no telemóvel">App</button>`);
     const comRato = window.matchMedia('(hover: hover)');
     let naFrente = -1, relogio = 0;
 
     // depois dos cartões passa o telemóvel: toca na aplicação, ela abre, o clube confirma e o cartão vira
     const telemovel = $id('hero-telemovel'), textos = $id('hero-textos');
-    const FASES = [['toca', 1300], ['abre', 2000], ['valido', 3300], ['vira', 5200]], DURACAO_TELEMOVEL = 8500;
+    const FASES = [['toca', 1400], ['abre', 1620], ['valido', 2350], ['vira', 4600]], DURACAO_TELEMOVEL = 7800;
     let horas = [], vezes = 0;
-    const casa = $id('tlm-casa');
-    casa.innerHTML = '<i></i>'.repeat(5) + '<span class="tlm-icone"><img src="images/socios/app-192.png" alt="">Cartão GRCC</span>' + '<i></i>'.repeat(6);
     CartaoSocio.verso($id('tlm-verso'), { senha: conf.epoca, numero: 1938, prefixo: conf['prefixo codigo de barras'] }).catch(console.error);
     function verTelemovel(sim) {
         horas.forEach(clearTimeout);
@@ -948,7 +917,9 @@ async function carregarSocios() {
         palco.classList.toggle('com-telemovel', sim);
         textos.classList.toggle('segundo', sim);
         if (!sim || !quotas.length) return;
-        const q = quotas[vezes++ % quotas.length]; // de cada vez mostra um tipo de sócio diferente
+        const q = quotas[vezes++ % quotas.length]; // de cada vez mostra um tipo de sócio diferente, com o seu ícone
+        $id('tlm-icone').src = CartaoSocio.icone(q.tema);
+        $id('tlm-hora').textContent = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
         CartaoSocio.frente($id('tlm-frente'), { cartao: 'O teu nome', data: hoje, numero: 1938, estado: 'EFETIVO', tema: q.tema, tipo: q.nome, foto: q.exemplo }).catch(console.error);
         if (semMovimento.matches) telemovel.classList.add('abre', 'valido');
         else horas = FASES.map(([fase, t]) => setTimeout(() => {
@@ -974,19 +945,21 @@ async function carregarSocios() {
         relogio = setTimeout(() => {
             if (!document.hidden && !document.querySelector('dialog[open]') && !(comRato.matches && palco.matches(':hover'))) mostrarFrente(naFrente + 1);
             passarFrentes();
-        }, naFrente === frentes.length ? DURACAO_TELEMOVEL : frentes[naFrente] === cartaoRede ? 6000 : 3500);
+        }, naFrente === frentes.length ? DURACAO_TELEMOVEL : 3500);
     }
     if (frentes.length) mostrarFrente(0);
     passarFrentes();
     tipos.addEventListener('click', e => { const b = e.target.closest('[data-tipo]'); if (b) { mostrarFrente(Number(b.dataset.tipo)); passarFrentes(); } });
-    let toque = null, arrastou = false; // dedo ou rato: arrastar para o lado muda de cartão
-    palco.addEventListener('pointerdown', e => { toque = e.clientX; arrastou = false; });
+    let toque = null; // dedo ou rato: arrastar para o lado muda de cartão
+    palco.addEventListener('pointerdown', e => { toque = e.clientX; });
     window.addEventListener('pointerup', e => {
-        if (toque !== null && Math.abs(e.clientX - toque) > 40) { arrastou = true; mostrarFrente(naFrente + (e.clientX < toque ? 1 : -1)); passarFrentes(); }
+        if (toque !== null && Math.abs(e.clientX - toque) > 40) { mostrarFrente(naFrente + (e.clientX < toque ? 1 : -1)); passarFrentes(); }
         toque = null;
     });
     CartaoSocio.verso($id('hero-verso'), { senha: conf.epoca }).catch(console.error);
     if (quotas.length) verTipo(0);
+    $id('texto-rede').textContent = lista(conf['texto rede']).join(' ');
+    $id('texto-rede').hidden = !conf['texto rede'];
 
     $id('estado').hidden = true;
     paineis.hidden = false;

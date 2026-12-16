@@ -6,7 +6,7 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="Zona de sócio do Grupo Recreativo Cruzado Canicense: inscrição, quotas, mensalidades da formação e cartão digital.">
+        content="Zona de sócio do Grupo Recreativo Cruzado Canicense: inscrição, quotas, cartão digital e rede de parceiros.">
     <title>GRCC - Sócios</title>
     <!-- Social -->
     <meta property="og:title" content="G. R. C. Canicense">
@@ -36,11 +36,16 @@
         <section class="socios-hero">
             <div class="socios-hero-inner">
                 <div>
-                    <!-- os dois textos ocupam o mesmo lugar: o segundo aparece com o telemóvel -->
+                    <!-- os três textos ocupam o mesmo lugar: cartões, rede de parceiros e telemóvel -->
                     <div class="hero-textos" id="hero-textos">
-                        <div>
+                        <div class="ativo">
                             <h1 class="hero-titulo" id="titulo-topo">Orgulhosamente<br>sócio</h1>
                             <p id="texto-topo">Inscreve-te, paga as quotas e guarda o teu cartão de sócio no telemóvel.</p>
+                        </div>
+                        <!-- folha Configuração, "texto rede" -->
+                        <div>
+                            <h2 class="hero-titulo" id="rede-frase"></h2>
+                            <p id="rede-resto"></p>
                         </div>
                         <div>
                             <h2 class="hero-titulo">O teu cartão<br>vai contigo</h2>
@@ -56,12 +61,10 @@
                     <!-- o verso fica parado e as frentes passam, uma por tipo de sócio (folha Quotas). No fim, o telemóvel -->
                     <div class="socios-hero-cartoes" id="hero-cartoes">
                         <canvas id="hero-verso" width="900" height="1391"></canvas>
-                        <!-- ser sócio é mais do que gostar do clube: folha Configuração, "texto rede". Passa depois dos cartões -->
-                        <div class="hero-frente hero-rede" id="hero-rede">
-                            <div class="rede-cartao">
-                                <p><strong id="rede-frase"></strong><span id="rede-resto"></span></p>
-                                <b>Ver vantagens <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></b>
-                            </div>
+                        <!-- a rede: o emblema ao centro, ligado aos parceiros da folha. Desenhada por js/socios.js, passa depois dos cartões -->
+                        <div class="hero-frente hero-rede" id="hero-rede" aria-hidden="true">
+                            <svg id="rede-linhas"></svg>
+                            <img class="rede-emblema" src="images/socios/emblema.webp" alt="" draggable="false">
                         </div>
                         <!-- telemóvel: escolhe a aplicação do cartão e abre-a (fases em js/socios.js) -->
                         <div class="hero-telemovel" id="hero-telemovel" aria-hidden="true">
@@ -88,13 +91,6 @@
             </div>
         </section>
 
-        <nav class="atalhos" aria-label="Acessos rápidos">
-            <a href="#torna-te-socio"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6.5 7-6.5 1.3 0 2.5.3 3.5.8M18 14v6M15 17h6"/></svg>Aderir</a>
-            <a href="#quotas"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13"/><path d="M3 10h18M7 15h4"/></svg>Pagar quota</a>
-            <a href="#mensalidades"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M8.5 3v4M15.5 3v4M9 15l2 2 4-4"/></svg>Mensalidade</a>
-            <a href="#o-meu-cartao"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M9 7h6v4H9zM10.5 18.5h3"/></svg>O meu cartão</a>
-        </nav>
-
         <div class="section-container" id="zona">
             <section class="section-wrapper socio-wrapper">
                 <div class="paineis__topo">
@@ -112,7 +108,6 @@
                         <nav class="section-dropdown__menu" id="section-menu" aria-label="Zona de sócio">
                             <a href="#torna-te-socio" data-texto="Torna-te sócio">Torna-te sócio</a>
                             <a href="#quotas" data-texto="Pagar quota">Pagar quota</a>
-                            <a href="#mensalidades" data-texto="Mensalidades">Mensalidades</a>
                             <a href="#o-meu-cartao" data-texto="O meu cartão">O meu cartão</a>
                             <a href="#beneficios" data-texto="Benefícios">Benefícios</a>
                             <span class="section-dropdown__barra" aria-hidden="true"></span>
@@ -154,44 +149,6 @@
                                     <input type="text" name="numero" inputmode="numeric" pattern="\d{1,8}" title="Só algarismos" required></label>
                                 <label>Nome do sócio
                                     <input type="text" name="nome" autocomplete="off" maxlength="100" required></label>
-                                <label>E-mail
-                                    <input type="email" name="email" autocomplete="off" maxlength="120" required></label>
-                                <label>Contacto móvel
-                                    <input type="tel" name="contacto" autocomplete="off" data-telefone required></label>
-                                <div class="largo" data-pagamento></div>
-                                <div class="largo" data-enviar="Enviar pagamento"></div>
-                            </div>
-                        </form>
-                    </div>
-
-                    <!-- MENSALIDADES DA FORMAÇÃO: escalões e preços vêm da folha Mensalidades -->
-                    <div class="socios-painel" data-painel="mensalidades" hidden>
-                        <form id="form-mensalidade" class="socios-form estreito">
-                            <div class="form-campos">
-                                <h3 tabindex="-1">Mensalidades da formação</h3>
-                                <label>Número de atleta
-                                    <input type="text" name="numero" inputmode="numeric" pattern="\d{1,8}" title="Só algarismos" required></label>
-                                <label>Nome do atleta
-                                    <input type="text" name="nome" maxlength="100" required></label>
-                                <label class="largo">Escalão em que está inscrito <select name="escalao" required></select></label>
-                                <div class="largo mes-bloco">
-                                    <div>
-                                        <label for="mes-escrito">Mês a pagar, época <span data-epoca></span></label>
-                                        <input type="text" id="mes-escrito" autocomplete="off" spellcheck="false" aria-describedby="mes-ajuda">
-                                        <p class="nota" id="mes-ajuda">Escreve o mês ou roda a lista.</p>
-                                        <div class="mes-quantos">
-                                            <span id="mes-quantos-titulo">Quantos meses</span>
-                                            <span class="linha-qtd" role="group" aria-labelledby="mes-quantos-titulo">
-                                                <button type="button" data-quantos="-1" aria-label="Menos um mês">−</button>
-                                                <span id="mes-quantos" aria-live="polite">1</span>
-                                                <button type="button" data-quantos="1" aria-label="Mais um mês">+</button>
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div class="mes-roda-caixa"><ul class="mes-roda" id="mes-roda" tabindex="-1" aria-hidden="true"></ul></div>
-                                    <p class="mes-resumo largo" id="mes-resumo" aria-live="polite"></p>
-                                </div>
-                                <h4>Quem paga</h4>
                                 <label>E-mail
                                     <input type="email" name="email" autocomplete="off" maxlength="120" required></label>
                                 <label>Contacto móvel
@@ -254,18 +211,9 @@
 
                     <!-- BENEFÍCIOS: direitos na folha Quotas, descontos na folha Parceiros, o resto na folha Benefícios -->
                     <div class="socios-painel" data-painel="beneficios" hidden>
-                        <div class="filtro-tipos" id="filtro-tipos" role="group" aria-label="Escolhe o tipo de cartão"></div>
-                        <section class="tipo-resumo" id="tipo-resumo" aria-live="polite">
-                            <canvas id="tipo-cartao" width="1340" height="868" role="img"></canvas>
-                            <div>
-                                <h3 id="tipo-nome"></h3>
-                                <ul id="tipo-direitos"></ul>
-                                <button type="button" class="loja-btn" id="tipo-aderir">Aderir</button>
-                            </div>
-                        </section>
                         <section id="bloco-parceiros">
                             <h3 class="socios-subtitulo">Rede de parceiros e patrocinadores</h3>
-                            <p class="nota">Mostra o cartão digital para teres o desconto.</p>
+                            <p class="nota">Apresenta o teu cartão de sócio físico ou digital, para teres acesso aos descontos, vantagens e promoções.</p>
                             <div class="parceiros" id="lista-parceiros"></div>
                         </section>
                         <h3 class="socios-subtitulo">Mais vantagens de ser sócio</h3>

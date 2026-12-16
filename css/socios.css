@@ -49,13 +49,12 @@ a.loja-btn.socios-btn-linha:hover { background: rgba(255, 255, 255, .14); }
   .socios-hero-cartoes:hover .hero-frente.ativo { transform: rotate(-2deg) translateX(-8px); }
   .socios-hero-cartoes:hover #hero-verso { transform: rotate(10deg) translateX(8px); }
 }
-@media (prefers-reduced-motion: reduce) { .rede-cartao, .rede-cartao > *, .tlm *, .hero-telemovel, .hero-textos > div, .socios-hero-cartoes > canvas, .socios-hero-cartoes .hero-frente, .socios-hero-cartoes .hero-frente.ativo { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tlm *, .hero-telemovel, .hero-textos > div, .socios-hero-cartoes > canvas, .socios-hero-cartoes .hero-frente, .socios-hero-cartoes .hero-frente.ativo { transition: none; } }
 
-/* os dois textos do topo ocupam o mesmo lugar, para nada saltar */
+/* os três textos do topo ocupam o mesmo lugar, para nada saltar */
 .hero-textos { display: grid; }
-.hero-textos > div { grid-area: 1 / 1; transition: opacity .35s .15s, transform .5s cubic-bezier(.16, 1, .3, 1) .15s, visibility 0s; }
-.hero-textos > div:last-child, .hero-textos.segundo > div:first-child { opacity: 0; visibility: hidden; transform: translateX(-24px); transition: opacity .2s, transform .2s, visibility 0s .2s; }
-.hero-textos.segundo > div:last-child { opacity: 1; visibility: visible; transform: none; transition: opacity .35s .15s, transform .5s cubic-bezier(.16, 1, .3, 1) .15s, visibility 0s; }
+.hero-textos > div { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateX(-24px); transition: opacity .2s, transform .2s, visibility 0s .2s; }
+.hero-textos > .ativo { opacity: 1; visibility: visible; transform: none; transition: opacity .35s .15s, transform .5s cubic-bezier(.16, 1, .3, 1) .15s, visibility 0s; }
 
 /* telemóvel: ecrã principal, dedo na aplicação, cartão aberto. As fases são classes postas por js/socios.js */
 .com-telemovel #hero-verso { opacity: 0; transform: translateX(60%) rotate(16deg); }
@@ -89,37 +88,25 @@ a.loja-btn.socios-btn-linha:hover { background: rgba(255, 255, 255, .14); }
 
 @media (max-width: 420px) { .hero-tipos { justify-content: space-between; gap: 4px 8px; } .socios-hero .hero-tipos button { font-size: .84rem; letter-spacing: 0; } }
 
-/* ser sócio é mais do que gostar do clube: o estádio, a frase e a ligação aos benefícios */
+/* a rede: emblema ao centro, ligado aos parceiros */
 .com-rede #hero-verso { opacity: 0; transform: translateX(60%) rotate(16deg); }
-.rede-cartao span { display: block; max-width: 90%; }
-.hero-frente.hero-rede { position: absolute; top: 30px; width: 100%; max-width: 420px; border-radius: 0; transform: translateX(30%); cursor: pointer; }
-.hero-frente.hero-rede.ativo, .socios-hero-cartoes:hover .hero-frente.hero-rede.ativo { transform: none; }
-.hero-frente.hero-rede.sai { transform: translateX(-30%); }
-.rede-cartao { position: relative; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 900 / 560; padding: 6% 6.5%; overflow: hidden; border-radius: 14px; background: linear-gradient(100deg, rgba(14, 20, 56, .94) 8%, rgba(14, 20, 56, .72) 48%, rgba(14, 20, 56, 0) 78%), url("../images/socios/rede.webp") center / cover; box-shadow: 0 18px 40px rgba(5, 9, 30, .5); color: #fff; }
-.socios-hero .rede-cartao p { max-width: 66%; margin: 0; font-size: .92rem; line-height: 1.3; }
-.rede-cartao strong { display: block; margin-bottom: 7px; font: bold 1.2rem/1.15 "Gilroy-Bold", sans-serif; }
-.rede-cartao b { display: flex; align-items: center; gap: 8px; font: bold .95rem/1 "Gilroy-Bold", sans-serif; }
-.rede-cartao b svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
-.hero-rede:hover b svg { transform: translateX(4px); }
-/* o texto entra a seguir à fotografia */
-.rede-cartao > * { opacity: 0; transform: translateY(12px); transition: opacity .45s, transform .6s cubic-bezier(.16, 1, .3, 1); }
-.ativo .rede-cartao > * { opacity: 1; transform: none; transition-delay: .3s; }
-.ativo .rede-cartao b { transition-delay: .45s; }
-@media (min-width: 1000px) {
-  .hero-frente.hero-rede { top: 48px; max-width: 590px; }
-  .socios-hero .rede-cartao p { font-size: 1.2rem; }
-  .rede-cartao strong { margin-bottom: 14px; font-size: 2rem; }
-  .rede-cartao b { font-size: 1.1rem; }
-}
+.hero-frente.hero-rede { --no: 64px; position: absolute; inset: 0; width: auto; max-width: none; border-radius: 0; transform: scale(.94); cursor: pointer; background: radial-gradient(closest-side, rgba(15, 143, 198, .42), transparent 92%); }
+.hero-frente.hero-rede.ativo, .socios-hero-cartoes:hover .hero-frente.hero-rede.ativo, .hero-frente.hero-rede.sai { transform: none; }
+#rede-linhas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rede-volta { stroke: rgba(111, 208, 255, .2); stroke-width: 1; opacity: 0; transition: opacity .6s; }
+.rede-raio { stroke: rgba(111, 208, 255, .65); stroke-width: 1.5; stroke-dasharray: 420; stroke-dashoffset: 420; }
+.rede-luz { fill: #fff; opacity: 0; filter: drop-shadow(0 0 5px #6fd0ff); }
+.rede-emblema { position: absolute; left: 50%; top: 51%; width: calc(var(--no) * 1.75); transform: translate(-50%, -50%) scale(.7); opacity: 0; filter: drop-shadow(0 10px 22px rgba(3, 6, 22, .55)); }
+.rede-no { position: absolute; display: grid; place-items: center; width: var(--no); height: var(--no); margin: calc(var(--no) / -2); border: 1.5px solid rgba(111, 208, 255, .6); border-radius: 50%; background: linear-gradient(155deg, #2b3b80, #141c42); box-shadow: 0 8px 20px rgba(3, 6, 22, .45); transform: scale(0); opacity: 0; }
+.rede-no img { max-width: 82%; max-height: 56%; object-fit: contain; pointer-events: none; }
+.ativo .rede-volta { opacity: 1; transition-delay: 1.1s; }
+.ativo .rede-raio { stroke-dashoffset: 0; transition: stroke-dashoffset .9s calc(.25s + var(--i) * .07s) cubic-bezier(.3, .7, .2, 1); }
+.ativo .rede-emblema { opacity: 1; transform: translate(-50%, -50%); transition: transform .7s .1s cubic-bezier(.16, 1, .3, 1), opacity .3s .1s; }
+.ativo .rede-no { opacity: 1; transform: none; transition: transform .55s calc(.45s + var(--i) * .07s) cubic-bezier(.16, 1, .3, 1), opacity .25s calc(.45s + var(--i) * .07s); }
+@media (min-width: 1000px) { .hero-frente.hero-rede { --no: 104px; } }
+@media (prefers-reduced-motion: reduce) { .hero-rede * { transition: none !important; } }
 
-/* ---------- acessos rápidos ---------- */
-.atalhos { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-bottom: 1px solid var(--linha); }
-.atalhos a, .atalhos a:visited { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 88px; padding: 12px 4px; color: var(--azul); font: bold .88rem/1.15 "Gilroy-Bold", sans-serif; text-align: center; transition: background-color .2s; }
-.atalhos a + a { border-left: 1px solid var(--linha); }
-.atalhos a:hover { background: #eef1f7; }
-.atalhos svg { fill: none; stroke: #0b76a5; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.socios .atalhos a:focus-visible { outline-offset: -4px; }
-@media (min-width: 768px) { .atalhos a, .atalhos a:visited { flex-direction: row; gap: 14px; min-height: 84px; font-size: 1.05rem; } }
+
 
 /* ---------- tipos de sócio ---------- */
 /* seletor: o fundo de cor desliza até à opção escolhida */
@@ -267,16 +254,7 @@ a.loja-btn.socios-btn-linha:hover { background: rgba(255, 255, 255, .14); }
 @keyframes seta-chama { 0%, 55%, 100% { translate: 0; } 65%, 85% { translate: var(--lado, 7px); } 75% { translate: 0; } }
 @media (prefers-reduced-motion: reduce) { #zona .section-dropdown__arrow { animation: none; } }
 
-/* ---------- benefícios e descontos por tipo de cartão ---------- */
-.filtro-tipos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.filtro-tipos button { min-height: 50px; padding: 0 20px; border: 0; background: #fff; box-shadow: inset 0 0 0 2px var(--t-texto); color: var(--t-texto); font: bold 1rem/1 "Gilroy-Bold", sans-serif; text-transform: uppercase; cursor: pointer; }
-.filtro-tipos button[aria-pressed=true] { background: var(--t); box-shadow: none; color: var(--t-forte); }
-.tipo-resumo { display: grid; gap: 24px; padding: 24px 18px; background: #fff; border-top: 6px solid var(--t); }
-.tipo-resumo canvas { display: block; width: 100%; max-width: 460px; height: auto; border-radius: 14px; box-shadow: 0 12px 28px rgba(29, 39, 86, .28); }
-.section-container .section-wrapper .tipo-resumo h3 { margin: 0 0 14px; color: var(--t-texto); font: bold 1.7rem/1.15 "Gilroy-Bold", sans-serif; text-align: left; text-transform: none; }
-.tipo-resumo ul { margin: 0 0 18px; list-style: none; }
-.tipo-resumo li { position: relative; padding: 9px 0 9px 28px; border-top: 1px solid var(--linha); line-height: 1.35; }
-.tipo-resumo li::before { content: ""; position: absolute; left: 6px; top: 12px; width: 7px; height: 13px; border: solid var(--t-texto); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+/* ---------- rede de parceiros ---------- */
 .section-container .section-wrapper .socios-subtitulo { margin: 40px 0 8px; color: var(--azul); font: bold 1.6rem/1.15 "Gilroy-Bold", sans-serif; text-align: left; text-transform: none; }
 .parceiros { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 18px; }
 .parceiro { display: flex; flex-direction: column; background: #fff; }
@@ -285,26 +263,8 @@ a.loja-btn.socios-btn-linha:hover { background: rgba(255, 255, 255, .14); }
 .section-container .section-wrapper .parceiro h4 { margin: 0 14px 4px; font: bold 1.02rem/1.25 "Gilroy-Bold", sans-serif; color: var(--azul); text-align: left; text-transform: none; }
 .section-container .section-wrapper .parceiro p { margin: 0 14px 14px; text-align: left; line-height: 1.35; }
 .parceiro small { margin: auto 14px 14px; align-self: flex-start; padding: 4px 8px; background: #fdf0d5; color: #4a3200; font-size: .82rem; line-height: 1.3; }
-@media (min-width: 768px) { .tipo-resumo { grid-template-columns: minmax(0, 460px) 1fr; gap: 40px; padding: 34px; align-items: center; } .parceiros { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+@media (min-width: 768px) { .parceiros { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
 @media (min-width: 1100px) { .parceiros { grid-template-columns: repeat(5, 1fr); } }
-
-/* ---------- mês da mensalidade: escreve-se ou roda-se ---------- */
-.mes-bloco { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 20px; align-items: center; padding: 18px; background: #eef1f7; }
-.socios-form .mes-bloco #mes-escrito { font: bold 1.15rem "Gilroy-Bold", sans-serif; color: var(--azul); }
-.mes-bloco .nota { margin-top: 6px !important; }
-.mes-roda-caixa { position: relative; height: 230px; overflow: hidden; background: #fff; }
-.mes-roda-caixa::before { content: ""; position: absolute; left: 0; right: 0; top: 92px; height: 46px; background: var(--azul); }
-.mes-roda-caixa::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#fff, transparent 38%, transparent 62%, #fff); }
-.mes-roda { position: relative; height: 230px; margin: 0; padding: 92px 0; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; list-style: none; cursor: grab; }
-.mes-roda::-webkit-scrollbar { display: none; }
-.mes-roda li { display: grid; place-items: center; height: 46px; scroll-snap-align: center; color: var(--texto-suave); font-size: 1.1rem; transition: color .2s; }
-.mes-roda li.escolhido { color: #fff; font: bold 1.2rem/1 "Gilroy-Bold", sans-serif; }
-.mes-roda li.incluido { color: var(--azul); font: bold 1.1rem/1 "Gilroy-Bold", sans-serif; background: #d5e3f1; }
-.mes-quantos { margin-top: 16px; display: grid; gap: 6px; font: bold .95rem/1.4 "Gilroy-Bold", sans-serif; }
-.mes-quantos .linha-qtd { justify-self: start; background: #fff; }
-.mes-quantos .linha-qtd button { width: 46px; height: 46px; font-size: 1.4rem; }
-.section-container .section-wrapper .mes-resumo { grid-column: 1 / -1; margin: 8px 0 0; text-align: left; line-height: 1.4; }
-.mes-resumo strong { font-family: "Gilroy-Bold", sans-serif; color: var(--azul); }
 
 /* ---------- referência ---------- */
 .referencia { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; align-items: center; margin: 14px 0; padding: 16px; background: var(--azul); color: #fff; }
@@ -383,3 +343,16 @@ a.loja-btn.socios-btn-linha:hover { background: rgba(255, 255, 255, .14); }
 .oferta-tipos .tema-jovem input:checked + span { background: #0b76a5; }
 .oferta-tipos .tema-premium input:checked + span { background: #14151f; color: #f0cf85; }
 .oferta-tipos input:focus-visible + span { outline: 3px solid #0f8fc6; outline-offset: 2px; }
+
+/* ---------- tipos de sócio: nome completo, em maiúsculas ---------- */
+.nivel { padding-block: 10px; }
+.nivel-nome { font-size: 1rem; line-height: 1.15; text-transform: uppercase; }
+.nivel-nome span { display: block; font: inherit; }
+.section-container .section-wrapper .nivel-info h3 { font-size: 1.9rem; text-transform: uppercase; }
+@media (max-width: 420px) { .nivel-nome { font-size: .94rem; } }
+@media (min-width: 900px) { .nivel-nome { font-size: 1.5rem; } .nivel-nome span { display: inline; } }
+.socios-form ul, .nivel-info ul { font-size: 1rem; }
+.parceiro p + p { margin-top: -8px !important; }
+.hero-textos .hero-titulo { text-wrap: balance; }
+.socios-hero #rede-resto { font: bold 1.25rem/1.4 "Gilroy-Bold", sans-serif; }
+.nivel-aderir .socios-ligacao { line-height: 1.4; }

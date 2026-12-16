@@ -1,7 +1,7 @@
 /* =========================================================
    ZONA DE SÓCIO (ligada a uma Google Sheet, como a loja)
    ---------------------------------------------------------
-   Quotas, direitos, mensalidades, benefícios, opções do formulário e
+   Quotas, direitos, benefícios, opções do formulário e
    dados de pagamento editam-se na folha de cálculo. Regras na folha
    "Instruções". O endereço da folha fica em js/socios-endereco.js.
    Requer antes: PapaParse, js/socios-endereco.js, js/cartao-socio.js
@@ -35,8 +35,8 @@ async function carregarSocios() {
 
     async function lerDados() {
         if (!URL_SOCIOS) {
-            const [quotas, mensalidades, beneficios, parceiros, configuracao] = await Promise.all(['quotas', 'mensalidades', 'beneficios', 'parceiros', 'configuracao'].map(lerFolha));
-            return { quotas, mensalidades, beneficios, parceiros, configuracao };
+            const [quotas, beneficios, parceiros, configuracao] = await Promise.all(['quotas', 'beneficios', 'parceiros', 'configuracao'].map(lerFolha));
+            return { quotas, beneficios, parceiros, configuracao };
         }
         const res = await fetch(URL_SOCIOS, { signal: AbortSignal.timeout(30000) });
         const dados = await res.json();
@@ -67,8 +67,6 @@ async function carregarSocios() {
     const contas = (q, soma = true) => q.cartao ? `<dl class="contas"><div><dt>Quota${conf.epoca ? ' ' + escapar(conf.epoca) : ''}</dt><dd>${euros(q.preco)}</dd></div><div><dt>Cartão físico</dt><dd>+ ${euros(q.cartao)}</dd></div>${soma ? `<div class="soma"><dt>Novo sócio</dt><dd>${euros(precoNovo(q))}</dd></div>` : ''}</dl>` : '';
     const precoNovo = q => Math.round((q.preco + q.cartao) * 100) / 100; // quem entra paga também o cartão
     const temaDe = nome => (todasQuotas.find(q => simples(q.nome) === simples(nome)) || {}).tema || 'classico';
-    const mensalidades = linhas(dados.mensalidades).map(m => ({ escalao: m.escalao, preco: lerPreco(m.preco) })).filter(m => m.escalao && m.preco);
-    const meses = lista(conf.meses);
 
     document.querySelectorAll('[data-epoca]').forEach(e => { e.textContent = conf.epoca || ''; });
     if (conf['titulo topo']) $id('titulo-topo').innerHTML = lista(conf['titulo topo']).map(escapar).join('<br>');
@@ -76,7 +74,7 @@ async function carregarSocios() {
     $id('texto-consentimento').innerHTML = escapar(conf.consentimento || 'Autorizo o clube a usar estes dados para tratar da minha inscrição.')
         + ' <a href="privacidade.html" target="_blank">Política de Privacidade</a>';
 
-    /* ---------- quotas, escalões, meses, benefícios e opções do formulário ---------- */
+    /* ---------- quotas, benefícios e opções do formulário ---------- */
 
     const idades = q => q.min && q.max < 200 ? `Dos ${q.min} aos ${q.max} anos` : q.max < 200 ? `Até aos ${q.max} anos` : q.min ? `A partir dos ${q.min} anos` : 'Todas as idades';
 
@@ -103,7 +101,7 @@ async function carregarSocios() {
                 <p class="nivel-idade">${idades(q)}</p>
                 <button type="button" class="loja-btn" data-aderir="${i}">Aderir</button>
                 ${q.oferecer ? `<button type="button" class="loja-btn socios-btn-claro" data-oferecer="${i}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7S10.5 3 8 3a2 2 0 0 0 0 4zM12 7s1.5-4 4-4a2 2 0 0 1 0 4z"/></svg>Oferecer este cartão</button>` : ''}
-                <a class="socios-ligacao" href="#beneficios" data-tipo="${i}">Ver rede de parceiros e patrocinadores</a>
+                <a class="socios-ligacao" href="#beneficios">Ver a rede de parceiros e patrocinadores atualmente em vigor</a>
             </div>
         </article>`).join('');
     const botoes = [...abas.querySelectorAll('.nivel')];
@@ -163,13 +161,12 @@ async function carregarSocios() {
     $id('quo-quotas').innerHTML = opcoesQuota(q => q.preco);
     $id('escolha-quota').hidden = quotas.length < 2;
 
-    const formInscricao = $id('form-inscricao'), formQuota = $id('form-quota'), formMensalidade = $id('form-mensalidade');
+    const formInscricao = $id('form-inscricao'), formQuota = $id('form-quota');
     const encher = (select, opcoes) => {
         select.innerHTML = '<option value="">Escolhe</option>' + opcoes.map(([v, t = v]) => `<option value="${escapar(v)}">${escapar(t)}</option>`).join('');
     };
     [['genero', 'generos'], ['civil', 'estados civis'], ['habilitacoes', 'habilitacoes']]
         .forEach(([campo, chave]) => encher(formInscricao.elements[campo], lista(conf[chave]).map(v => [v])));
-    encher(formMensalidade.elements.escalao, mensalidades.map(m => [m.escalao, `${m.escalao} (${euros(m.preco)} por mês)`]));
 
     $id('lista-beneficios').innerHTML = linhas(dados.beneficios).filter(b => b.titulo).map(b => {
         const pontos = lista(b.texto);
@@ -180,35 +177,23 @@ async function carregarSocios() {
         </article>`;
     }).join('');
 
-    /* ---------- benefícios e descontos por tipo de cartão ---------- */
+    /* ---------- rede de parceiros ---------- */
 
     const parceiros = linhas(dados.parceiros).filter(p => p.nome);
     $id('bloco-parceiros').hidden = !parceiros.length;
-    const filtro = $id('filtro-tipos');
-    filtro.hidden = quotas.length < 2;
-    filtro.innerHTML = quotas.map((q, i) => `<button type="button" class="tema-${q.tema}" data-tipo="${i}">${escapar(q.nome)}</button>`).join('');
-    let tipoVisto = 0;
-
-    function verTipo(i) {
-        tipoVisto = i;
-        const q = quotas[i];
-        [...filtro.children].forEach((b, n) => b.setAttribute('aria-pressed', n === i));
-        $id('tipo-resumo').className = `tipo-resumo tema-${q.tema}`;
-        $id('tipo-nome').textContent = q.nome;
-        $id('tipo-direitos').innerHTML = q.direitos.map(d => `<li>${escapar(d)}</li>`).join('');
-        $id('tipo-cartao').setAttribute('aria-label', `Cartão ${q.nome}`);
-        CartaoSocio.frente($id('tipo-cartao'), { cartao: 'O teu nome', data: hoje, numero: 1938, estado: 'EFETIVO', tema: q.tema, tipo: q.nome, foto: q.exemplo }).catch(console.error);
-        // cada tipo de sócio tem a sua coluna na folha Parceiros
-        $id('lista-parceiros').innerHTML = parceiros.filter(p => p[simples(q.nome)]).map(p => `
-            <article class="parceiro">
-                <div class="parceiro-logo">${p.logotipo ? `<img src="${escapar(caminho('images/sponsors/scroll/', p.logotipo))}" alt="" loading="lazy">` : ''}</div>
-                <h4>${escapar(p.nome)}</h4>
-                <p>${escapar(p[simples(q.nome)])}</p>
-                ${simples(p.confirmado) === 'sim' ? '' : '<small>Exemplo, por confirmar</small>'}
-            </article>`).join('') || '<p>Ainda não há descontos para este cartão.</p>';
-    }
-    filtro.addEventListener('click', e => { const b = e.target.closest('[data-tipo]'); if (b) verTipo(Number(b.dataset.tipo)); });
-    $id('tipo-aderir').addEventListener('click', () => aderir(tipoVisto));
+    // cada tipo de sócio tem a sua coluna na folha Parceiros. Igual para todos aparece uma vez; se não, diz-se a quem é
+    const descontos = p => {
+        const grupos = new Map();
+        quotas.forEach(q => { const d = p[simples(q.nome)]; if (d) grupos.set(d, [...(grupos.get(d) || []), q.nome.replace(/^s[óo]cio\s+/i, '')]); });
+        return [...grupos].map(([d, quem]) => `<p>${quem.length === quotas.length ? '' : `<strong>${escapar(quem.join(', ').replace(/, ([^,]*)$/, ' e $1'))}:</strong> `}${escapar(d)}</p>`).join('');
+    };
+    $id('lista-parceiros').innerHTML = parceiros.map(p => [p, descontos(p)]).filter(([, d]) => d).map(([p, d]) => `
+        <article class="parceiro">
+            <div class="parceiro-logo">${p.logotipo ? `<img src="${escapar(caminho('images/sponsors/scroll/', p.logotipo))}" alt="" loading="lazy">` : ''}</div>
+            <h4>${escapar(p.nome)}</h4>
+            ${d}
+            ${simples(p.confirmado) === 'sim' ? '' : '<small>Exemplo, por confirmar</small>'}
+        </article>`).join('');
 
     /* ---------- menu: o mesmo da loja e dos Seniores ---------- */
 
@@ -486,7 +471,6 @@ async function carregarSocios() {
         desenharPrevia();
     });
 
-    infos.addEventListener('click', e => { const a = e.target.closest('a[data-tipo]'); if (a) verTipo(Number(a.dataset.tipo)); });
     infos.addEventListener('click', e => {
         const b = e.target.closest('[data-aderir]');
         if (b) aderir(Number(b.dataset.aderir));
@@ -666,7 +650,7 @@ async function carregarSocios() {
         $id('cartao-aviso').focus({ preventScroll: true });
     });
 
-    /* ---------- quota e mensalidades ---------- */
+    /* ---------- pagamentos ---------- */
 
     // no lugar do formulário fica a confirmação, até se querer fazer outro pagamento
     function confirmarPagamento(form, pag, titulo, detalhe, outro = 'Fazer outro pagamento') {
@@ -749,83 +733,6 @@ async function carregarSocios() {
         contacto: valor(formQuota, 'contacto'), quota: formQuota.elements.quota.value, pagamento: formQuota.elements.pagamento.value,
         armadilha: valor(formQuota, 'armadilha'), total: quotaEscolhida(formQuota).preco, comprovativo: await pagQuota.anexo()
     }), confirmarPagamento(formQuota, pagQuota, 'Pagamento enviado', p => `${escapar(p.quota)}, época ${escapar(conf.epoca)}: <strong>${euros(p.total)}</strong>. Com o pagamento confirmado, a senha aparece no teu cartão digital.`));
-
-    // mês: escreve-se ou roda-se a lista, e as duas coisas andam sempre juntas
-    const roda = $id('mes-roda'), escrito = $id('mes-escrito');
-    const ALTURA = 46; // de cada linha da roda, igual a css/socios.css
-    const deste = new Date().toLocaleDateString('pt-PT', { month: 'long' });
-    let mes = Math.max(0, meses.findIndex(m => simples(m) === simples(deste))), quantos = 1, aRodar = 0, pronto = false;
-    roda.innerHTML = meses.map((m, i) => `<li data-mes="${i}">${escapar(m)}</li>`).join('');
-    const mesesEscolhidos = () => meses.slice(mes, mes + quantos);
-
-    function verMes(i, rodar, animar) {
-        mes = i;
-        quantos = Math.min(quantos, meses.length - mes);
-        [...roda.children].forEach((l, n) => { l.classList.toggle('escolhido', n === mes); l.classList.toggle('incluido', n > mes && n < mes + quantos); });
-        $id('mes-quantos').textContent = quantos;
-        formMensalidade.querySelector('[data-quantos="-1"]').disabled = quantos <= 1;
-        formMensalidade.querySelector('[data-quantos="1"]').disabled = mes + quantos >= meses.length;
-        const lista = mesesEscolhidos();
-        $id('mes-resumo').innerHTML = lista.length > 1 ? `Vais pagar ${lista.length} meses: <strong>${escapar(lista[0])} a ${escapar(lista.at(-1))}</strong>` : `Vais pagar <strong>${escapar(lista[0] || '')}</strong>`;
-        if (document.activeElement !== escrito) escrito.value = meses[mes] || '';
-        escrito.setCustomValidity('');
-        if (rodar) {
-            aRodar = Date.now() + (animar ? 700 : 80);
-            roda.scrollTo({ top: mes * ALTURA, behavior: animar && !semMovimento.matches ? 'smooth' : 'instant' });
-        }
-        if (pronto) pagMensalidade.atualizar();
-    }
-    roda.addEventListener('scroll', () => {
-        if (Date.now() < aRodar) return; // é a própria página a rodar até ao mês escolhido
-        const i = Math.max(0, Math.min(meses.length - 1, Math.round(roda.scrollTop / ALTURA)));
-        if (i !== mes) verMes(i);
-    }, { passive: true });
-    ['pointerdown', 'wheel', 'touchstart'].forEach(t => roda.addEventListener(t, () => { aRodar = 0; }, { passive: true }));
-    roda.addEventListener('click', e => { const l = e.target.closest('[data-mes]'); if (l) verMes(Number(l.dataset.mes), true, true); });
-    // "dez", "dezembro" ou "12"
-    const mesEscrito = t => {
-        t = simples(t);
-        if (/^\d{1,2}$/.test(t)) t = simples(new Date(2000, t - 1, 1).toLocaleDateString('pt-PT', { month: 'long' }));
-        const iguais = t ? meses.map((m, i) => simples(m).startsWith(t) ? i : -1).filter(i => i >= 0) : [];
-        return iguais.length === 1 ? iguais[0] : meses.findIndex(m => simples(m) === t);
-    };
-    escrito.addEventListener('focus', () => escrito.select());
-    escrito.addEventListener('input', () => {
-        const i = mesEscrito(escrito.value);
-        if (i >= 0) verMes(i, true, true);
-        else escrito.setCustomValidity(`Escreve um mês da época: ${meses[0]} a ${meses.at(-1)}.`);
-    });
-    escrito.addEventListener('blur', () => { if (mesEscrito(escrito.value) >= 0) escrito.value = meses[mes]; });
-    escrito.addEventListener('keydown', e => {
-        const passo = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-        if (!passo || !meses[mes + passo]) return;
-        e.preventDefault();
-        verMes(mes + passo, true, true);
-        escrito.value = meses[mes];
-    });
-    formMensalidade.addEventListener('click', e => {
-        const b = e.target.closest('[data-quantos]');
-        if (b) { quantos += Number(b.dataset.quantos); verMes(mes); }
-    });
-    const totalMeses = () => Math.round((mensalidades.find(m => m.escalao === formMensalidade.elements.escalao.value)?.preco || 0) * mesesEscolhidos().length * 100) / 100;
-    // a referência diz logo de quem é e de que mês: M12-DEZ-7K4QX
-    const pagMensalidade = ligarPagamento(formMensalidade, 'M', totalMeses, fim => {
-        const numero = valor(formMensalidade, 'numero').replace(/^0+/, '');
-        return /^\d{1,8}$/.test(numero) && meses[mes] ? `M${numero}-${simples(meses[mes]).slice(0, 3).toUpperCase()}-${fim}` : '';
-    });
-    formMensalidade.elements.numero.addEventListener('input', pagMensalidade.atualizar);
-    pronto = true;
-    verMes(mes);
-    formMensalidade.addEventListener('reset', () => setTimeout(() => { quantos = 1; verMes(mes, true); }));
-    // escondida, a roda não tem altura: acerta-se quando aparece
-    new ResizeObserver(() => { if (roda.clientHeight) { aRodar = Date.now() + 80; roda.scrollTop = mes * ALTURA; } }).observe(roda);
-    ligarEnvio(formMensalidade, async () => {
-        return {
-            acao: 'mensalidade', referencia: pagMensalidade.referencia, numero: valor(formMensalidade, 'numero'), nome: valor(formMensalidade, 'nome'),
-            escalao: formMensalidade.elements.escalao.value, meses: mesesEscolhidos(), email: valor(formMensalidade, 'email'), contacto: valor(formMensalidade, 'contacto'),
-            pagamento: formMensalidade.elements.pagamento.value, armadilha: valor(formMensalidade, 'armadilha'), total: totalMeses(), comprovativo: await pagMensalidade.anexo()
-        };
-    }, confirmarPagamento(formMensalidade, pagMensalidade, 'Pagamento enviado', p => `${escapar(p.nome)}, ${escapar(p.escalao)}: ${escapar(p.meses.join(', '))}. Total <strong>${euros(p.total)}</strong>.`));
 
     /* ---------- o meu cartão ---------- */
 
@@ -937,15 +844,56 @@ async function carregarSocios() {
         return c;
     });
     tipos.innerHTML = quotas.map((q, i) => `<button type="button" data-tipo="${i}">${escapar(q.nome.replace(/^s[óo]cio\s+/i, ''))}</button>`).join('');
-    // a seguir aos cartões passa a mensagem da rede de parceiros
+    /* a seguir aos cartões passa a rede: do emblema saem ligações para oito parceiros, corre luz por elas e a meio
+       os logótipos viram-se para os oito seguintes. Da vez seguinte continua onde ficou, até passarem todos */
     const [fraseRede, ...restoRede] = lista(conf['texto rede']), cartaoRede = $id('hero-rede');
-    if (fraseRede) {
+    const comLogo = parceiros.filter(p => p.logotipo).map(p => caminho('images/sponsors/scroll/', p.logotipo));
+    const LUGARES = [[50, 12], [83, 21], [93, 54], [79, 84], [50, 88], [21, 84], [7, 54], [17, 21]]; // em % do espaço, à volta do emblema
+    let nos = [], proximo = 0, luzes = [], trocaRede = 0;
+    if (fraseRede && comLogo.length) {
         $id('rede-frase').textContent = fraseRede;
         $id('rede-resto').textContent = restoRede.join(' ');
-        tipos.insertAdjacentHTML('beforeend', `<button type="button" data-tipo="${frentes.length}" aria-label="Vantagens de ser sócio">Rede</button>`);
+        const svg = $id('rede-linhas');
+        nos = LUGARES.slice(0, comLogo.length).map(([x, y], i) => {
+            const no = document.createElement('span');
+            no.className = 'rede-no';
+            no.style.cssText = `left:${x}%;top:${y}%;--i:${i}`;
+            no.innerHTML = '<img alt="" draggable="false">';
+            cartaoRede.append(no);
+            return no;
+        });
+        const ponta = i => LUGARES[i].map(v => v + '%');
+        svg.innerHTML = nos.map((_, i) => {
+            const [x, y] = ponta(i), [x2, y2] = ponta((i + 1) % nos.length);
+            return `<line class="rede-volta" x1="${x}" y1="${y}" x2="${x2}" y2="${y2}"/><line class="rede-raio" style="--i:${i}" x1="50%" y1="51%" x2="${x}" y2="${y}"/>`;
+        }).join('') + nos.map(() => '<circle class="rede-luz" r="3.5" cx="0" cy="0"/>').join('');
+        tipos.insertAdjacentHTML('beforeend', `<button type="button" data-tipo="${frentes.length}" aria-label="Rede de parceiros">Rede</button>`);
         frentes.push(cartaoRede);
         cartaoRede.addEventListener('click', () => { if (!arrastou) irPara('#beneficios', true); });
     } else cartaoRede.remove();
+    const porLogos = () => nos.forEach(n => { n.firstChild.src = comLogo[proximo++ % comLogo.length]; });
+    function verRede(sim) {
+        clearTimeout(trocaRede);
+        luzes.forEach(a => a.cancel());
+        luzes = [];
+        palco.classList.toggle('com-rede', sim);
+        if (!sim) return;
+        porLogos();
+        if (semMovimento.matches) return;
+        const l = cartaoRede.clientWidth / 100, a = cartaoRede.clientHeight / 100;
+        luzes = [...cartaoRede.querySelectorAll('.rede-luz')].map((c, i) => c.animate([
+            { transform: `translate(${50 * l}px, ${51 * a}px)`, opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .75 },
+            { transform: `translate(${LUGARES[i][0] * l}px, ${LUGARES[i][1] * a}px)`, opacity: 0 }], { duration: 1500, delay: 900 + i * 190, iterations: Infinity, easing: 'ease-in-out', fill: 'backwards' }));
+        if (comLogo.length > nos.length) trocaRede = setTimeout(() => nos.forEach((n, i) => {
+            const img = n.firstChild, seguinte = comLogo[proximo++ % comLogo.length];
+            new Image().src = seguinte;
+            n.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg)' }], { duration: 200, delay: i * 70, easing: 'ease-in', composite: 'add' }).finished.then(() => {
+                img.src = seguinte;
+                n.animate([{ transform: 'rotateY(-90deg)' }, { transform: 'rotateY(0)' }], { duration: 320, easing: 'cubic-bezier(.16, 1, .3, 1)', composite: 'add' });
+            }).catch(() => { });
+        }), 3900);
+    }
+    const verTexto = n => [...textos.children].forEach((t, i) => t.classList.toggle('ativo', i === n));
     tipos.insertAdjacentHTML('beforeend', `<button type="button" data-tipo="${frentes.length}" aria-label="Ver o cartão no telemóvel">App</button>`);
     const comRato = window.matchMedia('(hover: hover)');
     let naFrente = -1, relogio = 0;
@@ -962,7 +910,6 @@ async function carregarSocios() {
         $id('tlm-cartao').classList.remove('virado');
         telemovel.classList.toggle('ativo', sim);
         palco.classList.toggle('com-telemovel', sim);
-        textos.classList.toggle('segundo', sim);
         if (!sim || !quotas.length) return;
         const q = quotas[vezes++ % quotas.length]; // de cada vez mostra um tipo de sócio diferente, com o seu ícone
         $id('tlm-icone').src = CartaoSocio.icone(q.tema);
@@ -979,7 +926,9 @@ async function carregarSocios() {
         const total = frentes.length + 1; // o último é o telemóvel
         naFrente = (i + total) % total;
         if (antes === naFrente) return;
-        palco.classList.toggle('com-rede', frentes[naFrente] === cartaoRede);
+        const naRede = frentes[naFrente] === cartaoRede, eraRede = frentes[antes] === cartaoRede;
+        if (naRede || eraRede) verRede(naRede);
+        verTexto(naRede ? 1 : naFrente === frentes.length ? 2 : 0);
         if (naFrente === frentes.length || antes === frentes.length) verTelemovel(naFrente === frentes.length);
         frentes.forEach((c, n) => {
             c.classList.toggle('ativo', n === naFrente);
@@ -993,7 +942,7 @@ async function carregarSocios() {
         relogio = setTimeout(() => {
             if (!document.hidden && !document.querySelector('dialog[open]') && !(comRato.matches && palco.matches(':hover'))) mostrarFrente(naFrente + 1);
             passarFrentes();
-        }, naFrente === frentes.length ? DURACAO_TELEMOVEL : frentes[naFrente] === cartaoRede ? 5500 : 3500);
+        }, naFrente === frentes.length ? DURACAO_TELEMOVEL : frentes[naFrente] === cartaoRede ? 7500 : 3500);
     }
     if (frentes.length) mostrarFrente(0);
     passarFrentes();
@@ -1005,7 +954,6 @@ async function carregarSocios() {
         toque = null;
     });
     CartaoSocio.verso($id('hero-verso'), { senha: conf.epoca }).catch(console.error);
-    if (quotas.length) verTipo(0);
 
     document.querySelectorAll('.socios form').forEach(f => {
         f.setAttribute('autocomplete', 'off');

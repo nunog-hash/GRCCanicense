@@ -31,7 +31,7 @@ const PASSOS = [
     { de: [20, 2.9, 19], para: [20, 1.8, 35], dia: 1, led: 0, muro: 1 },                               // à volta do campo: a câmara corre o muro
     { de: [-18, 11.2, -36.5], para: [12, 6.4, -47], dia: .62, led: .25, socios: 1 },                     // sócios
     { de: [8, 10.6, -34], para: [-.5, 8.2, -49], dia: .4, led: .6, cabine: 1 },                       // som e média
-    { de: [-41.5, 13, -21], para: [-57.2, 3.6, -41.4], dia: 1, led: 0, vento: 1 },                                    // terraço e Bar do Campo
+    { de: [-39.5, 12.5, -17], para: [-54.8, 4, -41], dia: 1, led: 0, vento: 1 },                                    // terraço e Bar do Campo
     { de: [-83, .9, 30], para: [-67, -3.6, -5], dia: 1, led: 0, muro: 0, sul: 1 },                     // edifício visto do estacionamento
     { de: [-49.2, 2.8, 8.6], para: [-57, 1.5, -4.6], dia: .2, led: .5, cabines: 1, arco: 17 },           // cabines e átrio, vistos do relvado
     { de: [-40, 18.5, 4], para: [-58.5, 0, 0], dia: .75, led: .2, piso: 15, salas: 1 },                // por dentro, no edifício sul
@@ -407,7 +407,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         tab.rotation.y = Math.PI;
         cena.add(tab, caixa(.35, 1.2, .35, pilar, q.x, q.y + 2.3, q.z));
         // quatro mastros das bandeiras, junto à rede
-        [-50.2, -51.9, -53.6, -55.3].forEach(x => { const e = beira(x); postes.push([e.x, 5.3, e.z + .6]); MASTROS.push([e.x, 9.9, e.z + .6]); });
+        [-55.3, -53.6, -51.9, -50.2].forEach(x => { const e = beira(x); postes.push([e.x, 5.3, e.z + .6]); MASTROS.push([e.x, 9.9, e.z + .6]); });
         cena.add(repetir(new THREE.CylinderGeometry(.06, .1, 10.4, 8), mat(0xc3cacf, { metalness: .4, roughness: .4 }), postes));
         // árvores só a seguir à entrada do bar, por cima da esplanada
         const copasBar = [], pes = [];
@@ -441,68 +441,6 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     });
     for (let i = 0; i < 6; i++) { const x = -60 + i * 30, e = curva.getPointAt(limita((.28 + i * .07) * .8)); cena.add(tubo(.13, 9, mat(0x8b8f96), e.x, e.y + 4.5, e.z - 5.5)); }
 
-    /* bandeiras nos mastros: Canicense, Caniço, Santa Cruz e Madeira, a ondular */
-    const BANDEIRAS = [];
-    {
-        const gomos = (c, a, b, u, v) => [[0, 0, .5, 0, u], [.5, 0, 1, 0, v], [1, 0, 1, .5, u], [1, .5, 1, 1, v], [1, 1, .5, 1, u], [.5, 1, 0, 1, v], [0, 1, 0, .5, u], [0, .5, 0, 0, v]].forEach(([x1, y1, x2, y2, cor3]) => { c.fillStyle = cor3; c.beginPath(); c.moveTo(a / 2, b / 2); c.lineTo(x1 * a, y1 * b); c.lineTo(x2 * a, y2 * b); c.fill(); });
-        // escudo português com coroa mural de cinco torres e listel
-        const armas = (c, a, b, campo, nome, dentro) => {
-            const x = a / 2, w = a * .125, t = b * .33, f = b * .75;
-            c.strokeStyle = '#14171c'; c.lineWidth = a * .004;
-            c.fillStyle = '#d9dcdf';
-            for (let i = -2; i <= 2; i++) { const X = x + i * w * .5, Y = t - b * .115 + Math.abs(i) * b * .012; c.fillRect(X - w * .17, Y, w * .34, b * .1); c.strokeRect(X - w * .17, Y, w * .34, b * .1); c.fillStyle = '#14171c'; c.fillRect(X - w * .05, Y + b * .05, w * .1, b * .05); c.fillStyle = '#d9dcdf'; }
-            c.fillRect(x - w * 1.05, t - b * .045, w * 2.1, b * .04); c.strokeRect(x - w * 1.05, t - b * .045, w * 2.1, b * .04);
-            c.lineWidth = b * .085; c.strokeStyle = '#14171c'; c.beginPath(); c.arc(x, f - b * .17, a * .17, Math.PI * .08, Math.PI * .92); c.stroke();
-            c.lineWidth = b * .074; c.strokeStyle = '#ffffff'; c.stroke();
-            c.fillStyle = '#14171c'; c.font = `${Math.round(b * .05)}px Gilroy-Bold, Arial`; c.textAlign = 'center'; c.textBaseline = 'middle';
-            [...nome].forEach((l, i) => { const A = Math.PI * .5 - (i - (nome.length - 1) / 2) * (nome.length > 12 ? .118 : .17); c.save(); c.translate(x + Math.cos(A) * a * .17, f - b * .17 + Math.sin(A) * a * .17); c.rotate(A - Math.PI / 2); c.fillText(l, 0, 0); c.restore(); });
-            c.beginPath(); c.moveTo(x - w, t); c.lineTo(x + w, t); c.lineTo(x + w, f - w); c.quadraticCurveTo(x + w, f, x, f); c.quadraticCurveTo(x - w, f, x - w, f - w); c.closePath();
-            c.fillStyle = campo; c.fill(); c.lineWidth = a * .006; c.strokeStyle = '#f4f5f6'; c.stroke(); c.lineWidth = a * .003; c.strokeStyle = '#14171c'; c.stroke();
-            dentro(c, x, t, w, f - t);
-        };
-        const roda = (c, x, y, r, cor3) => { c.fillStyle = cor3; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
-        const PANOS = [
-            (c, a, b, t) => { // clube: azul, com o emblema
-                c.fillStyle = '#1d2756'; c.fillRect(0, 0, a, b); c.fillStyle = '#0f8fc6'; c.fillRect(0, b * .88, a, b * .12);
-                const i = new Image(); i.onload = () => { const h = b * .74; t().image.getContext('2d').drawImage(i, a / 2 - h / 2, b * .07, h, h); t().needsUpdate = true; if (t().userData.verso) t().userData.verso.needsUpdate = true; sujo = true; }; i.src = 'images/loja/brasao.webp';
-            },
-            (c, a, b) => { // Caniço: gomos amarelos e azuis; cinco bonecos de massa e dois ramos de caniço, em ouro
-                gomos(c, a, b, '#f7d417', '#1a45b8');
-                armas(c, a, b, '#1a45b8', 'CANIÇO-SANTA CRUZ', (k, x, t, w, h) => {
-                    [[0, .16], [-.5, .33], [0, .33], [.5, .33], [0, .5]].forEach(([u, v]) => { const X = x + u * w, Y = t + v * h; roda(k, X, Y - h * .035, w * .085, '#f4c531'); k.fillRect(X - w * .13, Y - h * .01, w * .26, h * .07); k.fillStyle = '#c3202b'; k.fillRect(X - w * .13, Y + h * .012, w * .26, h * .012); });
-                    k.strokeStyle = '#f4c531'; k.lineWidth = w * .06;
-                    [-1, 1].forEach(d => { k.beginPath(); k.moveTo(x - d * w * .25, t + h * .86); k.quadraticCurveTo(x + d * w * .3, t + h * .84, x + d * w * .58, t + h * .6); k.stroke(); for (let n = 0; n < 4; n++) roda(k, x + d * w * (.34 + n * .08), t + h * (.76 - n * .05), w * .075, '#f4c531'); });
-                });
-            },
-            (c, a, b) => { // Santa Cruz: gomos brancos e verdes; cruzeiro de prata entre dois cachos de uvas
-                gomos(c, a, b, '#ffffff', '#12913a');
-                armas(c, a, b, '#12913a', 'SANTA CRUZ', (k, x, t, w, h) => {
-                    k.fillStyle = '#e9ecef'; k.fillRect(x - w * .06, t + h * .3, w * .12, h * .42); k.fillRect(x - w * .035, t + h * .08, w * .07, h * .2); k.fillRect(x - w * .14, t + h * .13, w * .28, h * .035); k.fillRect(x - w * .11, t + h * .28, w * .22, h * .03);
-                    [.3, .42, .54].forEach((q, i) => k.fillRect(x - w * q, t + h * (.72 + i * .035), w * q * 2, h * .036));
-                    [-1, 1].forEach(d => { const X = x + d * w * .56, Y = t + h * .2; [[0, -.06], [-.17, 0], [.17, 0], [-.1, .09], [.1, .09]].forEach(([u, v]) => roda(k, X + u * w, Y + v * h, w * .15, '#f2c62e')); [[-.09, 0], [.09, 0], [0, .035], [-.05, .07], [.05, .07], [0, .11]].forEach(([u, v]) => roda(k, X + u * w, Y + v * h, w * .075, '#5a2c82')); });
-                });
-            },
-            (c, a, b) => { // Madeira: azul, ouro e azul, com a Cruz da Ordem de Cristo
-                c.fillStyle = '#0f3fa6'; c.fillRect(0, 0, a, b); c.fillStyle = '#fbd116'; c.fillRect(a / 3, 0, a / 3, b);
-                const x = a / 2, y = b / 2, L = b * .25, g = b * .06, G = b * .115;
-                const braco = (m, n, l, cor3) => { c.fillStyle = cor3; for (let i = 0; i < 4; i++) { c.save(); c.translate(x, y); c.rotate(i * Math.PI / 2); c.beginPath(); c.moveTo(-m, 0); c.lineTo(-m, -l * .62); c.lineTo(-n, -l); c.lineTo(n, -l); c.lineTo(m, -l * .62); c.lineTo(m, 0); c.fill(); c.restore(); } };
-                braco(g, G, L, '#d3202c'); c.fillStyle = '#ffffff'; c.fillRect(x - b * .02, y - L * .74, b * .04, L * 1.48); c.fillRect(x - L * .74, y - b * .02, L * 1.48, b * .04);
-            }
-        ];
-        MASTROS.forEach(([x, y, z], i) => {
-            let t = null;
-            t = pintar(384, 256, (c, a, b) => PANOS[i](c, a, b, () => t));
-            t.anisotropy = 8;
-            const g = new THREE.PlaneGeometry(2.4, 1.6, 14, 6).translate(1.2, 0, 0), o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .2, roughness: .85 }));
-            const verso = t.clone(); verso.wrapS = THREE.RepeatWrapping; verso.repeat.x = -1; verso.offset.x = 1; verso.needsUpdate = true; t.userData.verso = verso;
-            const tras = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: verso, emissiveMap: verso, emissive: 0xffffff, emissiveIntensity: .2, side: THREE.BackSide, roughness: .85 }));
-            o.add(tras);
-            o.position.set(x, y - .35, z); o.rotation.y = -Math.PI / 2 - .5; // o vento puxa-as para o lado do relvado
-            o.castShadow = true;
-            cena.add(o, caixa(.16, .16, .16, mat(0xd9b84a, { metalness: .5, roughness: .4 }), x, y + .62, z));
-            BANDEIRAS.push({ o, base: Float32Array.from(g.attributes.position.array), f: i * 1.3 });
-        });
-    }
     function ondular(agora) {
         BANDEIRAS.forEach(({ o, base, f }) => {
             const p = o.geometry.attributes.position, t = agora / 1000;
@@ -606,6 +544,84 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     balizas.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(redes, 3)), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .35 })));
     balizas.position.y = .25;
     sintetico.add(balizas);
+
+    /* bandeiras nos mastros: Canicense, Caniço, Santa Cruz e Madeira, a ondular */
+    const BANDEIRAS = [];
+    {
+        const gomos = (c, a, b, u, v) => [[0, 0, .5, 0, u], [.5, 0, 1, 0, v], [1, 0, 1, .5, u], [1, .5, 1, 1, v], [1, 1, .5, 1, u], [.5, 1, 0, 1, v], [0, 1, 0, .5, u], [0, .5, 0, 0, v]].forEach(([x1, y1, x2, y2, cor3]) => { c.fillStyle = cor3; c.beginPath(); c.moveTo(a / 2, b / 2); c.lineTo(x1 * a, y1 * b); c.lineTo(x2 * a, y2 * b); c.fill(); });
+        // escudo português com coroa mural de cinco torres e listel
+        const armas = (c, a, b, campo, nome, dentro) => {
+            const x = a / 2, w = a * .125, t = b * .33, f = b * .75;
+            c.strokeStyle = '#14171c'; c.lineWidth = a * .004;
+            c.fillStyle = '#d9dcdf';
+            for (let i = -2; i <= 2; i++) { const X = x + i * w * .5, Y = t - b * .115 + Math.abs(i) * b * .012; c.fillRect(X - w * .17, Y, w * .34, b * .1); c.strokeRect(X - w * .17, Y, w * .34, b * .1); c.fillStyle = '#14171c'; c.fillRect(X - w * .05, Y + b * .05, w * .1, b * .05); c.fillStyle = '#d9dcdf'; }
+            c.fillRect(x - w * 1.05, t - b * .045, w * 2.1, b * .04); c.strokeRect(x - w * 1.05, t - b * .045, w * 2.1, b * .04);
+            c.lineWidth = b * .085; c.strokeStyle = '#14171c'; c.beginPath(); c.arc(x, f - b * .17, a * .17, Math.PI * .08, Math.PI * .92); c.stroke();
+            c.lineWidth = b * .074; c.strokeStyle = '#ffffff'; c.stroke();
+            c.fillStyle = '#14171c'; c.font = `${Math.round(b * .05)}px Gilroy-Bold, Arial`; c.textAlign = 'center'; c.textBaseline = 'middle';
+            [...nome].forEach((l, i) => { const A = Math.PI * .5 - (i - (nome.length - 1) / 2) * (nome.length > 12 ? .118 : .17); c.save(); c.translate(x + Math.cos(A) * a * .17, f - b * .17 + Math.sin(A) * a * .17); c.rotate(A - Math.PI / 2); c.fillText(l, 0, 0); c.restore(); });
+            c.beginPath(); c.moveTo(x - w, t); c.lineTo(x + w, t); c.lineTo(x + w, f - w); c.quadraticCurveTo(x + w, f, x, f); c.quadraticCurveTo(x - w, f, x - w, f - w); c.closePath();
+            c.fillStyle = campo; c.fill(); c.lineWidth = a * .006; c.strokeStyle = '#f4f5f6'; c.stroke(); c.lineWidth = a * .003; c.strokeStyle = '#14171c'; c.stroke();
+            dentro(c, x, t, w, f - t);
+        };
+        const roda = (c, x, y, r, cor3) => { c.fillStyle = cor3; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+        const PANOS = [
+            (c, a, b, t) => { // clube: a bandeira oficial, em images/estadio/bandeira.webp
+                c.fillStyle = '#62b2ec'; c.fillRect(0, 0, a, b);
+                const i = new Image(); i.onload = () => { t().image.getContext('2d').drawImage(i, 0, 0, a, b); t().needsUpdate = true; if (t().userData.verso) t().userData.verso.needsUpdate = true; sujo = true; }; i.src = 'images/estadio/bandeira.webp';
+            },
+            (c, a, b) => { // Caniço: gomos amarelos e azuis; cinco bonecos de massa e dois ramos de caniço, em ouro
+                gomos(c, a, b, '#f7d417', '#1a45b8');
+                armas(c, a, b, '#1a45b8', 'CANIÇO-SANTA CRUZ', (k, x, t, w, h) => {
+                    [[0, .16], [-.5, .33], [0, .33], [.5, .33], [0, .5]].forEach(([u, v]) => { const X = x + u * w, Y = t + v * h; roda(k, X, Y - h * .035, w * .085, '#f4c531'); k.fillRect(X - w * .13, Y - h * .01, w * .26, h * .07); k.fillStyle = '#c3202b'; k.fillRect(X - w * .13, Y + h * .012, w * .26, h * .012); });
+                    k.strokeStyle = '#f4c531'; k.lineWidth = w * .06;
+                    [-1, 1].forEach(d => { k.beginPath(); k.moveTo(x - d * w * .25, t + h * .86); k.quadraticCurveTo(x + d * w * .3, t + h * .84, x + d * w * .58, t + h * .6); k.stroke(); for (let n = 0; n < 4; n++) roda(k, x + d * w * (.34 + n * .08), t + h * (.76 - n * .05), w * .075, '#f4c531'); });
+                });
+            },
+            (c, a, b) => { // Santa Cruz: gomos brancos e verdes; cruzeiro de prata entre dois cachos de uvas
+                gomos(c, a, b, '#ffffff', '#12913a');
+                armas(c, a, b, '#12913a', 'SANTA CRUZ', (k, x, t, w, h) => {
+                    k.fillStyle = '#e9ecef'; k.fillRect(x - w * .06, t + h * .3, w * .12, h * .42); k.fillRect(x - w * .035, t + h * .08, w * .07, h * .2); k.fillRect(x - w * .14, t + h * .13, w * .28, h * .035); k.fillRect(x - w * .11, t + h * .28, w * .22, h * .03);
+                    [.3, .42, .54].forEach((q, i) => k.fillRect(x - w * q, t + h * (.72 + i * .035), w * q * 2, h * .036));
+                    [-1, 1].forEach(d => { const X = x + d * w * .56, Y = t + h * .2; [[0, -.06], [-.17, 0], [.17, 0], [-.1, .09], [.1, .09]].forEach(([u, v]) => roda(k, X + u * w, Y + v * h, w * .15, '#f2c62e')); [[-.09, 0], [.09, 0], [0, .035], [-.05, .07], [.05, .07], [0, .11]].forEach(([u, v]) => roda(k, X + u * w, Y + v * h, w * .075, '#5a2c82')); });
+                });
+            },
+            (c, a, b) => { // Madeira: azul, ouro e azul, com a Cruz da Ordem de Cristo
+                c.fillStyle = '#0f3fa6'; c.fillRect(0, 0, a, b); c.fillStyle = '#fbd116'; c.fillRect(a / 3, 0, a / 3, b);
+                const x = a / 2, y = b / 2, L = b * .25, g = b * .06, G = b * .115;
+                const braco = (m, n, l, cor3) => { c.fillStyle = cor3; for (let i = 0; i < 4; i++) { c.save(); c.translate(x, y); c.rotate(i * Math.PI / 2); c.beginPath(); c.moveTo(-m, 0); c.lineTo(-m, -l * .62); c.lineTo(-n, -l); c.lineTo(n, -l); c.lineTo(m, -l * .62); c.lineTo(m, 0); c.fill(); c.restore(); } };
+                braco(g, G, L, '#d3202c'); c.fillStyle = '#ffffff'; c.fillRect(x - b * .02, y - L * .74, b * .04, L * 1.48); c.fillRect(x - L * .74, y - b * .02, L * 1.48, b * .04);
+            }
+        ];
+        // pano que ondula, legível dos dois lados
+        const pano = (i, larg, alt) => {
+            let t = null;
+            t = pintar(larg, alt, (c, a, b) => PANOS[i](c, a, b, () => t));
+            const verso = t.clone(); verso.wrapS = THREE.RepeatWrapping; verso.repeat.x = -1; verso.offset.x = 1; verso.needsUpdate = true; t.userData.verso = verso;
+            const cor4 = m => ({ map: m, emissiveMap: m, emissive: 0xffffff, emissiveIntensity: .2, roughness: .85 });
+            return [new THREE.MeshStandardMaterial(cor4(t)), new THREE.MeshStandardMaterial({ ...cor4(verso), side: THREE.BackSide })];
+        };
+        const icar = (onde, [frente, tras], x, y, z, tam, f) => {
+            const g = new THREE.PlaneGeometry(2.4, 1.6, 14, 6).translate(1.2, 0, 0), o = new THREE.Mesh(g, frente);
+            o.add(new THREE.Mesh(g, tras));
+            o.position.set(x, y, z); o.rotation.y = -Math.PI / 2 - .5; // o vento puxa-as para o lado do relvado
+            o.scale.setScalar(tam);
+            o.castShadow = true;
+            onde.add(o);
+            BANDEIRAS.push({ o, base: Float32Array.from(g.attributes.position.array), f });
+        };
+        MASTROS.forEach(([x, y, z], i) => {
+            icar(cena, pano(i, i ? 384 : 768, i ? 256 : 512), x, y - .35, z, 1, i * 1.3);
+            cena.add(caixa(.16, .16, .16, mat(0xd9b84a, { metalness: .5, roughness: .4 }), x, y + .62, z));
+        });
+        // bandeirolas de canto, com a bandeira do clube
+        const canto = pano(0, 384, 256);
+        [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b], i) => {
+            const x = a * MEIOC, z = b * MEIOL;
+            sintetico.add(tubo(.028, 1.6, mat(0xf4f6fa, { roughness: .5 }), x, 1.05, z));
+            icar(sintetico, canto, x, 1.62, z, .27, 2 + i * 1.7);
+        });
+    }
 
     /* ---------- jogo a decorrer ---------- */
     const jogo = new THREE.Group(), EQUIPA = 11, camisolas = [];
@@ -1566,7 +1582,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
 
         // as torres acendem uma a uma na abertura
         luzAgora.copy(LUZ_ANTIGA).lerp(LUZ_LED, modoLed);
-        const potencia = mistura(.52, 1.22, modoLed), novo = modoLed > .5;
+        const potencia = mistura(1.05, 1.5, modoLed), novo = modoLed > .5;
         let total = 0;
         TORRES.forEach((o, n) => {
             const ordem = [0, 3, 1, 4, 2, 5].indexOf(n), k = limita(abertura * 7.4 - ordem * 1.1);
@@ -1629,7 +1645,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         aguas.material.opacity = c * .9;
         if (c > .05) correrAguas(reduzido ? 1200 : agora);
         jogo.visible = estado.jogo > .02;
-        if (estado.vento > .02 || estado.jogo > .02 || !jogou) ondular(reduzido ? 900 : agora);
+        if (estado.vento > .02 || estado.jogo > .02 || estado.muro > .02 || !jogou) ondular(reduzido ? 900 : agora);
         if (jogo.visible || !jogou) { jogou = true; jogar(reduzido ? 4000 : agora); }
 
         sol.position.set(mistura(mistura(70, -50, estado.muro), -90, estado.sul), mistura(90, 62, estado.sul), mistura(mistura(78, -70, estado.muro), 60, estado.sul)); // o sol da tarde dá no muro nascente
@@ -1732,7 +1748,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const mexe = Math.abs(lupaAlvo - lupa) > .002 || (estado.muro > .01 && (Math.abs(rondaAlvo() - ronda) > .0001 || Math.abs(rondaVel) > .0002 )) || Math.abs(alvo - antes) > .0004 || Math.abs(querGiro - giro) > .0005 || Math.abs(querLed - modoLed) > .003;
         const salasMexem = estado.salas > .02 && (Math.abs(naRua() - rua) > .004 || Math.abs((salaAcesa === 4 ? 1 : 0) - abreMuseu) > .01 || (RUAS[salaAcesa] && RUA.de.distanceTo(RUAS[salaAcesa][0]) > .02) || Math.abs((salaAcesa === 3 ? estado.salas : 0) - desce) > .004 || Math.abs((focoSala()) - desvio) > .02 || SALAS.some(s => { const q = salaAcesa >= 0 && s.tipo === TIPOS[salaAcesa] ? 1.6 * estado.salas : 0; return Math.abs(q - s.g.position.y) > .01; }));
         // parado só o jogo, os carros e a água se mexem, a metade dos quadros, para poupar bateria
-        const viva = !reduzido && (estado.camadas > .05 || estado.jogo > .02 || estado.vento > .05 || (estado.sul > .05 && festa.visible)) && (par = !par);
+        const viva = !reduzido && (estado.camadas > .05 || estado.jogo > .02 || estado.muro > .05 || estado.vento > .05 || (estado.sul > .05 && festa.visible)) && (par = !par);
         if (mexe || sujo || salasMexem || viva) desenhar(agora);
     }
 

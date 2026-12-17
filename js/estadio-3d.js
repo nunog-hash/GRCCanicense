@@ -1478,11 +1478,11 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const DIA = { cima: new THREE.Color(0x3f86c9), baixo: new THREE.Color(0xcfe2ef), nevoa: new THREE.Color(0xcfe2ef), mar: new THREE.Color(0x2d78a8) };
     const TARDE = new THREE.Color(0xffa367);
     let alturaAntes = -1;
-    /* Lonas: a câmara começa a meio do muro, no Hospital da Luz e na concor_ência, e desliza com o scroll até à ponta sul.
-       Com o rato ou o dedo, ou com os botões, vai-se a qualquer uma, incluindo as de trás da baliza norte, e amplia-se. */
-    const NORTE_L = 52.4 - (movel ? 6 : 8.2), LESTE_L = MURO - (movel ? 11 : 11.5), FIM_L = -41.5;
+    /* Lonas: com o scroll, a câmara dá a volta por todas, da Farmácia, atrás da baliza norte, até à ponta sul do muro nascente.
+       Parada, pode-se olhar à volta, ampliar e saltar de lona em lona. */
+    const NORTE_L = 52.4 - (movel ? 6 : 8.2), LESTE_L = MURO - 14, FIM_L = -41.5;
     const RONDA = new THREE.CatmullRomCurve3([[NORTE_L, -9.4], [NORTE_L, 0], [NORTE_L, 9], [NORTE_L - .7, 16], [NORTE_L - 3, LESTE_L - 3.2], [NORTE_L - 7, LESTE_L - .5], [33, LESTE_L], [15, LESTE_L], [-5, LESTE_L], [-25, LESTE_L], [FIM_L, LESTE_L]].map(q => new THREE.Vector3(q[0], 1.8, q[1])), false, 'centripetal');
-    const COMP_L = RONDA.getLength(), MEIO_L = 1 - ((movel ? -3 : -5.9) - FIM_L) / COMP_L;
+    const COMP_L = RONDA.getLength();
     const viraEm = v => degrau(.15, .36, v) * Math.PI / 2; // de frente para o muro norte, depois para o nascente
     const rondaV = new THREE.Vector3();
     { // para cada lona, o ponto do caminho em que fica mesmo à frente
@@ -1494,21 +1494,21 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         }
         PAINEIS.sort((a, b) => a.v - b.v);
     }
-    let ronda = MEIO_L, rondaVel = 0, rolado = 0, aMao = 0, pressa = 0, lupa = 1, lupaAlvo = 1;
-    const rondaAlvo = () => limita(mistura(MEIO_L, 1, rolado) + aMao);
+    let ronda = 0, rondaVel = 0, rolado = 0, aMao = 0, pressa = 0, lupa = 1, lupaAlvo = 1;
+    const rondaAlvo = () => limita(rolado + aMao);
     // mola amortecida, com velocidade máxima: com o scroll vai devagar, com a mão acompanha logo
     function andarRonda(seg) {
-        if (estado.muro < .03) { aMao = 0; lupaAlvo = 1; } // ao sair, volta ao princípio
-        if (reduzido || estado.muro < .03) { ronda = rondaAlvo(); rondaVel = 0; lupa = lupaAlvo; return; }
-        const F = mistura(2.6, 11, pressa), teto = mistura(.045, .9, pressa);
+        lupa += (lupaAlvo - lupa) * (reduzido ? 1 : 1 - Math.exp(-7 * seg));
+        if (estado.muro < .03) aMao = 0;
+        if (reduzido || estado.muro < .03) { ronda = rondaAlvo(); rondaVel = 0; return; }
+        const F = mistura(2.6, 11, pressa), teto = mistura(.06, .9, pressa);
         rondaVel += ((rondaAlvo() - ronda) * F * F - 2 * F * rondaVel) * seg;
         rondaVel = limita(rondaVel, -teto, teto);
         ronda = limita(ronda + rondaVel * seg);
         if (Math.abs(rondaAlvo() - ronda) < .02) pressa = Math.max(0, pressa - seg * .55); // só abranda quando lá chega
-        lupa += (lupaAlvo - lupa) * (1 - Math.exp(-7 * seg));
     }
     const larguraVista = () => 2 * Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)) * camara.aspect * mistura(52.4 - NORTE_L, MURO - LESTE_L, degrau(.15, .36, ronda)) / lupa; // metros de muro no ecrã
-    const irPara = (v, depressa = .3) => { aMao = v - mistura(MEIO_L, 1, rolado); pressa = Math.max(pressa, depressa); sujo = true; };
+    const irPara = (v, depressa = .3) => { aMao = v - rolado; pressa = Math.max(pressa, depressa); sujo = true; };
     let desvioEcra = -1;
 
     function aplicar(agora) {
@@ -1545,7 +1545,10 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         carrinhas.visible = !festa.visible;
         if (festa.visible && (estado.sul > .04 || !festejou)) { festejou = true; festejar(reduzido ? 4000 : agora); }
         chegar();
-        deV.sub(paraV).applyAxisAngle(eixo, giro + ratoX * .05).add(paraV);
+        // junto às lonas roda-se a olhar à volta, sem sair do sítio; no resto, anda-se à volta do que se vê
+        const olhar = suave(limita(estado.muro));
+        paraV.sub(deV).applyAxisAngle(eixo, -giro * olhar).add(deV);
+        deV.sub(paraV).applyAxisAngle(eixo, giro * (1 - olhar) + ratoX * .05).add(paraV);
         deV.y += ratoY * 1.5;
         camara.position.copy(deV);
         camara.lookAt(paraV);
@@ -1563,7 +1566,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
 
         // as torres acendem uma a uma na abertura
         luzAgora.copy(LUZ_ANTIGA).lerp(LUZ_LED, modoLed);
-        const potencia = mistura(.17, 1.22, modoLed), novo = modoLed > .5;
+        const potencia = mistura(.52, 1.22, modoLed), novo = modoLed > .5;
         let total = 0;
         TORRES.forEach((o, n) => {
             const ordem = [0, 3, 1, 4, 2, 5].indexOf(n), k = limita(abertura * 7.4 - ordem * 1.1);
@@ -1686,10 +1689,10 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
 
     // nas lonas, no computador, o texto desce e o muro ocupa a largura toda
     function chegar() {
-        const w = tela.clientWidth, h = tela.clientHeight, m = suave(limita(estado.muro || 0)), chave = m + (mistura(1, lupa, m) - 1) * 10;
+        const w = tela.clientWidth, h = tela.clientHeight, m = suave(limita(estado.muro || 0)), chave = m + lupa * 10;
         if (chave === desvioEcra || !w) return;
         desvioEcra = chave;
-        camara.zoom = mistura(1, lupa, m);
+        camara.zoom = lupa;
         if (w / h < 1.1) camara.setViewOffset(w, h, 0, h * .17, w, h);
         else camara.setViewOffset(w, h, -w * .13 * (1 - m), h * .12 * m, w, h);
         camara.updateProjectionMatrix();
@@ -1726,7 +1729,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         modoLed += (querLed - modoLed) * puxa(.09);
         if (abertura < 1) { abertura = Math.min(1, abertura + dt * 16.7 / 3400); sujo = true; }
         andarRonda(dt * .0167);
-        const mexe = (estado.muro > .01 && (Math.abs(rondaAlvo() - ronda) > .0001 || Math.abs(rondaVel) > .0002 || Math.abs(lupaAlvo - lupa) > .002)) || Math.abs(alvo - antes) > .0004 || Math.abs(querGiro - giro) > .0005 || Math.abs(querLed - modoLed) > .003;
+        const mexe = Math.abs(lupaAlvo - lupa) > .002 || (estado.muro > .01 && (Math.abs(rondaAlvo() - ronda) > .0001 || Math.abs(rondaVel) > .0002 )) || Math.abs(alvo - antes) > .0004 || Math.abs(querGiro - giro) > .0005 || Math.abs(querLed - modoLed) > .003;
         const salasMexem = estado.salas > .02 && (Math.abs(naRua() - rua) > .004 || Math.abs((salaAcesa === 4 ? 1 : 0) - abreMuseu) > .01 || (RUAS[salaAcesa] && RUA.de.distanceTo(RUAS[salaAcesa][0]) > .02) || Math.abs((salaAcesa === 3 ? estado.salas : 0) - desce) > .004 || Math.abs((focoSala()) - desvio) > .02 || SALAS.some(s => { const q = salaAcesa >= 0 && s.tipo === TIPOS[salaAcesa] ? 1.6 * estado.salas : 0; return Math.abs(q - s.g.position.y) > .01; }));
         // parado só o jogo, os carros e a água se mexem, a metade dos quadros, para poupar bateria
         const viva = !reduzido && (estado.camadas > .05 || estado.jogo > .02 || estado.vento > .05 || (estado.sul > .05 && festa.visible)) && (par = !par);
@@ -1785,23 +1788,20 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     medir();
     desenhador.shadowMap.needsUpdate = true;
     return {
-        ir(p) { p = limita(p, 0, PASSOS.length - 1); if (Math.abs(p - alvo) > .004) querGiro *= .9; alvo = p; },
+        ir(p) { p = limita(p, 0, PASSOS.length - 1); if (Math.abs(p - alvo) > .004) { querGiro *= .85; lupaAlvo = 1 + (lupaAlvo - 1) * .8; } alvo = p; },
         // lonas: 'v' de 0 a 1 é o que já se desceu na página; o que se andou à mão vai-se desfazendo com o scroll
         ronda(v) {
             v = limita(v);
             const passou = Math.abs(v - rolado);
-            if (passou > .0005) { const resto = Math.max(0, 1 - passou * 4); aMao *= resto; lupaAlvo = 1 + (lupaAlvo - 1) * resto; }
+            if (passou > .0005) { const resto = Math.max(0, 1 - passou * 4); aMao *= resto; querGiro *= resto; lupaAlvo = 1 + (lupaAlvo - 1) * resto; }
             rolado = v;
-        },
-        arrastar(px, solto = 0) { // px de ecrã
-            const d = px / tela.clientWidth * larguraVista() / COMP_L;
-            irPara(limita(rondaAlvo() + d), solto || 1);
         },
         vizinha(lado) { // a lona a seguir, para um lado ou para o outro
             const aqui = rondaAlvo(), o = lado > 0 ? PAINEIS.find(q => q.v > aqui + .004) : PAINEIS.filter(q => q.v < aqui - .004).pop();
+            querGiro = 0;
             irPara(o ? o.v : lado > 0 ? 1 : 0);
         },
-        ampliar(f) { lupaAlvo = limita(lupaAlvo * f, 1, 3.4); sujo = true; },
+        ampliar(f) { lupaAlvo = limita(lupaAlvo * f, .65, 3.4); sujo = true; },
         tocar(x, y) { // toque numa lona: vai a ela e amplia; outro toque volta ao normal
             if (lupaAlvo > 1.15) { lupaAlvo = 1; sujo = true; return; }
             const r = tela.getBoundingClientRect(), P = new THREE.Vector3();
@@ -1813,9 +1813,9 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         },
         sala(i) { salaAcesa = i; sujo = true; },
         led(sim) { querLed = sim ? 1 : 0; },
-        rodar(r) { querGiro = limita(querGiro + r, -1.1, 1.1); },
+        rodar(r) { const L = alvo > 3.6 && alvo < 4.4 ? Math.PI : 1.1; querGiro = limita(querGiro + r, -L, L); },
         rato(x, y) { ratoX = x; ratoY = y; sujo = true; },
         andar(sim) { if (sim && !vivo) { vivo = true; ultimo = performance.now(); requestAnimationFrame(ciclo); } else if (!sim) vivo = false; },
-        fotografar(p, extra = {}) { passo = alvo = p; if ('ronda' in extra) { ronda = extra.ronda; aMao = ronda - mistura(MEIO_L, 1, rolado); lupa = lupaAlvo = extra.lupa || 1; } abertura = 1; if ('led' in extra) modoLed = querLed = extra.led; if ('sala' in extra) { salaAcesa = extra.sala; for (let i = 0; i < 40; i++) aplicar(1200); } medir(); desenhar(1200); } // para testes
+        fotografar(p, extra = {}) { passo = alvo = p; if ('ronda' in extra) { ronda = extra.ronda; aMao = ronda - rolado; lupa = lupaAlvo = extra.lupa || 1; } abertura = 1; if ('led' in extra) modoLed = querLed = extra.led; if ('sala' in extra) { salaAcesa = extra.sala; for (let i = 0; i < 40; i++) aplicar(1200); } medir(); desenhar(1200); } // para testes
     };
 }

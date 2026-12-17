@@ -21,7 +21,7 @@
     <link rel="manifest" href="site.webmanifest" />
 
     <link rel="stylesheet" href="css/foundation.css">
-    <link rel="stylesheet" href="css/app.css?v=20261217lst6">
+    <link rel="stylesheet" href="css/app.css?v=20261217lst7">
 </head>
 
 <body>
@@ -51,11 +51,14 @@
                 </div>
                 <p class="est-rodar" aria-hidden="true">Arrasta para rodar</p>
                 <button class="est-som" id="est-som" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Ligar o som</span></button>
-                <div class="est-lonas" id="est-lonas" role="group" aria-label="Ver as lonas dos parceiros">
-                    <button type="button" data-lado="-1" aria-label="Lona anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-                    <button type="button" data-amplia=".67" aria-label="Afastar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-                    <button type="button" data-amplia="1.5" aria-label="Ampliar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
-                    <button type="button" data-lado="1" aria-label="Lona seguinte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+                <button class="est-abrir" id="est-abrir" type="button" aria-expanded="false" aria-controls="est-opcoes" aria-label="Rodar e ampliar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v8M8 12h8M20.5 12a8.5 8.5 0 1 1-2.6-6.1M18.4 2.4v3.9h-3.9"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                <div class="est-opcoes" id="est-opcoes" role="group" aria-label="Rodar e ampliar">
+                    <button type="button" data-lado="-1" aria-label="Lona anterior" title="Lona anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+                    <button type="button" data-roda="-1" aria-label="Rodar para a esquerda" title="Rodar para a esquerda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M6.6 2.6v4.2h4.2"/></svg></button>
+                    <button type="button" data-amplia=".7" aria-label="Afastar" title="Afastar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                    <button type="button" data-amplia="1.45" aria-label="Ampliar" title="Ampliar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+                    <button type="button" data-roda="1" aria-label="Rodar para a direita" title="Rodar para a direita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M17.4 2.6v4.2h-4.2"/></svg></button>
+                    <button type="button" data-lado="1" aria-label="Lona seguinte" title="Lona seguinte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
                 </div>
                 <nav class="est-mapa" id="est-mapa" aria-label="Partes da visita"></nav>
             </div>
@@ -85,11 +88,11 @@
                     <p>Cadeiras azuis e brancas, as cores da casa.</p>
                 </div></div>
             </section>
-            <section class="est-passo" data-passo="4" data-nome="À volta">
+            <section class="est-passo" data-passo="4" data-nome="Os parceiros">
                 <div class="est-fixo"><div class="est-texto">
-                    <h2>À volta do campo</h2>
-                    <p>Os parceiros do clube, no lugar onde estão no estádio. Arrasta para o lado para ver todos e toca numa lona para a ampliar.</p>
-                    <a class="est-botao" href="socios.html#beneficios">Ver os parceiros</a>
+                    <h2>Os parceiros</h2>
+                    <p>Estão à volta do campo, no lugar que têm no estádio.</p>
+                    <a class="est-botao" href="socios.html#beneficios">Conhecer os parceiros</a>
                 </div></div>
             </section>
             <section class="est-passo" data-passo="5" data-nome="Sócios">
@@ -204,7 +207,7 @@
     <script src="js/app.js"></script>
     <script src="js/header.js"></script>
     <script src="js/footer.js"></script>
-    <script src="js/estadio.js?v=20261217z"></script>
+    <script src="js/estadio.js?v=20261217za"></script>
 </body>
 
 </html>

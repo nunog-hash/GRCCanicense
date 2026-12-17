@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261217z');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261217za');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -90,7 +90,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261217z');
+            const { criarSom } = await import('./estadio-som.js?v=20261217za');
             som ||= criarSom();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
             ouvir();
@@ -114,52 +114,64 @@
         });
     }
 
-    // arrastar de lado roda a maquete, ou corre as lonas quando se está nelas; para cima e para baixo continua a ser scroll
+    // arrastar de lado roda; para cima e para baixo continua a ser scroll. Com as opções abertas, dois dedos ampliam e um toque aproxima a lona
     const dedos = new Map(), afastamento = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-    let x0 = null, toque = null, veloz = 0, t0 = 0, abertos = 0;
+    const aberto = () => palco.classList.contains('a-ver');
+    let x0 = null, toque = null, abertos = 0;
     tour.addEventListener('pointerdown', e => {
         if (!estadio || e.target.closest('button, a')) return;
         dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        x0 = e.clientX; veloz = 0; t0 = e.timeStamp;
+        x0 = e.clientX;
         toque = dedos.size === 1 ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
         if (dedos.size === 2) abertos = afastamento();
     });
     addEventListener('pointermove', e => {
         if (!estadio) return;
         if (dedos.has(e.pointerId)) dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (dedos.size === 2) { // dois dedos: ampliar
+        if (dedos.size === 2) {
             const d = afastamento();
-            if (atual === LONAS && abertos) estadio.ampliar(d / abertos);
+            if (aberto() && abertos) estadio.ampliar(d / abertos);
             abertos = d;
             return;
         }
         if (x0 !== null) {
-            const dx = x0 - e.clientX;
             if (toque && Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 7) toque = null;
-            if (atual === LONAS) {
-                if (toque) return;
-                estadio.arrastar(dx);
-                veloz = veloz * .6 + dx / Math.max(8, e.timeStamp - t0) * .4;
-                t0 = e.timeStamp;
-            } else estadio.rodar(dx * .0045);
+            if (toque) return;
+            estadio.rodar((x0 - e.clientX) * (atual === LONAS ? -.003 : .0045));
             x0 = e.clientX;
             palco.classList.add('rodou');
         } else if (e.pointerType === 'mouse' && !reduzido && palco.getBoundingClientRect().bottom > 0) estadio.rato(e.clientX / innerWidth - .5, .5 - e.clientY / innerHeight);
     });
     ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, e => {
         if (!dedos.delete(e.pointerId)) return;
-        if (atual === LONAS && t === 'pointerup') {
-            if (toque && e.timeStamp - toque.t < 450) estadio.tocar(e.clientX, e.clientY);
-            else if (x0 !== null && !dedos.size && e.timeStamp - t0 < 90 && Math.abs(veloz) > .15) estadio.arrastar(veloz * 260, .45); // solta e ainda desliza um pouco
-        }
+        if (t === 'pointerup' && toque && atual === LONAS && aberto() && e.timeStamp - toque.t < 450) estadio.tocar(e.clientX, e.clientY);
         x0 = toque = null;
     }));
     // beliscar no trackpad, ou Ctrl e roda do rato
-    tour.addEventListener('wheel', e => { if (!e.ctrlKey || atual !== LONAS || !estadio) return; e.preventDefault(); estadio.ampliar(Math.exp(-e.deltaY * .01)); }, { passive: false });
-    $('#est-lonas').addEventListener('click', e => {
+    tour.addEventListener('wheel', e => { if (!e.ctrlKey || !aberto() || !estadio) return; e.preventDefault(); estadio.ampliar(Math.exp(-e.deltaY * .01)); }, { passive: false });
+
+    /* ---------- ícone que aparece quando se para, e abre as opções ---------- */
+    const abrir = $('#est-abrir'), opcoes = $('#est-opcoes');
+    let parou = 0, yAntes = scrollY;
+    function mostrarOpcoes(sim) {
+        palco.classList.toggle('a-ver', sim);
+        abrir.setAttribute('aria-expanded', sim);
+        abrir.setAttribute('aria-label', sim ? 'Fechar as opções' : 'Rodar e ampliar');
+    }
+    const descansar = () => { clearTimeout(parou); parou = setTimeout(() => palco.classList.add('parado'), 450); };
+    addEventListener('scroll', () => {
+        if (Math.abs(scrollY - yAntes) > 2) { palco.classList.remove('parado'); if (aberto()) mostrarOpcoes(false); }
+        yAntes = scrollY;
+        descansar();
+    }, { passive: true });
+    descansar();
+    abrir.addEventListener('click', () => mostrarOpcoes(!aberto()));
+    addEventListener('keydown', e => { if (e.key === 'Escape' && aberto()) { mostrarOpcoes(false); abrir.focus(); } });
+    opcoes.addEventListener('click', e => {
         const b = e.target.closest('button');
         if (!b || !estadio) return;
         if (b.dataset.lado) estadio.vizinha(+b.dataset.lado);
+        else if (b.dataset.roda) estadio.rodar(+b.dataset.roda * (atual === LONAS ? -.5 : .4));
         else estadio.ampliar(+b.dataset.amplia);
     });
     tour.addEventListener('dragstart', e => e.preventDefault());

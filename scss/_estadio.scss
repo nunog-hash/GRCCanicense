@@ -114,7 +114,7 @@
     margin-top: calc(-1 * var(--palco));
 }
 .est-passo[data-passo='4'] { // a volta às lonas: quanto mais comprida, mais devagar passa
-    height: calc(var(--palco) + 340vh);
+    height: calc(var(--palco) + 560vh);
 }
 .est-passo:last-of-type {
     height: calc(var(--palco) + 30vh);
@@ -389,21 +389,9 @@
 .inicio:not(.rodou) .est-rodar {
     opacity: .85;
 }
-.est-lonas {
-    position: absolute;
-    right: 64px;
-    bottom: 26px;
-    z-index: 3;
-    display: flex;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity .35s, visibility .35s;
-}
-.nas-lonas .est-lonas {
-    opacity: 1;
-    visibility: visible;
-}
-.est-lonas button {
+/* um ícone só, quando se para; abre as opções de rodar, ampliar e mudar de lona */
+.est-abrir,
+.est-opcoes button {
     display: grid;
     place-items: center;
     width: 50px;
@@ -413,23 +401,72 @@
     background: rgba(29, 39, 86, .72);
     color: #fff;
     cursor: pointer;
-    transition: background .25s;
+    transition: background .25s, opacity .35s, visibility .35s, transform .35s;
 }
-.est-lonas button + button {
+.est-abrir {
+    position: absolute;
+    right: 112px;
+    bottom: 26px;
+    z-index: 4;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(.8);
+}
+.parado .est-abrir,
+.a-ver .est-abrir {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+.est-opcoes button + button {
     border-left: 0;
 }
-.est-lonas button:hover {
+.est-abrir:hover,
+.a-ver .est-abrir,
+.est-opcoes button:hover {
     background: #0b76a5;
 }
-.est-lonas svg {
-    width: 22px;
-    height: 22px;
+.est-abrir svg,
+.est-opcoes svg {
+    width: 24px;
+    height: 24px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
-.nas-lonas {
-    cursor: grab;
+.est-abrir svg + svg,
+.a-ver .est-abrir svg:first-child {
+    display: none;
+}
+.a-ver .est-abrir svg + svg {
+    display: block;
+}
+.est-opcoes {
+    position: absolute;
+    right: 170px;
+    bottom: 26px;
+    z-index: 3;
+    display: flex;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(16px);
+    transition: opacity .3s, visibility .3s, transform .3s;
+}
+.a-ver .est-opcoes {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+.nas-lonas .est-mapa span {
+    visibility: hidden; /* o título já lá está, e tapava as lonas */
+}
+.est-palco:not(.nas-lonas) .est-opcoes [data-lado] {
+    display: none;
+}
+.est-palco:not(.nas-lonas) .est-opcoes [data-lado] + button {
+    border-left: 1px solid rgba(255, 255, 255, .55);
 }
 .est-palco::before { /* nas lonas o texto fica em baixo, no computador */
     content: '';
@@ -460,17 +497,24 @@
     }
 }
 @media (max-width: 767.98px) {
-    .est-lonas {
+    .est-abrir {
         right: 14px;
         top: 34px;
         bottom: auto;
     }
-    .est-lonas button {
+    .est-opcoes {
+        right: 14px;
+        top: 84px;
+        bottom: auto;
+        transform: translateY(-12px);
+    }
+    .est-abrir,
+    .est-opcoes button {
         width: 44px;
         height: 44px;
     }
 }
-.sem-3d :is(canvas, .est-etiquetas, .est-mapa, .est-rodar, .est-som, .est-lonas, .est-luz, .est-desliza) {
+.sem-3d :is(canvas, .est-etiquetas, .est-mapa, .est-rodar, .est-som, .est-abrir, .est-opcoes, .est-luz, .est-desliza) {
     display: none;
 }
 

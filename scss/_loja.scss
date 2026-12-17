@@ -3500,3 +3500,144 @@ body {
         transition: none;
     }
 }
+
+/* ---------- condições de compra: janela antes da primeira compra, e lista na página ---------- */
+
+.compra-letra :is(h2, h3, strong, button, a, .cond-topo p) {
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+.loja-condicoes {
+    --azul: #1D2756;
+    --texto-suave: #4a5068;
+    width: min(480px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-top: 5px solid #0f8fc6;
+    background: #fff;
+    color: var(--azul);
+    overflow: hidden;
+}
+.loja-condicoes[open] {
+    display: flex;
+    flex-direction: column;
+    animation: enviado-abre .3s ease-out;
+}
+.loja-condicoes::backdrop {
+    background: rgba(16, 22, 50, .8);
+}
+.cond-topo {
+    padding: 24px 22px 14px;
+}
+.cond-topo h2 {
+    font: bold 1.25rem/1.2 'Gilroy-Bold', sans-serif;
+    text-align: left;
+    color: var(--azul);
+    outline: 0 !important;
+}
+.loja-condicoes .cond-topo p {
+    margin: 6px 0 0;
+    text-align: left;
+    font-size: .85rem;
+    color: var(--texto-suave);
+}
+.loja-condicoes .cond-topo p:empty {
+    display: none;
+}
+.cond-corpo {
+    flex: 1;
+    min-height: 0;
+    padding: 0 22px 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.loja-drop.cond-ponto,
+.loja-drop.cond-ponto.aberto {
+    border: 0;
+    border-bottom: 1px solid #e3e7ef;
+    background: none;
+}
+.cond-corpo .cond-ponto:first-child,
+.cond-pagina h3 + .cond-ponto {
+    border-top: 1px solid #e3e7ef;
+}
+.loja-drop.cond-ponto .drop-atual {
+    min-height: 54px;
+    padding: 10px 0;
+}
+.loja-drop.cond-ponto strong {
+    font-size: .92rem;
+}
+.cond-ponto .drop-seta {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+}
+.cond-ponto .drop-lista p {
+    margin: 0;
+    padding: 0 26px 18px 0;
+    text-align: left;
+    font-size: .95rem;
+    line-height: 1.5;
+    color: var(--texto-suave);
+}
+:is(.cond-corpo, .cond-pagina) .cond-tudo {
+    margin: 14px 0;
+    text-align: left;
+    font-size: .85rem;
+}
+.cond-tudo a {
+    color: var(--azul);
+    text-decoration: underline;
+}
+.cond-botoes {
+    padding: 14px 22px 18px;
+    border-top: 1px solid #e3e7ef;
+}
+.cond-botoes .loja-btn {
+    width: 100%;
+    min-height: 52px;
+}
+.cond-sair {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 6px;
+    border: 0;
+    background: none;
+    color: var(--texto-suave);
+    font: .85rem 'Gilroy-Regular', sans-serif;
+    cursor: pointer;
+}
+.cond-sair:hover {
+    color: #c21d27;
+}
+.loja-condicoes.a-confirmar [data-fechar],
+.loja-condicoes:not(.a-confirmar) :is([data-aceito], [data-sair]) {
+    display: none;
+}
+.cond-pagina {
+    margin-top: 28px;
+}
+.cond-pagina h3 {
+    margin-bottom: 12px;
+    text-align: left;
+    font-size: 1.05rem;
+    color: var(--azul);
+}
+.compra .compra-miudo button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--azul);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+    .loja-condicoes[open] {
+        animation: none;
+    }
+}

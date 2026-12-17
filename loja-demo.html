@@ -24,7 +24,7 @@
     <link rel="manifest" href="site.webmanifest" />
 
     <link rel="stylesheet" href="css/foundation.css">
-    <link rel="stylesheet" href="css/app.css?v=20261217e">
+    <link rel="stylesheet" href="css/app.css?v=20261217f">
 </head>
 
 <body>
@@ -302,6 +302,7 @@
     let entrou = '';
     const ler = Storage.prototype.getItem;
     Storage.prototype.getItem = function (k) {
+        if (k === 'grcc-condicoes') return null; // na demonstração a janela das condições aparece em cada visita
         const area = { 'grcc-cartao-socio': 'socio', 'grcc-atleta': 'atleta' }[k];
         if (!area) return ler.call(this, k);
         return entrou === area ? JSON.stringify({ codigo: (area === 'socio' ? 'a' : 'b').repeat(32) }) : null;
@@ -347,7 +348,7 @@
     });
 })();
 </script>
-    <script src="js/loja.js?v=20261217e"></script>
+    <script src="js/loja.js?v=20261217f"></script>
 </body>
 
 </html>

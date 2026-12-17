@@ -144,8 +144,9 @@ async function carregarLoja() {
             numero: soNumero ? lerPreco(conf['preco numero']) : null }, // só número: precisa do programa da folha atualizado
         avisoPagamento: conf['aviso pagamento']
             || 'As encomendas só são processadas depois de comprovado o recebimento do pagamento.',
-        avisoPersonalizacao: conf['aviso personalizacao']
-            || 'Em caso de erro, a personalização é da inteira responsabilidade do cliente.'
+        avisoPersonalizacao: (conf['aviso personalizacao']
+            || 'Confirma bem o nome e o número: em caso de erro, a personalização é da tua inteira responsabilidade.')
+            .replace('da inteira responsabilidade do cliente', 'da tua inteira responsabilidade') // texto antigo da folha
     };
 }
 
@@ -239,6 +240,7 @@ async function tirarEntrada(esperarImagens) {
                             <input type="file" id="enc-comprovativo" name="attachment" accept="application/pdf,image/jpeg,image/png">
                             <p id="sem-comprovativo"></p>
                         </div>
+                        <p class="compra-miudo">Ao encomendar, aceitas as <button type="button" data-ver-condicoes>condições e devoluções</button></p>
                     </div>
                     <!-- invisível: só os robôs o preenchem -->
                     <input type="text" name="armadilha" class="loja-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -252,7 +254,7 @@ async function tirarEntrada(esperarImagens) {
             <p class="campo-erro" id="erro-envio" role="alert"></p>
             <button type="button" class="loja-btn so-cesto" id="finalizar">Finalizar compra</button>
             <button type="button" class="loja-btn so-dados" id="ir-pagar">Continuar</button>
-            <button type="submit" form="form-encomenda" class="loja-btn so-pagar" id="enviar-encomenda">Enviar encomenda</button>
+            <button type="submit" form="form-encomenda" class="loja-btn so-pagar" id="enviar-encomenda">Encomendar e pagar</button>
         </div>`;
     const CHAVE = 'grcc-carrinho';
     const MAX = 20;
@@ -842,6 +844,92 @@ async function tirarEntrada(esperarImagens) {
         if (e.target.closest('.produto-adicionar')) adicionar(cartao);
     });
 
+    /* ---------- condições de compra: confirmam-se antes da primeira compra ----------
+       O texto completo está em termos-e-condicoes.html, secção "Loja online". Se mudarem, muda a versão:
+       toda a gente volta a confirmar, e a folha Encomendas regista que versão cada cliente aceitou. */
+
+    const CONDICOES = {
+        versao: '2026-12-17',
+        pontos: [
+            ['Preços sem entrega, levantamento na sede', 'Os preços não incluem envio nem entrega de qualquer espécie. Todas as encomendas são levantadas na loja física do clube, quando te avisarmos que estão prontas.'],
+            ['14 dias para devolver', 'Tens 14 dias, a contar do dia do levantamento, para desistir da compra sem dar motivo. Avisa-nos por email nesse prazo. Depois tens mais 14 dias para entregar o artigo na sede. Devolvemos o dinheiro até 14 dias depois do aviso, pelo mesmo meio de pagamento, mas só após recebermos o artigo.'],
+            ['Estado do artigo', 'Podes ver e experimentar como numa loja. Entrega o artigo por usar, por lavar, completo e, se possível, com as etiquetas e a embalagem. Se vier usado ou danificado, descontamos a perda de valor no reembolso.'],
+            ['Artigos personalizados não têm devolução', 'Uma peça com nome ou número é feita só para ti: não se troca nem se devolve. Se o nome ou o número forem mal escritos por ti, a responsabilidade é tua. Se o erro for nosso ou a peça tiver defeito, resolvemos sem custos.'],
+            ['Artigos com defeito', 'Todos os artigos, personalizados ou não, têm a garantia legal de 3 anos. Tens direito à reparação ou substituição sem custos e, nos casos previstos na lei, à redução do preço ou ao reembolso.']
+        ]
+    };
+    const CHAVE_CONDICOES = 'grcc-condicoes';
+    let aceitou = false;
+    try { aceitou = localStorage.getItem(CHAVE_CONDICOES) === CONDICOES.versao; } catch { /* sem memória: pergunta em cada visita */ }
+
+    const htmlCondicoes = prefixo => CONDICOES.pontos.map(([titulo, texto], i) => `
+        <div class="loja-drop cond-ponto">
+            <button type="button" class="drop-atual" aria-expanded="false" aria-controls="${prefixo}-${i}"><span><strong>${titulo}</strong></span><svg class="drop-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+            <div class="drop-lista" id="${prefixo}-${i}"><div><p>${texto}</p></div></div>
+        </div>`).join('') + '<p class="cond-tudo"><a href="termos-e-condicoes.html#loja-online" target="_blank">Ver os termos completos</a></p>';
+    const abreCondicoes = e => {
+        const b = e.target.closest('.cond-ponto .drop-atual');
+        if (!b) return;
+        const ponto = b.parentElement, abrir = !ponto.classList.contains('aberto');
+        ponto.parentElement.querySelectorAll('.cond-ponto').forEach(o => { // um de cada vez
+            o.classList.toggle('aberto', o === ponto && abrir);
+            o.firstElementChild.setAttribute('aria-expanded', o === ponto && abrir);
+        });
+    };
+
+    const janelaCondicoes = document.createElement('dialog');
+    janelaCondicoes.className = 'loja-condicoes compra-letra';
+    janelaCondicoes.setAttribute('aria-labelledby', 'condicoes-titulo');
+    janelaCondicoes.innerHTML = `
+        <div class="cond-topo"><h2 id="condicoes-titulo" tabindex="-1"></h2><p></p></div>
+        <div class="cond-corpo">${htmlCondicoes('cond-janela')}</div>
+        <div class="cond-botoes">
+            <button type="button" class="loja-btn" data-aceito>Confirmo e aceito</button>
+            <button type="button" class="cond-sair" data-sair>Não aceito, sair da loja</button>
+            <button type="button" class="loja-btn" data-fechar>Fechar</button>
+        </div>`;
+    document.body.append(janelaCondicoes);
+    let depoisDeAceitar = null; // null = está só a consultar
+    function mostrarCondicoes(depois = null) {
+        depoisDeAceitar = depois;
+        janelaCondicoes.classList.toggle('a-confirmar', !!depois);
+        $id('condicoes-titulo').textContent = depois ? 'Antes de comprares' : 'Condições e devoluções';
+        janelaCondicoes.querySelector('.cond-topo p').textContent = depois ? 'Lê e confirma as condições da loja.' : '';
+        janelaCondicoes.querySelectorAll('.cond-ponto.aberto .drop-atual').forEach(b => b.click());
+        janelaCondicoes.showModal();
+        $id('condicoes-titulo').focus();
+    }
+    function comCondicoes(seguir) {
+        if (aceitou) seguir();
+        else mostrarCondicoes(seguir);
+    }
+    janelaCondicoes.addEventListener('click', e => {
+        abreCondicoes(e);
+        if (e.target.closest('[data-sair]')) location.href = 'index.html';
+        if (e.target.closest('[data-fechar]') || (e.target === janelaCondicoes && !depoisDeAceitar)) janelaCondicoes.close();
+        if (e.target.closest('[data-aceito]')) {
+            aceitou = true;
+            try { localStorage.setItem(CHAVE_CONDICOES, CONDICOES.versao); } catch { /* vale só para esta visita */ }
+            const seguir = depoisDeAceitar;
+            janelaCondicoes.close();
+            seguir();
+        }
+    });
+    // para confirmar é preciso escolher: a tecla Esc e o botão de voltar do telemóvel não fecham
+    janelaCondicoes.addEventListener('cancel', e => { if (depoisDeAceitar) e.preventDefault(); });
+    janelaCondicoes.addEventListener('close', () => { if (depoisDeAceitar && !aceitou) location.href = 'index.html'; });
+    document.addEventListener('click', e => { if (e.target.closest('[data-ver-condicoes]')) mostrarCondicoes(); });
+
+    // as mesmas condições na página, para consultar a qualquer momento
+    const passosCompra = document.querySelector('.loja-levantamento .loja-passos');
+    if (passosCompra) {
+        const caixa = document.createElement('div');
+        caixa.className = 'cond-pagina compra-letra';
+        caixa.innerHTML = `<h3>Condições e devoluções</h3>${htmlCondicoes('cond-pagina')}`;
+        caixa.addEventListener('click', abreCondicoes);
+        passosCompra.parentElement.append(caixa);
+    }
+
     function adicionar(cartao) {
         const { id, tipo, tamanho, escolha, nome, numero } = escolhas(cartao);
         const falha = (texto, seletor) => {
@@ -857,8 +945,10 @@ async function tirarEntrada(esperarImagens) {
         if (restante(id, tamanho) < 1) return falha('Já tens na encomenda todas as unidades disponíveis.', '.produto-adicionar');
 
         const seguir = () => juntar(cartao, { id, tipo, tamanho, escolha, nome, numero });
-        if (tipo) pedirConfirmacao({ id, tamanho, nome, numero }, seguir);
-        else seguir();
+        comCondicoes(() => {
+            if (tipo) pedirConfirmacao({ id, tamanho, nome, numero }, seguir);
+            else seguir();
+        });
     }
 
     function juntar(cartao, { id, tipo, tamanho, escolha, nome, numero }) {
@@ -1088,7 +1178,7 @@ async function tirarEntrada(esperarImagens) {
         await irParaPasso(passo);
         $id('carrinho-titulo').focus({ preventScroll: true }); // quem usa leitor de ecrã ouve em que passo está
     };
-    $id('finalizar').addEventListener('click', () => avancar('dados'));
+    $id('finalizar').addEventListener('click', () => comCondicoes(() => avancar('dados')));
     $id('ir-pagar').addEventListener('click', async () => {
         if (!camposCertos('dados')) return;
         await avancar('pagar');
@@ -1756,7 +1846,7 @@ async function tirarEntrada(esperarImagens) {
                 nome: campo('Nome'), contacto: campo('Contacto'), observacoes: campo('Observações'),
                 pagamento: campo('Pagamento'), telemovel: pedido ? campo('Telemovel') : '', armadilha: campo('armadilha'),
                 total: total(), linhas: carrinho, comprovativo: anexo,
-                desconto: descontoAtivo()?.pedido || null,
+                desconto: descontoAtivo()?.pedido || null, condicoes: CONDICOES.versao,
                 imagens: fotografias.map(f => f.split(',')[1] || '')
             });
             if (resposta.ok) concluido = [email, !!anexo, resposta.emails, resposta.mbway === 'pedido' ? campo('Telemovel') : '', fotografias,
@@ -1770,7 +1860,7 @@ async function tirarEntrada(esperarImagens) {
         }
         dialogo.inert = false;
         botao.disabled = false;
-        botao.textContent = 'Enviar encomenda';
+        botao.textContent = 'Encomendar e pagar';
         if (concluido) concluir(...concluido);
     });
 

@@ -14,4 +14,4 @@ preco numero,15,"Valor a somar, em euros, só com número"
 preco nome e numero,20,"Valor a somar, em euros"
 efeito camisolas,simples,3d = roda com volume | simples = só vira | especial = dá volta e meia com fundo azul e riscas
 aviso pagamento,As encomendas só são processadas depois de comprovado o recebimento do pagamento.,Texto mostrado na loja e no email
-aviso personalizacao,"Confirma bem o nome e o número: em caso de erro, a personalização é da inteira responsabilidade do cliente.",Texto mostrado na loja e no email
+aviso personalizacao,"Confirma bem o nome e o número: em caso de erro, a personalização é da tua inteira responsabilidade.",Texto mostrado na loja e no email

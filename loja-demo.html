@@ -349,6 +349,161 @@
 })();
 </script>
     <script src="js/loja.js?v=20261217f"></script>
+<style>
+/* IDEIAS para a zona "Como encomendar" no telemóvel (só na demonstração) */
+.ideia { display: none; --azul: #1D2756; --claro: #0f8fc6; --suave: #4a5068; --risca: #d5dae5; color: var(--azul); }
+@media (max-width: 767.98px) {
+    .ideia { display: block; }
+    .com-ideias > :not(.ideia) { display: none !important; }
+    .section-wrapper.com-ideias { display: block; }
+}
+.ideia * { box-sizing: border-box; }
+.ideia svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ideia-escolha { display: flex; gap: 8px; align-items: center; margin: 0 0 22px; padding: 10px; background: #fff3d6; color: #744b00; font-size: .85rem; }
+.ideia-escolha span { flex: 1; }
+.ideia-escolha button { width: 44px; height: 44px; border: 1px solid #744b00; border-radius: 0; background: none; color: inherit; font: bold 1rem 'Gilroy-Bold', sans-serif; cursor: pointer; }
+.ideia-escolha [aria-pressed=true] { background: #744b00; color: #fff; }
+.ideia h2, .ideia h3, .ideia strong, .ideia button { text-transform: uppercase; letter-spacing: .03em; }
+.ideia strong { font-family: 'Gilroy-Bold', sans-serif; }
+.ideia p { margin: 0; text-align: left; }
+.ideia .loja-sede { margin: 0; }
+
+/* passos, comuns */
+.i-passo { display: grid; grid-template-columns: 44px 1fr; gap: 0 14px; align-items: start; padding: 0; }
+.i-passo .bola { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; background: var(--azul); color: #fff; }
+.i-passo .bola svg { width: 22px; height: 22px; }
+.i-passo strong { display: block; font-size: .95rem; line-height: 1.2; }
+.i-passo span { display: block; margin-top: 3px; font-size: .88rem; line-height: 1.35; color: var(--suave); }
+.i-linha { margin: 0; padding: 0; list-style: none; }
+.i-linha li { position: relative; padding-bottom: 20px; }
+.i-linha li:last-child { padding-bottom: 0; }
+.i-linha li:not(:last-child)::before { content: ''; position: absolute; left: 21.5px; top: 44px; bottom: 0; width: 1px; background: #9fb0cc; }
+
+/* 1: menu com barra azul */
+.i1-menu { position: relative; display: flex; gap: 22px; }
+.i1-menu::before { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: #b9c2d3; }
+.i1-menu button { min-height: 48px; padding: 0 0 4px; border: 0; background: none; color: #0b76a5; font: 14px 'Gilroy-Regular', sans-serif; white-space: nowrap; cursor: pointer; }
+.i1-menu [aria-selected=true] { -webkit-text-stroke: .6px currentColor; }
+.i1-menu i { position: absolute; left: 0; bottom: 0; width: 0; height: 5px; background: var(--claro); transition: left .35s ease, width .35s ease; }
+.i1-janela { overflow: hidden; transition: height .4s cubic-bezier(.65, 0, .15, 1); }
+.i1-fita { display: flex; align-items: flex-start; transition: transform .45s cubic-bezier(.65, 0, .15, 1); }
+.i1-fita > div { flex: 0 0 100%; min-width: 0; padding-top: 22px; }
+.i1-fita > [inert] { visibility: hidden; transition: visibility 0s .45s; }
+
+/* 2: cartões que se passam com o dedo */
+.i2-titulo { margin: 0 0 14px; font: bold 1.25rem/1.2 'Gilroy-Bold', sans-serif; text-align: left; color: var(--azul); }
+.i2-fita { display: flex; gap: 12px; margin: 0 -15px; padding: 0 15px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 15px; scrollbar-width: none; list-style: none; }
+.i2-fita::-webkit-scrollbar { display: none; }
+.i2-fita li { flex: 0 0 72%; min-height: 190px; display: flex; flex-direction: column; padding: 20px; background: var(--azul); color: #fff; scroll-snap-align: start; }
+.i2-fita .cima { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: auto; }
+.i2-fita b { font: 3.2rem/.8 Sportecs, 'Gilroy-Bold', sans-serif; color: #6fd0ff; }
+.i2-fita svg { width: 30px; height: 30px; }
+.i2-fita strong { font-size: 1.1rem; }
+.i2-fita span { margin-top: 5px; font-size: .92rem; line-height: 1.4; color: #d5dbee; }
+.i2-pontos { display: flex; gap: 6px; margin: 14px 0 24px; }
+.i2-pontos i { width: 14px; height: 4px; background: #b9c2d3; transition: width .3s, background .3s; }
+.i2-pontos .on { width: 34px; background: var(--claro); }
+.i2-botao { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 60px; margin-bottom: 24px; padding: 0 18px; border: 1px solid var(--azul); border-radius: 0; background: #fff; color: var(--azul); font: bold .95rem 'Gilroy-Bold', sans-serif; cursor: pointer; }
+.i2-botao svg { width: 20px; height: 20px; animation: seta-chama 2.6s ease-in-out infinite; }
+
+/* 3: painel com três gavetas */
+.i3 { margin: 0 -15px; }
+.i3-gaveta { border-bottom: 1px solid rgba(255, 255, 255, .18); background: var(--azul); }
+.i3-gaveta > button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 0 18px; border: 0; background: none; color: #fff; font: bold 1rem 'Gilroy-Bold', sans-serif; text-align: left; cursor: pointer; }
+.i3-gaveta > button span { flex: 1; }
+.i3-gaveta > button svg { flex: none; width: 24px; height: 24px; color: #6fd0ff; }
+.i3-gaveta > button .seta { width: 18px; height: 18px; color: #fff; stroke-width: 2.2; transition: transform .35s; }
+.i3-gaveta.aberta > button .seta { transform: rotate(180deg); }
+.i3-gaveta.aberta > button { box-shadow: inset 5px 0 0 var(--claro); }
+.i3-dentro { display: grid; grid-template-rows: 0fr; visibility: hidden; background: #fff; transition: grid-template-rows .4s cubic-bezier(.2, .8, .2, 1), visibility 0s .4s; }
+.aberta > .i3-dentro { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .4s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+.i3-dentro > div { min-height: 0; overflow: hidden; }
+.i3-dentro > div > div { padding: 22px 18px; }
+@media (prefers-reduced-motion: reduce) { .ideia *, .i2-botao svg { transition: none !important; animation: none !important; } }
+</style>
+<script>
+addEventListener('DOMContentLoaded', () => {
+    const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+    const PASSOS = [
+        ['Escolhe', 'O artigo, o tamanho e, se quiseres, o nome e o número.', '<path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 2-2.300 3-4 3S9 5 8 3z"/>'],
+        ['Encomenda e paga', 'Transferência, Multibanco ou MB WAY.', '<rect x="3" y="5" width="18" height="14"/><path d="M3 10h18M7 15h4"/>'],
+        ['Aguarda', 'Confirmamos o pagamento e preparamos tudo.', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>'],
+        ['Levanta na sede', 'Avisamos-te quando estiver pronta.', '<path d="M12 21.500c4-5 6.500-8.500 6.500-11.500a6.500 6.500 0 0 0-13 0c0 3 2.500 6.500 6.500 11.500z"/><circle cx="12" cy="10" r="2.400"/>']
+    ];
+    const lista = () => `<ol class="i-linha">${PASSOS.map(([t, x, d]) => `<li class="i-passo"><div class="bola">${svg(d)}</div><div><strong>${t}</strong><span>${x}</span></div></li>`).join('')}</ol>`;
+    const zona = document.querySelector('.loja-levantamento');
+    const espera = setInterval(() => {
+        const cond = zona.querySelector('.cond-pagina'), sede = zona.querySelector('.loja-sede');
+        if (!cond) return;
+        clearInterval(espera);
+        zona.classList.add('com-ideias');
+        const casaCond = cond.parentElement, caixa = document.createElement('div');
+        caixa.className = 'ideia';
+        zona.append(caixa);
+        const SEPARADORES = [['Encomendar', PASSOS[0][2]], ['Devoluções', '<path d="M4 9h11a5 5 0 0 1 0 10H8M8 5 4 9l4 4"/>'], ['Sede', PASSOS[3][2]]];
+        const desenhos = {
+            1(el) {
+                el.innerHTML = `<div class="i1-menu" role="tablist">${SEPARADORES.map(([n], i) => `<button type="button" role="tab" aria-selected="${!i}">${n}</button>`).join('')}<i></i></div>
+                    <div class="i1-janela"><div class="i1-fita"><div>${lista()}</div><div data-cond></div><div data-sede></div></div></div>`;
+                const menu = el.querySelector('.i1-menu'), fita = el.querySelector('.i1-fita'), janela = el.querySelector('.i1-janela'), bs = [...menu.querySelectorAll('button')];
+                let agora = 0;
+                const ir = i => {
+                    agora = Math.max(0, Math.min(2, i));
+                    bs.forEach((b, j) => b.setAttribute('aria-selected', j === agora));
+                    menu.querySelector('i').style.left = bs[agora].offsetLeft + 'px';
+                    menu.querySelector('i').style.width = bs[agora].offsetWidth + 'px';
+                    fita.style.transform = `translateX(${-100 * agora}%)`;
+                    [...fita.children].forEach((f, j) => { f.inert = j !== agora; });
+                };
+                menu.addEventListener('click', e => { if (bs.includes(e.target)) ir(bs.indexOf(e.target)); });
+                let x0 = null, y0;
+                janela.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+                janela.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) ir(agora - Math.sign(dx)); });
+                return () => { ir(0); new ResizeObserver(() => { janela.style.height = fita.children[agora].offsetHeight + 'px'; }).observe(fita); [...fita.children].forEach(f => new ResizeObserver(() => { janela.style.height = fita.children[agora].offsetHeight + 'px'; }).observe(f)); const ir0 = ir; menu.addEventListener('click', () => { janela.style.height = fita.children[agora].offsetHeight + 'px'; }); janela.addEventListener('touchend', () => { janela.style.height = fita.children[agora].offsetHeight + 'px'; }); };
+            },
+            2(el) {
+                el.innerHTML = `<h2 class="i2-titulo">Como encomendar</h2>
+                    <ol class="i2-fita" tabindex="0" aria-label="Passos da encomenda">${PASSOS.map(([t, x, d], i) => `<li><div class="cima"><b>${i + 1}</b>${svg(d)}</div><strong>${t}</strong><span>${x}</span></li>`).join('')}</ol>
+                    <div class="i2-pontos" aria-hidden="true">${PASSOS.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+                    <button type="button" class="i2-botao" data-ver-condicoes>Condições e devoluções ${svg('<path d="M9 5l7 7-7 7"/>')}</button><div data-sede></div>`;
+                const fita = el.querySelector('.i2-fita'), ps = [...el.querySelectorAll('.i2-pontos i')];
+                fita.addEventListener('scroll', () => {
+                    const max = fita.scrollWidth - fita.clientWidth, i = max > 0 ? Math.round(fita.scrollLeft / max * (PASSOS.length - 1)) : 0;
+                    ps.forEach((p, j) => p.classList.toggle('on', j === i));
+                }, { passive: true });
+            },
+            3(el) {
+                el.innerHTML = `<div class="i3">${[['Como encomendar', PASSOS[0][2], lista()], ['Condições e devoluções', SEPARADORES[1][1], '<div data-cond></div>'], ['Onde levantar', PASSOS[3][2], '<div data-sede></div>']].map(([t, d, x]) => `
+                    <div class="i3-gaveta"><button type="button" aria-expanded="false">${svg(d)}<span>${t}</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><div class="i3-dentro"><div><div>${x}</div></div></div></div>`).join('')}</div>`;
+                el.addEventListener('click', e => {
+                    const b = e.target.closest('.i3-gaveta > button');
+                    if (!b) return;
+                    const abrir = !b.parentElement.classList.contains('aberta');
+                    el.querySelectorAll('.i3-gaveta').forEach(g => { const s = g === b.parentElement && abrir; g.classList.toggle('aberta', s); g.firstElementChild.setAttribute('aria-expanded', s); });
+                });
+            }
+        };
+        let atual = 1;
+        const movel = matchMedia('(max-width: 767.98px)');
+        function desenhar() {
+            casaCond.append(cond); zona.insertBefore(sede, caixa); // voltam a casa antes de mudar de ideia
+            caixa.innerHTML = '';
+            if (!movel.matches) return;
+            caixa.innerHTML = `<div class="ideia-escolha"><span>Demonstração: escolhe a ideia</span>${[1, 2, 3].map(i => `<button type="button" aria-pressed="${i === atual}">${i}</button>`).join('')}</div><div></div>`;
+            const corpo = caixa.lastElementChild, depois = desenhos[atual](corpo);
+            corpo.querySelector('[data-cond]')?.append(cond);
+            corpo.querySelector('[data-sede]')?.append(sede);
+            cond.style.marginTop = '0';
+            cond.querySelector('h3').hidden = true;
+            depois?.();
+        }
+        caixa.addEventListener('click', e => { const b = e.target.closest('.ideia-escolha button'); if (b) { atual = +b.textContent; desenhar(); } });
+        movel.addEventListener('change', () => { cond.style.marginTop = ''; cond.querySelector('h3').hidden = false; desenhar(); });
+        document.fonts.ready.then(desenhar);
+        if (location.hash === '#ideias') setTimeout(() => zona.scrollIntoView(), 900);
+    }, 150);
+});
+</script>
 </body>
 
 </html>

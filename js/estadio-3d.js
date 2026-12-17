@@ -141,8 +141,20 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const [zp, h] = encosto(x), [d, q] = ate(x, z), t = limita((zp - z) / Math.max(.5, zp - z + d - 4.4));
         return mistura(.04, mistura(h, q.y + .12 - suporte(q.x), suave(t)), degrau(-42, -34, x)) + ruido(x * 5, z * 5) * .16 * Math.sin(t * Math.PI);
     };
+    /* a norte da bancada a terra encosta ao muro dela e ao muro de trás da baliza, que a seguram: não há fosso */
+    const socalco = (x, z) => {
+        const [d, q] = ate(x, z), u = -36.9 - z;
+        const perto = z > -50.2 ? (u < 7.2 ? mistura(.95, 4.5, limita(u / 7.2)) : mistura(4.5, 6.4, limita((u - 7.2) / 6.1))) : aterro(Math.min(x, 52), z);
+        let y = mistura(perto, alturaCrua(58, z), degrau(47, 58, x)) + ruido(x * 6, z * 6) * .16 * limita(u / 3);
+        y = mistura(q.y + .1 - suporte(q.x), y, degrau(4.4, 8.5, d));
+        return Math.min(y, 1.38 + Math.max(0, u) * 1.15 + Math.max(0, x - 52.6) * 2.5);
+    };
     function altura(x, z) {
-        if (x > -42 && x < 53 && z < encosto(x)[0] - 1.2 && z > -75) { const [d, , oeste] = ate(x, z); if (!oeste && d > 4.4) return aterro(x, z); }
+        if (x > 44.2 && x < 58 && z < -36.9 && z > -78) { const [d, , oeste] = ate(x, z); if (!oeste && d > 4.4) return socalco(x, z); }
+        return alturaCrua(x, z);
+    }
+    function alturaCrua(x, z) {
+        if (x > -42 && x < 44.2 && z < encosto(x)[0] - 1.2 && z > -75) { const [d, , oeste] = ate(x, z); if (!oeste && d > 4.4) return aterro(x, z); }
         const fx = Math.max(PLANO.x1 - x, 0, x - PLANO.x2), fz = Math.max(PLANO.z1 - z, 0, z - PLANO.z2), fora = Math.hypot(fx, fz);
         const [d, q, poente] = ate(x, z);
         let v;
@@ -170,7 +182,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const pos = chao.attributes.position, cores = [], cor = new THREE.Color(), outra = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i), z = pos.getZ(i), y = altura(x, z);
-        pos.setY(i, y - .12);
+        pos.setY(i, y - (x > 43 && x < 58 && z < -36 && z > -66 && !ate(x, z)[2] ? (z > -41 ? 2 : .9) : .12)); // o socalco a norte da bancada tem malha própria
         const [d, , poente] = ate(x, z);
         const recinto = x > PLANO.x1 && x < PLANO.x2 && z > PLANO.z1 && z < PLANO.z2;
         const verde = poente ? limita(.92 + ruido(x * 1.7, z * 1.3) * .22) : limita(.72 + ruido(x * 1.7, z * 1.3) * .5 - (x > 52 && z < 20 ? .3 : 0));
@@ -190,8 +202,8 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     cena.add(terreno);
     { // a faixa encostada à parede, com malha fina
         const xs = [], NZ = 9, v = [], cs = [], ind = [], tufos = [], molhos = [];
-        for (let x = -42; x < 53; x += 1.1) xs.push(x);
-        COSTAS.forEach(c => xs.push(c[0]));
+        for (let x = -42; x < 45; x += 1.1) xs.push(x);
+        COSTAS.forEach(c => { if (c[0] < 45) xs.push(c[0]); });
         xs.sort((a, b) => a - b);
         xs.forEach((x, i) => {
             const zp = encosto(x)[0];
@@ -220,6 +232,27 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const a = repetir(new THREE.IcosahedronGeometry(1, movel ? 0 : 1), mat(0xffffff, { roughness: 1 }), tufos), b = repetir(new THREE.ConeGeometry(.06, 1, 4), mat(0xffffff, { roughness: 1 }), molhos);
         a.castShadow = b.castShadow = false;
         cena.add(faixa, a, b);
+    }
+    { // socalco de terra a norte da bancada, com erva por cima
+        const v = [], cs = [], ind = [], NX = 22, NZ = 26, moitas = [];
+        for (let i = 0; i <= NX; i++) {
+            const x = mistura(44.3, 58, i / NX);
+            let fim = -38;
+            while (fim > -80 && ate(x, fim)[0] > 4.3) fim -= .25;
+            for (let k = 0; k <= NZ; k++) {
+                const z = mistura(-36.95, fim, k / NZ), y = socalco(x, z), t = limita(.5 + ruido(x * 5, z * 5) * .7);
+                v.push(x, y, z);
+                cor.set(0x8f6350).lerp(outra.set(0x6f8e3e), degrau(.45, .75, t) * .85 * degrau(1, 4, -36.9 - z)).offsetHSL(0, 0, (acaso() - .5) * .05);
+                cs.push(cor.r, cor.g, cor.b);
+                if (i && k) { const a = i * (NZ + 1) + k, b = a - NZ - 1; ind.push(b - 1, a - 1, a, b - 1, a, b); }
+                if (k > 2 && acaso() < .3) { const q = .25 + acaso() * .5; moitas.push([x, y + q * .15, z, [q * 1.2, q * .75, q], [0x6f8e3e, 0x5c7a35, 0x8ba64f, 0x4e7236][(i + k) % 4], acaso() * 6]); }
+            }
+        }
+        const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)).setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
+        g.setIndex(ind); g.computeVertexNormals();
+        const o = new THREE.Mesh(g, mat(0xffffff, { vertexColors: true, roughness: 1, side: THREE.DoubleSide })), b = repetir(new THREE.IcosahedronGeometry(1, movel ? 0 : 1), mat(0xffffff, { roughness: 1 }), moitas);
+        o.receiveShadow = true; b.castShadow = false;
+        cena.add(o, b);
     }
     const mar = new THREE.Mesh(new THREE.CircleGeometry(1900, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2c6f9e, roughness: .42, metalness: .1 }));
     mar.position.y = -42;
@@ -745,13 +778,13 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         [.05, 1.05, 2.1].forEach(d => bancada.add(tubo(.035, 1.1, ferro, x0 + k * d, NIVEL - alto * d / 2.1 + .52, meio + .72)));
     });
     { // barreira de terra vermelha por trás da bancada norte
-        const g = new THREE.PlaneGeometry(26, 7, 26, 7), v = g.attributes.position, tufos = [];
+        const g = new THREE.PlaneGeometry(20.6, 7, 21, 7), v = g.attributes.position, tufos = [];
         for (let i = 0; i < v.count; i++) { const x = v.getX(i), y = v.getY(i); v.setXYZ(i, x, y, -(y + 3.5) * .34 + Math.sin(x * 1.7 + y * 2.1) * .35 + Math.sin(x * .6 - y * 3) * .3); }
         g.computeVertexNormals();
         const b = new THREE.Mesh(g, mat(0x6b4034, { flatShading: true, roughness: 1 }));
-        b.position.set(36.5, 3.2, -48.2);
+        b.position.set(33.8, 3.2, -48.2);
         b.receiveShadow = true;
-        for (let i = 0; i < 46; i++) { const x = 24 + acaso() * 25, alto = i < 26, q = .4 + acaso() * .6; tufos.push([x, alto ? 6.3 + acaso() * .3 : 3 + acaso() * 3, alto ? -50.3 : -48.9 - acaso() * .8, [q * 1.2, q * .8, q], [0x5c7a3a, 0x6f8e3e, 0x4c6b34][i % 3], acaso() * 6]); }
+        for (let i = 0; i < 46; i++) { const x = 24 + acaso() * 19.5, alto = i < 26, q = .4 + acaso() * .6; tufos.push([x, alto ? 6.3 + acaso() * .3 : 3 + acaso() * 3, alto ? -50.3 : -48.9 - acaso() * .8, [q * 1.2, q * .8, q], [0x5c7a3a, 0x6f8e3e, 0x4c6b34][i % 3], acaso() * 6]); }
         bancada.add(b, repetir(new THREE.IcosahedronGeometry(1, movel ? 0 : 1), mat(0xffffff, { flatShading: true }), tufos));
     }
     [X1 - .3, X2].forEach(x => { // muros inclinados nos topos
@@ -1295,7 +1328,9 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
 
 
     // muro norte, azul-claro, com a passagem ao lado da baliza
-    [[-34, -2.4], [-1.75, 35]].forEach(([a, b]) => casa.add(caixa(.24, 1.5, b - a, muroAzul, 52.6, .75, (a + b) / 2)));
+    [[-37.07, -2.4], [-1.75, 35]].forEach(([a, b]) => casa.add(caixa(.24, 1.5, b - a, muroAzul, 52.6, .75, (a + b) / 2)));
+    casa.add(caixa(8.3, 1.5, .24, muroAzul, 48.45, .75, -36.95)); // segue até ao muro da bancada e segura a terra
+    casa.add(caixa(8.4, .12, 3, mat(0xbdb6a6), 48.4, .03, -35.5));
     por(arte('farmacia-canico'), 6, 52.45, -9.2, -Math.PI / 2, 1, .8);
     por(arte('taco-bell'), 6, 52.45, 8.7, -Math.PI / 2, 1.2, .8);
     cena.add(casa);

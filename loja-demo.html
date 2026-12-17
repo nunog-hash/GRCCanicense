@@ -24,7 +24,7 @@
     <link rel="manifest" href="site.webmanifest" />
 
     <link rel="stylesheet" href="css/foundation.css">
-    <link rel="stylesheet" href="css/app.css?v=20261217f">
+    <link rel="stylesheet" href="css/app.css?v=20261217g">
 </head>
 
 <body>
@@ -348,9 +348,10 @@
     });
 })();
 </script>
-    <script src="js/loja.js?v=20261217f"></script>
+    <script src="js/loja.js?v=20261217g"></script>
 <style>
 /* IDEIAS para a zona "Como encomendar" no telemóvel (só na demonstração) */
+.loja-levantamento { scroll-margin-top: 76px; }
 .ideia { display: none; --azul: #1D2756; --claro: #0f8fc6; --suave: #4a5068; --risca: #d5dae5; color: var(--azul); }
 @media (max-width: 767.98px) {
     .ideia { display: block; }
@@ -483,13 +484,14 @@ addEventListener('DOMContentLoaded', () => {
                 });
             }
         };
-        let atual = 1;
+        let atual = +new URLSearchParams(location.search).get('ideia') || 1;
+        const fixa = location.search.includes('ideia=');
         const movel = matchMedia('(max-width: 767.98px)');
         function desenhar() {
             casaCond.append(cond); zona.insertBefore(sede, caixa); // voltam a casa antes de mudar de ideia
             caixa.innerHTML = '';
             if (!movel.matches) return;
-            caixa.innerHTML = `<div class="ideia-escolha"><span>Demonstração: escolhe a ideia</span>${[1, 2, 3].map(i => `<button type="button" aria-pressed="${i === atual}">${i}</button>`).join('')}</div><div></div>`;
+            caixa.innerHTML = `<div class="ideia-escolha" ${fixa ? 'hidden style="display:none"' : ''}><span>Demonstração: escolhe a ideia</span>${[1, 2, 3].map(i => `<button type="button" aria-pressed="${i === atual}">${i}</button>`).join('')}</div><div></div>`;
             const corpo = caixa.lastElementChild, depois = desenhos[atual](corpo);
             corpo.querySelector('[data-cond]')?.append(cond);
             corpo.querySelector('[data-sede]')?.append(sede);
@@ -500,7 +502,7 @@ addEventListener('DOMContentLoaded', () => {
         caixa.addEventListener('click', e => { const b = e.target.closest('.ideia-escolha button'); if (b) { atual = +b.textContent; desenhar(); } });
         movel.addEventListener('change', () => { cond.style.marginTop = ''; cond.querySelector('h3').hidden = false; desenhar(); });
         document.fonts.ready.then(desenhar);
-        if (location.hash === '#ideias') setTimeout(() => zona.scrollIntoView(), 900);
+        if (location.hash === '#ideias') setTimeout(() => zona.scrollIntoView({ behavior: 'instant' }), 1500);
     }, 150);
 });
 </script>

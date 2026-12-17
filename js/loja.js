@@ -851,22 +851,40 @@ async function tirarEntrada(esperarImagens) {
     const CONDICOES = {
         versao: '2026-12-17',
         pontos: [
-            ['Preços sem entrega, levantamento na sede', 'Os preços não incluem envio nem entrega de qualquer espécie. Todas as encomendas são levantadas na loja física do clube, quando te avisarmos que estão prontas.'],
-            ['14 dias para devolver', 'Tens 14 dias, a contar do dia do levantamento, para desistir da compra sem dar motivo. Avisa-nos por email nesse prazo. Depois tens mais 14 dias para entregar o artigo na sede. Devolvemos o dinheiro até 14 dias depois do aviso, pelo mesmo meio de pagamento, mas só após recebermos o artigo.'],
-            ['Estado do artigo', 'Podes ver e experimentar como numa loja. Entrega o artigo por usar, por lavar, completo e, se possível, com as etiquetas e a embalagem. Se vier usado ou danificado, descontamos a perda de valor no reembolso.'],
-            ['Artigos personalizados não têm devolução', 'Uma peça com nome ou número é feita só para ti: não se troca nem se devolve. Se o nome ou o número forem mal escritos por ti, a responsabilidade é tua. Se o erro for nosso ou a peça tiver defeito, resolvemos sem custos.'],
-            ['Artigos com defeito', 'Todos os artigos, personalizados ou não, têm a garantia legal de 3 anos. Tens direito à reparação ou substituição sem custos e, nos casos previstos na lei, à redução do preço ou ao reembolso.']
+            ['Preços e encomendas', [
+                ['', 'Os preços são em euros e não incluem envio nem entrega de qualquer espécie. Ao encomendar, ficas com a obrigação de pagar o valor total indicado. A encomenda só é processada depois de comprovado o recebimento do pagamento.']
+            ]],
+            ['Levantamento', [
+                ['', 'Todas as encomendas são levantadas na loja física do clube, na Rua Padre Agostinho Freitas, nº 7, Caniço. Avisamos-te quando a tua estiver pronta.']
+            ]],
+            ['Reclamações e devoluções', [
+                ['Prazo', 'Tens 14 dias, a contar do dia do levantamento, para desistir da compra sem dar motivo. Avisa-nos por email dentro desse prazo e entrega o artigo na sede nos 14 dias seguintes.'],
+                ['Estado do artigo', 'Podes ver e experimentar como numa loja. O artigo tem de vir por usar, por lavar, completo e, se possível, com as etiquetas e a embalagem. Se vier usado ou danificado, descontamos a perda de valor no reembolso.'],
+                ['Reembolso', 'Devolvemos o dinheiro até 14 dias depois do teu aviso, pelo mesmo meio de pagamento, mas só após recebermos o artigo.'],
+                ['Artigos personalizados', 'Uma peça com nome ou número é feita só para ti: não tem troca nem devolução. O nome e o número que escreves são da tua inteira responsabilidade. Se o erro for nosso ou a peça tiver defeito, resolvemos sem custos.'],
+                ['Artigos com defeito', 'Todos os artigos têm a garantia legal de 3 anos. Tens direito à reparação ou substituição sem custos e, nos casos previstos na lei, à redução do preço ou ao reembolso.'],
+                ['Reclamações', 'Escreve para <span class="como-esta">geral@grccanicense.pt</span> com a referência da encomenda. Tens também o Livro de Reclamações Eletrónico e o Centro de Arbitragem de Conflitos de Consumo da Madeira.']
+            ]],
+            ['Direitos reservados', [
+                ['', 'O clube reserva-se o direito de alterar preços, artigos, promoções e condições, sem afetar as encomendas já pagas, e de limitar quantidades.'],
+                ['', 'Reserva-se também o direito de recusar ou cancelar encomendas por falta de stock ou de pagamento, erro evidente no preço, uso abusivo de cupões, ou nomes ofensivos. Nesses casos devolve tudo o que tiver sido pago.'],
+                ['', '© Grupo Recreativo Cruzado Canicense. Todos os direitos reservados. O nome, o emblema, as fotografias e o desenho dos equipamentos não podem ser copiados nem usados sem autorização do clube.']
+            ]]
         ]
     };
     const CHAVE_CONDICOES = 'grcc-condicoes';
     let aceitou = false;
     try { aceitou = localStorage.getItem(CHAVE_CONDICOES) === CONDICOES.versao; } catch { /* sem memória: pergunta em cada visita */ }
 
-    const htmlCondicoes = prefixo => CONDICOES.pontos.map(([titulo, texto], i) => `
+    const htmlPonto = textos => textos.map(([sub, texto]) => `${sub ? `<h4>${sub}</h4>` : ''}<p>${texto}</p>`).join('');
+    const TERMOS = '<p class="cond-tudo"><a href="termos-e-condicoes.html#loja-online" target="_blank">Ver os termos completos</a></p>';
+    // na janela o texto vem todo seguido; na página vem em listas que descem
+    const htmlSeguido = CONDICOES.pontos.map(([titulo, textos], i) => `<section><h3>${i + 1}. ${titulo}</h3>${htmlPonto(textos)}</section>`).join('') + TERMOS;
+    const htmlCondicoes = prefixo => CONDICOES.pontos.map(([titulo, textos], i) => `
         <div class="loja-drop cond-ponto">
             <button type="button" class="drop-atual" aria-expanded="false" aria-controls="${prefixo}-${i}"><span><strong>${titulo}</strong></span><svg class="drop-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-            <div class="drop-lista" id="${prefixo}-${i}"><div><p>${texto}</p></div></div>
-        </div>`).join('') + '<p class="cond-tudo"><a href="termos-e-condicoes.html#loja-online" target="_blank">Ver os termos completos</a></p>';
+            <div class="drop-lista" id="${prefixo}-${i}"><div>${htmlPonto(textos)}</div></div>
+        </div>`).join('') + TERMOS;
     const abreCondicoes = e => {
         const b = e.target.closest('.cond-ponto .drop-atual');
         if (!b) return;
@@ -882,21 +900,37 @@ async function tirarEntrada(esperarImagens) {
     janelaCondicoes.setAttribute('aria-labelledby', 'condicoes-titulo');
     janelaCondicoes.innerHTML = `
         <div class="cond-topo"><h2 id="condicoes-titulo" tabindex="-1"></h2><p></p></div>
-        <div class="cond-corpo">${htmlCondicoes('cond-janela')}</div>
+        <div class="cond-progresso" aria-hidden="true"><i></i></div>
+        <div class="cond-corpo" tabindex="0" role="region" aria-label="Texto das condições">${htmlSeguido}</div>
         <div class="cond-botoes">
             <button type="button" class="loja-btn" data-aceito>Confirmo e aceito</button>
             <button type="button" class="cond-sair" data-sair>Não aceito, sair da loja</button>
             <button type="button" class="loja-btn" data-fechar>Fechar</button>
         </div>`;
     document.body.append(janelaCondicoes);
+    // o botão só fica ativo depois de o texto ser percorrido até ao fim
+    const corpoCondicoes = janelaCondicoes.querySelector('.cond-corpo'), botaoAceito = janelaCondicoes.querySelector('[data-aceito]');
+    let chegouAoFim = false;
+    function verLeitura() {
+        const resto = corpoCondicoes.scrollHeight - corpoCondicoes.clientHeight;
+        janelaCondicoes.querySelector('.cond-progresso i').style.transform = `scaleX(${resto > 4 ? Math.min(1, corpoCondicoes.scrollTop / resto) : 1})`;
+        if (janelaCondicoes.open && corpoCondicoes.clientHeight && corpoCondicoes.scrollTop >= resto - 12) chegouAoFim = true;
+        botaoAceito.setAttribute('aria-disabled', !chegouAoFim);
+        botaoAceito.textContent = chegouAoFim ? 'Confirmo e aceito' : 'Lê até ao fim para confirmar';
+    }
+    corpoCondicoes.addEventListener('scroll', verLeitura, { passive: true });
+    addEventListener('resize', verLeitura);
+
     let depoisDeAceitar = null; // null = está só a consultar
     function mostrarCondicoes(depois = null) {
         depoisDeAceitar = depois;
         janelaCondicoes.classList.toggle('a-confirmar', !!depois);
         $id('condicoes-titulo').textContent = depois ? 'Antes de comprares' : 'Condições e devoluções';
-        janelaCondicoes.querySelector('.cond-topo p').textContent = depois ? 'Lê e confirma as condições da loja.' : '';
-        janelaCondicoes.querySelectorAll('.cond-ponto.aberto .drop-atual').forEach(b => b.click());
+        janelaCondicoes.querySelector('.cond-topo p').textContent = depois ? 'Desliza até ao fim para confirmar.' : '';
+        chegouAoFim = false;
         janelaCondicoes.showModal();
+        corpoCondicoes.scrollTop = 0;
+        verLeitura();
         $id('condicoes-titulo').focus();
     }
     function comCondicoes(seguir) {
@@ -904,10 +938,13 @@ async function tirarEntrada(esperarImagens) {
         else mostrarCondicoes(seguir);
     }
     janelaCondicoes.addEventListener('click', e => {
-        abreCondicoes(e);
         if (e.target.closest('[data-sair]')) location.href = 'index.html';
         if (e.target.closest('[data-fechar]') || (e.target === janelaCondicoes && !depoisDeAceitar)) janelaCondicoes.close();
         if (e.target.closest('[data-aceito]')) {
+            if (!chegouAoFim) { // ainda falta ler: avança uma página
+                corpoCondicoes.scrollBy({ top: corpoCondicoes.clientHeight * .85, behavior: semMovimento.matches ? 'instant' : 'smooth' });
+                return;
+            }
             aceitou = true;
             try { localStorage.setItem(CHAVE_CONDICOES, CONDICOES.versao); } catch { /* vale só para esta visita */ }
             const seguir = depoisDeAceitar;
@@ -929,6 +966,10 @@ async function tirarEntrada(esperarImagens) {
         caixa.addEventListener('click', abreCondicoes);
         passosCompra.parentElement.append(caixa);
     }
+
+    // na loja, o botão direito do rato e o toque demorado não abrem o menu de guardar imagens. Nos campos continua, para se poder colar
+    document.addEventListener('contextmenu', e => { if (!e.target.closest('input, textarea')) e.preventDefault(); });
+    document.addEventListener('dragstart', e => { if (e.target.closest('img')) e.preventDefault(); });
 
     function adicionar(cartao) {
         const { id, tipo, tamanho, escolha, nome, numero } = escolhas(cartao);
@@ -1550,7 +1591,7 @@ async function tirarEntrada(esperarImagens) {
             icone: '<rect x="3" y="2" width="11" height="20" rx="2"/><path d="M7 18.5h3M12 10h9M18 7l3 3-3 3"/>',
             existe: LOJA.pagamento.mbway && (LOJA.pedidoMbway || !LOJA.mbwayAutomatico), dados: [['Número MB WAY', LOJA.pagamento.mbway, true]] },
         { id: 'pedido', valor: LOJA.pedidoMbway ? 'Pedido MB WAY' : 'MB WAY', nome: 'Pedido MB WAY', texto: 'Recebes o pedido e aceitas',
-            icone: '<rect x="10" y="2" width="11" height="20" rx="2"/><path d="M14 18.5h3M3 10h9M9 7l3 3-3 3"/>', existe: LOJA.pedidoMbway || LOJA.mbwayAutomatico, dados: [] }
+            icone: '<rect x="10" y="2" width="11" height="20" rx="2"/><path d="M14 18.5h3M3 10h9M9 7l3 3-3 3"/>', existe: true, dados: [] }
     ].filter(m => m.existe);
 
     // a referência existe antes do envio, para o cliente a pôr no descritivo do pagamento
@@ -1838,19 +1879,21 @@ async function tirarEntrada(esperarImagens) {
         dialogo.inert = true;
         let concluido = null;
         try {
-            const pedido = comPedido();
+            const pedido = comPedido(), pedidoAntigo = !LOJA.pedidoMbway && !LOJA.mbwayAutomatico;
             const anexo = pedido || total() === 0 ? null : await lerComprovativo();
             const fotografias = await Promise.all(carrinho.map(l => Promise.race([fotografar(l), new Promise(r => setTimeout(r, 6000, ''))])));
             const resposta = await enviarPedido({
                 referencia, email,
-                nome: campo('Nome'), contacto: campo('Contacto'), observacoes: campo('Observações'),
+                nome: campo('Nome'), contacto: campo('Contacto'),
+                // o programa antigo da folha não conhece o pedido MB WAY: segue escrito nas observações, para o clube o fazer
+                observacoes: (pedido && pedidoAntigo ? `PEDIR MB WAY de ${euros(total())} para ${campo('Telemovel')}. ` : '') + campo('Observações'),
                 pagamento: campo('Pagamento'), telemovel: pedido ? campo('Telemovel') : '', armadilha: campo('armadilha'),
                 total: total(), linhas: carrinho, comprovativo: anexo,
                 desconto: descontoAtivo()?.pedido || null, condicoes: CONDICOES.versao,
                 imagens: fotografias.map(f => f.split(',')[1] || '')
             });
             if (resposta.ok) concluido = [email, !!anexo, resposta.emails, resposta.mbway === 'pedido' ? campo('Telemovel') : '', fotografias,
-                pedido && LOJA.pedidoMbway ? campo('Telemovel') : ''];
+                pedido && (LOJA.pedidoMbway || pedidoAntigo) ? campo('Telemovel') : ''];
             else erro.textContent = resposta.erro;
             if (resposta.repetida) { renovarReferencia(); mostrarPagamento(); }
         } catch (err) {
@@ -1873,20 +1916,18 @@ async function tirarEntrada(esperarImagens) {
     enviado.id = 'enviado';
     enviado.setAttribute('aria-labelledby', 'enviado-titulo');
     enviado.innerHTML = `
-        <button type="button" class="enviado-x" aria-label="Fechar e voltar à página de entrada">&times;</button>
+        <button type="button" class="enviado-x" aria-label="Fechar e voltar à página inicial">${traco('<path d="M5 5l14 14M19 5L5 19"/>')}</button>
         <svg class="enviado-visto" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 18-20"/></svg>
-        <h2 id="enviado-titulo">Enviado</h2>
+        <h2 id="enviado-titulo" tabindex="-1">Enviado</h2>
         <div id="enviado-texto"></div>
         <button type="button" class="enviado-ver" aria-expanded="false" aria-controls="enviado-encomenda">Ver a encomenda</button>
         <div id="enviado-encomenda" hidden></div>
         <div class="enviado-botoes">
             <button type="button" data-nova>Nova compra</button>
-            <button type="button" class="contorno" data-sair>Fechar</button>
         </div>`;
     document.body.append(enviado);
     const sair = () => { location.href = 'index.html'; };
     enviado.querySelector('.enviado-x').addEventListener('click', sair);
-    enviado.querySelector('[data-sair]').addEventListener('click', sair);
     enviado.addEventListener('cancel', e => { e.preventDefault(); sair(); }); // tecla Esc
     enviado.querySelector('[data-nova]').addEventListener('click', () => {
         enviado.close();
@@ -1954,6 +1995,7 @@ async function tirarEntrada(esperarImagens) {
         atualizar();
         dialogo.close();
         enviado.showModal();
+        $id('enviado-titulo').focus(); // e não o X, que ficava com um quadrado azul à volta
         enviado.scrollTop = 0;
     }
 

@@ -113,6 +113,9 @@
 .est-passo[data-passo='0'] {
     margin-top: calc(-1 * var(--palco));
 }
+.est-passo[data-passo='4'] { // a volta às lonas: quanto mais comprida, mais devagar passa
+    height: calc(var(--palco) + 800vh);
+}
 .est-passo:last-of-type {
     height: calc(var(--palco) + 30vh);
 }

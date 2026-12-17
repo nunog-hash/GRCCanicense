@@ -131,7 +131,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     // a norte da bancada a estrada vai a subir até ao segundo patamar da rocha, segura por uma parede
     const suporte = x => 1.5 * degrau(20, 36, x) * (1 - degrau(50, 62, x)); // o terreno sobe com a estrada: a parede desaparece junto às árvores
     const ruido = (x, z) => Math.sin(x * .071 + z * .037) * .5 + Math.sin(x * .023 - z * .081 + 2) * .5;
-    const PLANO = { x1: -84, x2: 53, z1: -54, z2: 36 }; // recinto: campo, bancada, edifício e estacionamento
+    const PLANO = { x1: -84, x2: 53, z1: -54, z2: 38.0 }; // recinto: campo, bancada, edifício e estacionamento
     const PISO = 2.85, BAIXO = -3 * PISO; // quatro pisos: estacionamento (0), 1, 2 e o das cabines (3), ao nível do campo
     /* nas costas da bancada o terreno encosta à parede, à altura da base da cabine, e segue até à estrada.
        COSTAS: [x, z da parede, altura junto à parede] */
@@ -311,8 +311,8 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         else { pinheiros.push([x, y + s * 2.3, z, [s * .8, s * 1.7, s * .8], 0x2f4e30, acaso() * 6]); troncos.push([x, y + s * .5, z, [1, s * 1.2, 1]]); }
     }
     // hera no talude nascente, canas a sul e arbustos em cima da rocha
-    for (let i = 0; i < (movel ? 260 : 520); i++) { const x = 3 + acaso() * 47, s = .8 + acaso() * 1.1, z = 36.2 + s * 1.35 + acaso() * 7.5; copas.push([x, altura(x, z) + .2, z, [s * 1.3, s * .7, s], [0x2f4d24, 0x3b5c2b, 0x46682f][i % 3], acaso() * 6]); }
-    for (let i = 0; i < (movel ? 130 : 240); i++) { const x = -50 + acaso() * 53, z = 37 + acaso() * 9, q = .4 + acaso() * .7; copas.push([x, altura(x, z) + .1, z, [q * 1.5, q * .7, q], [0x8a7a55, 0x75693f, 0x5f6b3a, 0x93815f][i % 4], acaso() * 6]); } // mato seco
+    for (let i = 0; i < (movel ? 260 : 520); i++) { const x = 3 + acaso() * 47, s = .8 + acaso() * 1.1, z = 38.2 + s * 1.35 + acaso() * 7.5; copas.push([x, altura(x, z) + .2, z, [s * 1.3, s * .7, s], [0x2f4d24, 0x3b5c2b, 0x46682f][i % 3], acaso() * 6]); }
+    for (let i = 0; i < (movel ? 130 : 240); i++) { const x = -50 + acaso() * 53, q = .4 + acaso() * .7, z = 37.5 + q * 1.5 + acaso() * 8; copas.push([x, altura(x, z) + .1, z, [q * 1.5, q * .7, q], [0x8a7a55, 0x75693f, 0x5f6b3a, 0x93815f][i % 4], acaso() * 6]); } // mato seco
     const ervas = [];
     for (let i = 0; i < (movel ? 1500 : 3200); i++) { // ervas rasteiras na encosta por trás da bancada
         const x = -95 + acaso() * 190, z = -54.5 - Math.pow(acaso(), 1.6) * 85, [d] = ate(x, z);
@@ -593,6 +593,14 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         t.rotation.x = Math.PI / 2;
         balizas.add(t);
         for (let i = 0; i <= 18; i++) { const z = -3.66 + i * 7.32 / 18; redes.push(x, 2.44, z, x + s * .9, 2.44, z, x + s * .9, 2.44, z, x + s * 2, 0, z); }
+        [-3.66, 3.66].forEach(z => { // laterais da rede, com o ferro que a segura atrás
+            for (let d = 0; d <= 2.001; d += .25) redes.push(x + s * d, 0, z, x + s * d, d <= .9 ? 2.44 : 2.44 * (2 - d) / 1.1, z);
+            for (let y = 0; y < 2.44; y += .305) redes.push(x, y, z, x + s * (2 - 1.1 * y / 2.44), y, z);
+            const atras = tubo(.03, Math.hypot(1.1, 2.44), ferro, x + s * 1.45, 1.22, z), cima = tubo(.03, .9, ferro, x + s * .45, 2.44, z), chaoF = tubo(.03, 2, ferro, x + s, .03, z);
+            atras.rotation.z = s * Math.atan2(1.1, 2.44); cima.rotation.z = chaoF.rotation.z = Math.PI / 2;
+            balizas.add(atras, cima, chaoF);
+        });
+        const fundoF = tubo(.03, 7.32, ferro, x + s * 2, .03, 0); fundoF.rotation.x = Math.PI / 2; balizas.add(fundoF);
         for (let i = 0; i <= 6; i++) { const k = i / 6; redes.push(x + s * mistura(.9, 2, k), 2.44 * (1 - k), -3.66, x + s * mistura(.9, 2, k), 2.44 * (1 - k), 3.66); }
     });
     balizas.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(redes, 3)), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .35 })));
@@ -1278,31 +1286,51 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const Z1 = 29.7, Z2 = 38.6, branco3 = mat(0xeef0f0, { roughness: 1 }), lajes = mat(0xa79b8a, { roughness: 1 }), riscosL = [], redeL = [];
         const m = (x1, x2, z1, z2, h = 1.55) => casa.add(caixa(x2 - x1, h, z2 - z1, branco3, (x1 + x2) / 2, h / 2 + .05, (z1 + z2) / 2));
         casa.add(caixa(10.9, -BAIXO + .1, Z2 - Z1 + .2, lajes, -57.4, (BAIXO + .1) / 2, (Z1 + Z2) / 2));
-        m(-62.8, -55.1, 31.9, 33.6); m(-62.8, -62.5, 33.6, Z2); m(-62.8, -52, Z2 - .2, Z2); m(-52.22, -52, 34.9, Z2);
+        m(-62.8, -55.1, 31.9, 33.6); m(-62.8, -62.5, 33.6, Z2); m(-62.8, -52, Z2 - .2, Z2); m(-52.22, -52, 36.9, Z2);
         casa.add(caixa(.3, 1.5, 1.7, branco3, -62.7, .8, 30.8));
         for (let x = -60.8; x < -52.2; x += 1.75) riscosL.push(x, .118, Z1, x, .118, 31.9);
         [-55.1, -54.3].forEach(x => riscosL.push(x, .118, 31.9, x, .118, Z2 - .2));
         for (let z = 30.8; z < Z2; z += 1.6) riscosL.push(z < 31.9 ? -62.5 : z < 33.6 ? -55.1 : -62.5, .118, z, -52.2, .118, z);
         casa.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(riscosL, 3)), new THREE.LineBasicMaterial({ color: 0x6f6455 })));
         [-57.2, -58.5].forEach(x => { casa.add(caixa(1.1, .03, .9, mat(0x55575a), x, .12, 31.2)); for (let i = 0; i < 7; i++) casa.add(caixa(.07, .03, .86, mat(0xaeb2b5, { metalness: .4, roughness: .5 }), x - .48 + i * .16, .14, 31.2)); }); // grelhas
-        for (let z = 34.9; z <= Z2; z += 1.2) { casa.add(tubo(.035, 1.5, mat(0x9aa5a8), -52.1, 2.35, z)); }
-        for (let z = 34.9; z < Z2 - .9; z += .24) redeL.push(-52.1, 1.6, z, -52.1, 3.05, z + .9, -52.1, 1.6, z + .9, -52.1, 3.05, z);
+        for (let z = 36.9; z <= Z2; z += .8) { casa.add(tubo(.035, 1.5, mat(0x9aa5a8), -52.1, 2.35, z)); }
+        for (let z = 36.9; z < Z2 - .8; z += .24) redeL.push(-52.1, 1.6, z, -52.1, 3.05, z + .9, -52.1, 1.6, z + .9, -52.1, 3.05, z);
         casa.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(redeL, 3)), new THREE.LineBasicMaterial({ color: 0x7fa3a0, transparent: true, opacity: .55 })));
     }
+    let panoRede;
     // rede verde com postes brancos atrás da baliza sul
     const rede = new THREE.Group();
     casa.add(rede);
-    const malha = [];
-    for (let z = -32; z <= 32; z += 5.33) rede.add(tubo(.09, 7, ferro, -52.12, 3.5, z));
-    for (let z = -32; z <= 32; z += 1) malha.push(-52.12, 0, z, -52.12, 7, z);
-    for (let y = 1; y <= 7; y++) malha.push(-52.12, y, -32, -52.12, y, 32);
-    rede.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(malha, 3)), new THREE.LineBasicMaterial({ color: 0x3f9a78, transparent: true, opacity: .5 })), caixa(.06, .06, 64, ferro, -52.12, 7, 0), caixa(.06, .06, 64, ferro, -52.12, 1.1, 0));
+    
+    for (let z = -32; z <= 32.1; z += 5.333) rede.add(tubo(.055, 7, ferro, -52.12, 3.5, z));
+    rede.add(caixa(.05, .05, 64, ferro, -52.12, 1.1, 0), caixa(.022, .022, 64, ferro, -52.12, 6.95, 0));
+    { // rede de nylon: malha fina em losangos, um pouco caída entre os postes e solta em baixo
+        const t = pintar(64, 64, c => { c.clearRect(0, 0, 64, 64); c.strokeStyle = 'rgba(214,232,224,1)'; c.lineWidth = 2.6; c.beginPath(); [[-32, 32], [0, 64], [32, 96]].forEach(([x, y]) => { c.moveTo(x - 32, y - 64); c.lineTo(x + 96, y + 64); c.moveTo(x - 32, y + 64); c.lineTo(x + 96, y - 64); }); c.stroke(); });
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(64 / .2, 6.9 / .2); t.anisotropy = 8;
+        const g = new THREE.PlaneGeometry(64, 6.9, 144, 10).rotateY(Math.PI / 2), v = g.attributes.position;
+        for (let i = 0; i < v.count; i++) {
+            const z = v.getZ(i), alto = v.getY(i) / 6.9 + .5, vao3 = Math.abs(Math.sin((z + 32) / 5.333 * Math.PI)); // 0 nos postes, 1 a meio do vão
+            v.setXYZ(i, vao3 * (.1 + .16 * Math.sin(alto * Math.PI)) * (1 + .4 * Math.sin(z * .9)) + Math.sin(z * 4.1 + alto * 3) * .025 * vao3, v.getY(i) - vao3 * (.2 * alto + .05) + Math.sin(z * 2.3) * .02, z);
+        }
+        g.computeVertexNormals();
+        const o = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: .62, side: THREE.DoubleSide, depthWrite: false }));
+        o.position.set(-52.12, 3.5, 0); o.renderOrder = 3;
+        rede.add(o);
+        panoRede = o.material;
+    }
     // varandim branco e passeio entre o campo e a bancada
     const prumos = [];
     for (let x = -52; x <= 51; x += 2.5) prumos.push([x, .55, -34.1]);
     casa.add(repetir(new THREE.CylinderGeometry(.04, .04, 1.1, 5), ferro, prumos));
     casa.add(caixa(104, .08, .08, ferro, -1, 1.08, -34.1));
-    casa.add(caixa(103, .1, 2.8, mat(0xbdb6a6), 0, .05, -35.5), caixa(103, .12, .14, mat(0x9d988c), 0, .06, -33.95), caixa(103, .1, 1.6, mat(0xa9a498), 0, .02, 34));
+    casa.add(caixa(103, .1, 2.8, mat(0xbdb6a6), 0, .05, -35.5), caixa(103, .12, .14, mat(0x9d988c), 0, .06, -33.95));
+    { // passeio largo entre o relvado e o muro dos patrocinadores, de uma ponta à outra do campo
+        const riscosP = [];
+        casa.add(caixa(104.5, .1, 2.95, mat(0xbdb6a6, { roughness: 1 }), .25, .04, 35.5), caixa(104.4, .14, .14, mat(0x9d988c), .2, .06, 34.07));
+        for (let x = -50; x < 52; x += 2) riscosP.push(x, .098, 34.15, x, .098, 36.9);
+        riscosP.push(-52, .098, 35.5, 52.4, .098, 35.5);
+        casa.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(riscosP, 3)), new THREE.LineBasicMaterial({ color: 0x8d8778 })));
+    }
 
     // painéis dos parceiros, pela ordem em que estão no estádio
     const PASTA = 'images/sponsors/';
@@ -1351,7 +1379,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         [2.9, branca, 'outros/DIVAGUAS_CORES.png'], [3, 'arte:af'], [3, 'arte:omg'], ['torre', -31], [1.4],
         [2.7, branca, 'outros/BENFICAESCOLAS_CORES.png'], [.1], [2.8, branca, 'outros/SPORTSBAR_CORES.png', { altoMax: .94 }], [.1], [2.8, branca, 'outros/ELECTROCARREIRA_CORES.png'], [.1], [2.8, branca, 'outros/ALBANOAKTIV_CORES.png']
     ];
-    const MURO = 34.9, ALTO = 1.4, muroBranco = mat(0xf1eff0), muroAzul = mat(0x9fcbe8);
+    const MURO = 36.9, ALTO = 1.4, muroBranco = mat(0xf1eff0), muroAzul = mat(0x9fcbe8);
     const por = (m, w, x, z, ry, h = 1.16, y = .74) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.y = ry; o.receiveShadow = true; casa.add(o); };
     const banco = (x, nome) => { // x = canto norte
         const w = 6, g = new THREE.Group(), p = (a, b, c, m, px, py, pz, rx = 0) => { const o = caixa(a, b, c, m, px, py, pz); o.rotation.x = rx; g.add(o); };
@@ -1378,7 +1406,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
 
 
     // muro norte, azul-claro, com a passagem ao lado da baliza
-    [[-36.85, -2.4], [-1.75, 35]].forEach(([a, b]) => casa.add(caixa(.24, 1.5, b - a, muroAzul, 52.6, .75, (a + b) / 2)));
+    [[-36.85, -2.4], [-1.75, 37]].forEach(([a, b]) => casa.add(caixa(.24, 1.5, b - a, muroAzul, 52.6, .75, (a + b) / 2)));
     casa.add(caixa(8.4, .12, 3, mat(0xbdb6a6), 48.4, .03, -35.5));
     por(arte('farmacia-canico'), 6, 52.45, -9.2, -Math.PI / 2, 1, .8);
     por(arte('taco-bell'), 6, 52.45, 8.7, -Math.PI / 2, 1.2, .8);
@@ -1388,7 +1416,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const LUZ_LED = new THREE.Color(0xf3f9ff), LUZ_ANTIGA = new THREE.Color(0xffc27a), luzAgora = LUZ_LED.clone();
     const halo = pintar(128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.18, 'rgba(255,255,255,.55)'); g.addColorStop(.5, 'rgba(255,255,255,.1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
     const TORRES = [];
-    [[-30.6, -34.7], [1.5, -34.7], [35.3, -34.7], [-31, 35.5], [1.5, 35.5], [31.5, 35.5]].forEach(([x, z]) => {
+    [[-30.6, -34.7], [1.5, -34.7], [35.3, -34.7], [-31, 37.5], [1.5, 37.5], [31.5, 37.5]].forEach(([x, z]) => {
         const g = new THREE.Group(), s = Math.sign(-z), alto = 23;
         g.add(tubo(.2, alto, mat(0xd7dce4, { metalness: .4, roughness: .4 }), 0, alto / 2, 0));
         if (z < 0) { // as da bancada têm escada com guarda-costas e plataforma, nas costas dos projetores
@@ -1449,16 +1477,25 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const RUAS = { 4: [new THREE.Vector3(-72.2, MUSEU.y + 1.75, 19.3), new THREE.Vector3(-59, MUSEU.y + 1.35, 18.4)], 5: [new THREE.Vector3(-73.5, BAIXO + 4.6, 3.5), new THREE.Vector3(-63.6, BAIXO + 2.6, -12)] };
     const RUA = { de: RUAS[5][0].clone(), para: RUAS[5][1].clone() }, naRua = () => salaAcesa > 3 ? estado.salas : 0;
     let abreMuseu = 0;
-    let jogou = false, festejou = false, rua = 0, desce = 0, inicioMuro = 0, desvio = 0, par = false, passo = 0, alvo = 0, abertura = reduzido ? 1 : 0, salaAcesa = -1, modoLed = 1, querLed = 1, giro = 0, querGiro = 0, ratoX = 0, ratoY = 0, vivo = false, ultimo = 0;
+    let jogou = false, festejou = false, rua = 0, desce = 0, desvio = 0, par = false, passo = 0, alvo = 0, abertura = reduzido ? 1 : 0, salaAcesa = -1, modoLed = 1, querLed = 1, giro = 0, querGiro = 0, ratoX = 0, ratoY = 0, vivo = false, ultimo = 0;
     const deV = new THREE.Vector3(), paraV = new THREE.Vector3(), aux = new THREE.Vector3(), eixo = new THREE.Vector3(0, 1, 0);
     const NOITE = { cima: new THREE.Color(0x050919), baixo: new THREE.Color(0x1b2a5c), nevoa: new THREE.Color(0x111b40), mar: new THREE.Color(0x0d1f3f) };
     const DIA = { cima: new THREE.Color(0x3f86c9), baixo: new THREE.Color(0xcfe2ef), nevoa: new THREE.Color(0xcfe2ef), mar: new THREE.Color(0x2d78a8) };
     const TARDE = new THREE.Color(0xffa367);
     let alturaAntes = -1;
-    // ronda das lonas: começa na Farmácia, atrás da baliza norte, e segue o muro nascente até ao fim
-    const PERTO = movel ? 8 : 7, RONDA = new THREE.CatmullRomCurve3([[52.4 - PERTO, -10], [52.4 - PERTO, 0], [52.4 - PERTO, 9.5], [53.4 - PERTO, 18], [54 - PERTO, 31.6 - PERTO], [52.4 - PERTO, 34.7 - PERTO], [41, 34.9 - PERTO], [20, 34.9 - PERTO], [0, 34.9 - PERTO], [-25, 34.9 - PERTO], [-42.8, 34.9 - PERTO]].map(q => new THREE.Vector3(q[0], 1.75, q[1])), false, 'centripetal');
-    const rondaV = new THREE.Vector3(), VOLTA_LONAS = 42000; // milissegundos para cada lado
-    const vaiVem = t => { const k = t % 2, u = k > 1 ? 2 - k : k, e = .04; return u < e ? u * u / (2 * e * (1 - e)) : u > 1 - e ? 1 - (1 - u) ** 2 / (2 * e * (1 - e)) : (u - e / 2) / (1 - e); }; // arranca e para com calma
+    // ronda das lonas, comandada pelo scroll: começa na Farmácia, atrás da baliza norte, e segue o muro nascente até ao fim
+    const NORTE_L = 52.4 - (movel ? 6 : 5.6), LESTE_L = 36.9 - (movel ? 11 : 10);
+    const RONDA = new THREE.CatmullRomCurve3([[NORTE_L, -9.4], [NORTE_L, 0], [NORTE_L, 9], [NORTE_L - .7, 16], [NORTE_L - 3, LESTE_L - 3.2], [NORTE_L - 7, LESTE_L - .5], [33, LESTE_L], [15, LESTE_L], [-5, LESTE_L], [-25, LESTE_L], [-42.8, LESTE_L]].map(q => new THREE.Vector3(q[0], 1.8, q[1])), false, 'centripetal');
+    const rondaV = new THREE.Vector3();
+    let ronda = 0, rondaAlvo = 0, rondaVel = 0;
+    // mola amortecida, com velocidade máxima: arranca e para devagar, e nunca corre mesmo que o scroll seja brusco
+    function andarRonda(seg) {
+        if (reduzido || estado.muro < .03) { ronda = rondaAlvo; rondaVel = 0; return; }
+        const F = 2.6;
+        rondaVel += ((rondaAlvo - ronda) * F * F - 2 * F * rondaVel) * seg;
+        rondaVel = limita(rondaVel, -.075, .075);
+        ronda = limita(ronda + rondaVel * seg);
+    }
 
     function aplicar(agora) {
         const i = Math.min(PASSOS.length - 2, Math.floor(passo)), t = suave(limita(passo - i));
@@ -1481,14 +1518,12 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         desvio += (focoX - desvio) * (reduzido ? 1 : .09);
         deV.z += desvio * estado.salas;
         paraV.z += desvio * estado.salas;
-        // junto ao muro, a câmara passa de perto por todas as lonas, de uma ponta à outra, e volta
-        if (estado.muro < .05) inicioMuro = agora;
+        // junto ao muro, a câmara segue o scroll por todas as lonas
         if (estado.muro > 0) {
-            const v = reduzido ? .46 : vaiVem((agora - inicioMuro) / VOLTA_LONAS);
-            RONDA.getPointAt(v, rondaV);
-            const vira = degrau(.17, .27, v) * Math.PI / 2; // primeiro de frente para o muro norte, depois para o nascente
+            RONDA.getPointAt(ronda, rondaV);
+            const vira = degrau(.15, .36, ronda) * Math.PI / 2; // primeiro de frente para o muro norte, depois para o nascente
             deV.lerp(rondaV, estado.muro);
-            rondaV.x += Math.cos(vira) * 7; rondaV.z += Math.sin(vira) * 7; rondaV.y = .95;
+            rondaV.x += Math.cos(vira) * 8; rondaV.z += Math.sin(vira) * 8; rondaV.y = 1.05;
             paraV.lerp(rondaV, estado.muro);
         }
         if (volta) { deV.lerp(RUA.de, volta); paraV.lerp(RUA.para, volta); deV.y += Math.sin(volta * Math.PI) * 13; }
@@ -1551,6 +1586,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         salas.visible = estado.piso > .02 && desce < .97;
         salas.scale.y = limita(estado.piso / 5, .001); // crescem à medida que o piso sobe
         janela.emissiveIntensity = (1 - d) * .9;
+        panoRede.color.setScalar(.3 + .7 * d);
         quente.emissiveIntensity = .15 + (1 - d) * .75;
         lampada.emissiveIntensity = (1 - d) * 2.2;
         brilhoPala.opacity = limita(1 - d * 1.5) * .34;
@@ -1665,10 +1701,11 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         giro += (querGiro - giro) * puxa(.12);
         modoLed += (querLed - modoLed) * puxa(.09);
         if (abertura < 1) { abertura = Math.min(1, abertura + dt * 16.7 / 3400); sujo = true; }
-        const mexe = Math.abs(alvo - antes) > .0004 || Math.abs(querGiro - giro) > .0005 || Math.abs(querLed - modoLed) > .003;
+        andarRonda(dt * .0167);
+        const mexe = (estado.muro > .01 && (Math.abs(rondaAlvo - ronda) > .0001 || Math.abs(rondaVel) > .0002)) || Math.abs(alvo - antes) > .0004 || Math.abs(querGiro - giro) > .0005 || Math.abs(querLed - modoLed) > .003;
         const salasMexem = estado.salas > .02 && (Math.abs(naRua() - rua) > .004 || Math.abs((salaAcesa === 4 ? 1 : 0) - abreMuseu) > .01 || (RUAS[salaAcesa] && RUA.de.distanceTo(RUAS[salaAcesa][0]) > .02) || Math.abs((salaAcesa === 3 ? estado.salas : 0) - desce) > .004 || Math.abs((focoSala()) - desvio) > .02 || SALAS.some(s => { const q = salaAcesa >= 0 && s.tipo === TIPOS[salaAcesa] ? 1.6 * estado.salas : 0; return Math.abs(q - s.g.position.y) > .01; }));
         // parado só o jogo, os carros e a água se mexem, a metade dos quadros, para poupar bateria
-        const viva = !reduzido && (estado.camadas > .05 || estado.jogo > .02 || estado.muro > .02 || estado.vento > .05 || (estado.sul > .05 && festa.visible)) && ((!movel && estado.muro > .5) || (par = !par));
+        const viva = !reduzido && (estado.camadas > .05 || estado.jogo > .02 || estado.vento > .05 || (estado.sul > .05 && festa.visible)) && (par = !par);
         if (mexe || sujo || salasMexem || viva) desenhar(agora);
     }
 
@@ -1725,11 +1762,12 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     desenhador.shadowMap.needsUpdate = true;
     return {
         ir(p) { p = limita(p, 0, PASSOS.length - 1); if (Math.abs(p - alvo) > .004) querGiro *= .9; alvo = p; },
+        ronda(v) { rondaAlvo = limita(v); }, // 0 a 1, ao longo das lonas
         sala(i) { salaAcesa = i; sujo = true; },
         led(sim) { querLed = sim ? 1 : 0; },
         rodar(r) { querGiro = limita(querGiro + r, -1.1, 1.1); },
         rato(x, y) { ratoX = x; ratoY = y; sujo = true; },
         andar(sim) { if (sim && !vivo) { vivo = true; ultimo = performance.now(); requestAnimationFrame(ciclo); } else if (!sim) vivo = false; },
-        fotografar(p, extra = {}) { passo = alvo = p; abertura = 1; if ('led' in extra) modoLed = querLed = extra.led; if ('sala' in extra) { salaAcesa = extra.sala; for (let i = 0; i < 40; i++) aplicar(1200); } medir(); desenhar(1200); } // para testes
+        fotografar(p, extra = {}) { passo = alvo = p; if ('ronda' in extra) ronda = rondaAlvo = extra.ronda; abertura = 1; if ('led' in extra) modoLed = querLed = extra.led; if ('sala' in extra) { salaAcesa = extra.sala; for (let i = 0; i < 40; i++) aplicar(1200); } medir(); desenhar(1200); } // para testes
     };
 }

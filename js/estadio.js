@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261217m');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261217n');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -68,17 +68,17 @@
     function entrar(n) {
         atual = n;
         $$('#est-mapa button').forEach((b, i) => i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
-        palco.classList.toggle('com-etiquetas', n === 10);
+        palco.classList.toggle('com-etiquetas', n === 11);
         palco.classList.toggle('inicio', n === 0);
         contar(passos[n].querySelector('[data-conta]'));
-        if (n === 9) passear(); else parar();
-        if (n !== 11) porLed(true);
+        if (n === 10) passear(); else parar();
+        if (n !== 12) porLed(true);
         ouvir();
     }
     /* ---------- som: música e público, só se a pessoa quiser ---------- */
     let som = null;
     // [música, público] em cada parte: o jogo corre na entrada, nas vistas de cima e no fim
-    const AMBIENTE = { 0: [.8, 1], 1: [.65, .6], 2: [.6, .4], 5: [.7, .5], 6: [1, .5], 11: [.8, 1] };
+    const AMBIENTE = { 0: [.8, 1], 1: [.65, .6], 2: [.6, .4], 5: [.7, .5], 6: [1, .5], 8: [.9, .9], 12: [.8, 1] };
     const ouvir = () => som?.ambiente(...(AMBIENTE[atual] || [.5, .12]));
     function ligarSom() {
         const b = $('#est-som');

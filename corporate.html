@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-PT">
 
 <head>
     <meta charset="UTF-8">
@@ -25,19 +25,69 @@
 </head>
 
 <body>
-    <header id="header"></header>
-    <main>
-        <div class="section-container">
-            <section class="section-wrapper corporate">
-                <h2 class="title-with-bar">Corporate</h2>
-                <h3>Parceiros principais:</h3>
-                <div class="partners-wrapper" data-folder="images/sponsors/principais"></div>
-                <h3>Outros parceiros:</h3>
-                <div class="partners-wrapper" data-folder="images/sponsors/outros"></div>
-                <h3>Parceiros institucionais:</h3>
-                <div class="partners-wrapper" data-folder="images/sponsors/institucionais"></div>
-            </section>
+    <!-- Brasão do clube enquanto a página carrega, como nos sócios: js/corporate.js tira-o quando os logótipos estão prontos -->
+    <div class="loja-carrega" id="loja-carrega" role="status" aria-label="A carregar os patrocinadores e parceiros">
+        <div class="carrega-brasao" aria-hidden="true">
+            <img src="images/loja/brasao.webp" alt="" width="419" height="420">
+            <img class="carrega-cor" src="images/loja/brasao.webp" alt="" width="419" height="420">
         </div>
+    </div>
+    <script>setTimeout(function () { var c = document.getElementById('loja-carrega'); if (c) c.classList.add('sai'); }, 12000); // nunca fica preso</script>
+    <noscript>
+        <style>
+            .loja-carrega {
+                display: none;
+            }
+        </style>
+    </noscript>
+    <header id="header"></header>
+    <main class="co">
+        <div class="co-topo">
+            <img class="co-emblema" src="images/GRCC_emblema.webp" alt="" width="1200" height="1200">
+            <div class="co-largura">
+                <h1>Corporate</h1>
+                <p>Patrocinadores, parceiros e instituições que apoiam o GRC Canicense.</p>
+            </div>
+        </div>
+
+        <!-- as listas são preenchidas por js/corporate.js -->
+        <section class="co-grupo co-golden">
+            <div class="co-largura">
+                <h2 class="co-titulo">Golden sponsor</h2>
+                <ul data-grupo="golden"></ul>
+            </div>
+        </section>
+
+        <section class="co-grupo co-main">
+            <div class="co-largura">
+                <h2 class="co-titulo">Main sponsors</h2>
+                <ul data-grupo="main"></ul>
+            </div>
+        </section>
+
+        <section class="co-grupo co-sponsor">
+            <div class="co-largura">
+                <h2 class="co-titulo">Sponsors</h2>
+                <ul data-grupo="sponsor"></ul>
+            </div>
+        </section>
+
+        <section class="co-grupo co-parceiro">
+            <div class="co-largura">
+                <h2 class="co-titulo">Parceiros</h2>
+                <ul data-grupo="parceiro">
+                    <li class="co-convite"><a href="contact.html"><b>Queres ser parceiro?</b><span>Fala
+                                connosco</span></a></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="co-grupo co-institucional">
+            <div class="co-largura">
+                <h2 class="co-titulo">Parceiros institucionais</h2>
+                <ul data-grupo="institucional"></ul>
+            </div>
+        </section>
     </main>
     <footer id="footer"></footer>
     <!-- SCRIPTS -->
@@ -47,6 +97,7 @@
     <script src="js/foundation.js"></script>
     <script src="js/app.js"></script>
     <script src="js/header.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <script src="js/corporate.js"></script>
     <script src="js/footer.js"></script>
 </body>

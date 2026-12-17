@@ -328,16 +328,86 @@ const LINKS_TREINOS = [
     function desenhar() {
         $('tr-dias').hidden = !!escalao;
         $('tr-plano').replaceChildren(tabela(), lista());
-        document.querySelectorAll('#tr-filtro button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === escalao));
+        marcar();
+        const p = $('tr-proximo'), texto = escalao ? proxima(visiveis().flatMap(x => x.linhas)) : '';
+        p.textContent = texto;
+        p.hidden = !texto;
+        p.classList.toggle('tr-alerta', /cancel/i.test(texto));
         document.querySelectorAll('#tr-dias button').forEach((b, i) => b.setAttribute('aria-pressed', i === dia));
-        $('tr-todos').hidden = !escalao;
+    }
+
+    /* ---------- menu: o mesmo da Zona de sócio, da Loja e dos Seniores ---------- */
+
+    const menu = $('tr-filtro'), dropdown = $('tr-dropdown');
+    const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
+    let opcoes = [], atual = 0;
+
+    function medirMenu() {
+        const escolhida = opcoes[atual];
+        if (!escolhida) return;
+        menu.style.setProperty('--barra-x', escolhida.offsetLeft + 'px');
+        menu.style.setProperty('--barra-l', escolhida.offsetWidth + 'px');
+        let inicio = menu.offsetLeft;
+        if (matchMedia('(max-width: 991.98px)').matches) {
+            inicio = 36; // seta + espaço, com o título recolhido
+            if (dropdown.classList.contains('no-plantel')) {
+                const palavra = document.createRange();
+                palavra.selectNodeContents(dropdown.querySelector('.section-dropdown__titulo span'));
+                inicio += palavra.getBoundingClientRect().width + 10;
+            }
+        }
+        const ultima = opcoes[opcoes.length - 1];
+        dropdown.style.setProperty('--linha-l', Math.min(inicio + ultima.offsetLeft + ultima.offsetWidth, dropdown.clientWidth) + 'px');
+    }
+
+    function marcar() {
+        atual = Math.max(0, opcoes.findIndex(a => a.dataset.id === escalao));
+        opcoes.forEach((a, n) => n === atual ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+        dropdown.classList.toggle('no-plantel', atual === 0); // no telemóvel o título recolhe ao sair da primeira opção
+        medirMenu();
     }
 
     function escolher(id) {
+        const antes = atual;
         escalao = id;
         history.replaceState(null, '', id ? '#' + id : location.pathname + location.search);
         desenhar();
+        menu.scrollTo({ left: opcoes[atual].offsetLeft - 40, behavior: semMovimento.matches ? 'instant' : 'smooth' });
+        if (atual !== antes && !semMovimento.matches) $('tr-plano').animate(
+            [{ transform: `translateX(${atual > antes ? 90 : -90}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+            { duration: 480, easing: 'cubic-bezier(.16, 1, .3, 1)' });
     }
+
+    menu.addEventListener('click', e => {
+        const a = e.target.closest('a');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        escolher(a.dataset.id);
+    });
+    $('tr-seta').addEventListener('click', () => { if (opcoes.length) escolher(opcoes[(atual + 1) % opcoes.length].dataset.id); });
+
+    // rato sobre a ponta esquerda ou direita: o menu desliza sozinho para esse lado
+    let velocidade = 0, posicao = 0, passo = 0;
+    function deslizar() {
+        const max = menu.scrollWidth - menu.clientWidth;
+        posicao = Math.max(0, Math.min(max, posicao + velocidade));
+        menu.scrollLeft = posicao;
+        passo = velocidade && (velocidade < 0 ? posicao > 0 : posicao < max) ? requestAnimationFrame(deslizar) : 0;
+    }
+    const pararMenu = () => { velocidade = 0; cancelAnimationFrame(passo); passo = 0; };
+    menu.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        const r = menu.getBoundingClientRect(), zona = Math.min(90, r.width * .3);
+        const esquerda = (r.left + zona - e.clientX) / zona, direita = (e.clientX - (r.right - zona)) / zona;
+        velocidade = esquerda > 0 ? -(1 + esquerda * 5) : direita > 0 ? 1 + direita * 5 : 0;
+        if (!velocidade) pararMenu();
+        else if (!passo) { posicao = menu.scrollLeft; passo = requestAnimationFrame(deslizar); }
+    });
+    menu.addEventListener('pointerleave', pararMenu);
+    menu.addEventListener('pointerdown', pararMenu);
+    menu.addEventListener('scroll', () => menu.classList.toggle('deslizado', menu.scrollLeft > 2), { passive: true });
+    addEventListener('resize', medirMenu);
+    document.fonts?.ready.then(medirMenu);
 
     function abrir(p) {
         plano = p;
@@ -362,17 +432,15 @@ const LINKS_TREINOS = [
 
         const linhas = p.seccoes.flatMap(s => s.linhas.filter(l => !l.servico));
         if (!linhas.some(l => l.id === escalao)) escalao = '';
-        const grupos = [...new Set(linhas.map(l => l.id))].map(id => linhas.filter(l => l.id === id));
-        $('tr-filtro').replaceChildren(...grupos.map(g => {
-            const b = el('button'), prox = proxima(g);
-            b.type = 'button'; b.dataset.id = g[0].id;
-            b.append(el('b', '', g[0].nome));
-            const subs = g.map(l => l.sub).filter(Boolean).join(' e ');
-            if (subs) b.append(el('span', '', subs));
-            if (prox) b.append(el('em', /cancel/i.test(prox) ? 'tr-alerta' : '', prox));
-            b.addEventListener('click', () => escolher(escalao === g[0].id ? '' : g[0].id)); // outro toque volta à semana de todos
-            return b;
-        }));
+        const grupos = linhas.filter((l, i) => linhas.findIndex(x => x.id === l.id) === i);
+        opcoes = [{ id: '', nome: 'Todos' }, ...grupos].map(l => {
+            const a = el('a', '', l.nome);
+            a.href = '#' + l.id; a.dataset.id = l.id; a.dataset.texto = l.nome;
+            return a;
+        });
+        const risco = el('span', 'section-dropdown__barra');
+        risco.setAttribute('aria-hidden', 'true');
+        menu.replaceChildren(...opcoes, risco);
 
         $('tr-dias').replaceChildren(...DIAS.map((d, i) => {
             const b = el('button', eHoje(i) ? 'hoje' : ''); b.type = 'button';
@@ -388,7 +456,6 @@ const LINKS_TREINOS = [
 
     const daHash = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
     $('tr-imprimir').addEventListener('click', () => print());
-    $('tr-todos').addEventListener('click', () => escolher(''));
     addEventListener('hashchange', () => { if (plano) { escalao = plano.seccoes.some(s => s.linhas.some(l => l.id === daHash() && !l.servico)) ? daHash() : ''; desenhar(); } });
 
     carregar().then(lista => {
@@ -401,5 +468,8 @@ const LINKS_TREINOS = [
         escalao = daHash();
         // a semana em que estamos; se não houver, a seguinte; se não, a última
         abrir(planos.find(p => +p.inicio === +semanaDe(hoje)) || planos.find(p => p.inicio > hoje) || planos[planos.length - 1]);
+        menu.classList.add('aberto');
+        dropdown.classList.add('menu-aberto', 'barra-no-menu');
+        medirMenu();
     });
 })();

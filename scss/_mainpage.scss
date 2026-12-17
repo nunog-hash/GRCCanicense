@@ -17,10 +17,7 @@ main {
             line-height: 2.5rem;
 
             @include mediumScreen {
-                font-size: 2rem;
                 bottom: 4rem;
-                left: 1rem;
-                line-height: 2.5rem;
             }
 
             @include largeScreen {
@@ -43,7 +40,7 @@ main {
     .carousel {
         position: relative;
         width: 100%;
-        height: calc(100vh - 80px - $footer-small);
+        height: calc(100vh - #{$main-menu-height} - $footer-small);
         overflow: hidden;
         background: $bloo;
 
@@ -51,21 +48,21 @@ main {
             content: "";
             position: absolute;
             inset: 0;
-            background: rgba($bloo, .5);
+            background: rgba($bloo, 0.5);
             z-index: 1;
             pointer-events: none;
         }
 
         @include mediumScreen {
-            height: calc(100vh - 80px - $footer-medium);
+            height: calc(100vh - #{$main-menu-height} - $footer-medium);
         }
 
         @include largeScreen {
-            height: calc(100vh - 80px - $footer-large);
+            height: calc(100vh - #{$main-menu-height} - $footer-large);
         }
 
         @include xlargeScreen {
-            height: calc(100vh - 80px - $footer-xlarge);
+            height: calc(100vh - #{$main-menu-height} - $footer-xlarge);
         }
     }
 
@@ -139,7 +136,7 @@ main {
         font-size: 2.2rem;
         line-height: 1;
         cursor: pointer;
-        transition: transform .2s;
+        transition: transform 0.2s;
 
         &.prev {
             left: 16px;
@@ -174,14 +171,16 @@ main {
             background: $bg-color;
             opacity: 0.5;
             cursor: pointer;
-            transition: width .3s, opacity .3s;
+            transition:
+                width 0.3s,
+                opacity 0.3s,
+                transform 0.3s;
 
             &:hover {
                 transform: scale(1.2);
             }
 
             &.active {
-                background: $bg-color;
                 opacity: 1;
                 width: 22px;
             }

@@ -3,7 +3,7 @@
 .classificacao tr.destaque td {
     font-weight: 700;
     background: rgba($bloo, 0.5);
-    color: #fff;
+    color: $white;
 }
 
 table.classificacao {
@@ -19,7 +19,7 @@ table.classificacao {
     }
 
     tbody {
-        background-color: #ffffff;
+        background-color: $white;
 
         tr:nth-child(even) {
             background-color: $bg-color;

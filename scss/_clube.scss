@@ -7,7 +7,7 @@
     .historia-wrapper,
     .about-wrapper {
         display: flex;
-        grid-gap: 20px;
+        gap: 20px;
         flex-direction: column;
         align-items: center;
 
@@ -15,7 +15,7 @@
             max-width: 100px;
         }
 
-        >* {
+        > * {
             width: 100%;
 
             h3 {
@@ -31,7 +31,7 @@
                 font-style: italic;
                 opacity: 0.75;
                 text-align: right;
-                align-self: flex-end
+                align-self: flex-end;
             }
         }
     }

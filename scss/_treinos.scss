@@ -1,38 +1,40 @@
-$font-family-1: Gilroy-Bold, sans-serif;
-$color-1: #fff;
-$box-shadow-color-1: #fff;
-$background-color-1: #fff;
-$font-family-2: Gilroy-Regular, sans-serif;
+@use "variables" as *;
+
+$font-family-1: $font-bold;
+$color-1: $white;
+$box-shadow-color-1: $white;
+$background-color-1: $white;
+$font-family-2: $font-regular;
 $color-2: #555;
-$color-3: #b5121b;
+$color-3: $red;
 $color-4: #ffb3b3;
 $color-5: #d5dcf2;
 $color-6: #7fd0f3;
-$background-color-2: #fff1d6;
+$background-color-2: $warning-bg;
 $color-7: #5d3a00;
 $background-color-3: #dcf0f9;
 $color-8: #085a7f;
 $background-color-4: #fde4e4;
 $color-9: #8f0f14;
 $color-10: #666c7c;
-$background-color-5: #eceef4;
+$background-color-5: $surface;
 $color-11: #444;
 $border-top-color-1: #3c4779;
 $background-color-6: #f2f9fc;
-$background-color-7: #f1f1f1;
+$background-color-7: $bg-color;
 $border-left-color-1: #3c4779;
-$border-color-1: #1D2756;
+$border-color-1: $bloo;
 $border-bottom-color-1: #b9c0d2;
-$background-color-8: #1D2756;
-$color-12: #0b6f9b;
+$background-color-8: $bloo;
+$color-12: $blue-dark;
 $border-color-2: #b9c0d2;
 
 .tr {
-    --bloo: #1D2756;
-    --light: #0f8fc6;
-    --escuro: #0b6f9b;
-    --texto: #010101;
-    --linha: #d5dae6;
+    --bloo: #{$bloo};
+    --light: #{$lightbloo};
+    --escuro: #{$blue-dark};
+    --texto: #{$text-color};
+    --linha: #{$line};
 
     *,
     *::before,
@@ -77,14 +79,17 @@ $border-color-2: #b9c0d2;
             background: $background-color-1;
             text-align: left;
             color: var(--texto);
-            transition: background .2s, color .2s, border-color .2s;
+            transition:
+                background 0.2s,
+                color 0.2s,
+                border-color 0.2s;
 
             &:hover {
                 border-bottom-color: var(--light);
             }
         }
 
-        [aria-pressed=true] {
+        [aria-pressed="true"] {
             border-bottom-color: var(--light);
             background: var(--bloo);
             color: $color-1;
@@ -117,17 +122,56 @@ $border-color-2: #b9c0d2;
         line-height: 1.35;
         overflow-wrap: anywhere;
         color: var(--bloo);
-        transition: background .2s, color .2s;
+        transition:
+            background 0.2s,
+            color 0.2s;
 
         &:hover {
             background: var(--escuro);
             color: $color-1;
         }
     }
+
+    // --- vindo do 2.º código ---
+    .tr-topo {
+        > .tr-largura {
+            padding-bottom: 34px;
+        }
+    }
+
+    .tr-menu {
+        .section-dropdown__toggle {
+            min-height: 0;
+            background: none;
+            font-family: inherit;
+            font-size: inherit;
+            font-weight: inherit;
+            line-height: 1;
+            color: inherit;
+            text-transform: uppercase;
+        }
+    }
+
+    .tr-corpo {
+        padding-top: 6px;
+        overflow-x: clip;
+    }
+
+    .tr-proximo {
+        margin: 0 0 16px;
+        font-family: $font-family-1;
+        font-size: 18px;
+        line-height: 1.3;
+        color: $color-1;
+    }
+
+    .tr-proximo.tr-alerta {
+        color: $color-2;
+    }
 }
 
 .tr-largura {
-    max-width: 1320px;
+    max-width: 1400px;
     margin: 0 auto;
     padding: 0 20px;
 }
@@ -138,7 +182,7 @@ $border-color-2: #b9c0d2;
     background: var(--bloo);
     color: $color-1;
 
-    >.tr-largura {
+    > .tr-largura {
         position: relative;
         padding-top: 34px;
         padding-bottom: 68px;
@@ -190,7 +234,7 @@ $border-color-2: #b9c0d2;
     width: 310px;
     max-width: none;
     height: auto;
-    opacity: .28;
+    opacity: 0.28;
     transform: translateY(-50%) rotate(-25deg);
 }
 
@@ -209,7 +253,7 @@ $border-color-2: #b9c0d2;
         color: $color-1;
     }
 
-    [aria-pressed=true] {
+    [aria-pressed="true"] {
         background: $background-color-1;
         color: var(--bloo);
     }
@@ -255,7 +299,7 @@ $border-color-2: #b9c0d2;
         color: $color-3;
     }
 
-    [aria-pressed=true] {
+    [aria-pressed="true"] {
         .tr-alerta {
             color: $color-4;
         }
@@ -272,7 +316,11 @@ $border-color-2: #b9c0d2;
 
 .tr-corpo {
     padding-top: 24px;
-    padding-bottom: 50px;
+    padding-bottom: 170px;
+
+    @include mediumScreen {
+        padding-bottom: 180px;
+    }
 }
 
 .tr-aviso {
@@ -308,7 +356,7 @@ $border-color-2: #b9c0d2;
     line-height: 1.3;
     color: var(--texto);
 
-    +.tr-ativ {
+    + .tr-ativ {
         margin-top: 5px;
     }
 }
@@ -441,7 +489,7 @@ $border-color-2: #b9c0d2;
         box-shadow: inset 0 -5px 0 var(--light);
     }
 
-    [aria-pressed=true] {
+    [aria-pressed="true"] {
         background: var(--bloo);
         color: $color-1;
     }
@@ -466,7 +514,7 @@ $border-color-2: #b9c0d2;
         color: var(--escuro);
     }
 
-    >.tr-quem {
+    > .tr-quem {
         margin-bottom: 14px;
 
         b {
@@ -528,7 +576,7 @@ $border-color-2: #b9c0d2;
         font-size: 15px;
         text-transform: uppercase;
         color: $color-1;
-        transition: background .2s;
+        transition: background 0.2s;
 
         &:hover {
             background: var(--escuro);
@@ -684,6 +732,67 @@ $border-color-2: #b9c0d2;
     }
 }
 
+// --- vindo do 2.º código ---
+.tr-menu {
+    padding-top: 25px;
+    scroll-margin-top: 60px;
+
+    .paineis__topo {
+        z-index: auto;
+    }
+
+    h2.title-with-bar {
+        position: relative;
+        margin: 0 0 20px;
+        font-size: 1.25rem;
+        text-align: left;
+        text-transform: uppercase;
+
+        &::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -8px;
+            width: 50px;
+            height: 5px;
+            background: $background-color-1;
+        }
+    }
+
+    .section-dropdown__titulo {
+        span {
+            margin-top: -0.3em;
+            padding-top: 0.3em;
+        }
+    }
+
+    .section-dropdown {
+        &::before {
+            height: 1px;
+        }
+    }
+
+    .section-dropdown__menu {
+        a {
+            &:focus-visible {
+                outline-offset: -3px;
+            }
+        }
+    }
+
+    .section-dropdown__arrow {
+        animation: seta-chama 2.6s ease-in-out infinite;
+    }
+
+    .section-dropdown__toggle {
+        &:hover {
+            .section-dropdown__arrow {
+                animation-duration: 1s;
+            }
+        }
+    }
+}
+
 @media (min-width: 640px) {
     .tr-filtro {
         grid-template-columns: repeat(4, 1fr);
@@ -696,9 +805,25 @@ $border-color-2: #b9c0d2;
     }
 }
 
+@include mediumScreen {
+    .tr-menu {
+        h2.title-with-bar {
+            font-size: 1.5rem;
+        }
+    }
+}
+
+@include largeScreen {
+    .tr-menu {
+        h2.title-with-bar {
+            font-size: 1.75rem;
+        }
+    }
+}
+
 @media (min-width: 1024px) {
     .tr-topo {
-        >.tr-largura {
+        > .tr-largura {
             padding-top: 50px;
         }
     }
@@ -710,6 +835,12 @@ $border-color-2: #b9c0d2;
     }
 
     .tr {
+        .tr-topo {
+            > .tr-largura {
+                padding-bottom: 50px;
+            }
+        }
+
         .tr-filtro {
             button {
                 min-height: 88px;
@@ -861,6 +992,8 @@ $border-color-2: #b9c0d2;
     .tr-lista,
     .tr-fundo,
     .tr-todos,
+    .tr-menu,
+    .tr .tr-proximo,
     #tr-desatualizado {
         display: none !important;
     }
@@ -890,7 +1023,7 @@ $border-color-2: #b9c0d2;
     .tr-topo {
         background: $background-color-1 !important;
 
-        >.tr-largura {
+        > .tr-largura {
             display: flex;
             align-items: baseline;
             gap: 16px;
@@ -993,11 +1126,11 @@ $border-color-2: #b9c0d2;
         font-size: 8.5px;
         line-height: 1.2;
 
-        +.tr-ativ {
+        + .tr-ativ {
             margin-top: 1px;
         }
 
-        >* {
+        > * {
             display: block;
         }
 
@@ -1147,6 +1280,12 @@ $border-color-2: #b9c0d2;
     .tr {
         * {
             transition: none !important;
+        }
+    }
+
+    .tr-menu {
+        .section-dropdown__arrow {
+            animation: none;
         }
     }
 }

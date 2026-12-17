@@ -22,7 +22,6 @@
 
     <link rel="stylesheet" href="css/foundation.css">
     <link rel="stylesheet" href="css/app.css">
-    <link rel="stylesheet" href="css/treinos.css">
 </head>
 
 <body>
@@ -37,18 +36,41 @@
                 <div class="tr-semanas" id="tr-semanas" role="group" aria-label="Escolher a semana" hidden></div>
             </div>
         </section>
-        <div class="tr-largura tr-filtro" id="tr-filtro" role="group" aria-label="Escolher o escalão"></div>
+        <!-- o mesmo menu da Zona de sócio, da Loja e dos Seniores; as opções vêm da folha -->
+        <div class="tr-largura tr-menu" id="escaloes">
+            <div class="paineis__topo">
+                <div class="section-dropdown no-plantel" id="tr-dropdown">
+                    <h2 class="title-with-bar">
+                        <button class="section-dropdown__toggle" type="button" id="tr-seta"
+                            aria-label="Escalão seguinte">
+                            <span class="section-dropdown__titulo"><span>Escalões</span></span>
+                            <svg class="section-dropdown__arrow" viewBox="0 0 24 24" width="22" height="22"
+                                aria-hidden="true">
+                                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+                    </h2>
+                    <nav class="section-dropdown__menu" id="tr-filtro" aria-label="Escolher o escalão"></nav>
+                </div>
+            </div>
+        </div>
 
         <!-- O plano vem da folha Google. O endereço está em js/treinos.js -->
         <div class="tr-largura tr-corpo">
             <p class="tr-aviso" id="tr-desatualizado" hidden></p>
             <p class="tr-aviso tr-aviso--clube" id="tr-aviso" hidden></p>
-            <button type="button" class="tr-todos" id="tr-todos" hidden>Ver todos os escalões</button>
+            <p class="tr-proximo" id="tr-proximo" hidden></p>
             <div class="tr-dias" id="tr-dias" role="group" aria-label="Escolher o dia"></div>
-            <div id="tr-plano" aria-live="polite"><p class="tr-espera">A carregar o plano…</p></div>
+            <div id="tr-plano" aria-live="polite">
+                <p class="tr-espera">A carregar o plano…</p>
+            </div>
             <div class="tr-fundo">
                 <ul class="tr-legenda" aria-label="Legenda">
-                    <li class="t-treino">Treino</li><li class="t-jogo">Jogo</li><li class="t-cancelado">Cancelado</li><li class="t-adiado">Adiado</li>
+                    <li class="t-treino">Treino</li>
+                    <li class="t-jogo">Jogo</li>
+                    <li class="t-cancelado">Cancelado</li>
+                    <li class="t-adiado">Adiado</li>
                 </ul>
                 <button type="button" id="tr-imprimir">Imprimir ou guardar PDF</button>
             </div>

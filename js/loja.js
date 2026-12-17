@@ -190,11 +190,26 @@ async function tirarEntrada(esperarImagens) {
         try { localStorage.setItem(chave, JSON.stringify(valor)); } catch { }
     }
 
+    // o cesto e a referência duram só esta visita: ao sair do site ou fechar a aplicação ficam a zeros.
+    // Alguns telemóveis repõem a página muito depois: passadas 3 horas também não contam
+    const VALIDADE = 3 * 60 * 60 * 1000;
+    function lerVisita(chave, vazio) {
+        try {
+            const g = JSON.parse(sessionStorage.getItem(chave));
+            return g && Date.now() - g.em < VALIDADE ? g.valor : vazio;
+        } catch { return vazio; }
+    }
+    function guardarVisita(chave, valor) {
+        try { sessionStorage.setItem(chave, JSON.stringify({ em: Date.now(), valor })); } catch { }
+    }
+    // versões anteriores guardavam-nos para sempre
+    try { [CHAVE, 'grcc-referencia'].forEach(c => localStorage.removeItem(c)); } catch { }
+
     const NOME_OK = /^[A-ZÀ-Ý][A-ZÀ-Ý .'-]{0,11}$/;
     const NUMERO_OK = /^\d{1,2}$/;
 
     // linhas do carrinho: { id, tamanho, nome, numero, qtd }. Ignora o que já não exista na loja.
-    const guardado = ler(CHAVE, []);
+    const guardado = lerVisita(CHAVE, []);
     let carrinho = (Array.isArray(guardado) ? guardado : []).filter(l => {
         const p = l && produto(l.id);
         if (!p || !aVenda(p) || !Number.isInteger(l.qtd) || l.qtd < 1 || l.qtd > MAX) return false;
@@ -992,13 +1007,34 @@ async function tirarEntrada(esperarImagens) {
         $id('finalizar').focus({ preventScroll: true });
     });
 
+    // pôr o cesto a zeros: pede um segundo toque, para não se perder tudo por engano
+    const esvaziar = document.createElement('button');
+    esvaziar.type = 'button';
+    esvaziar.className = 'cesto-continuar cesto-esvaziar';
+    $id('continuar').after(esvaziar);
+    esvaziar.addEventListener('click', () => {
+        const CONFIRMA = 'Toca outra vez para esvaziar';
+        if (esvaziar.textContent !== CONFIRMA) {
+            esvaziar.textContent = CONFIRMA;
+            setTimeout(() => { esvaziar.textContent = 'Esvaziar cesto'; }, 4000);
+            return;
+        }
+        carrinho = [];
+        avisoStock = '';
+        $id('cesto-adicionado').hidden = true;
+        renovarReferencia();
+        atualizar();
+    });
+
     function avisarAdicionado(l) {
         $id('cesto-adicionado').textContent = `Adicionado ao cesto: ${produto(l.id).nome}${l.tamanho ? ', tamanho ' + l.tamanho : ''}`;
         $id('cesto-adicionado').hidden = false;
     }
 
     function atualizar() {
-        guardar(CHAVE, carrinho);
+        guardarVisita(CHAVE, carrinho);
+        esvaziar.hidden = !carrinho.length;
+        esvaziar.textContent = 'Esvaziar cesto';
         const n = unidades();
 
         const conta = `${n} ${n === 1 ? 'artigo' : 'artigos'}`;
@@ -1129,12 +1165,12 @@ async function tirarEntrada(esperarImagens) {
 
     // a referência existe antes do envio, para o cliente a pôr no descritivo do pagamento
     const CHAVE_REF = 'grcc-referencia';
-    let referencia = ler(CHAVE_REF, '');
+    let referencia = lerVisita(CHAVE_REF, '');
     if (!/^\d{4}-[A-Z2-9]{4}$/.test(referencia)) renovarReferencia();
 
     function renovarReferencia() {
         referencia = novaReferencia();
-        guardar(CHAVE_REF, referencia);
+        guardarVisita(CHAVE_REF, referencia);
     }
 
     $id('pagamento-opcoes').innerHTML = PAGAMENTOS.map((m, i) => `
@@ -1314,10 +1350,11 @@ async function tirarEntrada(esperarImagens) {
         botao.textContent = 'A enviar…';
         // enquanto envia, o painel não deixa mexer na encomenda
         dialogo.inert = true;
+        let concluido = null;
         try {
             const automatico = comMbwayAutomatico();
             const anexo = automatico ? null : await lerComprovativo();
-            const fotografias = await Promise.all(carrinho.map(fotografar));
+            const fotografias = await Promise.all(carrinho.map(l => Promise.race([fotografar(l), new Promise(r => setTimeout(r, 6000, ''))])));
             const resposta = await enviarPedido({
                 referencia, email,
                 nome: campo('Nome'), contacto: campo('Contacto'), observacoes: campo('Observações'),
@@ -1325,7 +1362,7 @@ async function tirarEntrada(esperarImagens) {
                 total: total(), linhas: carrinho, comprovativo: anexo,
                 imagens: fotografias.map(f => f.split(',')[1] || '')
             });
-            if (resposta.ok) concluir(email, !!anexo, resposta.emails, resposta.mbway === 'pedido' ? campo('Telemovel') : '', fotografias);
+            if (resposta.ok) concluido = [email, !!anexo, resposta.emails, resposta.mbway === 'pedido' ? campo('Telemovel') : '', fotografias];
             else erro.textContent = resposta.erro;
         } catch (err) {
             console.error('loja.js: envio falhou', err);
@@ -1335,29 +1372,58 @@ async function tirarEntrada(esperarImagens) {
         dialogo.inert = false;
         botao.disabled = false;
         botao.textContent = 'Enviar encomenda';
+        if (concluido) concluir(...concluido);
         if (erro.textContent) erro.scrollIntoView({ block: 'center' });
     });
 
     /* ---------- janela "Enviado" ---------- */
 
-    const enviado = $id('enviado');
+    // é criada aqui, e não no loja.html, para a confirmação nunca depender da versão da página
+    document.getElementById('enviado')?.remove();
+    const enviado = document.createElement('dialog');
+    enviado.className = 'loja-enviado';
+    enviado.id = 'enviado';
+    enviado.setAttribute('aria-labelledby', 'enviado-titulo');
+    enviado.innerHTML = `
+        <button type="button" class="enviado-x" aria-label="Fechar e voltar à página de entrada">&times;</button>
+        <svg class="enviado-visto" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 18-20"/></svg>
+        <h2 id="enviado-titulo">Enviado</h2>
+        <div id="enviado-texto"></div>
+        <button type="button" class="enviado-ver" aria-expanded="false" aria-controls="enviado-encomenda">Ver a encomenda</button>
+        <div id="enviado-encomenda" hidden></div>
+        <div class="enviado-botoes">
+            <button type="button" data-nova>Nova compra</button>
+            <button type="button" class="contorno" data-sair>Fechar</button>
+        </div>`;
+    document.body.append(enviado);
     const sair = () => { location.href = 'index.html'; };
-    $id('enviado-x').addEventListener('click', sair);
-    $id('enviado-fechar').addEventListener('click', sair);
+    enviado.querySelector('.enviado-x').addEventListener('click', sair);
+    enviado.querySelector('[data-sair]').addEventListener('click', sair);
     enviado.addEventListener('cancel', e => { e.preventDefault(); sair(); }); // tecla Esc
-    $id('enviado-nova').addEventListener('click', () => {
+    enviado.querySelector('[data-nova]').addEventListener('click', () => {
         enviado.close();
         $id('produtos').scrollIntoView({ behavior: semMovimento.matches ? 'instant' : 'smooth' });
     });
+    const ver = enviado.querySelector('.enviado-ver');
+    function mostrarEncomenda(sim) {
+        ver.setAttribute('aria-expanded', sim);
+        ver.textContent = sim ? 'Esconder a encomenda' : 'Ver a encomenda';
+        $id('enviado-encomenda').hidden = !sim;
+    }
+    ver.addEventListener('click', () => mostrarEncomenda(ver.getAttribute('aria-expanded') !== 'true'));
 
     // telemovel só vem preenchido quando seguiu um pedido MB WAY automático
     function concluir(email, anexado, emailsEnviados, telemovel, fotografias) {
         $id('enviado-texto').innerHTML = `
             <p>${emailsEnviados
-                ? `Recebemos a tua encomenda e enviámos o resumo para ${escapar(email)}. Se não o vires, procura no spam.`
+                ? `Recebemos a tua encomenda. Enviámos o resumo para ${escapar(email)}. Vê também no spam.`
                 : 'Recebemos a tua encomenda, mas não conseguimos enviar o e-mail com o resumo. Guarda a referência.'}</p>
             <p>Referência: <strong>${referencia}</strong></p>
             ${telemovel ? '<div class="mbway-espera" id="mbway-espera" role="status"></div>' : ''}
+            ${telemovel ? '' : anexado
+                ? '<p class="loja-estado-pagamento verde"><strong>Comprovativo enviado</strong>Vamos confirmar o pagamento.</p>'
+                : `<p class="loja-estado-pagamento vermelho"><strong>Falta o comprovativo</strong>Envia-o para ${escapar(LOJA.email)} com a referência ${referencia}.</p>`}`;
+        $id('enviado-encomenda').innerHTML = `
             <ul>${carrinho.map((l, i) => {
                 const p = produto(l.id);
                 return `
@@ -1375,10 +1441,8 @@ async function tirarEntrada(esperarImagens) {
                 </li>`;
             }).join('')}</ul>
             <p class="enviado-total"><span>Total</span><strong>${euros(total())}</strong></p>
-            ${telemovel ? '' : anexado
-                ? '<p class="loja-estado-pagamento verde"><strong>Comprovativo enviado</strong>Vamos confirmar o pagamento.</p>'
-                : `<p class="loja-estado-pagamento vermelho"><strong>Falta o comprovativo</strong>Envia-o para ${escapar(LOJA.email)} com a referência ${referencia}.</p>`}
             <p>Contactamos-te quando estiver pronta para levantar na sede.</p>`;
+        mostrarEncomenda(false);
 
         if (telemovel) acompanharMbway(referencia, email, telemovel);
 

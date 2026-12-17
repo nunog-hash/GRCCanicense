@@ -22,71 +22,12 @@
     <meta name="apple-mobile-web-app-title" content="GRCC" />
     <link rel="manifest" href="site.webmanifest" />
 
-    <link rel="preload" as="image" href="images/loja/brasao.webp">
     <link rel="stylesheet" href="css/foundation.css">
-    <link rel="stylesheet" href="css/app.css?v=20261216c">
-    <style>
-        /* O brasão ganha cor de baixo para cima enquanto a loja carrega. Fica aqui, e não no app.css,
-           para aparecer logo e nunca depender de estilos antigos guardados no navegador. */
-        .loja-carrega {
-          position: fixed;
-          inset: 0;
-          z-index: 100000;
-          display: grid;
-          place-content: center;
-          background: #1D2756;
-          transition: opacity 0.5s, visibility 0s 0.5s;
-        }
-        .loja-carrega.sai {
-          opacity: 0;
-          visibility: hidden;
-        }
-        .carrega-brasao {
-          position: relative;
-          width: 150px;
-          transition: transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.4);
-          animation: carrega-respira 2.4s ease-in-out infinite;
-        }
-        .sai .carrega-brasao {
-          animation: none;
-          transform: scale(1.35);
-        }
-        .carrega-brasao img {
-          display: block;
-          width: 100%;
-          height: auto;
-          filter: grayscale(1) brightness(0.75);
-          opacity: 0.28;
-        }
-        .carrega-brasao .carrega-cor {
-          position: absolute;
-          inset: 0;
-          filter: none;
-          opacity: 1;
-          animation: carrega-enche 2.4s cubic-bezier(0.45, 0, 0.3, 1) infinite;
-        }
-        .sai .carrega-brasao .carrega-cor {
-          animation: none;
-        }
-        @keyframes carrega-respira {
-          50% { transform: scale(1.05); }
-        }
-        @keyframes carrega-enche {
-          0% { clip-path: inset(100% 0 0); opacity: 1; }
-          55%, 88% { clip-path: inset(0); opacity: 1; }
-          100% { clip-path: inset(0); opacity: 0; }
-        }
-        @media (min-width: 768px) {
-          .carrega-brasao { width: 200px; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .carrega-brasao, .carrega-brasao .carrega-cor { animation: none; }
-        }
-    </style>
+    <link rel="stylesheet" href="css/app.css?v=20261217">
 </head>
 
 <body>
-    <!-- Brasão do clube enquanto a loja carrega: js/loja.js tira-o quando os produtos e as imagens estão prontos -->
+    <!-- Brasão do clube enquanto a loja carrega: js/loja.js tira-o quando está pronta -->
     <div class="loja-carrega" id="loja-carrega" role="status" aria-label="A carregar a loja">
         <div class="carrega-brasao" aria-hidden="true">
             <img src="images/loja/brasao.webp" alt="" width="419" height="420">
@@ -94,7 +35,11 @@
         </div>
     </div>
     <noscript>
-        <style>.loja-carrega { display: none; }</style>
+        <style>
+            .loja-carrega {
+                display: none;
+            }
+        </style>
     </noscript>
     <header id="header"></header>
 
@@ -343,7 +288,7 @@
                         <label for="enc-comprovativo">Comprovativo de pagamento (PDF ou imagem, até 9 MB)</label>
                         <input type="file" id="enc-comprovativo" name="attachment"
                             accept="application/pdf,image/jpeg,image/png">
-                        <p id="sem-comprovativo" role="status"></p>
+                        <p class="carrinho-nota" id="sem-comprovativo"></p>
                     </div>
 
                     <!-- invisível: só os robôs o preenchem -->
@@ -376,22 +321,6 @@
             <p class="loja-aviso" id="confirmar-aviso"></p>
             <button type="button" class="loja-btn" id="confirmar-sim">Confirmar e adicionar</button>
             <button type="button" class="loja-btn loja-btn-contorno" id="confirmar-nao">Corrigir</button>
-        </div>
-    </dialog>
-
-    <!-- Abre depois do envio, igual à dos contactos. Fechar volta à página de entrada do site. -->
-    <dialog class="loja-enviado" id="enviado" aria-labelledby="enviado-titulo">
-        <button type="button" class="enviado-x" id="enviado-x"
-            aria-label="Fechar e voltar à página de entrada">&times;</button>
-        <svg class="enviado-visto" viewBox="0 0 64 64" aria-hidden="true">
-            <circle cx="32" cy="32" r="29" />
-            <path d="M19 33l9 9 18-20" />
-        </svg>
-        <h2 id="enviado-titulo">Enviado</h2>
-        <div id="enviado-texto"></div>
-        <div class="enviado-botoes">
-            <button type="button" id="enviado-nova">Nova compra</button>
-            <button type="button" class="contorno" id="enviado-fechar">Fechar</button>
         </div>
     </dialog>
 
@@ -440,7 +369,7 @@
     <script src="js/footer.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <script src="js/loja-3d.js"></script>
-    <script src="js/loja.js?v=20261216c"></script>
+    <script src="js/loja.js?v=20261217"></script>
 </body>
 
 </html>

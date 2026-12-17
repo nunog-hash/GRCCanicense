@@ -3,7 +3,7 @@
    v2.0 | 20110126
    License: none (public domain)
 */
-@use 'variables' as *;
+@use "variables" as *;
 
 html,
 body,
@@ -86,11 +86,11 @@ time,
 mark,
 audio,
 video {
-	margin: 0;
-	padding: 0;
-	border: 0;
-	font-size: 100%;
-	vertical-align: baseline;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 100%;
+    vertical-align: baseline;
 }
 
 /* HTML5 display-role reset for older browsers */
@@ -105,42 +105,42 @@ hgroup,
 menu,
 nav,
 section {
-	display: block;
+    display: block;
 }
 
 body {
-	line-height: 1;
+    line-height: 1;
 }
 
 ol,
 ul {
-	list-style: none;
+    list-style: none;
 }
 
 blockquote,
 q {
-	quotes: none;
+    quotes: none;
 }
 
 blockquote:before,
 blockquote:after,
 q:before,
 q:after {
-	content: '';
-	content: none;
+    content: "";
+    content: none;
 }
 
 table {
-	border-collapse: collapse;
-	border-spacing: 0;
+    border-collapse: collapse;
+    border-spacing: 0;
 }
 
 /* GENERAL STUFF */
 
 * {
-	margin: 0;
-	padding: 0;
-	font-family: 'Gilroy-Regular', sans-serif;
+    margin: 0;
+    padding: 0;
+    font-family: $font-regular;
 }
 
 h1,
@@ -149,133 +149,134 @@ h3,
 h4,
 h5,
 h6 {
-	text-align: center;
-	font-family: 'Gilroy-Bold', sans-serif;
-	font-weight: bold;
+    text-align: center;
+    font-family: $font-bold;
+    font-weight: bold;
 }
 
 a,
 i,
 p {
-	margin: 0;
+    margin: 0;
 }
 
 p {
-	text-align: justify;
-	text-justify: inter-word;
+    text-align: justify;
+    text-justify: inter-word;
 
-	@include paragraph;
+    @include paragraph;
 }
 
 ul {
-	list-style: none;
-	margin: 0;
+    list-style: none;
+    margin: 0;
 
-	@include paragraph;
+    @include paragraph;
 }
 
 body {
-	background: $bg-color;
+    background: $bg-color;
 }
 
 a,
 a:link,
-a:visited a:hover,
+a:visited,
+a:hover,
 a:focus {
-	color: $text-color;
+    color: $text-color;
 }
 
 /* MY CSS */
 
 body {
-	padding-top: $main-menu-height;
+    padding-top: $main-menu-height;
 }
 
 .section-container {
-	padding: 15px 15px;
+    padding: 15px 15px;
 
-	@include mediumScreen {
-		padding: 20px 50px;
-	}
+    @include mediumScreen {
+        padding: 20px 50px;
+    }
 
-	@include largeScreen {
-		padding: 20px 80px;
-	}
+    @include largeScreen {
+        padding: 20px 80px;
+    }
 
-	p {
-		margin-bottom: 10px;
-	}
+    p {
+        margin-bottom: 10px;
+    }
 
-	h2.title-with-bar {
-		@include title-with-bar;
-	}
+    h2.title-with-bar {
+        @include title-with-bar;
+    }
 
-	h2 {
-		@include h2;
-	}
+    h2 {
+        @include h2;
+    }
 
-	h3 {
-		@include h3;
-	}
+    h3 {
+        @include h3;
+    }
 
-	h4 {
-		text-align: left;
-		margin-bottom: 5px;
-		text-transform: uppercase;
-		font-size: 0.9rem;
-	}
+    h4 {
+        text-align: left;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+    }
 
-	h5 {
-		text-align: left;
-		opacity: 0.5;
-		margin-bottom: 5px;
-		text-transform: uppercase;
-		font-size: 0.8rem;
-	}
+    h5 {
+        text-align: left;
+        opacity: 0.5;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+    }
 
-	&:first-child {
-		padding-top: 30px;
+    &:first-child {
+        padding-top: 30px;
 
-		@include mediumScreen {
-			padding-top: 50px;
-		}
-	}
+        @include mediumScreen {
+            padding-top: 50px;
+        }
+    }
 
-	&:last-child {
-		padding-bottom: calc(30px + $footer-small);
+    &:last-child {
+        padding-bottom: calc(30px + $footer-small);
 
-		@include mediumScreen {
-			padding-bottom: calc(30px + $footer-medium);
-		}
+        @include mediumScreen {
+            padding-bottom: calc(30px + $footer-medium);
+        }
 
-		@include largeScreen {
-			padding-bottom: calc(50px + $footer-large);
-		}
+        @include largeScreen {
+            padding-bottom: calc(50px + $footer-large);
+        }
 
-		@include xlargeScreen {
-			padding-bottom: calc(50px + $footer-xlarge);
-		}
-	}
+        @include xlargeScreen {
+            padding-bottom: calc(50px + $footer-xlarge);
+        }
+    }
 
-	.section-wrapper {
-		max-width: 500px;
-		margin: auto;
+    .section-wrapper {
+        max-width: 500px;
+        margin: auto;
 
-		@include mediumScreen {
-			max-width: 1400px;
-		}
+        @include mediumScreen {
+            max-width: 1400px;
+        }
 
-		h2.center-big {
-			@include big-title;
-		}
+        h2.center-big {
+            @include big-title;
+        }
 
-		h3 {
-			@include h3;
-		}
-	}
+        h3 {
+            @include h3;
+        }
+    }
 
-	.grid {
-		display: grid;
-		@include grid-gap;
-	}
+    .grid {
+        display: grid;
+        @include grid-gap;
+    }
 }

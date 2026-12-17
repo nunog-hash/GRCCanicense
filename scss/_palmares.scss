@@ -1,16 +1,18 @@
-$background-color-1: #fff;
-$font-family-1: Sportecs, Impact, sans-serif;
-$font-family-2: Gilroy-Bold, sans-serif;
+@use "variables" as *;
+
+$background-color-1: $white;
+$font-family-1: $font-display;
+$font-family-2: $font-bold;
 $border-color-1: #cfd4e2;
-$color-1: #fff;
-$box-shadow-color-1: rgba(15, 143, 198, .2);
+$color-1: $white;
+$box-shadow-color-1: rgba(15, 143, 198, 0.2);
 
 :root {
-    --pm-bloo: #1D2756;
-    --pm-light: #0f8fc6;
-    --pm-texto: #010101;
+    --pm-bloo: #{$bloo};
+    --pm-light: #{$lightbloo};
+    --pm-texto: #{$text-color};
     --pm-suave: #5c6275;
-    --pm-prata: #8a93a8;
+    --pm-prata: #{$grey};
 }
 
 .pm-topo {
@@ -24,7 +26,7 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
         width: 100%;
         height: 100%;
         opacity: 0;
-        transition: opacity .8s ease;
+        transition: opacity 0.8s ease;
     }
 
     canvas.pronta {
@@ -54,36 +56,36 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
         width: -webkit-fit-content;
         width: fit-content;
         white-space: nowrap;
-        animation: pm-linha 1s cubic-bezier(.7, 0, .2, 1) both;
+        animation: pm-linha 1s cubic-bezier(0.7, 0, 0.2, 1) both;
 
         &::after {
             content: "";
             position: absolute;
-            inset: 0 -.06em;
+            inset: 0 -0.06em;
             background: var(--pm-light);
             transform: scaleX(0);
             transform-origin: right;
-            animation: pm-bloco 1s cubic-bezier(.7, 0, .2, 1) both;
+            animation: pm-bloco 1s cubic-bezier(0.7, 0, 0.2, 1) both;
         }
 
         &:nth-child(1),
         &:nth-child(1)::after {
-            animation-delay: .2s;
+            animation-delay: 0.2s;
         }
 
         &:nth-child(2),
         &:nth-child(2)::after {
-            animation-delay: .35s;
+            animation-delay: 0.35s;
         }
 
-        &:nth-child(n+3),
-        &:nth-child(n+3)::after {
-            animation-delay: .5s;
+        &:nth-child(n + 3),
+        &:nth-child(n + 3)::after {
+            animation-delay: 0.5s;
         }
     }
 
     &::after {
-        animation: pm-barra .5s ease-out 1s both;
+        animation: pm-barra 0.5s ease-out 1s both;
         content: "";
         display: block;
         width: 50px;
@@ -95,17 +97,16 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
 
 @keyframes pm-linha {
     0% {
-        clip-path: inset(-.15em 100% 0 -.06em);
+        clip-path: inset(-0.15em 100% 0 -0.06em);
     }
 
     50%,
     100% {
-        clip-path: inset(-.15em -.06em 0 -.06em);
+        clip-path: inset(-0.15em -0.06em 0 -0.06em);
     }
 }
 
 @keyframes pm-bloco {
-
     0%,
     50% {
         transform: none;
@@ -130,7 +131,7 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
 }
 
 .pm-entra {
-    animation: pm-entra .8s cubic-bezier(.2, .8, .2, 1) calc(1s + var(--i) * .15s) both;
+    animation: pm-entra 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(1s + var(--i) * 0.15s) both;
 }
 
 .pm-totais {
@@ -257,7 +258,7 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
     .pm-vitrina {
         li {
             &:hover {
-                >.pm-icone {
+                > .pm-icone {
                     transform: translateY(-8px) scale(1.06);
                 }
             }
@@ -282,7 +283,6 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
 }
 
 @keyframes pm-seta {
-
     0%,
     60%,
     100% {
@@ -321,11 +321,11 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
         width: 145px;
         text-align: center;
 
-        >.pm-icone {
+        > .pm-icone {
             width: 90px;
             height: 117px;
             color: var(--pm-light);
-            transition: transform .35s ease;
+            transition: transform 0.35s ease;
         }
     }
 
@@ -368,7 +368,6 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
     overflow-x: clip;
 
     ol {
-
         &::before,
         &::after {
             content: "";
@@ -409,7 +408,9 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
     font-size: 14px;
     line-height: 1.2;
     cursor: pointer;
-    transition: background .2s, color .2s;
+    transition:
+        background 0.2s,
+        color 0.2s;
 }
 
 .pm-tipos {
@@ -453,7 +454,7 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
         border: 4px solid var(--pm-light);
         border-radius: 50%;
         background: $background-color-1;
-        transition: transform .4s ease .1s;
+        transition: transform 0.4s ease 0.1s;
     }
 }
 
@@ -560,25 +561,25 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
 }
 
 .pm-anima {
-
     .pm-quando,
     .pm-oque {
         opacity: 0;
         transform: translateX(30px);
-        transition: opacity .5s ease, transform .5s ease;
+        transition:
+            opacity 0.5s ease,
+            transform 0.5s ease;
     }
 
     .pm-oque {
-        transition-delay: .1s;
+        transition-delay: 0.1s;
     }
 
     &::before {
-        transform: scale(.3);
+        transform: scale(0.3);
     }
 }
 
 .pm-anima.visto {
-
     .pm-quando,
     .pm-oque {
         opacity: 1;
@@ -590,7 +591,7 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
     }
 }
 
-@media (min-width: 768px) {
+@include mediumScreen {
     .pm-topo__texto {
         padding: 290px 50px 35px;
     }
@@ -635,7 +636,7 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
         li {
             width: 185px;
 
-            >.pm-icone {
+            > .pm-icone {
                 width: 120px;
                 height: 156px;
             }
@@ -652,7 +653,6 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
 
     .pm-tempo {
         ol {
-
             &::before,
             &::after {
                 left: calc(50% - 1px);
@@ -683,7 +683,7 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
                     margin-left: auto;
                 }
 
-                >div {
+                > div {
                     text-align: right;
                 }
             }
@@ -704,7 +704,6 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
     }
 
     .pm-anima {
-
         .pm-quando,
         &:nth-child(even) .pm-oque {
             transform: translateX(-40px);
@@ -717,7 +716,7 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
     }
 }
 
-@media (min-width: 992px) {
+@include largeScreen {
     .pm-topo__texto {
         display: flex;
         flex-direction: column;
@@ -744,7 +743,6 @@ $box-shadow-color-1: rgba(15, 143, 198, .2);
 }
 
 @media (prefers-reduced-motion: reduce) {
-
     .pm *,
     .pm *::before,
     .pm-topo *,

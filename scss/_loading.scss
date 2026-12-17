@@ -1,0 +1,87 @@
+@use "variables" as *;
+
+.loja-carrega {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: grid;
+    place-content: center;
+    background: $bloo;
+    transition:
+        opacity 0.5s,
+        visibility 0s 0.5s;
+}
+
+.loja-carrega.sai {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.carrega-brasao {
+    position: relative;
+    width: 150px;
+    transition: transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.4);
+    animation: carrega-respira 2.4s ease-in-out infinite;
+}
+
+.sai .carrega-brasao {
+    animation: none;
+    transform: scale(1.35);
+}
+
+.carrega-brasao img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: grayscale(1) brightness(0.75);
+    opacity: 0.28;
+}
+
+.carrega-brasao .carrega-cor {
+    position: absolute;
+    inset: 0;
+    filter: none;
+    opacity: 1;
+    animation: carrega-enche 2.4s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+
+.sai .carrega-brasao .carrega-cor {
+    animation: none;
+}
+
+@keyframes carrega-respira {
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+@keyframes carrega-enche {
+    0% {
+        clip-path: inset(100% 0 0);
+        opacity: 1;
+    }
+
+    55%,
+    88% {
+        clip-path: inset(0);
+        opacity: 1;
+    }
+
+    100% {
+        clip-path: inset(0);
+        opacity: 0;
+    }
+}
+
+@include mediumScreen {
+    .carrega-brasao {
+        width: 200px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carrega-brasao,
+    .carrega-brasao .carrega-cor {
+        animation: none;
+    }
+}

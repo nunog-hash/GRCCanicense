@@ -1,5 +1,6 @@
 @use "variables" as *;
 @use "snowflake";
+@use "loading";
 @use "resets";
 @use "header";
 @use "hamburguer";
@@ -14,6 +15,7 @@
 @use "contacts";
 @use "clube";
 @use "palmares";
+@use "presidente";
 @use "privacidade";
 @use "termos-e-condicoes";
 @use "noticias";

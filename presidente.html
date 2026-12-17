@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-PT">
 
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Informações sobre o Grupo Recreativo Cruzado Canicense e a sua história.">
-    <title>GRCC - Clube</title>
+    <meta name="description" content="Mensagem do presidente do GRC Canicense e histórico dos presidentes do clube.">
+    <title>GRCC - Presidente</title>
     <!-- Social -->
     <meta property="og:title" content="G. R. C. Canicense">
-    <meta property="og:description" content="Informações sobre o Grupo Recreativo Cruzado Canicense e a sua história.">
+    <meta property="og:description"
+        content="Mensagem do presidente do GRC Canicense e histórico dos presidentes do clube.">
     <meta property="og:image" content="https://diogofreitascastro.github.io/GRCCanicense/images/GRCC_thumb.jpg">
     <meta property="og:url" content="https://diogofreitascastro.github.io/GRCCanicense/">
     <!-- favicon -->
@@ -22,35 +23,113 @@
 
     <link rel="stylesheet" href="css/foundation.css">
     <link rel="stylesheet" href="css/app.css">
+
 </head>
 
 <body>
-    <header id="header"></header>
-    <main>
-        <div class="section-container">
-            <section class="section-wrapper about">
-                <h2 class="title-with-bar">O Presidente</h2>
-                <div class="about-wrapper">
-                    <img src="images/GRCC_logo.png" alt="GRCC_logo">
-                    <div class="presidente">
-                        <p class="quote">
-                            "Proin lectus ipsum, commodo in eleifend nec, maximus a eros. Cras suscipit orci quis
-                            tincidunt
-                            aliquet. Sed maximus nibh suscipit purus luctus, pretium consectetur metus accumsan. Etiam
-                            non
-                            nibh
-                            tempus, aliquet tellus id, finibus dui. Donec dictum vitae quam nec vestibulum. Integer
-                            aliquam
-                            nibh
-                            quis laoreet iaculis. In molestie blandit vulputate."
-                        </p>
-                        <p class="assinatura">
-                            - Alex Silva, Presidente do G. R. C. Canicense
-                        </p>
-                    </div>
-                </div>
-            </section>
+    <!-- Brasão do clube enquanto a página carrega, como na loja e nos sócios: js/presidente.js tira-o quando está pronta -->
+    <div class="loja-carrega" id="loja-carrega" role="status" aria-label="A carregar a página do presidente">
+        <div class="carrega-brasao" aria-hidden="true">
+            <img src="images/loja/brasao.webp" alt="" width="419" height="420">
+            <img class="carrega-cor" src="images/loja/brasao.webp" alt="" width="419" height="420">
         </div>
+    </div>
+    <script>setTimeout(function () { var c = document.getElementById('loja-carrega'); if (c) c.classList.add('sai'); }, 12000); // nunca fica preso</script>
+    <noscript>
+        <style>
+            .loja-carrega {
+                display: none;
+            }
+        </style>
+    </noscript>
+    <header id="header"></header>
+    <!-- O conteúdo é preenchido por js/presidente.js, a partir da folha Google ou da lista que está nesse ficheiro. -->
+    <main class="pr">
+        <section class="pr-topo">
+            <div class="pr-largura">
+                <!-- mostra images/presidente/alexio-silva.jpg; enquanto não existir, fica o emblema -->
+                <div class="pr-foto">
+                    <img class="pr-emblema" src="images/GRCC_emblema.webp" alt="" width="1200" height="1200">
+                    <img id="pr-retrato" alt="" hidden>
+                </div>
+                <div class="pr-quem">
+                    <p class="pr-cargo" data-pr="Cargo"></p>
+                    <h1 data-pr="Nome"></h1>
+                    <dl id="pr-factos"></dl>
+                    <!-- mostra images/presidente/assinatura.png, se existir -->
+                    <img id="pr-assinatura" alt="" hidden>
+                </div>
+            </div>
+        </section>
+
+        <section class="pr-largura pr-bloco">
+            <h2 class="pr-titulo" data-pr="Título da mensagem">Mensagem do presidente</h2>
+            <div class="pr-mensagem">
+                <div id="pr-mensagem"></div>
+                <p class="pr-assina"><b data-pr="Nome"></b><span data-pr="Assina como"></span></p>
+            </div>
+        </section>
+
+        <section class="pr-largura pr-bloco">
+            <h2 class="pr-titulo" data-pr="Título do percurso">De jogador a presidente</h2>
+            <div class="pr-caminho">
+                <ol id="pr-percurso"></ol>
+                <div id="pr-jogador"></div>
+            </div>
+        </section>
+
+        <section class="pr-largura pr-bloco pr-numero" hidden>
+            <!-- camisola em 3D (js/camisola.js); este desenho só aparece se o navegador não tiver WebGL -->
+            <div class="pr-camisola" role="img" aria-label="Camisola de capitão">
+                <svg viewBox="0 0 310 330" aria-hidden="true">
+                    <g fill="none" stroke="#1D2756" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M152 27C130 38 106 44 88 52C64 63 55 80 48 104L24 178C45 192 71 199 98 199L112 150" />
+                        <path
+                            d="M109 108C111 122 112 136 112 150C112 200 106 248 101 296C150 321 205 321 250 299C247 240 250 190 252 138" />
+                        <path d="M219 31C234 39 246 43 256 50C270 60 275 74 279 92L292 152C280 160 266 163 253 162" />
+                        <path d="M252 138C250 120 250 106 254 92" />
+                        <path d="M152 27C164 49 206 53 219 31C206 18 166 14 152 27Z" />
+                        <path d="M146 30C160 60 212 64 226 35" />
+                        <path d="M112 150C124 200 124 250 121 305" stroke-width="2.500" />
+                        <path d="M42 123C61 135 85 142 109 143M32 154C52 166 78 173 104.500 174" />
+                    </g>
+                    <text class="pr-capitao" transform="translate(74 152) rotate(15)" text-anchor="middle" dy=".36em"
+                        data-pr="Braçadeira">C</text>
+                </svg>
+                <b class="pr-dorsal" data-pr="Número" aria-hidden="true"></b>
+            </div>
+            <div>
+                <h2 class="pr-titulo" data-pr="Título dos números">Enquanto jogador sénior</h2>
+                <dl id="pr-contas"></dl>
+                <p id="pr-numero"></p>
+                <dl id="pr-valores"></dl>
+                <p id="pr-nota"></p>
+            </div>
+        </section>
+
+        <section class="pr-video" hidden>
+            <div class="pr-largura" id="pr-video"></div>
+        </section>
+
+        <section class="pr-largura pr-bloco pr-historico">
+            <!-- o menu igual ao das outras secções; as opções são postas por js/presidente.js -->
+            <div class="section-dropdown no-plantel" id="pr-menu">
+                <h2 class="title-with-bar">
+                    <button class="section-dropdown__toggle" type="button" aria-expanded="false"
+                        aria-controls="pr-opcoes">
+                        <span class="section-dropdown__titulo"><span data-pr="Título dos presidentes">Presidentes do
+                                clube</span></span>
+                        <svg class="section-dropdown__arrow" viewBox="0 0 24 24" width="22" height="22"
+                            aria-hidden="true">
+                            <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </button>
+                </h2>
+                <nav class="section-dropdown__menu" id="pr-opcoes" aria-label="Filtrar a linha do tempo"></nav>
+            </div>
+            <ol id="pr-linha"></ol>
+        </section>
     </main>
     <footer id="footer"></footer>
     <!-- SCRIPTS -->
@@ -61,6 +140,9 @@
     <script src="js/app.js"></script>
     <script src="js/header.js"></script>
     <script src="js/footer.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="js/camisola.js"></script>
+    <script src="js/presidente.js"></script>
 </body>
 
 </html>

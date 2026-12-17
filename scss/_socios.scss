@@ -1,66 +1,68 @@
-$background-color-1: #fff;
+@use "variables" as *;
+
+$background-color-1: $white;
 $background-color-2: #d5e3f1;
-$color-1: #fff;
-$box-shadow-color-1: #fff;
-$background-color-3: rgba(255, 255, 255, .14);
-$box-shadow-color-2: rgba(5, 9, 30, .5);
+$color-1: $white;
+$box-shadow-color-1: $white;
+$background-color-3: rgba(255, 255, 255, 0.14);
+$box-shadow-color-2: rgba(5, 9, 30, 0.5);
 $border-color-1: #05070f;
 $background-color-4: #05070f;
 $box-shadow-color-3: #4a5480;
-$box-shadow-color-4: rgba(5, 9, 30, .55);
-$font-family-1: "Gilroy-Regular", sans-serif;
+$box-shadow-color-4: rgba(5, 9, 30, 0.55);
+$font-family-1: $font-regular;
 $background-color-5: #3c6fb4;
 $background-color-6: #22346f;
 $background-color-7: #0c1230;
-$box-shadow-color-5: rgba(3, 6, 22, .5);
-$background-color-8: #1D2756;
+$box-shadow-color-5: rgba(3, 6, 22, 0.5);
+$background-color-8: $bloo;
 $color-2: #3c4257;
-$stroke-color-1: #fff;
+$stroke-color-1: $white;
 $fill-color-1: #b9bfce;
 $fill-color-2: #0d7a3c;
-$color-3: #1D2756;
-$background-color-9: rgba(15, 143, 198, .42);
-$stroke-color-2: rgba(111, 208, 255, .2);
-$stroke-color-3: rgba(111, 208, 255, .65);
-$fill-color-3: #fff;
+$color-3: $bloo;
+$background-color-9: rgba(15, 143, 198, 0.42);
+$stroke-color-2: rgba(111, 208, 255, 0.2);
+$stroke-color-3: rgba(111, 208, 255, 0.65);
+$fill-color-3: $white;
 $filter-color-1: #6fd0ff;
-$filter-color-2: rgba(3, 6, 22, .55);
-$border-color-2: rgba(111, 208, 255, .6);
+$filter-color-2: rgba(3, 6, 22, 0.55);
+$border-color-2: rgba(111, 208, 255, 0.6);
 $background-color-10: #2b3b80;
 $background-color-11: #141c42;
-$box-shadow-color-6: rgba(3, 6, 22, .45);
+$box-shadow-color-6: rgba(3, 6, 22, 0.45);
 $background-color-12: #f5f7fa;
-$box-shadow-color-7: rgba(29, 39, 86, .28);
-$border-color-3: #0b76a5;
-$font-family-2: "Gilroy-Bold", sans-serif;
-$color-4: #010101;
-$border-color-4: #8a90a3;
-$border-color-5: #b3131e;
-$box-shadow-color-8: #b3131e;
+$box-shadow-color-7: rgba(29, 39, 86, 0.28);
+$border-color-3: $blue-dark;
+$font-family-2: $font-bold;
+$color-4: $text-color;
+$border-color-4: $grey;
+$border-color-5: $red;
+$box-shadow-color-8: $red;
 $background-color-13: #eef1f7;
 $background-color-14: #e2f3e8;
 $color-5: #14532d;
-$background-color-15: #fdf0d5;
+$background-color-15: $warning-bg;
 $color-6: #4a3200;
 $color-7: #c9d3ec;
 $color-8: #d5dbee;
 $border-top-color-1: #cfd4e2;
-$background-color-16: #0b76a5;
+$background-color-16: $blue-dark;
 $background-color-17: #14151f;
 $color-9: #f0cf85;
-$outline-color-1: #0f8fc6;
-$background-color-18: rgba(29, 39, 86, .9);
-$background-color-19: rgba(29, 39, 86, .42);
-$background-color-20: rgba(29, 39, 86, .12);
-$border-color-6: rgba(111, 208, 255, .28);
+$outline-color-1: $lightbloo;
+$background-color-18: rgba(29, 39, 86, 0.9);
+$background-color-19: rgba(29, 39, 86, 0.42);
+$background-color-20: rgba(29, 39, 86, 0.12);
+$border-color-6: rgba(111, 208, 255, 0.28);
 $background-color-21: #2f4190;
 $background-color-22: #1a2558;
-$background-color-23: rgba(20, 28, 66, .96);
+$background-color-23: rgba(20, 28, 66, 0.96);
 $background-color-24: rgba(20, 28, 66, 0);
-$box-shadow-color-9: rgba(3, 6, 22, .75);
+$box-shadow-color-9: rgba(3, 6, 22, 0.75);
 $color-10: #6fd0ff;
-$background-color-25: rgba(29, 39, 86, .92);
-$background-color-26: rgba(29, 39, 86, .35);
+$background-color-25: rgba(29, 39, 86, 0.92);
+$background-color-26: rgba(29, 39, 86, 0.35);
 
 #zona {
     scroll-margin-top: 60px;
@@ -72,8 +74,8 @@ $background-color-26: rgba(29, 39, 86, .35);
 
     .section-dropdown__titulo {
         span {
-            margin-top: -.3em;
-            padding-top: .3em;
+            margin-top: -0.3em;
+            padding-top: 0.3em;
         }
     }
 
@@ -165,7 +167,7 @@ $background-color-26: rgba(29, 39, 86, .35);
     padding: 10px 0;
     background: none;
     color: var(--texto-suave);
-    font-size: .95rem;
+    font-size: 0.95rem;
     text-decoration: underline;
     cursor: pointer;
 }
@@ -174,40 +176,40 @@ $background-color-26: rgba(29, 39, 86, .35);
 .aderir .nota {
     margin: 0;
     text-align: left;
-    font-size: .92rem;
+    font-size: 0.92rem;
     line-height: 1.45;
     color: var(--texto-suave);
     overflow-wrap: anywhere;
 }
 
 .tema-classico {
-    --t: #0b76a5;
+    --t: #{$blue-dark};
     --t2: #b81f3c;
-    --t-letra: #fff;
-    --t-forte: #fff;
-    --t-texto: #0b76a5;
+    --t-letra: #{$white};
+    --t-forte: #{$white};
+    --t-texto: #{$blue-dark};
 }
 
 .tema-jovem {
     --t: #7fd0f0;
     --t2: #c4eafa;
-    --t-letra: #1D2756;
-    --t-forte: #1D2756;
-    --t-texto: #0b76a5;
+    --t-letra: #{$bloo};
+    --t-forte: #{$bloo};
+    --t-texto: #{$blue-dark};
 }
 
 .tema-atleta {
-    --t: #1D2756;
-    --t2: #0b76a5;
-    --t-letra: #fff;
-    --t-forte: #fff;
-    --t-texto: #1D2756;
+    --t: #{$bloo};
+    --t2: #{$blue-dark};
+    --t-letra: #{$white};
+    --t-forte: #{$white};
+    --t-texto: #{$bloo};
 }
 
 .tema-premium {
     --t: #14151d;
     --t2: #7a5a1f;
-    --t-letra: #fff;
+    --t-letra: #{$white};
     --t-forte: #f0cf85;
     --t-texto: #16181f;
 }
@@ -232,7 +234,7 @@ $background-color-26: rgba(29, 39, 86, .35);
             font-size: 12px;
             line-height: 1.25;
             opacity: 0;
-            transition: opacity .25s;
+            transition: opacity 0.25s;
         }
     }
 
@@ -248,7 +250,9 @@ $background-color-26: rgba(29, 39, 86, .35);
         p {
             position: relative;
             margin: 0;
-            font: bold 1.15rem/1.1 "Gilroy-Bold", sans-serif;
+            font:
+                bold 1.15rem/1.1 "Gilroy-Bold",
+                sans-serif;
             text-transform: uppercase;
         }
     }
@@ -256,7 +260,9 @@ $background-color-26: rgba(29, 39, 86, .35);
     #rede-resto {
         max-width: 21em;
         margin-top: -6px;
-        font: bold 1.12rem/1.3 "Gilroy-Bold", sans-serif;
+        font:
+            bold 1.12rem/1.3 "Gilroy-Bold",
+            sans-serif;
         text-transform: uppercase;
         text-wrap: balance;
     }
@@ -265,7 +271,9 @@ $background-color-26: rgba(29, 39, 86, .35);
         p {
             &:not(#rede-resto) {
                 margin-top: -6px;
-                font: bold 1rem/1.4 "Gilroy-Bold", sans-serif;
+                font:
+                    bold 1rem/1.4 "Gilroy-Bold",
+                    sans-serif;
                 text-transform: uppercase;
                 text-wrap: balance;
             }
@@ -305,20 +313,27 @@ a.loja-btn.socios-btn-linha {
     user-select: none;
     height: 300px;
 
-    >canvas {
+    > canvas {
         position: absolute;
         height: auto;
         border-radius: 12px;
         box-shadow: 0 18px 40px $box-shadow-color-2;
-        transition: transform .7s cubic-bezier(.16, 1, .3, 1), opacity .4s;
+        transition:
+            transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+            opacity 0.4s;
     }
 
     .hero-frente {
-        transition: transform .75s cubic-bezier(.16, 1, .3, 1), opacity .45s, visibility 0s .75s;
+        transition:
+            transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+            opacity 0.45s,
+            visibility 0s 0.75s;
     }
 
     .hero-frente.ativo {
-        transition: transform .75s cubic-bezier(.16, 1, .3, 1), opacity .35s;
+        transition:
+            transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+            opacity 0.35s;
     }
 }
 
@@ -332,8 +347,8 @@ a.loja-btn.socios-btn-linha {
 #hero-verso.guardado,
 .socios-hero-cartoes:hover #hero-verso.guardado {
     opacity: 0;
-    transform: translateX(-85%) rotate(-6deg) scale(.86);
-    transition-duration: .35s;
+    transform: translateX(-85%) rotate(-6deg) scale(0.86);
+    transition-duration: 0.35s;
 }
 
 .hero-frente {
@@ -372,19 +387,23 @@ a.loja-btn.socios-btn-linha {
         border-bottom: 5px solid transparent;
         background: none;
         color: $color-1;
-        opacity: .7;
-        font: bold .95rem/1 "Gilroy-Bold", sans-serif;
-        letter-spacing: .5px;
+        opacity: 0.7;
+        font:
+            bold 0.95rem/1 "Gilroy-Bold",
+            sans-serif;
+        letter-spacing: 0.5px;
         text-transform: uppercase;
         cursor: pointer;
-        transition: border-color .3s, opacity .3s;
+        transition:
+            border-color 0.3s,
+            opacity 0.3s;
 
         &:hover {
             opacity: 1;
         }
     }
 
-    button[aria-pressed=true] {
+    button[aria-pressed="true"] {
         opacity: 1;
         border-color: var(--azul-claro);
     }
@@ -394,7 +413,7 @@ a.loja-btn.socios-btn-linha {
     display: none;
 }
 
-@media (min-width: 768px) {
+@include mediumScreen {
     .socios-hero-inner {
         grid-template-columns: 1fr 1.15fr;
         align-items: center;
@@ -440,7 +459,7 @@ a.loja-btn.socios-btn-linha {
     }
 }
 
-@media (min-width: 992px) {
+@include largeScreen {
     .socios-hero-inner {
         padding: 0 80px;
     }
@@ -465,11 +484,10 @@ a.loja-btn.socios-btn-linha {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
     .tlm *,
     .hero-telemovel,
-    .hero-textos>div,
-    .socios-hero-cartoes>canvas,
+    .hero-textos > div,
+    .socios-hero-cartoes > canvas,
     .socios-hero-cartoes .hero-frente,
     .socios-hero-cartoes .hero-frente.ativo {
         transition: none;
@@ -495,8 +513,8 @@ a.loja-btn.socios-btn-linha {
     }
 
     .hero-fitas {
-        >div {
-            >div {
+        > div {
+            > div {
                 animation: none;
             }
         }
@@ -517,19 +535,25 @@ a.loja-btn.socios-btn-linha {
 .hero-textos {
     display: grid;
 
-    >div {
+    > div {
         grid-area: 1 / 1;
         opacity: 0;
         visibility: hidden;
         transform: translateX(-24px);
-        transition: opacity .2s, transform .2s, visibility 0s .2s;
+        transition:
+            opacity 0.2s,
+            transform 0.2s,
+            visibility 0s 0.2s;
     }
 
-    >.ativo {
+    > .ativo {
         opacity: 1;
         visibility: visible;
         transform: none;
-        transition: opacity .35s .15s, transform .5s cubic-bezier(.16, 1, .3, 1) .15s, visibility 0s;
+        transition:
+            opacity 0.35s 0.15s,
+            transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.15s,
+            visibility 0s;
     }
 
     .hero-titulo {
@@ -551,7 +575,10 @@ a.loja-btn.socios-btn-linha {
     opacity: 0;
     visibility: hidden;
     transform: translateX(45%);
-    transition: transform .75s cubic-bezier(.16, 1, .3, 1), opacity .4s, visibility 0s .75s;
+    transition:
+        transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.4s,
+        visibility 0s 0.75s;
     pointer-events: none;
 }
 
@@ -559,7 +586,9 @@ a.loja-btn.socios-btn-linha {
     opacity: 1;
     visibility: visible;
     transform: none;
-    transition: transform .75s cubic-bezier(.16, 1, .3, 1), opacity .4s;
+    transition:
+        transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.4s;
 }
 
 .tlm {
@@ -571,7 +600,9 @@ a.loja-btn.socios-btn-linha {
     border: 6px solid $border-color-1;
     border-radius: 34px;
     background: $background-color-4;
-    box-shadow: 0 0 0 1px $box-shadow-color-3, 0 20px 44px $box-shadow-color-4;
+    box-shadow:
+        0 0 0 1px $box-shadow-color-3,
+        0 20px 44px $box-shadow-color-4;
     color: $color-1;
     font-family: $font-family-1;
 
@@ -590,14 +621,18 @@ a.loja-btn.socios-btn-linha {
     display: flex;
     flex-direction: column;
     align-items: center;
-    background: radial-gradient(120% 70% at 85% 0, $background-color-5, transparent 70%), linear-gradient(165deg, $background-color-6, $background-color-7 75%);
-    transition: transform .55s cubic-bezier(.3, .7, .2, 1), filter .4s;
+    background:
+        radial-gradient(120% 70% at 85% 0, $background-color-5, transparent 70%),
+        linear-gradient(165deg, $background-color-6, $background-color-7 75%);
+    transition:
+        transform 0.55s cubic-bezier(0.3, 0.7, 0.2, 1),
+        filter 0.4s;
 
     time {
         margin-top: 34px;
         font-size: 44px;
         line-height: 1;
-        letter-spacing: -.5px;
+        letter-spacing: -0.5px;
     }
 }
 
@@ -608,23 +643,23 @@ a.loja-btn.socios-btn-linha {
     margin-top: 40px;
     font-size: 13px;
     line-height: 1;
-    transition: transform .18s ease-out;
+    transition: transform 0.18s ease-out;
 
     img {
         width: 78px;
         height: 78px;
         border-radius: 23%;
         box-shadow: 0 10px 22px $box-shadow-color-5;
-        transition: filter .18s;
+        transition: filter 0.18s;
     }
 }
 
 .toca {
     .tlm-icone {
-        transform: scale(.9);
+        transform: scale(0.9);
 
         img {
-            filter: brightness(.75);
+            filter: brightness(0.75);
         }
     }
 }
@@ -649,7 +684,9 @@ a.loja-btn.socios-btn-linha {
     background: $background-color-8;
     clip-path: inset(118px 63px 232px round 18px);
     opacity: 0;
-    transition: clip-path .5s cubic-bezier(.3, .7, .2, 1), opacity .12s;
+    transition:
+        clip-path 0.5s cubic-bezier(0.3, 0.7, 0.2, 1),
+        opacity 0.12s;
 }
 
 .tlm-selo {
@@ -675,7 +712,7 @@ a.loja-btn.socios-btn-linha {
     circle {
         fill: $fill-color-1;
         stroke: none;
-        transition: fill .25s;
+        transition: fill 0.25s;
     }
 
     path {
@@ -686,7 +723,9 @@ a.loja-btn.socios-btn-linha {
     b {
         display: block;
         color: $color-3;
-        font: bold 14.5px/1.15 "Gilroy-Bold", sans-serif;
+        font:
+            bold 14.5px/1.15 "Gilroy-Bold",
+            sans-serif;
     }
 }
 
@@ -698,7 +737,7 @@ a.loja-btn.socios-btn-linha {
 
         path {
             stroke-dashoffset: 0;
-            transition: stroke-dashoffset .4s .1s cubic-bezier(.3, .7, .2, 1);
+            transition: stroke-dashoffset 0.4s 0.1s cubic-bezier(0.3, 0.7, 0.2, 1);
         }
     }
 }
@@ -712,14 +751,14 @@ a.loja-btn.socios-btn-linha {
     .socios-hero {
         .hero-tipos {
             button {
-                font-size: .84rem;
+                font-size: 0.84rem;
                 letter-spacing: 0;
             }
         }
     }
 
     .nivel-nome {
-        font-size: .94rem;
+        font-size: 0.94rem;
     }
 }
 
@@ -737,7 +776,7 @@ a.loja-btn.socios-btn-linha {
     width: auto;
     max-width: none;
     border-radius: 0;
-    transform: scale(.94);
+    transform: scale(0.94);
     cursor: pointer;
     background: radial-gradient(closest-side, $background-color-9, transparent 92%);
 }
@@ -760,7 +799,7 @@ a.loja-btn.socios-btn-linha {
     stroke: $stroke-color-2;
     stroke-width: 1;
     opacity: 0;
-    transition: opacity .6s;
+    transition: opacity 0.6s;
 }
 
 .rede-raio {
@@ -781,7 +820,7 @@ a.loja-btn.socios-btn-linha {
     left: 50%;
     top: 51%;
     width: calc(var(--no) * 1.75);
-    transform: translate(-50%, -50%) scale(.7);
+    transform: translate(-50%, -50%) scale(0.7);
     opacity: 0;
     filter: drop-shadow(0 10px 22px $filter-color-2);
 }
@@ -816,19 +855,23 @@ a.loja-btn.socios-btn-linha {
 
     .rede-raio {
         stroke-dashoffset: 0;
-        transition: stroke-dashoffset .9s calc(.25s + var(--i) * .07s) cubic-bezier(.3, .7, .2, 1);
+        transition: stroke-dashoffset 0.9s calc(0.25s + var(--i) * 0.07s) cubic-bezier(0.3, 0.7, 0.2, 1);
     }
 
     .rede-emblema {
         opacity: 1;
         transform: translate(-50%, -50%);
-        transition: transform .7s .1s cubic-bezier(.16, 1, .3, 1), opacity .3s .1s;
+        transition:
+            transform 0.7s 0.1s cubic-bezier(0.16, 1, 0.3, 1),
+            opacity 0.3s 0.1s;
     }
 
     .rede-no {
         opacity: 1;
         transform: none;
-        transition: transform .55s calc(.45s + var(--i) * .07s) cubic-bezier(.16, 1, .3, 1), opacity .25s calc(.45s + var(--i) * .07s);
+        transition:
+            transform 0.55s calc(0.45s + var(--i) * 0.07s) cubic-bezier(0.16, 1, 0.3, 1),
+            opacity 0.25s calc(0.45s + var(--i) * 0.07s);
     }
 }
 
@@ -840,7 +883,7 @@ a.loja-btn.socios-btn-linha {
     .hero-fitas {
         bottom: 78px;
 
-        >div {
+        > div {
             &:last-child {
                 display: none;
             }
@@ -901,7 +944,10 @@ a.loja-btn.socios-btn-linha {
     bottom: 0;
     width: 0;
     background: var(--t);
-    transition: transform .45s cubic-bezier(.3, .7, .2, 1), width .45s cubic-bezier(.3, .7, .2, 1), background-color .3s;
+    transition:
+        transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1),
+        width 0.45s cubic-bezier(0.3, 0.7, 0.2, 1),
+        background-color 0.3s;
 }
 
 .nivel {
@@ -915,16 +961,18 @@ a.loja-btn.socios-btn-linha {
     color: var(--azul);
     text-align: center;
     cursor: pointer;
-    transition: color .25s;
+    transition: color 0.25s;
     padding-block: 10px;
 }
 
-.nivel[aria-selected=true] {
+.nivel[aria-selected="true"] {
     color: var(--t-forte);
 }
 
 .nivel-nome {
-    font: bold .95rem/1.1 "Gilroy-Bold", sans-serif;
+    font:
+        bold 0.95rem/1.1 "Gilroy-Bold",
+        sans-serif;
     font-size: 1rem;
     line-height: 1.15;
     text-transform: uppercase;
@@ -950,7 +998,7 @@ a.loja-btn.socios-btn-linha {
         padding: 22px 24px 20px;
         text-align: left;
 
-        +.nivel {
+        + .nivel {
             border-left: 1px solid var(--linha);
         }
     }
@@ -968,29 +1016,31 @@ a.loja-btn.socios-btn-linha {
     .nivel-frase {
         display: block;
         min-height: 1.3em;
-        font-size: .95rem;
+        font-size: 0.95rem;
         line-height: 1.3;
         color: var(--texto-suave);
-        transition: color .25s;
+        transition: color 0.25s;
     }
 
     .nivel-preco {
         display: block;
         margin-top: 8px;
-        font-size: .95rem;
+        font-size: 0.95rem;
 
         b {
-            font: bold 1.5rem/1 "Gilroy-Bold", sans-serif;
+            font:
+                bold 1.5rem/1 "Gilroy-Bold",
+                sans-serif;
         }
     }
 
-    .nivel[aria-selected=true] {
+    .nivel[aria-selected="true"] {
         :is(.nivel-frase, .nivel-preco) {
             color: var(--t-letra);
         }
     }
 
-    .nivel[aria-selected=false] {
+    .nivel[aria-selected="false"] {
         &:hover {
             background: $background-color-12;
         }
@@ -1020,7 +1070,7 @@ a.loja-btn.socios-btn-linha {
         display: none;
     }
 
-    >div {
+    > div {
         flex: 0 0 100%;
         min-width: 0;
         padding: 26px 22px 30px;
@@ -1035,14 +1085,17 @@ a.loja-btn.socios-btn-linha {
     max-width: 480px;
     aspect-ratio: 1340 / 868;
     margin: auto;
-    transform: rotateY(calc(var(--longe, 0) * -48deg)) scale(calc(1 - max(var(--longe, 0), -1 * var(--longe, 0)) * .18));
+    transform: rotateY(calc(var(--longe, 0) * -48deg))
+        scale(calc(1 - max(var(--longe, 0), -1 * var(--longe, 0)) * 0.18));
 
     canvas {
         position: absolute;
         display: block;
         border-radius: 14px;
         box-shadow: 0 10px 24px $box-shadow-color-7;
-        transition: transform .75s cubic-bezier(.16, 1, .3, 1), opacity .25s;
+        transition:
+            transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+            opacity 0.25s;
     }
 }
 
@@ -1060,23 +1113,23 @@ a.loja-btn.socios-btn-linha {
     width: auto;
     aspect-ratio: 900 / 1391;
     opacity: 0;
-    transform: translateX(-45%) scale(.8);
+    transform: translateX(-45%) scale(0.8);
 }
 
 .verso-sai {
     .arte-frente {
-        transform: translateX(-7%) scale(.84) rotate(-3deg);
+        transform: translateX(-7%) scale(0.84) rotate(-3deg);
     }
 
     .arte-verso {
         opacity: 1;
-        transform: translateX(4%) scale(.92) rotate(7deg);
+        transform: translateX(4%) scale(0.92) rotate(7deg);
     }
 }
 
 .verso-cima {
     .arte-frente {
-        transform: translateX(-12%) scale(.76) rotate(-4deg);
+        transform: translateX(-12%) scale(0.76) rotate(-4deg);
     }
 
     .arte-verso {
@@ -1098,7 +1151,10 @@ a.loja-btn.socios-btn-linha {
     visibility: hidden;
     opacity: 0;
     transform: translateY(-14px);
-    transition: opacity .18s, transform 0s .18s, visibility 0s .18s;
+    transition:
+        opacity 0.18s,
+        transform 0s 0.18s,
+        visibility 0s 0.18s;
 
     ul {
         margin: 14px 0 0;
@@ -1129,7 +1185,9 @@ a.loja-btn.socios-btn-linha {
     visibility: visible;
     opacity: 1;
     transform: none;
-    transition: opacity .35s .12s, transform .45s cubic-bezier(.16, 1, .3, 1) .12s;
+    transition:
+        opacity 0.35s 0.12s,
+        transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.12s;
 }
 
 .section-container {
@@ -1138,7 +1196,9 @@ a.loja-btn.socios-btn-linha {
             h3 {
                 margin: 0 0 6px;
                 color: var(--azul);
-                font: bold 1.7rem/1.15 "Gilroy-Bold", sans-serif;
+                font:
+                    bold 1.7rem/1.15 "Gilroy-Bold",
+                    sans-serif;
                 text-align: left;
                 text-transform: none;
                 font-size: 1.9rem;
@@ -1160,7 +1220,9 @@ a.loja-btn.socios-btn-linha {
             h3 {
                 margin: 0;
                 color: var(--azul);
-                font: bold 1.6rem/1.15 "Gilroy-Bold", sans-serif;
+                font:
+                    bold 1.6rem/1.15 "Gilroy-Bold",
+                    sans-serif;
                 text-align: left;
                 text-transform: none;
                 outline: 0;
@@ -1177,7 +1239,9 @@ a.loja-btn.socios-btn-linha {
             h3 {
                 margin-bottom: 16px;
                 color: $color-1;
-                font: bold 1.7rem/1.15 "Gilroy-Bold", sans-serif;
+                font:
+                    bold 1.7rem/1.15 "Gilroy-Bold",
+                    sans-serif;
                 text-align: left;
                 text-transform: none;
             }
@@ -1194,7 +1258,9 @@ a.loja-btn.socios-btn-linha {
             h3 {
                 margin: 0;
                 color: var(--azul);
-                font: bold 1.7rem/1.15 "Gilroy-Bold", sans-serif;
+                font:
+                    bold 1.7rem/1.15 "Gilroy-Bold",
+                    sans-serif;
                 text-align: left;
                 text-transform: none;
                 overflow-wrap: anywhere;
@@ -1211,7 +1277,9 @@ a.loja-btn.socios-btn-linha {
             h3 {
                 margin: 0 0 12px;
                 color: var(--azul);
-                font: bold 1.3rem/1.2 "Gilroy-Bold", sans-serif;
+                font:
+                    bold 1.3rem/1.2 "Gilroy-Bold",
+                    sans-serif;
                 text-align: left;
                 text-transform: none;
             }
@@ -1220,14 +1288,16 @@ a.loja-btn.socios-btn-linha {
                 margin: 0;
                 text-align: left;
                 line-height: 1.5;
-                font-size: .95rem;
+                font-size: 0.95rem;
             }
         }
 
         .socios-subtitulo {
             margin: 40px 0 8px;
             color: var(--azul);
-            font: bold 1.6rem/1.15 "Gilroy-Bold", sans-serif;
+            font:
+                bold 1.6rem/1.15 "Gilroy-Bold",
+                sans-serif;
             text-align: left;
             text-transform: none;
         }
@@ -1235,7 +1305,9 @@ a.loja-btn.socios-btn-linha {
         .parceiro {
             h4 {
                 margin: 0 14px 4px;
-                font: bold 1.02rem/1.25 "Gilroy-Bold", sans-serif;
+                font:
+                    bold 1.02rem/1.25 "Gilroy-Bold",
+                    sans-serif;
                 color: var(--azul);
                 text-align: left;
                 text-transform: none;
@@ -1263,7 +1335,7 @@ a.loja-btn.socios-btn-linha {
         width: 100%;
         margin-top: 8px;
 
-        +.loja-btn {
+        + .loja-btn {
             margin-top: 2px;
         }
     }
@@ -1291,7 +1363,9 @@ a.loja-btn.socios-btn-linha {
 
 .nivel-valor {
     strong {
-        font: bold 2.3rem/1 "Gilroy-Bold", sans-serif;
+        font:
+            bold 2.3rem/1 "Gilroy-Bold",
+            sans-serif;
         color: var(--azul);
     }
 }
@@ -1315,7 +1389,7 @@ a.loja-btn.socios-btn-linha {
     }
 
     .nivel-artes {
-        >div {
+        > div {
             padding: 48px 24px 42px 38px;
             display: grid;
             align-items: center;
@@ -1387,12 +1461,14 @@ a.loja-btn.socios-btn-linha {
         &:not(.opcao, .consentir, .pagamento-opcoes label) {
             display: block;
             margin: 0;
-            font: bold .95rem/1.4 "Gilroy-Bold", sans-serif;
+            font:
+                bold 0.95rem/1.4 "Gilroy-Bold",
+                sans-serif;
             color: $color-4;
         }
     }
 
-    input:not([type=radio], [type=checkbox], .socios-honey),
+    input:not([type="radio"], [type="checkbox"], .socios-honey),
     select {
         width: 100%;
         height: 50px;
@@ -1402,17 +1478,19 @@ a.loja-btn.socios-btn-linha {
         border-radius: 0;
         background-color: $background-color-1;
         color: $color-4;
-        font: 1rem "Gilroy-Regular", sans-serif;
+        font:
+            1rem "Gilroy-Regular",
+            sans-serif;
         box-shadow: none;
     }
 
-    input[type=date] {
+    input[type="date"] {
         -webkit-appearance: none;
         appearance: none;
         text-align: left;
     }
 
-    input[type=file] {
+    input[type="file"] {
         height: auto;
         padding: 12px;
     }
@@ -1438,8 +1516,8 @@ a.loja-btn.socios-btn-linha {
     }
 }
 
-.form-campos>*,
-.so-menores>* {
+.form-campos > *,
+.so-menores > * {
     min-width: 0;
 }
 
@@ -1450,7 +1528,9 @@ a.loja-btn.socios-btn-linha {
             padding-top: 22px;
             border-top: 1px solid var(--linha);
             color: var(--azul);
-            font: bold 1.15rem/1.2 "Gilroy-Bold", sans-serif;
+            font:
+                bold 1.15rem/1.2 "Gilroy-Bold",
+                sans-serif;
             text-align: left;
         }
 
@@ -1466,7 +1546,7 @@ a.loja-btn.socios-btn-linha {
                 margin: 6px 0 0;
                 color: $color-8;
                 text-align: left;
-                font-size: .92rem;
+                font-size: 0.92rem;
                 line-height: 1.45;
             }
         }
@@ -1495,7 +1575,9 @@ a.loja-btn.socios-btn-linha {
     legend {
         margin-bottom: 8px;
         padding: 0;
-        font: bold .95rem/1.4 "Gilroy-Bold", sans-serif;
+        font:
+            bold 0.95rem/1.4 "Gilroy-Bold",
+            sans-serif;
     }
 }
 
@@ -1520,7 +1602,7 @@ a.loja-btn.socios-btn-linha {
         cursor: pointer;
 
         &:checked {
-            +span {
+            + span {
                 background: var(--azul);
                 border-color: var(--azul);
                 color: $color-1;
@@ -1528,7 +1610,7 @@ a.loja-btn.socios-btn-linha {
         }
 
         &:focus-visible {
-            +span {
+            + span {
                 outline: 3px solid var(--azul-claro);
                 outline-offset: 2px;
             }
@@ -1548,12 +1630,14 @@ a.loja-btn.socios-btn-linha {
     }
 
     b {
-        font: bold 1rem/1.25 "Gilroy-Bold", sans-serif;
+        font:
+            bold 1rem/1.25 "Gilroy-Bold",
+            sans-serif;
     }
 
     em {
         font-style: normal;
-        font-size: .95rem;
+        font-size: 0.95rem;
     }
 
     &:hover {
@@ -1568,7 +1652,7 @@ a.loja-btn.socios-btn-linha {
     gap: 12px;
     align-items: flex-start;
     margin: 4px 0 0;
-    font-size: .95rem;
+    font-size: 0.95rem;
     line-height: 1.45;
     cursor: pointer;
 
@@ -1586,7 +1670,9 @@ a.loja-btn.socios-btn-linha {
 
 .pagar-total {
     strong {
-        font: bold 1.5rem/1 "Gilroy-Bold", sans-serif;
+        font:
+            bold 1.5rem/1 "Gilroy-Bold",
+            sans-serif;
         color: var(--azul);
     }
 }
@@ -1598,7 +1684,9 @@ a.loja-btn.socios-btn-linha {
     .foto-titulo {
         margin: 0;
         text-align: left;
-        font: bold .95rem/1.4 "Gilroy-Bold", sans-serif;
+        font:
+            bold 0.95rem/1.4 "Gilroy-Bold",
+            sans-serif;
     }
 }
 
@@ -1708,7 +1796,6 @@ a.loja-btn.socios-btn-linha {
 }
 
 @keyframes seta-chama {
-
     0%,
     55%,
     100% {
@@ -1743,12 +1830,12 @@ a.loja-btn.socios-btn-linha {
         padding: 4px 8px;
         background: $background-color-15;
         color: $color-6;
-        font-size: .82rem;
+        font-size: 0.82rem;
         line-height: 1.3;
     }
 
     p {
-        +p {
+        + p {
             margin-top: -8px !important;
         }
     }
@@ -1781,12 +1868,14 @@ a.loja-btn.socios-btn-linha {
 
     span {
         grid-column: 1 / -1;
-        font-size: .92rem;
+        font-size: 0.92rem;
     }
 
     strong {
-        font: bold 1.45rem/1.2 "Gilroy-Bold", sans-serif;
-        letter-spacing: .5px;
+        font:
+            bold 1.45rem/1.2 "Gilroy-Bold",
+            sans-serif;
+        letter-spacing: 0.5px;
         overflow-wrap: anywhere;
     }
 
@@ -1796,7 +1885,9 @@ a.loja-btn.socios-btn-linha {
         border: 0;
         background: $background-color-1;
         color: var(--azul);
-        font: bold .95rem "Gilroy-Bold", sans-serif;
+        font:
+            bold 0.95rem "Gilroy-Bold",
+            sans-serif;
         cursor: pointer;
     }
 }
@@ -1814,7 +1905,7 @@ a.loja-btn.socios-btn-linha {
         display: block;
         margin-top: 4px;
         font-size: 1.7rem;
-        letter-spacing: .5px;
+        letter-spacing: 0.5px;
     }
 }
 
@@ -1835,12 +1926,12 @@ a.loja-btn.socios-btn-linha {
         }
 
         input {
-            &:not([type=radio], [type=checkbox], .socios-honey) {
+            &:not([type="radio"], [type="checkbox"], .socios-honey) {
                 margin: 6px 0 0;
             }
         }
 
-        input[type=checkbox] {
+        input[type="checkbox"] {
             width: 22px;
             padding: 0;
         }
@@ -1903,7 +1994,7 @@ a.loja-btn.socios-btn-linha {
     .foto-botoes {
         .loja-btn {
             padding-inline: 8px;
-            font-size: .95rem;
+            font-size: 0.95rem;
         }
     }
 
@@ -1919,7 +2010,9 @@ a.loja-btn.socios-btn-linha {
         font-size: 1.05rem;
 
         strong {
-            font: bold 1.45rem/1 "Gilroy-Bold", sans-serif;
+            font:
+                bold 1.45rem/1 "Gilroy-Bold",
+                sans-serif;
             color: var(--azul);
         }
     }
@@ -1942,7 +2035,9 @@ a.loja-btn.socios-btn-linha {
         h3 {
             margin-bottom: 16px;
             color: $color-1;
-            font: bold 1.7rem/1.15 "Gilroy-Bold", sans-serif;
+            font:
+                bold 1.7rem/1.15 "Gilroy-Bold",
+                sans-serif;
             text-align: left;
         }
 
@@ -1999,14 +2094,14 @@ a.loja-btn.socios-btn-linha {
     .nivel-info {
         gap: 0;
 
-        >div {
+        > div {
             &:first-child {
                 display: contents;
             }
         }
 
         h3,
-        h3+p {
+        h3 + p {
             order: 0;
         }
 
@@ -2057,7 +2152,9 @@ a.loja-btn.socios-btn-linha {
 
     dd {
         margin: 0;
-        font: bold 1.05rem/1.2 "Gilroy-Bold", sans-serif;
+        font:
+            bold 1.05rem/1.2 "Gilroy-Bold",
+            sans-serif;
         color: var(--azul);
         font-variant-numeric: tabular-nums;
     }
@@ -2095,14 +2192,14 @@ a.loja-btn.socios-btn-linha {
         opacity: 0;
 
         &:checked {
-            +span {
+            + span {
                 background: var(--azul);
                 color: $color-1;
             }
         }
 
         &:focus-visible {
-            +span {
+            + span {
                 outline: 3px solid $outline-color-1;
                 outline-offset: 2px;
             }
@@ -2114,15 +2211,19 @@ a.loja-btn.socios-btn-linha {
         place-items: center;
         min-height: 48px;
         padding: 0 4px;
-        font: bold .95rem/1.1 "Gilroy-Bold", sans-serif;
+        font:
+            bold 0.95rem/1.1 "Gilroy-Bold",
+            sans-serif;
         color: var(--azul);
-        transition: background-color .25s, color .25s;
+        transition:
+            background-color 0.25s,
+            color 0.25s;
     }
 
     .tema-jovem {
         input {
             &:checked {
-                +span {
+                + span {
                     background: $background-color-16;
                 }
             }
@@ -2132,7 +2233,7 @@ a.loja-btn.socios-btn-linha {
     .tema-premium {
         input {
             &:checked {
-                +span {
+                + span {
                     background: $background-color-17;
                     color: $color-9;
                 }
@@ -2150,24 +2251,33 @@ a.loja-btn.socios-btn-linha {
     overflow: hidden;
     opacity: 0;
     visibility: hidden;
-    transition: opacity .5s, visibility 0s .5s;
+    transition:
+        opacity 0.5s,
+        visibility 0s 0.5s;
 
     &::after {
         content: "";
         position: absolute;
         inset: 0;
-        background: linear-gradient(90deg, $background-color-8 0, $background-color-8 24%, $background-color-18 40%, $background-color-19 68%, $background-color-20 100%);
+        background: linear-gradient(
+            90deg,
+            $background-color-8 0,
+            $background-color-8 24%,
+            $background-color-18 40%,
+            $background-color-19 68%,
+            $background-color-20 100%
+        );
     }
 
-    >div {
-        >div {
+    > div {
+        > div {
             display: flex;
             width: max-content;
             animation: fita 70s linear infinite paused;
         }
 
         &:nth-child(even) {
-            >div {
+            > div {
                 animation-direction: reverse;
                 animation-duration: 82s;
             }
@@ -2196,10 +2306,10 @@ a.loja-btn.socios-btn-linha {
 .hero-fitas.ativo {
     opacity: 1;
     visibility: visible;
-    transition: opacity .9s;
+    transition: opacity 0.9s;
 
-    >div {
-        >div {
+    > div {
+        > div {
             animation-play-state: running;
         }
     }
@@ -2258,7 +2368,10 @@ a.loja-btn.socios-btn-linha {
     strong {
         display: block;
         margin: 8px 0 -4px;
-        font: normal 7rem/.86 Sportecs, "Gilroy-Bold", sans-serif;
+        font:
+            normal 7rem/0.86 Sportecs,
+            "Gilroy-Bold",
+            sans-serif;
         color: $color-10;
         font-variant-numeric: tabular-nums;
     }
@@ -2268,14 +2381,21 @@ a.loja-btn.socios-btn-linha {
     canvas {
         opacity: 1;
         transform: rotate(-5deg);
-        transition: transform .9s .15s cubic-bezier(.16, 1, .3, 1), opacity .3s .15s;
+        transition:
+            transform 0.9s 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+            opacity 0.3s 0.15s;
     }
 }
 
-@media (max-width: 767.98px) {
+@include belowMedium {
     .hero-fitas {
         &::after {
-            background: linear-gradient(90deg, $background-color-8 0, $background-color-25 42%, $background-color-26 100%);
+            background: linear-gradient(
+                90deg,
+                $background-color-8 0,
+                $background-color-25 42%,
+                $background-color-26 100%
+            );
         }
 
         span {
@@ -2301,7 +2421,7 @@ a.loja-btn.socios-btn-linha {
 
 .nivel-info li,
 .vantagem li {
-    font-size: .96rem;
+    font-size: 0.96rem;
 }
 
 .ver-direitos {
@@ -2313,7 +2433,7 @@ a.loja-btn.socios-btn-linha {
         grid-template-columns: 1fr;
         gap: 0;
 
-        >div {
+        > div {
             &:first-child {
                 display: contents;
             }
@@ -2346,7 +2466,9 @@ a.loja-btn.socios-btn-linha {
         border: 0;
         background: $background-color-13;
         color: var(--azul);
-        font: bold 1.02rem/1 "Gilroy-Bold", sans-serif;
+        font:
+            bold 1.02rem/1 "Gilroy-Bold",
+            sans-serif;
         text-transform: uppercase;
         cursor: pointer;
 
@@ -2356,11 +2478,11 @@ a.loja-btn.socios-btn-linha {
             stroke-width: 2.6;
             stroke-linecap: round;
             stroke-linejoin: round;
-            transition: transform .35s;
+            transition: transform 0.35s;
         }
     }
 
-    .ver-direitos[aria-expanded=true] {
+    .ver-direitos[aria-expanded="true"] {
         svg {
             transform: rotate(180deg);
         }
@@ -2371,12 +2493,16 @@ a.loja-btn.socios-btn-linha {
         display: grid;
         grid-template-rows: 0fr;
         visibility: hidden;
-        transition: grid-template-rows .45s cubic-bezier(.3, .7, .2, 1), visibility 0s .45s;
+        transition:
+            grid-template-rows 0.45s cubic-bezier(0.3, 0.7, 0.2, 1),
+            visibility 0s 0.45s;
     }
 
     .direitos.aberto {
         grid-template-rows: 1fr;
         visibility: visible;
-        transition: grid-template-rows .45s cubic-bezier(.3, .7, .2, 1), visibility 0s;
+        transition:
+            grid-template-rows 0.45s cubic-bezier(0.3, 0.7, 0.2, 1),
+            visibility 0s;
     }
 }

@@ -23,65 +23,8 @@
     <link rel="manifest" href="site.webmanifest" />
 
     <link rel="stylesheet" href="css/foundation.css">
-    <link rel="stylesheet" href="css/app.css?v=20261216c">
-    <style>
-        /* O brasão ganha cor de baixo para cima enquanto a página carrega. Fica aqui, e não no app.css,
-           para aparecer logo e nunca depender de estilos antigos guardados no navegador. */
-        .loja-carrega {
-          position: fixed;
-          inset: 0;
-          z-index: 100000;
-          display: grid;
-          place-content: center;
-          background: #1D2756;
-          transition: opacity 0.5s, visibility 0s 0.5s;
-        }
-        .loja-carrega.sai {
-          opacity: 0;
-          visibility: hidden;
-        }
-        .carrega-brasao {
-          position: relative;
-          width: 150px;
-          transition: transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.4);
-          animation: carrega-respira 2.4s ease-in-out infinite;
-        }
-        .sai .carrega-brasao {
-          animation: none;
-          transform: scale(1.35);
-        }
-        .carrega-brasao img {
-          display: block;
-          width: 100%;
-          height: auto;
-          filter: grayscale(1) brightness(0.75);
-          opacity: 0.28;
-        }
-        .carrega-brasao .carrega-cor {
-          position: absolute;
-          inset: 0;
-          filter: none;
-          opacity: 1;
-          animation: carrega-enche 2.4s cubic-bezier(0.45, 0, 0.3, 1) infinite;
-        }
-        .sai .carrega-brasao .carrega-cor {
-          animation: none;
-        }
-        @keyframes carrega-respira {
-          50% { transform: scale(1.05); }
-        }
-        @keyframes carrega-enche {
-          0% { clip-path: inset(100% 0 0); opacity: 1; }
-          55%, 88% { clip-path: inset(0); opacity: 1; }
-          100% { clip-path: inset(0); opacity: 0; }
-        }
-        @media (min-width: 768px) {
-          .carrega-brasao { width: 200px; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .carrega-brasao, .carrega-brasao .carrega-cor { animation: none; }
-        }
-    </style>
+    <link rel="stylesheet" href="css/app.css">
+
 </head>
 
 <body>
@@ -93,7 +36,11 @@
         </div>
     </div>
     <noscript>
-        <style>.loja-carrega { display: none; }</style>
+        <style>
+            .loja-carrega {
+                display: none;
+            }
+        </style>
     </noscript>
     <header id="header"></header>
 
@@ -101,14 +48,22 @@
         <!-- título e texto: folha Configuração -->
         <section class="socios-hero">
             <!-- fundo do topo quando se fala da rede: os logótipos dos parceiros em fitas, a desvanecer para azul do lado do texto -->
-            <div class="hero-fitas" id="hero-fitas" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+            <div class="hero-fitas" id="hero-fitas" aria-hidden="true">
+                <div></div>
+                <div></div>
+                <div></div>
+                <div></div>
+                <div></div>
+                <div></div>
+            </div>
             <div class="socios-hero-inner">
                 <div>
                     <!-- os três textos ocupam o mesmo lugar: cartões, rede de parceiros e telemóvel -->
                     <div class="hero-textos" id="hero-textos">
                         <div class="ativo">
                             <h1 class="hero-titulo" id="titulo-topo">Orgulhosamente<br>sócio</h1>
-                            <p id="texto-topo">Inscreve-te, paga as quotas e guarda o teu cartão de sócio no telemóvel.</p>
+                            <p id="texto-topo">Inscreve-te, paga as quotas e guarda o teu cartão de sócio no telemóvel.
+                            </p>
                         </div>
                         <!-- folha Configuração, "texto rede" -->
                         <div>
@@ -117,7 +72,8 @@
                         </div>
                         <div>
                             <h2 class="hero-titulo">O teu cartão<br>vai contigo</h2>
-                            <p>Instala-se no telemóvel como uma aplicação. Ao abrir, confirma no clube se está válido e mostra a senha da época.</p>
+                            <p>Instala-se no telemóvel como uma aplicação. Ao abrir, confirma no clube se está válido e
+                                mostra a senha da época.</p>
                         </div>
                     </div>
                     <div class="socios-botoes">
@@ -143,18 +99,28 @@
                                 </div>
                                 <div class="tlm-app">
                                     <div class="tlm-selo">
-                                        <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/><path pathLength="1" d="M14.5 24.5l6.5 6.5 13-14"/></svg>
+                                        <svg viewBox="0 0 48 48">
+                                            <circle cx="24" cy="24" r="22" />
+                                            <path pathLength="1" d="M14.5 24.5l6.5 6.5 13-14" />
+                                        </svg>
                                         <p><b>Cartão válido</b>Época <span data-epoca></span></p>
                                     </div>
-                                    <div class="cartao-roda" id="tlm-cartao"><div class="cartao-toque"><div class="cartao-corpo">
-                                        <div class="cartao-face"><canvas id="tlm-frente" width="1340" height="868"></canvas></div>
-                                        <div class="cartao-face cartao-tras"><canvas id="tlm-verso" width="900" height="1391"></canvas></div>
-                                    </div></div></div>
+                                    <div class="cartao-roda" id="tlm-cartao">
+                                        <div class="cartao-toque">
+                                            <div class="cartao-corpo">
+                                                <div class="cartao-face"><canvas id="tlm-frente" width="1340"
+                                                        height="868"></canvas></div>
+                                                <div class="cartao-face cartao-tras"><canvas id="tlm-verso" width="900"
+                                                        height="1391"></canvas></div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="hero-tipos" id="hero-tipos" role="group" aria-label="Ver o cartão de cada tipo de sócio"></div>
+                    <div class="hero-tipos" id="hero-tipos" role="group"
+                        aria-label="Ver o cartão de cada tipo de sócio"></div>
                 </div>
             </div>
         </section>
@@ -164,7 +130,8 @@
                 <div class="paineis__topo">
                     <div class="section-dropdown no-plantel">
                         <h2 class="title-with-bar">
-                            <button class="section-dropdown__toggle" type="button" aria-label="Opção seguinte da zona de sócio">
+                            <button class="section-dropdown__toggle" type="button"
+                                aria-label="Opção seguinte da zona de sócio">
                                 <span class="section-dropdown__titulo"><span>Zona de sócio</span></span>
                                 <svg class="section-dropdown__arrow" viewBox="0 0 24 24" width="22" height="22"
                                     aria-hidden="true">
@@ -186,7 +153,8 @@
                 <p class="loja-estado" id="estado">A carregar a zona de sócio…</p>
                 <noscript>
                     <p>Para te inscreveres, ativa o JavaScript ou escreve para
-                        <a href="mailto:geral@grccanicense.pt">geral@grccanicense.pt</a>.</p>
+                        <a href="mailto:geral@grccanicense.pt">geral@grccanicense.pt</a>.
+                    </p>
                 </noscript>
 
                 <div class="socios-paineis" id="paineis" hidden>
@@ -214,11 +182,13 @@
                                     <div class="opcoes-lista" id="quo-quotas"></div>
                                 </fieldset>
                                 <label>Número de sócio
-                                    <input type="text" name="numero" inputmode="numeric" pattern="\d{1,8}" title="Só algarismos" required></label>
+                                    <input type="text" name="numero" inputmode="numeric" pattern="\d{1,8}"
+                                        title="Só algarismos" required></label>
                                 <label>Nome do sócio
                                     <input type="text" name="nome" autocomplete="off" maxlength="100" required></label>
                                 <label>E-mail
-                                    <input type="email" name="email" autocomplete="off" maxlength="120" required></label>
+                                    <input type="email" name="email" autocomplete="off" maxlength="120"
+                                        required></label>
                                 <label>Contacto móvel
                                     <input type="tel" name="contacto" autocomplete="off" data-telefone required></label>
                                 <div class="largo" data-pagamento></div>
@@ -239,18 +209,23 @@
                                     <div class="foto-escolha" data-foto id="cartao-sem-foto" hidden>
                                         <p>Falta a tua fotografia.</p>
                                         <div class="foto-botoes">
-                                            <button type="button" class="loja-btn" data-foto-tirar>Tirar fotografia</button>
-                                            <button type="button" class="loja-btn socios-btn-claro" data-foto-escolher>Escolher do telemóvel</button>
+                                            <button type="button" class="loja-btn" data-foto-tirar>Tirar
+                                                fotografia</button>
+                                            <button type="button" class="loja-btn socios-btn-claro"
+                                                data-foto-escolher>Escolher do telemóvel</button>
                                         </div>
                                         <p class="produto-erro" id="erro-foto-cartao" role="alert"></p>
                                     </div>
                                     <div class="cartao-botoes">
                                         <a class="loja-btn" id="cartao-pagar" href="#quotas">Pagar quota</a>
-                                        <a class="loja-btn" id="cartao-wallet" target="_blank" rel="noopener" hidden>Adicionar à Google Wallet</a>
+                                        <a class="loja-btn" id="cartao-wallet" target="_blank" rel="noopener"
+                                            hidden>Adicionar à Google Wallet</a>
                                         <a class="loja-btn" id="cartao-instalar">Instalar o cartão no telemóvel</a>
                                     </div>
-                                    <p class="nota">Instalado, o cartão abre como uma aplicação e confirma no clube se está válido.</p>
-                                    <button type="button" class="socios-ligacao" id="cartao-sair">Retirar o cartão deste aparelho</button>
+                                    <p class="nota">Instalado, o cartão abre como uma aplicação e confirma no clube se
+                                        está válido.</p>
+                                    <button type="button" class="socios-ligacao" id="cartao-sair">Retirar o cartão deste
+                                        aparelho</button>
                                 </div>
                             </div>
                         </div>
@@ -258,12 +233,15 @@
                             <form id="form-recuperar" class="socios-form estreito">
                                 <div class="form-campos">
                                     <h3 tabindex="-1">Abrir o meu cartão</h3>
-                                    <p class="largo intro">Escreve o número de sócio e o email que deste ao clube. Enviamos-te uma
+                                    <p class="largo intro">Escreve o número de sócio e o email que deste ao clube.
+                                        Enviamos-te uma
                                         ligação só tua para abrires o cartão.</p>
                                     <label>Número de sócio
-                                        <input type="text" name="numero" inputmode="numeric" pattern="\d{1,8}" title="Só algarismos" required></label>
+                                        <input type="text" name="numero" inputmode="numeric" pattern="\d{1,8}"
+                                            title="Só algarismos" required></label>
                                     <label>E-mail
-                                        <input type="email" name="email" autocomplete="off" maxlength="120" required></label>
+                                        <input type="email" name="email" autocomplete="off" maxlength="120"
+                                            required></label>
                                     <div class="largo" data-enviar="Receber o cartão por email"></div>
                                 </div>
                             </form>
@@ -281,7 +259,8 @@
                     <div class="socios-painel" data-painel="beneficios" hidden>
                         <section id="bloco-parceiros">
                             <h3 class="socios-subtitulo">Rede de parceiros e patrocinadores</h3>
-                            <p class="nota">Apresenta o teu cartão de sócio físico ou digital, para teres acesso aos descontos, vantagens e promoções.</p>
+                            <p class="nota">Apresenta o teu cartão de sócio físico ou digital, para teres acesso aos
+                                descontos, vantagens e promoções.</p>
                             <div class="parceiros" id="lista-parceiros"></div>
                         </section>
                         <h3 class="socios-subtitulo">Mais vantagens de ser sócio</h3>
@@ -294,7 +273,8 @@
         <dialog class="loja-carrinho aderir" id="aderir" aria-labelledby="aderir-titulo">
             <div class="carrinho-topo">
                 <h2 id="aderir-titulo">Novo sócio</h2>
-                <button type="button" class="carrinho-fechar" data-fechar aria-label="Fechar a inscrição">&times;</button>
+                <button type="button" class="carrinho-fechar" data-fechar
+                    aria-label="Fechar a inscrição">&times;</button>
             </div>
             <ol class="cesto-passos" data-passos aria-label="Etapas da inscrição">
                 <li><button type="button">1. Cartão</button></li>
@@ -319,7 +299,8 @@
                             <p class="foto-titulo">Fotografia</p>
                             <div class="foto-botoes">
                                 <button type="button" class="loja-btn" data-foto-tirar>Tirar fotografia</button>
-                                <button type="button" class="loja-btn socios-btn-claro" data-foto-escolher>Escolher fotografia</button>
+                                <button type="button" class="loja-btn socios-btn-claro" data-foto-escolher>Escolher
+                                    fotografia</button>
                             </div>
                             <p class="nota">De frente, com boa luz e sem óculos escuros. Aparece logo no cartão.</p>
                             <p class="produto-erro" id="erro-foto" role="alert"></p>
@@ -341,7 +322,8 @@
                             <input type="text" name="nacionalidade" maxlength="50" required></label>
                         <label>Profissão
                             <input type="text" name="profissao" autocomplete="off" maxlength="80" required></label>
-                        <label class="largo">Habilitações literárias <select name="habilitacoes" required></select></label>
+                        <label class="largo">Habilitações literárias <select name="habilitacoes"
+                                required></select></label>
                     </section>
 
                     <section class="form-campos" data-etapa aria-label="Morada e contactos" hidden>
@@ -363,12 +345,14 @@
                         <div class="largo" data-pagamento></div>
                         <label class="largo consentir"><input type="checkbox" name="consentimento" required>
                             <span id="texto-consentimento"></span></label>
-                        <p class="nota largo">Ao enviar, recebes logo o teu número provisório. A direção confirma depois a
+                        <p class="nota largo">Ao enviar, recebes logo o teu número provisório. A direção confirma depois
+                            a
                             inscrição e o cartão passa a efetivo.</p>
                     </section>
                 </div>
                 <div class="cesto-rodape">
-                    <p class="carrinho-total"><span id="aderir-tipo"></span><strong id="aderir-total" aria-live="polite"></strong></p>
+                    <p class="carrinho-total"><span id="aderir-tipo"></span><strong id="aderir-total"
+                            aria-live="polite"></strong></p>
                     <button type="button" class="loja-btn" data-continuar>Continuar</button>
                     <div data-enviar="Enviar inscrição" hidden></div>
                     <button type="button" class="cesto-continuar" data-voltar>Voltar</button>
@@ -378,7 +362,8 @@
 
         <!-- Abre depois de a inscrição seguir, igual à da loja e à dos contactos. O X e "Página principal" saem para a entrada do site. -->
         <dialog class="loja-enviado" id="enviado" aria-labelledby="enviado-titulo">
-            <button type="button" class="enviado-x" id="enviado-x" aria-label="Fechar e voltar à página principal">&times;</button>
+            <button type="button" class="enviado-x" id="enviado-x"
+                aria-label="Fechar e voltar à página principal">&times;</button>
             <svg class="enviado-visto" viewBox="0 0 64 64" aria-hidden="true">
                 <circle cx="32" cy="32" r="29" />
                 <path d="M19 33l9 9 18-20" />
@@ -405,10 +390,12 @@
                 <div class="carrinho-corpo">
                     <section class="form-campos" data-etapa aria-label="Presente">
                         <div class="aderir-cartao" id="previa-oferta"></div>
-                        <div class="oferta-tipos largo" id="oferta-tipos" role="radiogroup" aria-label="Que cartão queres oferecer"></div>
+                        <div class="oferta-tipos largo" id="oferta-tipos" role="radiogroup"
+                            aria-label="Que cartão queres oferecer"></div>
                         <div class="largo" id="oferta-contas"></div>
                         <p class="nota largo" id="oferta-idade"></p>
-                        <p class="nota largo">Pagas tu e enviamos-te uma ligação para entregares. Quem a recebe junta a fotografia e os dados e fica logo com o cartão.</p>
+                        <p class="nota largo">Pagas tu e enviamos-te uma ligação para entregares. Quem a recebe junta a
+                            fotografia e os dados e fica logo com o cartão.</p>
                         <label class="largo">Para quem é
                             <input type="text" name="para" maxlength="100" autocomplete="off" required></label>
                         <label class="largo">Quem oferece

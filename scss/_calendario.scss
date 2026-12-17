@@ -1,3 +1,4 @@
+@use "sass:color";
 @use "variables" as *;
 
 // _calendario.scss
@@ -49,7 +50,9 @@ $cal-mobile: 768px !default;
     font-size: 1.6rem;
     line-height: 1;
     cursor: pointer;
-    transition: opacity 0.2s, transform 0.2s;
+    transition:
+        opacity 0.2s,
+        transform 0.2s;
 
     &:hover:not(:disabled) {
         transform: scale(1.08);
@@ -135,7 +138,7 @@ $cal-mobile: 768px !default;
         // Espaço no fim da lista para que o último jogo também consiga
         // chegar ao topo (senão o scroll é curto demais para o snap)
         &::after {
-            content: '';
+            content: "";
             flex: 0 0 auto;
             height: calc(#{$cal-day-height} - #{$cal-number-height} - #{$cal-game-height});
         }
@@ -143,7 +146,7 @@ $cal-mobile: 768px !default;
 
     &--today {
         /*border-color: $cal-today;*/
-        background-color: lighten($cal-today, 45%);
+        background-color: color.adjust($cal-today, $lightness: 45%);
     }
 }
 
@@ -249,7 +252,7 @@ $cal-mobile: 768px !default;
 }
 
 /* ---------- Mobile: passa a lista (só dias com jogos) ---------- */
-@media (max-width: $cal-mobile) {
+@media (max-width: #{$cal-mobile - .02px}) {
     .cal-weekdays {
         display: none;
     }
@@ -278,7 +281,7 @@ $cal-mobile: 768px !default;
 
         // "Sáb 14"
         &::before {
-            content: attr(data-weekday) ' ';
+            content: attr(data-weekday) " ";
             font-weight: 600;
             text-transform: uppercase;
             font-size: 0.8rem;

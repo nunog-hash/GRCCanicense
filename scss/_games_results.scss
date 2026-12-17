@@ -1,17 +1,13 @@
 @use "variables" as *;
 
-.section-wrapper.next-games {
-    padding-top: 15px;
-
-    @include mediumScreen {
-        padding-top: 20px;
-    }
-}
+$scroll-track: #e5e5e5;
+$scroll-thumb: #888;
+$scroll-thumb-hover: #555;
 
 .wrapper-next-games,
 .wrapper-last-results {
     display: grid;
-    grid-gap: 20px;
+    gap: 20px;
     grid-template-columns: repeat(1, 1fr);
 
     @include mediumScreen {
@@ -20,7 +16,6 @@
         gap: 1rem;
         overflow-x: auto;
         overflow-y: hidden;
-        -webkit-overflow-scrolling: touch;
         padding-bottom: 0.75rem; // room between the cards and the scrollbar
 
         // Always-visible scrollbar: Chrome, Safari, Edge (including macOS)
@@ -29,26 +24,26 @@
         }
 
         &::-webkit-scrollbar-track {
-            background: #e5e5e5;
+            background: $scroll-track;
             border-radius: 5px;
         }
 
         &::-webkit-scrollbar-thumb {
-            background: #888;
+            background: $scroll-thumb;
             border-radius: 5px;
         }
 
         &::-webkit-scrollbar-thumb:hover {
-            background: #555;
+            background: $scroll-thumb-hover;
         }
 
         // Firefox only
         @supports not selector(::-webkit-scrollbar) {
             scrollbar-width: auto;
-            scrollbar-color: #888 #e5e5e5;
+            scrollbar-color: $scroll-thumb $scroll-track;
         }
 
-        >.wrapper-single-game {
+        > .wrapper-single-game {
             flex: 0 0 auto;
             width: min(85vw, 380px);
         }
@@ -61,7 +56,8 @@
         height: 200px;
         background-color: $white;
         grid-template-columns: repeat(5, 1fr);
-        grid-template-areas: "clubtitle1 clubtitle1 vs clubtitle2 clubtitle2"
+        grid-template-areas:
+            "clubtitle1 clubtitle1 vs clubtitle2 clubtitle2"
             "clubimg1 clubimg1 vs clubimg2 clubimg2"
             "clubimg1 clubimg1 vs clubimg2 clubimg2"
             "escalao escalao escalao escalao escalao"
@@ -75,10 +71,6 @@
             .club-title-1 {
                 grid-area: clubtitle1;
                 font-weight: bold;
-
-                span {
-                    font-weight: bold;
-                }
             }
 
             .club-image-1 {
@@ -96,11 +88,6 @@
             .club-title-2 {
                 grid-area: clubtitle2;
                 font-weight: bold;
-
-
-                span {
-                    font-weight: bold;
-                }
             }
 
             .club-image-2 {
@@ -139,7 +126,6 @@
                 }
             }
         }
-
 
         .escalao,
         .data-jogo,

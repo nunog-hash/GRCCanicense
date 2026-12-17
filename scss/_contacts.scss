@@ -1,23 +1,23 @@
 @use "variables" as *;
 
-$font-family-1: Gilroy-Bold, sans-serif;
-$color-1: #fff;
+$font-family-1: $font-bold;
+$color-1: $white;
 $border-color-1: #dfe3ee;
-$background-color-1: #fff;
+$background-color-1: $white;
 $background-color-2: #eef6fa;
 $color-2: #555;
-$border-color-2: #8a90a3;
-$font-family-2: Gilroy-Regular, sans-serif;
-$color-3: #b5121b;
+$border-color-2: $grey;
+$font-family-2: $font-regular;
+$color-3: $red;
 $color-4: #444;
-$background-color-3: rgba(16, 22, 50, .8);
+$background-color-3: rgba(16, 22, 50, 0.8);
 $background-color-4: #dfe3ee;
 
 .ct {
-    --bloo: #1D2756;
-    --light: #0f8fc6;
-    --escuro: #0b6f9b;
-    --texto: #010101;
+    --bloo: #{$bloo};
+    --light: #{$lightbloo};
+    --escuro: #{$blue-dark};
+    --texto: #{$text-color};
 
     *,
     *::before,
@@ -68,8 +68,7 @@ $background-color-4: #dfe3ee;
     }
 
     form {
-
-        input:not([type=hidden]),
+        input:not([type="hidden"]),
         select,
         textarea {
             display: block;
@@ -103,7 +102,7 @@ $background-color-4: #dfe3ee;
             outline-offset: 0;
         }
 
-        input[type=file] {
+        input[type="file"] {
             padding: 10px;
             font-size: 14px;
         }
@@ -132,7 +131,7 @@ $background-color-4: #dfe3ee;
         text-transform: uppercase;
         color: $color-1;
         cursor: pointer;
-        transition: background .2s;
+        transition: background 0.2s;
     }
 
     button:hover,
@@ -143,7 +142,7 @@ $background-color-4: #dfe3ee;
 
     button {
         &:disabled {
-            opacity: .6;
+            opacity: 0.6;
             cursor: default;
         }
     }
@@ -186,7 +185,7 @@ $background-color-4: #dfe3ee;
 }
 
 .ct-largura {
-    max-width: 1140px;
+    max-width: 1400px;
     margin: 0 auto;
     padding: 0 20px;
 }
@@ -219,10 +218,10 @@ $background-color-4: #dfe3ee;
             width: fit-content;
             font: inherit;
             color: inherit;
-            animation: ct-entra .7s cubic-bezier(.2, .8, .2, 1) both;
+            animation: ct-entra 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
-            +span {
-                animation-delay: .12s;
+            + span {
+                animation-delay: 0.12s;
             }
         }
 
@@ -233,7 +232,7 @@ $background-color-4: #dfe3ee;
             height: 5px;
             margin-top: 18px;
             background: var(--light);
-            animation: ct-barra .5s ease-out .5s both;
+            animation: ct-barra 0.5s ease-out 0.5s both;
         }
     }
 
@@ -253,7 +252,7 @@ $background-color-4: #dfe3ee;
     width: 330px;
     max-width: none;
     height: auto;
-    opacity: .28;
+    opacity: 0.28;
     transform: translateY(-50%) rotate(-25deg);
 }
 
@@ -276,7 +275,7 @@ $background-color-4: #dfe3ee;
     flex-wrap: wrap;
     margin-top: -55px;
 
-    >div {
+    > div {
         flex: 1 1 100%;
         display: grid;
         grid-template-columns: 34px 1fr;
@@ -356,7 +355,7 @@ $background-color-4: #dfe3ee;
     padding-top: 40px;
     padding-bottom: 50px;
 
-    >* {
+    > * {
         min-width: 0;
     }
 }
@@ -419,7 +418,7 @@ $background-color-4: #dfe3ee;
 
         path {
             stroke-dasharray: 42;
-            animation: ct-visto .5s ease-out .25s both;
+            animation: ct-visto 0.5s ease-out 0.25s both;
         }
     }
 
@@ -450,7 +449,7 @@ $background-color-4: #dfe3ee;
 }
 
 .ct-janela[open] {
-    animation: ct-abre .3s ease-out;
+    animation: ct-abre 0.3s ease-out;
 }
 
 @keyframes ct-abre {
@@ -482,7 +481,7 @@ $background-color-4: #dfe3ee;
     }
 
     .ct-dados {
-        >div {
+        > div {
             flex-basis: 50%;
         }
     }
@@ -492,7 +491,7 @@ $background-color-4: #dfe3ee;
     }
 }
 
-@media (min-width: 992px) {
+@include largeScreen {
     .ct-topo {
         .ct-largura {
             padding-top: 70px;
@@ -513,7 +512,7 @@ $background-color-4: #dfe3ee;
     .ct-dados {
         margin-top: -65px;
 
-        >div {
+        > div {
             flex: 1 1 0;
             min-width: max-content;
             grid-template-columns: 30px 1fr;
@@ -557,7 +556,6 @@ $background-color-4: #dfe3ee;
 
 @media (prefers-reduced-motion: reduce) {
     .ct {
-
         *,
         *::before,
         *::after {

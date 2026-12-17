@@ -18,9 +18,9 @@ function tirarEntrada() {
 
 async function carregarSocios() {
     const $id = id => document.getElementById(id);
-    const simples = t => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+    const simples = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
     const escapar = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-    const euros = n => n.toLocaleString('pt-PT', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2, useGrouping: false }) + ' €';
+    const euros = n => n.toLocaleString('pt-PT', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2, useGrouping: false }) + ' €';
     const lista = t => String(t ?? '').split('|').map(v => v.trim()).filter(Boolean);
     const hoje = new Date().toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' });
     const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -249,8 +249,18 @@ async function carregarSocios() {
     const menu = $id('section-menu');
     const dropdown = menu.closest('.section-dropdown');
     const seta = dropdown.querySelector('.section-dropdown__toggle');
+    const titulo = seta.closest('.title-with-bar') || dropdown;
     const opcoes = [...menu.querySelectorAll('a')];
     let atual = 0;
+
+    // retângulo azul que desliza para baixo da opção escolhida (como nos Seniores)
+    if (!menu.querySelector('.section-dropdown__barra')) {
+        const barra = document.createElement('span');
+        barra.className = 'section-dropdown__barra';
+        barra.setAttribute('aria-hidden', 'true');
+        menu.appendChild(barra);
+    }
+    opcoes.forEach(a => { a.dataset.texto = a.textContent; }); // reserva a largura do bold
 
     function medirMenu() {
         const escolhida = opcoes[atual];
@@ -269,18 +279,50 @@ async function carregarSocios() {
         dropdown.style.setProperty('--linha-l', Math.min(inicio + ultima.offsetLeft + ultima.offsetWidth, dropdown.clientWidth) + 'px');
     }
 
-    function escolher(i, animar) {
-        const lado = i > atual ? 1 : -1;
+    /* ---------- painéis: o antigo sai pela esquerda, o novo entra ---------- */
+
+    const DURACAO = 350;
+    const ENTRA_DE = 'esquerda'; // 'esquerda' ou 'direita'
+    let animacao = null;
+
+    // deixa visível só o painel atual e limpa qualquer animação a meio
+    function arrumar() {
+        if (animacao) { animacao.onfinish = null; animacao.cancel(); animacao = null; }
+        paineis.classList.remove('a-deslizar');
+        telas.forEach((t, n) => { t.hidden = n !== atual; });
+    }
+    function mover(tela, de, para, curva, fim) {
+        animacao = tela.animate(
+            [{ transform: `translateX(${de})` }, { transform: `translateX(${para})` }],
+            { duration: DURACAO, easing: curva, fill: 'both' });
+        animacao.onfinish = fim;
+    }
+
+    function escolher(i, animar, rolar) {
         const mudou = i !== atual;
-        atual = i;
         opcoes.forEach((a, n) => n === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
         dropdown.classList.toggle('no-plantel', i === 0);
+        const velho = telas[atual], novo = telas[i];
+        arrumar();
+        atual = i;
         medirMenu();
         menu.scrollTo({ left: opcoes[i].offsetLeft - 40, behavior: animar ? 'smooth' : 'instant' });
-        telas.forEach((t, n) => { t.hidden = n !== i; });
-        if (animar && mudou && !semMovimento.matches) telas[i].animate(
-            [{ transform: `translateX(${lado * 90}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
-            { duration: 480, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+        if (!mudou) return;
+
+        // só rola quando o clique veio de fora do menu (botões do topo, "Pagar quota", etc.)
+        const depois = () => {
+            if (animar && rolar) $id('zona').scrollIntoView({ behavior: 'instant' });
+        };
+        if (!animar || semMovimento.matches || !novo.animate) { arrumar(); depois(); return; }
+
+        paineis.classList.add('a-deslizar');
+        mover(velho, '0', '-100vw', 'ease-in', () => {
+            animacao.cancel();
+            velho.hidden = true;
+            novo.hidden = false;
+            depois();
+            mover(novo, ENTRA_DE === 'direita' ? '100vw' : '-100vw', '0', 'ease-out', arrumar);
+        });
     }
 
     const indiceDe = hash => opcoes.findIndex(a => a.hash === hash);
@@ -288,9 +330,74 @@ async function carregarSocios() {
         const i = indiceDe(hash);
         if (i < 0) return;
         if (location.hash !== hash) history.pushState(null, '', hash);
-        escolher(i, true);
-        if (rolar) $id('zona').scrollIntoView({ behavior: semMovimento.matches ? 'instant' : 'smooth' });
+        escolher(i, true, rolar);
     }
+
+    /* ---------- abrir e fechar o menu (igual aos Seniores) ---------- */
+
+    let pedido = 0, escolheu = false, temporizador = 0, alturaBase = 0;
+    const ESPERA = 500; // ms até recolher, depois de o rato sair
+
+    function esperarBarra() {
+        if (!titulo.getAnimations) return Promise.resolve();
+        return Promise.all(titulo.getAnimations({ subtree: true })
+            .filter(an => an.transitionProperty === 'width')
+            .map(an => an.finished.catch(() => { })));
+    }
+    function abrir() {
+        const este = ++pedido;
+        escolheu = false;
+        alturaBase = Math.max(0, window.scrollY);
+        seta.setAttribute('aria-expanded', 'true');
+        dropdown.classList.add('barra-cheia');
+        esperarBarra().then(() => {
+            if (este !== pedido) return; // foi fechado entretanto
+            medirMenu();
+            menu.classList.add('aberto');
+            dropdown.classList.add('menu-aberto');
+            dropdown.classList.remove('barra-cheia');
+            setTimeout(() => {
+                if (este !== pedido) return;
+                medirMenu();
+                dropdown.classList.add('barra-no-menu');
+            }, 380);
+        });
+    }
+    function fechar() {
+        pedido++;
+        clearTimeout(temporizador);
+        seta.setAttribute('aria-expanded', 'false');
+        menu.classList.remove('aberto');
+        dropdown.classList.remove('barra-cheia', 'menu-aberto', 'barra-no-menu');
+    }
+
+    seta.addEventListener('click', () => {
+        if (seta.getAttribute('aria-expanded') !== 'true') abrir();
+        else if (atual !== 0) opcoes[0].click(); // noutra opção, a seta volta ao primeiro painel
+        else fechar();                           // já no primeiro, fecha
+    });
+
+    // rato fora do menu sem ter escolhido nada: recolhe
+    dropdown.addEventListener('pointerleave', e => {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(temporizador);
+        temporizador = setTimeout(() => {
+            if (!escolheu && seta.getAttribute('aria-expanded') === 'true') fechar();
+        }, ESPERA);
+    });
+    dropdown.addEventListener('pointerenter', () => clearTimeout(temporizador));
+
+    // no primeiro painel, ao descer a página o menu recolhe
+    window.addEventListener('scroll', () => {
+        const y = Math.max(0, window.scrollY);
+        alturaBase = Math.min(alturaBase, y);
+        if (atual === 0 && y - alturaBase > 30 && seta.getAttribute('aria-expanded') === 'true') fechar();
+    }, { passive: true });
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) fechar(); });
+
+    // clicar numa opção do menu conta como "escolheu": o menu fica aberto nessa opção
+    menu.addEventListener('click', () => { escolheu = true; });
 
     // menu, botões do topo e botões do cartão: todos os # desta página
     document.addEventListener('click', e => {
@@ -301,15 +408,6 @@ async function carregarSocios() {
         irPara(a.hash, !menu.contains(a));
         if (a.id === 'cartao-pagar') preencherQuota();
     });
-    seta.addEventListener('click', () => {
-        opcoes[(atual + 1) % opcoes.length].click(); // a seta aponta para a frente: passa à opção seguinte
-    });
-    function abrirMenu(aberto) {
-        menu.classList.toggle('aberto', aberto);
-        dropdown.classList.toggle('menu-aberto', aberto);
-        dropdown.classList.toggle('barra-no-menu', aberto);
-        medirMenu();
-    }
 
     // rato sobre a ponta esquerda ou direita: o menu desliza sozinho para esse lado
     let velocidade = 0, posicao = 0, passo = 0;
@@ -386,7 +484,7 @@ async function carregarSocios() {
             bloco.querySelector('.pagar-total strong').textContent = t ? euros(t) : '–';
             const metodo = metodos.find(m => m.nome === form.elements.pagamento.value) || metodos[0];
             bloco.querySelector('dl').innerHTML = [...(metodo ? metodo.dados : []),
-                ...[['Titular', conf.titular], ['NIF', conf.nif]].filter(l => l[1]), ['Valor', t ? euros(t) : '–']]
+            ...[['Titular', conf.titular], ['NIF', conf.nif]].filter(l => l[1]), ['Valor', t ? euros(t) : '–']]
                 .map(([nome, valor, copiar]) => `<div><dt>${nome}</dt><dd><span>${escapar(valor)}</span>${copiar
                     ? `<button type="button" data-copiar="${escapar(valor)}" aria-label="Copiar ${nome}">Copiar</button>` : ''}</dd></div>`).join('');
             const copiar = bloco.querySelector('.referencia button');
@@ -817,8 +915,10 @@ async function carregarSocios() {
     try { cartao = JSON.parse(localStorage.getItem(GAVETA)); if (cartao?.demo) cartao = null; } catch { /* sem memória: pede-se outra vez */ }
 
     function guardarCartao(c) {
-        cartao = { codigo: c.codigo, numero: c.numero, estado: c.estado, cartao: c.cartao, quota: c.quota, data: c.data, quotaPaga: c.quotaPaga, foto: c.foto || '', wallet: c.wallet || '',
-            tema: temaDe(c.quota), epoca: conf.epoca, prefixo: conf['prefixo codigo de barras'] || '', valido: !!c.valido, visto: c.visto || 0 };
+        cartao = {
+            codigo: c.codigo, numero: c.numero, estado: c.estado, cartao: c.cartao, quota: c.quota, data: c.data, quotaPaga: c.quotaPaga, foto: c.foto || '', wallet: c.wallet || '',
+            tema: temaDe(c.quota), epoca: conf.epoca, prefixo: conf['prefixo codigo de barras'] || '', valido: !!c.valido, visto: c.visto || 0
+        };
         try { localStorage.setItem(GAVETA, JSON.stringify(cartao)); } catch { /* navegação privada: vale só para esta visita */ }
         mostrarCartao();
     }
@@ -1030,7 +1130,11 @@ async function carregarSocios() {
 
     $id('estado').hidden = true;
     paineis.hidden = false;
-    Promise.race([document.fonts.ready, new Promise(ok => setTimeout(ok, 3000))]).then(tirarEntrada);
+    Promise.race([document.fonts.ready, new Promise(ok => setTimeout(ok, 3000))]).then(() => {
+        tirarEntrada();
+        abrir();           // menu aberto por defeito
+        escolheu = true;   // o rato a sair do menu já não o recolhe
+    });
 
     // ligação do email: #cartao=código. O código sai logo do endereço, para não ficar à vista nem no histórico
     const recebido = codigoEm(location.hash);
@@ -1038,7 +1142,6 @@ async function carregarSocios() {
     const vale = (/#oferta=([A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4})$/.exec(location.hash) || [])[1];
     if (vale) history.replaceState(null, '', '#torna-te-socio');
     escolher(Math.max(0, indiceDe(location.hash)), false);
-    abrirMenu(true);
     window.addEventListener('popstate', () => escolher(Math.max(0, indiceDe(location.hash)), true));
     window.addEventListener('hashchange', () => { if (codigoEm(location.hash) || /^#oferta=/.test(location.hash)) location.reload(); });
     if (vale) abrirOferta(vale);

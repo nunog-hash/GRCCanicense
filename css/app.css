@@ -13369,36 +13369,70 @@ html {
     height: 20px;
     stroke-width: 1.8;
 }
+.compra-topo .compra-seguinte {
+    margin-left: auto;
+}
+.compra-topo .compra-voltar svg {
+    --lado: -7px;
+}
+.compra-topo :is(.compra-voltar, .compra-seguinte) svg {
+    animation: seta-chama 2.6s ease-in-out infinite;
+}
+.compra-topo :is(.compra-voltar, .compra-seguinte):hover svg {
+    animation-duration: 1s;
+}
+.compra-topo .compra-fechar svg {
+    transition: transform .3s;
+}
+.compra-topo .compra-fechar:hover svg {
+    transform: rotate(90deg);
+}
+/* como os menus do site: linha fina, e a barra azul por cima dela */
 .compra-passos {
+    position: relative;
     display: flex;
-    gap: 6px;
-    margin: 0;
-    padding: 0 20px;
+    gap: 24px;
+    margin: 0 20px;
+    padding: 0;
     list-style: none;
 }
-.compra-passos li {
-    flex: 1;
+.compra-passos::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--campo);
 }
 .compra-passos button {
-    width: 100%;
-    min-height: 44px;
-    padding: 0;
+    min-height: 46px;
+    padding: 0 0 4px;
     border: 0;
-    border-bottom: 2px solid var(--risca);
     background: none;
-    color: var(--texto-suave);
-    font: .88rem 'Gilroy-Regular', sans-serif;
-    text-align: left;
+    color: #0b76a5;
+    font: 14px 'Gilroy-Regular', sans-serif;
+    text-transform: uppercase;
+    white-space: nowrap;
     cursor: pointer;
-    transition: border-color .3s;
 }
-.compra-passos .feito,
-.compra-passos [aria-current] {
-    border-color: var(--azul);
-    color: var(--azul);
+.compra-passos button:is(:hover, [aria-current]) {
+    -webkit-text-stroke: .6px currentColor; /* mais forte sem mudar de largura */
 }
-.compra-passos [aria-current] {
-    font-family: 'Gilroy-Bold', sans-serif;
+.compra-barra {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    height: 5px;
+    background: #0f8fc6;
+    transition: left .35s ease, width .35s ease;
+}
+.compra-sai {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: #fff;
 }
 .compra .carrinho-corpo {
     padding: 0 20px 24px;
@@ -13413,7 +13447,7 @@ html {
 }
 .compra-titulo h2 {
     font: bold 1.5rem/1.2 'Gilroy-Bold', sans-serif;
-    text-transform: none;
+    text-transform: uppercase;
     text-align: left;
     color: var(--azul);
     outline: 0 !important;
@@ -13545,7 +13579,7 @@ html {
     margin: 0 0 6px;
     font: .9rem 'Gilroy-Regular', sans-serif;
     letter-spacing: 0;
-    text-transform: none;
+    text-transform: uppercase;
     text-align: left;
     color: var(--texto-suave);
 }
@@ -13663,7 +13697,7 @@ html {
     padding: 14px;
     font-size: 1rem;
     letter-spacing: 0;
-    text-transform: none;
+    text-transform: uppercase;
 }
 .compra .campo-erro:empty {
     display: none;
@@ -13680,7 +13714,7 @@ html {
     margin: 16px 0 6px;
     font: bold .92rem/1.4 'Gilroy-Bold', sans-serif;
     letter-spacing: 0;
-    text-transform: none;
+    text-transform: uppercase;
     text-align: left;
     color: var(--azul);
 }
@@ -13768,7 +13802,7 @@ html {
     border: 0;
 }
 .compra .pagamento-dados dt {
-    flex: 0 0 76px;
+    flex: 0 0 92px;
     margin: 0;
 }
 .compra .pagamento-dados dd {
@@ -13791,7 +13825,7 @@ html {
     border: 1px dashed #8b97b3;
     font: bold .95rem 'Gilroy-Bold', sans-serif;
     letter-spacing: 0;
-    text-transform: none;
+    text-transform: uppercase;
 }
 .loja-ficheiro svg {
     width: 20px;
@@ -13806,7 +13840,7 @@ html {
 }
 .compra .loja-estado-pagamento strong {
     font-size: .95rem;
-    text-transform: none;
+    text-transform: uppercase;
 }
 .compra #form-encomenda .vermelho {
     background: #fdf1f1;
@@ -13823,5 +13857,49 @@ html {
     }
     .compra-rodape {
         padding-top: 10px;
+    }
+}
+/* tudo em maiúsculas, menos o que a pessoa escreve */
+.compra,
+.compra button,
+.compra label,
+.compra strong {
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+.compra .como-esta,
+.compra :is(input, textarea):not(#cupao-codigo) {
+    text-transform: none;
+    letter-spacing: 0;
+}
+.compra :is(.compra-topo button, .linha-nome span, .compra-miudo, .loja-drop em, .campo-erro, .cupao-entrar, .cupao-linha, .cupao-form label) {
+    font-size: .82rem;
+}
+.compra .compra-titulo h2 {
+    font-size: 1.15rem;
+}
+.compra .loja-drop strong,
+.compra .linha-nome strong {
+    font-size: .95rem;
+}
+.compra:not([data-passo=cesto]) .compra-titulo,
+.compra #cesto-adicionado { /* continua a ser lido por leitores de ecrã */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+.compra .so-pagar {
+    padding-top: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .compra-topo svg,
+    .compra-barra {
+        animation: none !important;
+        transition: none;
     }
 }

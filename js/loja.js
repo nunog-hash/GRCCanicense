@@ -186,12 +186,14 @@ async function tirarEntrada(esperarImagens) {
     $id('carrinho').innerHTML = `
         <div class="compra-topo">
             <button type="button" class="compra-voltar" id="compra-voltar">${traco('<path d="M15 5l-7 7 7 7"/>')}<span></span></button>
+            <button type="button" class="compra-seguinte" id="compra-seguinte"><span></span>${traco('<path d="M9 5l7 7-7 7"/>')}</button>
             <button type="button" class="compra-fechar" id="fechar-carrinho" aria-label="Fechar o cesto">${traco('<path d="M5 5l14 14M19 5L5 19"/>')}</button>
         </div>
         <ol class="compra-passos" aria-label="Passos da compra">
             <li><button type="button" data-ir-passo="cesto">Cesto</button></li>
             <li><button type="button" data-ir-passo="dados">Dados</button></li>
             <li><button type="button" data-ir-passo="pagar">Pagamento</button></li>
+            <li class="compra-barra" aria-hidden="true"></li>
         </ol>
         <div class="carrinho-corpo" id="carrinho-corpo">
             <div class="compra-titulo">
@@ -222,8 +224,7 @@ async function tirarEntrada(esperarImagens) {
                         <input type="email" id="enc-email" name="email" autocomplete="email" maxlength="120" required>
                         <label for="enc-notas">Observações <em>opcional</em></label>
                         <textarea id="enc-notas" name="Observações" rows="2" maxlength="500"></textarea>
-                        <p class="compra-nota">Levantamento na sede do clube: Rua Padre Agostinho Freitas, nº&nbsp;7, Caniço.</p>
-                        <p class="compra-miudo">Usamos estes dados só para tratar da encomenda. Vê a <a href="privacidade.html">Política de Privacidade</a>.</p>
+                        <p class="compra-miudo"><a href="privacidade.html">Política de Privacidade</a></p>
                     </div>
                     <div class="so-pagar">
                         <div id="pagamento-opcoes"></div>
@@ -234,11 +235,10 @@ async function tirarEntrada(esperarImagens) {
                             <p class="compra-miudo" id="mbway-nota"></p>
                         </div>
                         <div id="bloco-comprovativo">
-                            <label for="enc-comprovativo">Comprovativo <em>PDF ou imagem, até 9 MB</em></label>
+                            <label for="enc-comprovativo">Comprovativo <em>PDF ou imagem</em></label>
                             <input type="file" id="enc-comprovativo" name="attachment" accept="application/pdf,image/jpeg,image/png">
                             <p id="sem-comprovativo"></p>
                         </div>
-                        <p class="compra-miudo aviso-pagamento"></p>
                     </div>
                     <!-- invisível: só os robôs o preenchem -->
                     <input type="text" name="armadilha" class="loja-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -251,7 +251,7 @@ async function tirarEntrada(esperarImagens) {
             <p class="compra-total"><span>Total</span><strong id="carrinho-total" aria-live="polite"></strong></p>
             <p class="campo-erro" id="erro-envio" role="alert"></p>
             <button type="button" class="loja-btn so-cesto" id="finalizar">Finalizar compra</button>
-            <button type="button" class="loja-btn so-dados" id="ir-pagar">Continuar para pagamento</button>
+            <button type="button" class="loja-btn so-dados" id="ir-pagar">Continuar</button>
             <button type="submit" form="form-encomenda" class="loja-btn so-pagar" id="enviar-encomenda">Enviar encomenda</button>
         </div>`;
     const CHAVE = 'grcc-carrinho';
@@ -992,37 +992,79 @@ async function tirarEntrada(esperarImagens) {
         });
         $id('carrinho-titulo').textContent = PASSOS[passo][0];
         $id('compra-voltar').lastElementChild.textContent = PASSOS[passo][1];
+        const seguinte = ORDEM[ORDEM.indexOf(passo) + 1];
+        $id('compra-seguinte').hidden = !seguinte;
+        $id('compra-seguinte').firstElementChild.textContent = { dados: 'Dados', pagar: 'Pagamento' }[seguinte] || '';
+        porBarra();
         $id('carrinho-corpo').scrollTop = 0;
         $id('erro-envio').textContent = '';
     }
 
-    // as páginas deslizam: o passo seguinte entra pela direita, e voltar atrás entra pela esquerda
+    // a barra azul dos menus do site: assenta no passo atual e segue o rato
+    const passosCesto = dialogo.querySelector('.compra-passos'), barraCesto = passosCesto.querySelector('.compra-barra');
+    function porBarra(botaoPasso = passosCesto.querySelector('[aria-current]')) {
+        if (!botaoPasso) return;
+        barraCesto.style.left = botaoPasso.offsetLeft + 'px';
+        barraCesto.style.width = botaoPasso.offsetWidth + 'px';
+    }
+    passosCesto.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && e.target.closest('button')) porBarra(e.target.closest('button')); });
+    passosCesto.addEventListener('pointerleave', () => porBarra());
+    passosCesto.addEventListener('focusin', e => porBarra(e.target));
+    passosCesto.addEventListener('focusout', () => porBarra());
+    addEventListener('resize', () => porBarra());
+
+    // uma página empurra a outra: para a frente vêm da direita, para trás da esquerda
     let aDeslizar = false;
     async function irParaPasso(passo) {
         if (!carrinho.length) passo = 'cesto'; // sem artigos não há pagamento
-        if (aDeslizar || passo === dialogo.dataset.passo) return;
+        const antes = dialogo.dataset.passo;
+        if (aDeslizar || passo === antes) return;
         if (passo === 'pagar' && !camposCertos('dados')) { // faltam dados: fica, ou vai, para esse passo
-            if (dialogo.dataset.passo === 'dados') return;
+            if (antes === 'dados') return;
             passo = 'dados';
         }
         if (semMovimento.matches) { mostrarPasso(passo); return; }
 
         aDeslizar = true;
-        const paginas = [$id('carrinho-corpo')];
-        const sentido = ORDEM.indexOf(passo) > ORDEM.indexOf(dialogo.dataset.passo) ? -1 : 1;
-        const mover = (de, para, tempo, curva) => Promise.all(paginas.map(p => p.animate(
-            [{ transform: `translateX(${de}%)` }, { transform: `translateX(${para}%)` }],
-            { duration: tempo, easing: curva, fill: 'both' }).finished)).catch(() => { });
-        await mover(0, 100 * sentido, 200, 'ease-in');
+        const corpo = $id('carrinho-corpo'), rodape = $id('cesto-rodape');
+        const sentido = ORDEM.indexOf(passo) > ORDEM.indexOf(antes) ? 1 : -1;
+        // a página que sai é uma cópia, só para se ver: a verdadeira já é a que entra
+        const copia = corpo.cloneNode(true), escritos = corpo.querySelectorAll('input:not([type=file]), textarea');
+        copia.querySelectorAll('input:not([type=file]), textarea').forEach((c, i) => { c.value = escritos[i].value; });
+        copia.querySelectorAll('.so-cesto, .so-dados, .so-pagar').forEach(e => {
+            if (e.classList.contains('so-' + antes)) e.classList.remove('so-' + antes);
+            else e.remove();
+        });
+        copia.inert = true;
+        copia.setAttribute('aria-hidden', 'true');
+        copia.classList.add('compra-sai');
+        Object.assign(copia.style, { top: corpo.offsetTop + 'px', height: corpo.offsetHeight + 'px' });
+        dialogo.append(copia);
+        copia.scrollTop = corpo.scrollTop;
+        const alturaAntes = rodape.offsetHeight;
+
         mostrarPasso(passo);
-        await mover(-100 * sentido, 0, 340, 'cubic-bezier(.16, 1, .3, 1)');
-        paginas.forEach(p => p.getAnimations().forEach(a => a.cancel()));
+        const tempo = { duration: 460, easing: 'cubic-bezier(.65, 0, .15, 1)' };
+        const x = v => ({ transform: `translateX(${v * sentido}%)` });
+        const pecas = [...corpo.querySelectorAll(`.so-${passo} > *`)].filter(e => e.offsetHeight).slice(0, 10);
+        const movimentos = [
+            copia.animate([x(0), x(-100)], { ...tempo, fill: 'forwards' }),
+            corpo.animate([x(100), x(0)], tempo),
+            rodape.animate([{ height: alturaAntes + 'px', overflow: 'hidden' }, { height: rodape.offsetHeight + 'px', overflow: 'hidden' }], tempo),
+            // os campos chegam um a seguir ao outro
+            ...pecas.map((e, i) => e.animate([{ opacity: 0, transform: `translateX(${40 * sentido}px)` }, { opacity: 1, transform: 'none' }],
+                { duration: 360, delay: 160 + i * 40, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' }))
+        ];
+        await Promise.all(movimentos.map(m => m.finished)).catch(() => { });
+        copia.remove();
         aDeslizar = false;
     }
 
     function abrir() {
         mostrarPasso('cesto');
         if (!dialogo.open) dialogo.showModal();
+        porBarra(); // só com o painel aberto há medidas
+        document.fonts.ready.then(() => porBarra());
         verMembro();
         estamparLinhas(); // só com o painel aberto se consegue medir o texto
     }
@@ -1052,6 +1094,7 @@ async function tirarEntrada(esperarImagens) {
         await avancar('pagar');
         if (!metodo && total() > 0) abrirDrop($id('pagamento-opcoes'), true);
     });
+    $id('compra-seguinte').addEventListener('click', () => $id(dialogo.dataset.passo === 'cesto' ? 'finalizar' : 'ir-pagar').click());
     $id('compra-voltar').addEventListener('click', () => {
         const i = ORDEM.indexOf(dialogo.dataset.passo);
         if (i > 0 && carrinho.length) avancar(ORDEM[i - 1]);
@@ -1256,8 +1299,8 @@ async function tirarEntrada(esperarImagens) {
             if (semMembro) linha(nome, 'Guardado para outra compra.', '<button type="button" data-acao="usar-membro">Usar</button>');
             else if (ativo !== membro) linha(nome, valorDe(membro.regra) ? 'O cupão é melhor.' : porqueNao(membro.regra));
         } else if (membro) linha(membro.erro ? '' : 'A confirmar o teu desconto…', membro.erro ? escapar(membro.erro) : '');
-        else if (SESSOES.length) linhas.push(`<p class="cupao-entrar">${SESSOES.length > 1 ? 'És sócio ou atleta?' : SESSOES[0][0] === 'socio' ? 'És sócio?' : 'És atleta?'}
-            <a href="socios.html#o-meu-cartao">Entra</a> e o desconto é automático.</p>`);
+        else if (SESSOES.length) linhas.push(`<p class="cupao-entrar">${SESSOES.length > 1 ? 'Sócio ou atleta?' : SESSOES[0][0] === 'socio' ? 'Sócio?' : 'Atleta?'}
+            <a href="socios.html#o-meu-cartao">Entrar</a></p>`);
         $id('cupao-estado').innerHTML = linhas.join('');
         formCupao.hidden = !LOJA.descontos.codigo || !!cupao;
         zonaCupao.hidden = formCupao.hidden && !linhas.length;
@@ -1411,12 +1454,12 @@ async function tirarEntrada(esperarImagens) {
     const AVISO = LOJA.avisoPagamento;
     document.querySelectorAll('.aviso-pagamento').forEach(p => { p.textContent = AVISO; });
     const PAGAMENTOS = [
-        { id: 'transferencia', valor: 'Transferência ou Multibanco', nome: 'Transferência ou Multibanco', texto: 'Pagas para o IBAN do clube e anexas o comprovativo.',
+        { id: 'transferencia', valor: 'Transferência ou Multibanco', nome: 'Transferência ou Multibanco', texto: 'Para o IBAN do clube',
             icone: '<path d="M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/>', existe: LOJA.pagamento.iban, dados: [['IBAN', LOJA.pagamento.iban, true]] },
-        { id: 'mbway', valor: 'MB WAY', nome: 'Depósito MB WAY', texto: 'Envias tu o dinheiro para o número do clube e anexas o comprovativo.',
+        { id: 'mbway', valor: 'MB WAY', nome: 'Depósito MB WAY', texto: 'Envias tu para o clube',
             icone: '<rect x="3" y="2" width="11" height="20" rx="2"/><path d="M7 18.5h3M12 10h9M18 7l3 3-3 3"/>',
             existe: LOJA.pagamento.mbway && (LOJA.pedidoMbway || !LOJA.mbwayAutomatico), dados: [['Número MB WAY', LOJA.pagamento.mbway, true]] },
-        { id: 'pedido', valor: LOJA.pedidoMbway ? 'Pedido MB WAY' : 'MB WAY', nome: 'Pedido MB WAY', texto: 'O clube envia o pedido para o teu telemóvel e só tens de o aceitar.',
+        { id: 'pedido', valor: LOJA.pedidoMbway ? 'Pedido MB WAY' : 'MB WAY', nome: 'Pedido MB WAY', texto: 'Recebes o pedido e aceitas',
             icone: '<rect x="10" y="2" width="11" height="20" rx="2"/><path d="M14 18.5h3M3 10h9M9 7l3 3-3 3"/>', existe: LOJA.pedidoMbway || LOJA.mbwayAutomatico, dados: [] }
     ].filter(m => m.existe);
 
@@ -1489,8 +1532,8 @@ async function tirarEntrada(esperarImagens) {
         drop.hidden = gratis;
         $id('bloco-mbway').hidden = !pedido;
         $id('mbway-nota').textContent = LOJA.mbwayAutomatico
-            ? 'Ao enviar a encomenda, recebes um pedido de pagamento neste telemóvel. Tens 4 minutos para o aceitar.'
-            : `Depois de enviares a encomenda, o clube faz um pedido de ${euros(total())} para este número. Aceita-o na aplicação MB WAY.`;
+            ? 'Recebes o pedido ao enviar. Tens 4 minutos para aceitar.'
+            : `O clube envia o pedido de ${euros(total())} para este número.`;
         $id('bloco-comprovativo').hidden = !aMao;
         $id('pagamento-dados').hidden = !aMao;
         validarMbway();
@@ -1523,7 +1566,7 @@ async function tirarEntrada(esperarImagens) {
         nota.className = 'loja-estado-pagamento ' + (anexado ? 'verde' : 'vermelho');
         nota.innerHTML = anexado
             ? `<strong>Comprovativo anexado</strong>${escapar(f.name)}`
-            : `<strong>Falta o comprovativo</strong>Anexa-o aqui ou envia-o depois para ${escapar(LOJA.email)} com a referência ${referencia}.`;
+            : `<strong>Falta o comprovativo</strong>Podes enviar depois para <span class="como-esta">${escapar(LOJA.email)}</span>`;
     }
 
     $id('pagamento-dados').addEventListener('click', async e => {

@@ -622,54 +622,6 @@
     }
 }
 
-/* ---------- fotografias ---------- */
-
-.est-fotos {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: clamp(16px, 3vw, 44px);
-    padding: 0 20px clamp(70px, 9vw, 120px);
-    background: #f1f1f1;
-}
-.est-fotos figure {
-    flex: 0 1 600px;
-    margin: 0;
-}
-.est-fotos figure + figure {
-    flex-basis: 440px;
-    margin-bottom: -46px;
-}
-.est-fotos div {
-    overflow: hidden;
-}
-.est-fotos .animada div {
-    clip-path: inset(0 calc((1 - var(--abre, 1)) * 100%) 0 0);
-}
-.est-fotos img {
-    display: block;
-    width: 100%;
-    height: auto;
-    transform: scale(1.12) translateY(calc(var(--sobe, 0) * 5%));
-}
-@media (max-width: 767.98px) {
-    .est-fotos {
-        flex-direction: column;
-        align-items: stretch;
-    }
-    .est-fotos figure,
-    .est-fotos figure + figure {
-        flex: none;
-        margin: 0;
-    }
-    .est-fotos figure + figure {
-        width: 76%;
-        align-self: flex-end;
-    }
-}
-
-/* ---------- visita ---------- */
-
 .est-visita {
     padding: clamp(60px, 8vw, 110px) 0;
     background: #fff;

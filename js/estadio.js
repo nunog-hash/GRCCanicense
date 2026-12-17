@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261217o');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261217p');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -158,20 +158,14 @@
         })(t0);
     }
 
-    /* ---------- obras e fotografias ---------- */
-    const linha = $('#est-linha'), obras = $$('.est-obra'), fotos = $$('.est-fotos figure');
+    /* ---------- obras ---------- */
+    const linha = $('#est-linha'), obras = $$('.est-obra');
     linha.classList.add('animada');
-    fotos.forEach(f => f.classList.add('animada'));
     function desenharLinha() {
         const r = linha.getBoundingClientRect(), meio = innerHeight * .6, deitada = matchMedia('(min-width: 992px)').matches;
         const k = deitada ? limita((innerHeight * .78 - r.top) / (innerHeight * .42)) : limita((meio - r.top) / r.height);
         linha.style.setProperty('--feito', k);
         obras.forEach((o, i) => o.classList.toggle('vista', deitada ? k > i / obras.length + .04 : k * r.height > o.offsetTop - 10));
-        fotos.forEach(f => {
-            const c = f.getBoundingClientRect(), t = limita((innerHeight - c.top) / (innerHeight * .55));
-            f.style.setProperty('--abre', reduzido ? 1 : t);
-            f.style.setProperty('--sobe', reduzido ? 0 : limita((c.top + c.height / 2) / innerHeight - .5, -1, 1));
-        });
     }
     addEventListener('scroll', desenharLinha, { passive: true });
     addEventListener('resize', desenharLinha);

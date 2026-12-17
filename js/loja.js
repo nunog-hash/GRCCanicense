@@ -179,6 +179,81 @@ async function tirarEntrada(esperarImagens) {
     }
 
     const $id = id => document.getElementById(id);
+
+    // o painel do cesto é desenhado aqui, e não no loja.html, para nunca depender da versão da página
+    const traco = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+    $id('carrinho').className = 'loja-carrinho compra';
+    $id('carrinho').innerHTML = `
+        <div class="compra-topo">
+            <button type="button" class="compra-voltar" id="compra-voltar">${traco('<path d="M15 5l-7 7 7 7"/>')}<span></span></button>
+            <button type="button" class="compra-fechar" id="fechar-carrinho" aria-label="Fechar o cesto">${traco('<path d="M5 5l14 14M19 5L5 19"/>')}</button>
+        </div>
+        <ol class="compra-passos" aria-label="Passos da compra">
+            <li><button type="button" data-ir-passo="cesto">Cesto</button></li>
+            <li><button type="button" data-ir-passo="dados">Dados</button></li>
+            <li><button type="button" data-ir-passo="pagar">Pagamento</button></li>
+        </ol>
+        <div class="carrinho-corpo" id="carrinho-corpo">
+            <div class="compra-titulo">
+                <h2 id="carrinho-titulo" tabindex="-1"></h2>
+                <button type="button" class="so-cesto" id="esvaziar">${traco('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>')}<span></span></button>
+            </div>
+            <div id="carrinho-vazio" class="carrinho-vazio">
+                ${traco('<path d="M3 9h18l-2 11H5zM8 9l5-6M16 9l-3-6"/>')}
+                <h3>O teu cesto está vazio</h3>
+                <p>Escolhe a tua camisola e veste as nossas cores.</p>
+                <button type="button" class="loja-btn" id="carrinho-voltar">Ver produtos</button>
+            </div>
+            <div id="carrinho-cheio">
+                <div class="so-cesto">
+                    <p class="compra-nota" id="cesto-adicionado" role="status" hidden></p>
+                    <p class="compra-nota atencao" id="carrinho-stock" hidden></p>
+                    <ul class="carrinho-linhas" id="carrinho-linhas"></ul>
+                    <p class="compra-nota" id="carrinho-personalizacao" hidden></p>
+                    <section class="cesto-sugestoes" id="cesto-sugestoes" aria-label="Sugestões" hidden></section>
+                </div>
+                <form id="form-encomenda">
+                    <div class="so-dados">
+                        <label for="enc-nome">Nome</label>
+                        <input type="text" id="enc-nome" name="Nome" autocomplete="name" maxlength="80" required>
+                        <label for="enc-contacto">Telemóvel</label>
+                        <input type="tel" id="enc-contacto" name="Contacto" autocomplete="tel" maxlength="30" required>
+                        <label for="enc-email">E-mail</label>
+                        <input type="email" id="enc-email" name="email" autocomplete="email" maxlength="120" required>
+                        <label for="enc-notas">Observações <em>opcional</em></label>
+                        <textarea id="enc-notas" name="Observações" rows="2" maxlength="500"></textarea>
+                        <p class="compra-nota">Levantamento na sede do clube: Rua Padre Agostinho Freitas, nº&nbsp;7, Caniço.</p>
+                        <p class="compra-miudo">Usamos estes dados só para tratar da encomenda. Vê a <a href="privacidade.html">Política de Privacidade</a>.</p>
+                    </div>
+                    <div class="so-pagar">
+                        <div id="pagamento-opcoes"></div>
+                        <dl class="pagamento-dados" id="pagamento-dados" aria-live="polite"></dl>
+                        <div id="bloco-mbway" hidden>
+                            <label for="enc-mbway">Número MB WAY</label>
+                            <input type="tel" id="enc-mbway" name="Telemovel" autocomplete="tel" maxlength="20">
+                            <p class="compra-miudo" id="mbway-nota"></p>
+                        </div>
+                        <div id="bloco-comprovativo">
+                            <label for="enc-comprovativo">Comprovativo <em>PDF ou imagem, até 9 MB</em></label>
+                            <input type="file" id="enc-comprovativo" name="attachment" accept="application/pdf,image/jpeg,image/png">
+                            <p id="sem-comprovativo"></p>
+                        </div>
+                        <p class="compra-miudo aviso-pagamento"></p>
+                    </div>
+                    <!-- invisível: só os robôs o preenchem -->
+                    <input type="text" name="armadilha" class="loja-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+                </form>
+            </div>
+        </div>
+        <div class="compra-rodape" id="cesto-rodape">
+            <div class="so-cesto" id="cesto-cupao"></div>
+            <div class="cesto-contas" id="cesto-contas"></div>
+            <p class="compra-total"><span>Total</span><strong id="carrinho-total" aria-live="polite"></strong></p>
+            <p class="campo-erro" id="erro-envio" role="alert"></p>
+            <button type="button" class="loja-btn so-cesto" id="finalizar">Finalizar compra</button>
+            <button type="button" class="loja-btn so-dados" id="ir-pagar">Continuar para pagamento</button>
+            <button type="submit" form="form-encomenda" class="loja-btn so-pagar" id="enviar-encomenda">Enviar encomenda</button>
+        </div>`;
     const CHAVE = 'grcc-carrinho';
     const MAX = 20;
 
@@ -906,25 +981,35 @@ async function tirarEntrada(esperarImagens) {
         pousarCesto();
     });
 
+    const PASSOS = { cesto: ['O teu cesto', 'Continuar a comprar'], dados: ['Os teus dados', 'Cesto'], pagar: ['Pagamento', 'Dados'] };
+    const ORDEM = Object.keys(PASSOS);
     function mostrarPasso(passo) {
-        dialogo.dataset.passo = passo; // 'cesto' ou 'dados' (ver css/loja.css)
-        [...dialogo.querySelectorAll('.cesto-passos button')].forEach((b, i) => {
-            if (i === (passo === 'dados' ? 1 : 0)) b.setAttribute('aria-current', 'step');
+        dialogo.dataset.passo = passo; // 'cesto', 'dados' ou 'pagar': o css mostra só as partes .so-<passo>
+        dialogo.querySelectorAll('[data-ir-passo]').forEach((b, i) => {
+            b.classList.toggle('feito', i < ORDEM.indexOf(passo));
+            if (b.dataset.irPasso === passo) b.setAttribute('aria-current', 'step');
             else b.removeAttribute('aria-current');
         });
+        $id('carrinho-titulo').textContent = PASSOS[passo][0];
+        $id('compra-voltar').lastElementChild.textContent = PASSOS[passo][1];
         $id('carrinho-corpo').scrollTop = 0;
+        $id('erro-envio').textContent = '';
     }
 
-    // as páginas deslizam: o pagamento entra da esquerda para a direita, e o cesto volta pelo lado contrário
+    // as páginas deslizam: o passo seguinte entra pela direita, e voltar atrás entra pela esquerda
     let aDeslizar = false;
     async function irParaPasso(passo) {
         if (!carrinho.length) passo = 'cesto'; // sem artigos não há pagamento
         if (aDeslizar || passo === dialogo.dataset.passo) return;
+        if (passo === 'pagar' && !camposCertos('dados')) { // faltam dados: fica, ou vai, para esse passo
+            if (dialogo.dataset.passo === 'dados') return;
+            passo = 'dados';
+        }
         if (semMovimento.matches) { mostrarPasso(passo); return; }
 
         aDeslizar = true;
-        const paginas = [$id('carrinho-corpo'), $id('cesto-rodape')];
-        const sentido = passo === 'dados' ? 1 : -1;
+        const paginas = [$id('carrinho-corpo')];
+        const sentido = ORDEM.indexOf(passo) > ORDEM.indexOf(dialogo.dataset.passo) ? -1 : 1;
         const mover = (de, para, tempo, curva) => Promise.all(paginas.map(p => p.animate(
             [{ transform: `translateX(${de}%)` }, { transform: `translateX(${para}%)` }],
             { duration: tempo, easing: curva, fill: 'both' }).finished)).catch(() => { });
@@ -938,6 +1023,7 @@ async function tirarEntrada(esperarImagens) {
     function abrir() {
         mostrarPasso('cesto');
         if (!dialogo.open) dialogo.showModal();
+        verMembro();
         estamparLinhas(); // só com o painel aberto se consegue medir o texto
     }
 
@@ -953,11 +1039,25 @@ async function tirarEntrada(esperarImagens) {
     }
 
     cesto.addEventListener('click', () => { if (!arrastou) abrir(); arrastou = false; });
-    ['fechar-carrinho', 'carrinho-voltar', 'continuar'].forEach(id => $id(id).addEventListener('click', fechar));
+    ['fechar-carrinho', 'carrinho-voltar'].forEach(id => $id(id).addEventListener('click', fechar));
     dialogo.addEventListener('click', e => { if (e.target === dialogo) fechar(); }); // clique fora
     dialogo.addEventListener('cancel', e => { e.preventDefault(); if (!dialogo.inert) fechar(); }); // tecla Esc
-    $id('finalizar').addEventListener('click', async () => { await irParaPasso('dados'); $id('enc-nome').focus({ preventScroll: true }); });
-    dialogo.querySelector('.cesto-passos').addEventListener('click', e => {
+    const avancar = async passo => {
+        await irParaPasso(passo);
+        $id('carrinho-titulo').focus({ preventScroll: true }); // quem usa leitor de ecrã ouve em que passo está
+    };
+    $id('finalizar').addEventListener('click', () => avancar('dados'));
+    $id('ir-pagar').addEventListener('click', async () => {
+        if (!camposCertos('dados')) return;
+        await avancar('pagar');
+        if (!metodo && total() > 0) abrirDrop($id('pagamento-opcoes'), true);
+    });
+    $id('compra-voltar').addEventListener('click', () => {
+        const i = ORDEM.indexOf(dialogo.dataset.passo);
+        if (i > 0 && carrinho.length) avancar(ORDEM[i - 1]);
+        else fechar();
+    });
+    dialogo.querySelector('.compra-passos').addEventListener('click', e => {
         const b = e.target.closest('[data-ir-passo]');
         if (b) irParaPasso(b.dataset.irPasso);
     });
@@ -1020,8 +1120,6 @@ async function tirarEntrada(esperarImagens) {
         $id('finalizar').focus({ preventScroll: true });
     });
 
-    /* ---------- descontos: código, sócio ou atleta, confirmados pela folha ---------- */
-
     const SETA = '<svg class="drop-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
     const abrirDrop = (caixa, sim) => {
         caixa.classList.toggle('aberto', sim);
@@ -1030,152 +1128,155 @@ async function tirarEntrada(esperarImagens) {
         if (sim) setTimeout(() => caixa.scrollIntoView({ block: 'nearest', behavior: semMovimento.matches ? 'instant' : 'smooth' }), 380);
     };
 
-    const CHAVE_DESCONTO = 'grcc-desconto';
-    const TIPOS = [
-        { id: 'codigo', nome: 'Código', texto: 'Escreve o código tal como o recebeste.' },
-        { id: 'socio', nome: 'Sócio', numero: 'Número de sócio', texto: 'Usa o email com que te inscreveste como sócio. A quota tem de estar em dia.' },
-        { id: 'atleta', nome: 'Atleta', numero: 'Número de atleta', texto: 'Usa o email que o clube tem na ficha do atleta.' }
-    ].filter(t => LOJA.descontos[t.id]);
-    let desconto = lerVisita(CHAVE_DESCONTO, null); // { pedido, email, regra }, já confirmado pela folha
-    if (!desconto?.regra || !TIPOS.some(t => t.id === desconto.pedido?.tipo)) desconto = null;
+    /* ---------- cupão, e desconto de quem entrou na área de sócio ou de atleta ----------
+       Quem entra fica com a chave secreta guardada neste telemóvel. A loja só a lê e manda-a à folha, que diz o desconto.
+       Área de sócio: já existe, a chave é a do cartão ('grcc-cartao-socio', escrita por js/socios.js e js/cartao-app.js).
+       Área de atleta: quando existir, basta guardar { codigo } em 'grcc-atleta', com o codigo da folha Atletas. */
+
+    const SESSOES = [['socio', 'grcc-cartao-socio'], ['atleta', 'grcc-atleta']].filter(([area]) => LOJA.descontos[area]);
+    function lerSessao() {
+        for (const [area, gaveta] of SESSOES) {
+            try {
+                const { codigo, demo } = JSON.parse(localStorage.getItem(gaveta)) || {};
+                if (!demo && /^[a-f0-9]{32}$/.test(codigo)) return { tipo: 'membro', area, codigo };
+            } catch { /* gaveta estragada: conta como quem não entrou */ }
+        }
+        return null;
+    }
+
+    const CHAVE_CUPAO = 'grcc-cupao';
+    let cupao = LOJA.descontos.codigo ? lerVisita(CHAVE_CUPAO, null) : null; // { pedido, regra }, já confirmado pela folha
+    if (!cupao?.regra) cupao = null;
+    let membro = null; // { pedido, regra }, { pedido, erro } ou { pedido } enquanto a folha confirma
+    let semMembro = false; // o sócio pode guardar o desconto para outra compra
 
     // a mesma conta de calcularDesconto, no programa da folha, que volta a confirmar tudo no envio
-    function valorDesconto() {
-        if (!desconto) return 0;
-        const d = desconto.regra;
+    function valorDe(d) {
+        if (!d) return 0;
         const linhas = carrinho.map(l => ({ id: l.id, qtd: l.qtd, promo: produto(l.id).preco, base: produto(l.id).base }));
         if (linhas.reduce((s, l) => s + l.promo * l.qtd, 0) < d.minimo) return 0;
         const contam = linhas.filter(l => !d.artigos || d.artigos.includes(l.id));
         if (d.euros) return centimos(Math.min(d.euros, contam.filter(l => d.acumula || l.promo === l.base).reduce((s, l) => s + l.promo * l.qtd, 0)));
         return centimos(contam.reduce((s, l) => s + Math.max(0, l.promo - centimos((d.acumula ? l.promo : l.base) * (1 - d.percentagem / 100))) * l.qtd, 0));
     }
-
-    const painelDesconto = document.createElement('section');
-    painelDesconto.className = 'loja-drop cesto-desconto';
-    painelDesconto.setAttribute('aria-label', 'Descontos');
-    $id('cesto-sugestoes').before(painelDesconto);
-    painelDesconto.innerHTML = `
-        <button type="button" class="drop-atual" aria-expanded="false" aria-controls="desconto-lista">
-            <svg class="drop-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg>
-            <span><strong>Tens desconto?</strong><em>${TIPOS.map((t, i) => i ? t.nome.toLowerCase() : t.nome).join(', ').replace(/, ([^,]*)$/, ' ou $1')}</em></span>${SETA}
-        </button>
-        <div class="drop-lista" id="desconto-lista"><div>
-            <form class="desconto-form" novalidate>
-                <div class="desconto-tipos" role="group" aria-label="Tipo de desconto" ${TIPOS.length < 2 ? 'hidden' : ''}>${TIPOS.map(t => `
-                    <button type="button" data-tipo="${t.id}" aria-pressed="false">${t.nome}</button>`).join('')}</div>
-                <p class="carrinho-nota" id="desconto-ajuda"></p>
-                <div class="desconto-campos">
-                    <div data-campo="codigo"><label for="desc-codigo">Código</label>
-                        <input type="text" id="desc-codigo" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
-                    <div data-campo="numero"><label for="desc-numero"></label>
-                        <input type="text" id="desc-numero" maxlength="8" inputmode="numeric" autocomplete="off"></div>
-                    <div data-campo="numero"><label for="desc-email">E-mail</label>
-                        <input type="email" id="desc-email" maxlength="120" autocomplete="email"></div>
-                </div>
-                <p class="campo-erro" id="desconto-erro" role="alert"></p>
-                <button type="submit" class="loja-btn">Aplicar</button>
-            </form>
-        </div></div>
-        <div class="desconto-ativo" role="status" hidden></div>`;
-    const erroDesconto = $id('desconto-erro');
-    let tipoDesconto = TIPOS[0];
-    function escolherTipo(id) {
-        tipoDesconto = TIPOS.find(t => t.id === id) || TIPOS[0];
-        if (!tipoDesconto) return;
-        painelDesconto.querySelectorAll('[data-tipo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tipo === tipoDesconto.id));
-        painelDesconto.querySelectorAll('[data-campo]').forEach(c => { c.hidden = (c.dataset.campo === 'codigo') !== (tipoDesconto.id === 'codigo'); });
-        painelDesconto.querySelector('[for=desc-numero]').textContent = tipoDesconto.numero || '';
-        $id('desconto-ajuda').textContent = tipoDesconto.texto;
-        erroDesconto.textContent = '';
+    // só conta um desconto: o que for melhor para o cliente
+    function descontoAtivo() {
+        const valorCupao = valorDe(cupao?.regra), valorMembro = semMembro ? 0 : valorDe(membro?.regra);
+        if (!valorCupao && !valorMembro) return null;
+        return valorCupao >= valorMembro ? cupao : membro;
     }
-    escolherTipo();
-    painelDesconto.addEventListener('click', e => {
-        const b = e.target.closest('button');
-        if (!b) return;
-        if (b.dataset.tipo) escolherTipo(b.dataset.tipo);
-        if (b.classList.contains('drop-atual')) abrirDrop(painelDesconto, !painelDesconto.classList.contains('aberto'));
-        if (b.dataset.remover !== undefined) { guardarDesconto(null); atualizar(); painelDesconto.querySelector('.drop-atual').focus(); }
-    });
-    painelDesconto.querySelector('form').addEventListener('submit', async e => {
+    const valorDesconto = () => valorDe(descontoAtivo()?.regra);
+
+    function porqueNao(regra) {
+        if (carrinho.reduce((s, l) => s + produto(l.id).preco * l.qtd, 0) < regra.minimo) return `Precisas de pelo menos ${euros(regra.minimo)} em artigos.`;
+        if (regra.artigos && !carrinho.some(l => regra.artigos.includes(l.id))) return 'Não se aplica aos artigos do cesto.';
+        return 'Os artigos do cesto já têm uma promoção igual ou melhor.';
+    }
+
+    const zonaCupao = $id('cesto-cupao');
+    zonaCupao.innerHTML = `
+        <form class="cupao-form" novalidate ${LOJA.descontos.codigo ? '' : 'hidden'}>
+            <label for="cupao-codigo">Código de desconto ou cupão</label>
+            <div><input type="text" id="cupao-codigo" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
+                <button type="submit">Aplicar</button></div>
+            <p class="campo-erro" id="cupao-erro" role="alert"></p>
+        </form>
+        <div id="cupao-estado" role="status"></div>`;
+    const formCupao = zonaCupao.querySelector('form'), erroCupao = $id('cupao-erro');
+    formCupao.addEventListener('input', () => { erroCupao.textContent = ''; });
+    formCupao.addEventListener('submit', async e => {
         e.preventDefault();
-        const aplicar = e.currentTarget.querySelector('[type=submit]');
+        const aplicar = formCupao.querySelector('button'), codigo = $id('cupao-codigo').value.trim();
         if (aplicar.disabled) return;
-        const tipo = tipoDesconto.id, codigo = $id('desc-codigo').value.trim(), numero = $id('desc-numero').value.trim(), email = $id('desc-email').value.trim();
-        erroDesconto.textContent = tipo === 'codigo' ? (codigo ? '' : 'Escreve o código.')
-            : !/\d/.test(numero) ? `Escreve o ${tipoDesconto.numero.toLowerCase()}.`
-                : !$id('desc-email').validity.valid || !email ? 'Escreve um email válido.' : '';
-        if (erroDesconto.textContent) return;
+        erroCupao.textContent = codigo ? '' : 'Escreve o código.';
+        if (!codigo) return;
         aplicar.disabled = true;
-        aplicar.textContent = 'A confirmar…';
+        aplicar.textContent = 'A ver…';
         try {
-            const pedido = tipo === 'codigo' ? { tipo, codigo } : { tipo, numero };
-            const r = await enviarPedido({ acao: 'desconto', ...pedido, email: tipo === 'codigo' ? '' : email });
-            if (!r.ok) erroDesconto.textContent = r.erro;
-            else {
-                guardarDesconto({ pedido, email: tipo === 'codigo' ? '' : email, regra: r.desconto });
-                abrirDrop(painelDesconto, false);
-                atualizar();
-            }
+            const pedido = { tipo: 'codigo', codigo };
+            const r = await enviarPedido({ acao: 'desconto', ...pedido });
+            if (r.ok) { guardarCupao({ pedido, regra: r.desconto }); formCupao.reset(); atualizar(); }
+            else erroCupao.textContent = r.erro;
         } catch (err) {
-            console.error('loja.js: desconto por confirmar', err);
-            erroDesconto.textContent = 'Não conseguimos confirmar agora. Verifica a ligação e tenta outra vez.';
+            console.error('loja.js: cupão por confirmar', err);
+            erroCupao.textContent = 'Não conseguimos confirmar agora. Tenta outra vez.';
         }
         aplicar.disabled = false;
         aplicar.textContent = 'Aplicar';
     });
-    function guardarDesconto(novo) {
-        const campoEmail = $id('enc-email');
-        // com desconto de sócio ou atleta, a encomenda segue com o email que foi confirmado
-        if (desconto?.email && !novo?.email) campoEmail.value = '';
-        desconto = novo;
-        guardarVisita(CHAVE_DESCONTO, desconto);
+    function guardarCupao(novo) {
+        cupao = novo;
+        guardarVisita(CHAVE_CUPAO, cupao);
     }
+    $id('cesto-rodape').addEventListener('click', e => {
+        const { acao } = e.target.closest('button')?.dataset || {};
+        if (acao === 'tirar-cupao') guardarCupao(null);
+        else if (acao === 'tirar-membro') semMembro = true;
+        else if (acao === 'usar-membro') semMembro = false;
+        else return;
+        atualizar();
+        const seguinte = $id('cesto-rodape').querySelector('[data-acao]') || (formCupao.hidden ? $id('finalizar') : $id('cupao-codigo'));
+        seguinte.focus({ preventScroll: true });
+    });
 
-    // Subtotal e Desconto por cima do Total
-    const contas = document.createElement('div');
-    contas.className = 'cesto-contas';
-    $id('carrinho-total').closest('p').before(contas);
-    const htmlContas = () => valorDesconto() ? `
+    // quem entrou tem o desconto sem escrever nada
+    async function verMembro() {
+        const pedido = carrinho.length ? lerSessao() : null;
+        if (pedido && membro?.pedido.codigo === pedido.codigo) return;
+        membro = pedido && { pedido };
+        mostrarCesto();
+        if (!pedido) return;
+        let r;
+        try { r = await enviarPedido({ acao: 'desconto', ...pedido }); }
+        catch (err) { console.error('loja.js: sessão por confirmar', err); r = { erro: 'Não conseguimos confirmar o teu desconto agora.' }; }
+        if (membro?.pedido !== pedido) return; // entretanto saiu ou entrou outra pessoa
+        membro = r.ok ? { pedido, regra: r.desconto } : { pedido, erro: r.erro };
+        mostrarCesto();
+    }
+    addEventListener('storage', verMembro); // entrou ou saiu noutra janela
+    addEventListener('pageshow', verMembro);
+    const mostrarCesto = () => { if (carrinho.length) atualizar(); };
+
+    const quanto = r => r.percentagem ? String(r.percentagem).replace('.', ',') + '%' : euros(r.euros);
+    const htmlContas = retirar => valorDesconto() ? `
         <p><span>Subtotal</span><span>${euros(subtotal())}</span></p>
-        <p class="menos"><span>${escapar(desconto.regra.rotulo)}</span><span>-${euros(valorDesconto())}</span></p>` : '';
+        <p class="menos"><span>${escapar(descontoAtivo().regra.rotulo)} (${quanto(descontoAtivo().regra)})${retirar ? ` <button type="button" data-acao="${descontoAtivo() === cupao ? 'tirar-cupao' : 'tirar-membro'}" aria-label="Retirar ${escapar(descontoAtivo().regra.rotulo)}">Retirar</button>` : ''}</span><span>-${euros(valorDesconto())}</span></p>` : '';
 
     function mostrarDesconto() {
-        const ativo = painelDesconto.querySelector('.desconto-ativo'), valor = valorDesconto();
-        painelDesconto.hidden = !TIPOS.length;
-        painelDesconto.classList.toggle('aplicado', !!desconto);
-        ativo.hidden = !desconto;
-        if (desconto) {
-            const { regra } = desconto;
-            const motivo = carrinho.reduce((s, l) => s + produto(l.id).preco * l.qtd, 0) < regra.minimo ? `Precisas de pelo menos ${euros(regra.minimo)} em artigos.`
-                : regra.artigos && !carrinho.some(l => regra.artigos.includes(l.id)) ? 'Não se aplica aos artigos que tens no cesto.'
-                    : 'Os artigos do cesto já têm uma promoção igual ou melhor.';
-            ativo.className = 'desconto-ativo ' + (valor ? 'verde' : 'amarelo');
-            ativo.innerHTML = `<span><strong>${escapar(regra.rotulo)}</strong>${valor
-                ? `${regra.percentagem ? String(regra.percentagem).replace('.', ',') + '%' : euros(regra.euros)} aplicado: -${euros(valor)}` : motivo}</span>
-                <button type="button" data-remover>Remover</button>`;
+        const ativo = descontoAtivo(), linhas = [];
+        // o desconto em uso já está nas contas: aqui só se explica o que não está a contar
+        const linha = (texto, nota, botao) => linhas.push(`<p class="cupao-linha">
+            <span><strong>${texto}</strong>${nota ? ` ${nota}` : ''}</span>${botao || ''}</p>`);
+        if (cupao && ativo !== cupao) {
+            const nome = escapar(cupao.regra.rotulo);
+            linha(nome, valorDe(cupao.regra) ? 'O teu desconto atual é melhor.' : porqueNao(cupao.regra), `<button type="button" data-acao="tirar-cupao" aria-label="Retirar ${nome}">Retirar</button>`);
         }
-        contas.innerHTML = htmlContas();
-        const campoEmail = $id('enc-email');
-        if (desconto?.email) campoEmail.value = desconto.email;
-        campoEmail.readOnly = !!desconto?.email;
+        if (membro?.regra) {
+            const nome = escapar(membro.regra.rotulo);
+            if (semMembro) linha(nome, 'Guardado para outra compra.', '<button type="button" data-acao="usar-membro">Usar</button>');
+            else if (ativo !== membro) linha(nome, valorDe(membro.regra) ? 'O cupão é melhor.' : porqueNao(membro.regra));
+        } else if (membro) linha(membro.erro ? '' : 'A confirmar o teu desconto…', membro.erro ? escapar(membro.erro) : '');
+        else if (SESSOES.length) linhas.push(`<p class="cupao-entrar">${SESSOES.length > 1 ? 'És sócio ou atleta?' : SESSOES[0][0] === 'socio' ? 'És sócio?' : 'És atleta?'}
+            <a href="socios.html#o-meu-cartao">Entra</a> e o desconto é automático.</p>`);
+        $id('cupao-estado').innerHTML = linhas.join('');
+        formCupao.hidden = !LOJA.descontos.codigo || !!cupao;
+        zonaCupao.hidden = formCupao.hidden && !linhas.length;
+        $id('cesto-contas').innerHTML = htmlContas(true);
     }
 
     // pôr o cesto a zeros: pede um segundo toque, para não se perder tudo por engano
-    const esvaziar = document.createElement('button');
-    esvaziar.type = 'button';
-    esvaziar.className = 'cesto-continuar cesto-esvaziar';
-    $id('continuar').after(esvaziar);
+    const esvaziar = $id('esvaziar'), textoEsvaziar = esvaziar.lastElementChild;
     esvaziar.addEventListener('click', () => {
-        const CONFIRMA = 'Toca outra vez para esvaziar';
-        if (esvaziar.textContent !== CONFIRMA) {
-            esvaziar.textContent = CONFIRMA;
-            setTimeout(() => { esvaziar.textContent = 'Esvaziar cesto'; }, 4000);
+        const CONFIRMA = 'Confirmar?';
+        if (textoEsvaziar.textContent !== CONFIRMA) {
+            textoEsvaziar.textContent = CONFIRMA;
+            setTimeout(() => { textoEsvaziar.textContent = 'Esvaziar'; }, 4000);
             return;
         }
         carrinho = [];
         avisoStock = '';
         $id('cesto-adicionado').hidden = true;
-        guardarDesconto(null);
+        guardarCupao(null);
         renovarReferencia();
         atualizar();
     });
@@ -1188,7 +1289,7 @@ async function tirarEntrada(esperarImagens) {
     function atualizar() {
         guardarVisita(CHAVE, carrinho);
         esvaziar.hidden = !carrinho.length;
-        esvaziar.textContent = 'Esvaziar cesto';
+        textoEsvaziar.textContent = 'Esvaziar';
         const n = unidades();
 
         const conta = `${n} ${n === 1 ? 'artigo' : 'artigos'}`;
@@ -1196,10 +1297,8 @@ async function tirarEntrada(esperarImagens) {
         cesto.querySelector('strong').textContent = n || '';
         cesto.hidden = n === 0;
         pousarCesto();
-        $id('carrinho-conta').textContent = n ? `(${n})` : '';
-        $id('resumo-conta').textContent = conta + (valorDesconto() ? `, com desconto de ${euros(valorDesconto())}` : '');
-        $id('resumo-total').textContent = euros(total());
         dialogo.classList.toggle('vazio', n === 0);
+        dialogo.style.setProperty('--conta', `"${n}"`);
         if (!n) mostrarPasso('cesto');
         // primeiro artigo: "Comprar"; com a encomenda começada: "Adicionar à encomenda"
         paineis.querySelectorAll('.produto-adicionar').forEach(b => {
@@ -1225,12 +1324,10 @@ async function tirarEntrada(esperarImagens) {
                     : `<img src="${escapar(p.imagem)}" alt="">`}</div>
                 <div class="linha-nome">
                     <strong>${escapar(p.nome)}</strong>
-                    ${p.referencia ? `<span>Ref. ${escapar(p.referencia)}</span>` : ''}
-                    ${l.tamanho ? `<span>Tamanho ${escapar(l.tamanho)}</span>` : ''}
-                    ${l.escolha ? `<span>${escapar(p.extra.nome)} ${escapar(l.escolha)}</span>` : ''}
+                    <span>${[p.referencia && 'Ref. ' + p.referencia, l.tamanho && 'Tamanho ' + l.tamanho, l.escolha && p.extra.nome + ' ' + l.escolha].filter(Boolean).map(escapar).join(' · ')}</span>
                     ${personalizada(l) ? `<span>Com ${escapar([l.nome, l.numero && (l.nome ? '' : 'número ') + l.numero].filter(Boolean).join(' '))} (+${euros(extra(l))})</span>` : ''}
                     <button type="button" class="linha-remover" data-i="${i}" data-acao="remover"
-                        aria-label="Remover ${escapar(nomeLinha(l))}">Remover</button>
+                        aria-label="Remover ${escapar(nomeLinha(l))}">${traco('<path d="M5 5l14 14M19 5L5 19"/>')}</button>
                 </div>
                 <div class="linha-qtd">
                     <button type="button" data-i="${i}" data-acao="menos" ${l.qtd <= 1 ? 'disabled' : ''}
@@ -1391,7 +1488,7 @@ async function tirarEntrada(esperarImagens) {
         const pedido = comPedido(), gratis = total() === 0, aMao = metodo && !pedido && !gratis;
         drop.hidden = gratis;
         $id('bloco-mbway').hidden = !pedido;
-        $id('bloco-mbway').querySelector('.carrinho-nota').textContent = LOJA.mbwayAutomatico
+        $id('mbway-nota').textContent = LOJA.mbwayAutomatico
             ? 'Ao enviar a encomenda, recebes um pedido de pagamento neste telemóvel. Tens 4 minutos para o aceitar.'
             : `Depois de enviares a encomenda, o clube faz um pedido de ${euros(total())} para este número. Aceita-o na aplicação MB WAY.`;
         $id('bloco-comprovativo').hidden = !aMao;
@@ -1463,6 +1560,12 @@ async function tirarEntrada(esperarImagens) {
         contacto.setCustomValidity(!contacto.value || ok ? '' : 'Escreve um número com pelo menos 9 algarismos.');
     }
     contacto.addEventListener('input', validarContacto);
+    // o navegador aceita "ana@gmail", a folha não
+    function validarEmail() {
+        const campo = $id('enc-email');
+        campo.setCustomValidity(!campo.value.trim() || /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(campo.value.trim()) ? '' : 'Escreve um email válido.');
+    }
+    $id('enc-email').addEventListener('input', validarEmail);
 
     // os avisos dos campos são do site, não os balões do navegador
     form.noValidate = true;
@@ -1482,17 +1585,20 @@ async function tirarEntrada(esperarImagens) {
         nota.textContent = customError ? campo.validationMessage : typeMismatch ? 'Escreve um email válido.' : 'Preenche este campo.';
     }
     form.addEventListener('input', e => { if (e.target.getAttribute('aria-invalid') === 'true') mostrarErro(e.target); });
-    function camposCertos() {
+    // confirma os campos de um passo, 'dados' ou 'pagar', e leva a pessoa ao primeiro que falta
+    function camposCertos(passo) {
         validarContacto();
+        validarEmail();
         validarMbway();
-        const campos = [...form.querySelectorAll('input[id], textarea')].filter(c => !c.closest('[hidden]'));
+        const campos = [...form.querySelectorAll(`.so-${passo} :is(input[id], textarea)`)].filter(c => !c.closest('[hidden]'));
         campos.forEach(mostrarErro);
         const errado = campos.find(c => !c.validity.valid);
-        if (errado) {
+        if (errado && dialogo.dataset.passo === passo) {
             errado.focus({ preventScroll: true });
             errado.scrollIntoView({ block: 'center', behavior: semMovimento.matches ? 'instant' : 'smooth' });
-            return false;
         }
+        if (errado) return false;
+        if (passo !== 'pagar') return true;
         if (!metodo && total() > 0) {
             drop.classList.add('errado');
             abrirDrop(drop, true);
@@ -1588,7 +1694,9 @@ async function tirarEntrada(esperarImagens) {
             return;
         }
 
-        if (!camposCertos()) return;
+        if (dialogo.dataset.passo !== 'pagar') { $id('ir-pagar').click(); return; } // tecla Enter nos dados
+        if (!camposCertos('dados')) { irParaPasso('dados'); return; }
+        if (!camposCertos('pagar')) return;
         const campo = nome => form.elements[nome].value.trim();
         const email = campo('email');
         botao.disabled = true;
@@ -1605,7 +1713,7 @@ async function tirarEntrada(esperarImagens) {
                 nome: campo('Nome'), contacto: campo('Contacto'), observacoes: campo('Observações'),
                 pagamento: campo('Pagamento'), telemovel: pedido ? campo('Telemovel') : '', armadilha: campo('armadilha'),
                 total: total(), linhas: carrinho, comprovativo: anexo,
-                desconto: valorDesconto() ? desconto.pedido : null,
+                desconto: descontoAtivo()?.pedido || null,
                 imagens: fotografias.map(f => f.split(',')[1] || '')
             });
             if (resposta.ok) concluido = [email, !!anexo, resposta.emails, resposta.mbway === 'pedido' ? campo('Telemovel') : '', fotografias,
@@ -1621,7 +1729,6 @@ async function tirarEntrada(esperarImagens) {
         botao.disabled = false;
         botao.textContent = 'Enviar encomenda';
         if (concluido) concluir(...concluido);
-        if (erro.textContent) erro.scrollIntoView({ block: 'center' });
     });
 
     /* ---------- janela "Enviado" ---------- */
@@ -1705,8 +1812,9 @@ async function tirarEntrada(esperarImagens) {
         carrinho = [];
         avisoStock = '';
         renovarReferencia();
-        guardarDesconto(null);
-        painelDesconto.querySelector('form').reset();
+        guardarCupao(null);
+        membro = null; // o uso contou: na próxima compra volta a confirmar
+        semMembro = false;
         form.reset();
         outroNumero = false;
         escolherPagamento(null);
@@ -1758,6 +1866,7 @@ async function tirarEntrada(esperarImagens) {
     }
 
     atualizar();
+    verMembro();
     tirarEntrada(true);
 })().catch(err => {
     console.error('loja.js', err);

@@ -24,7 +24,7 @@
     <link rel="manifest" href="site.webmanifest" />
 
     <link rel="stylesheet" href="css/foundation.css">
-    <link rel="stylesheet" href="css/app.css?v=20261217c">
+    <link rel="stylesheet" href="css/app.css?v=20261217d">
 </head>
 
 <body>
@@ -230,88 +230,8 @@
         </div>
     </main>
 
-    <dialog class="loja-carrinho" id="carrinho" aria-labelledby="carrinho-titulo">
-        <div class="carrinho-topo">
-            <h2 id="carrinho-titulo">O teu cesto <span id="carrinho-conta"></span></h2>
-            <button type="button" class="carrinho-fechar" id="fechar-carrinho"
-                aria-label="Fechar o cesto">&times;</button>
-        </div>
-        <ol class="cesto-passos" aria-label="Passos da compra">
-            <li><button type="button" data-ir-passo="cesto">1. Cesto</button></li>
-            <li><button type="button" data-ir-passo="dados">2. Dados e pagamento</button></li>
-        </ol>
-        <div class="carrinho-corpo" id="carrinho-corpo">
-            <div id="carrinho-vazio" class="carrinho-vazio">
-                <svg viewBox="0 0 48 48" width="92" height="92" fill="none" stroke="currentColor" stroke-width="1.6"
-                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M5 19h38l-4 21H9zM15 19l7-12M33 19 26 7M17 26v8M24 26v8M31 26v8" />
-                </svg>
-                <h3>O teu cesto está vazio</h3>
-                <p>Escolhe a tua camisola e veste as nossas cores.</p>
-                <button type="button" class="loja-btn" id="carrinho-voltar">Ver produtos</button>
-            </div>
-            <div id="carrinho-cheio">
-                <div class="so-cesto">
-                    <p class="cesto-adicionado" id="cesto-adicionado" role="status" hidden></p>
-                    <p class="loja-aviso" id="carrinho-stock" hidden></p>
-                    <ul class="carrinho-linhas" id="carrinho-linhas"></ul>
-                    <p class="loja-aviso" id="carrinho-personalizacao" hidden></p>
-                    <section class="cesto-sugestoes" id="cesto-sugestoes" aria-label="Sugestões" hidden></section>
-                </div>
-                <p class="cesto-resumo so-dados"><span id="resumo-conta"></span><strong id="resumo-total"></strong></p>
-
-                <form id="form-encomenda" class="so-dados">
-                    <h3>Os teus dados</h3>
-                    <label for="enc-nome">Nome</label>
-                    <input type="text" id="enc-nome" name="Nome" autocomplete="name" required>
-                    <label for="enc-contacto">Contacto móvel</label>
-                    <input type="tel" id="enc-contacto" name="Contacto" autocomplete="tel" required>
-                    <label for="enc-email">E-mail</label>
-                    <input type="email" id="enc-email" name="email" autocomplete="email" required>
-                    <label for="enc-notas">Observações (opcional)</label>
-                    <textarea id="enc-notas" name="Observações" rows="2"></textarea>
-
-                    <h3>Pagamento</h3>
-                    <p class="loja-aviso aviso-pagamento">As encomendas só são processadas depois de comprovado o
-                        recebimento do pagamento.</p>
-                    <!-- os dados de pagamento vêm da Google Sheet, folha Configuração -->
-                    <div class="pagamento-opcoes" id="pagamento-opcoes" role="radiogroup"
-                        aria-label="Forma de pagamento"></div>
-                    <dl class="pagamento-dados" id="pagamento-dados" aria-live="polite"></dl>
-                    <!-- só aparece com o MB WAY automático ligado na folha Configuração -->
-                    <div id="bloco-mbway" hidden>
-                        <label for="enc-mbway">Número MB WAY</label>
-                        <input type="tel" id="enc-mbway" name="Telemovel" autocomplete="tel">
-                        <p class="carrinho-nota">Ao enviar a encomenda, recebes um pedido de pagamento neste telemóvel.
-                            Tens 4 minutos para o aceitar.</p>
-                    </div>
-                    <div id="bloco-comprovativo">
-                        <label for="enc-comprovativo">Comprovativo de pagamento (PDF ou imagem, até 9 MB)</label>
-                        <input type="file" id="enc-comprovativo" name="attachment"
-                            accept="application/pdf,image/jpeg,image/png">
-                        <p class="carrinho-nota" id="sem-comprovativo"></p>
-                    </div>
-
-                    <!-- invisível: só os robôs o preenchem -->
-                    <input type="text" name="armadilha" class="loja-honey" tabindex="-1" autocomplete="off"
-                        aria-hidden="true">
-
-                    <p class="carrinho-nota">Levantamento na sede: Rua Padre Agostinho Freitas, nº&nbsp;7, Caniço.</p>
-                    <p class="produto-erro" id="erro-envio" role="alert"></p>
-                    <button type="submit" class="loja-btn" id="enviar-encomenda">Enviar encomenda</button>
-                    <p class="carrinho-privacidade">Usamos estes dados só para tratar da encomenda. Vê a
-                        <a href="privacidade.html">Política de Privacidade</a>.
-                    </p>
-                </form>
-            </div>
-        </div>
-        <div class="cesto-rodape so-cesto" id="cesto-rodape">
-            <p class="carrinho-total"><span>Total</span><strong id="carrinho-total" aria-live="polite"></strong></p>
-            <p class="cesto-levantar">Levantamento na sede do clube, no Caniço.</p>
-            <button type="button" class="loja-btn" id="finalizar">Finalizar compra</button>
-            <button type="button" class="cesto-continuar" id="continuar">Continuar a comprar</button>
-        </div>
-    </dialog>
+    <!-- o conteúdo do cesto é desenhado por js/loja.js -->
+    <dialog class="loja-carrinho" id="carrinho" aria-labelledby="carrinho-titulo"></dialog>
 
     <dialog class="loja-confirmar" id="confirmar" aria-labelledby="confirmar-titulo">
         <div class="confirmar-imagem ampliavel" id="confirmar-imagem"></div>
@@ -378,16 +298,22 @@
     const simples = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
     const slug = t => simples(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const regra = (rotulo, percentagem) => ({ ok: true, desconto: { rotulo, percentagem, euros: 0, artigos: null, minimo: 0, acumula: false } });
+    // o login é a fingir e só vale nesta página: não mexe no cartão de sócio que tenhas neste telemóvel
+    let entrou = '';
+    const ler = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (k) {
+        const area = { 'grcc-cartao-socio': 'socio', 'grcc-atleta': 'atleta' }[k];
+        if (!area) return ler.call(this, k);
+        return entrou === area ? JSON.stringify({ codigo: (area === 'socio' ? 'a' : 'b').repeat(32) }) : null;
+    };
     window.fetch = async (url, op) => {
         if (!String(url).includes('/exec') || !/script\.google|localhost/.test(url)) return original(url, op);
         if (op?.method === 'POST') {
             const p = JSON.parse(op.body);
             await new Promise(r => setTimeout(r, 700));
             if (p.acao !== 'desconto') return json({ ok: true, emails: true, mbway: '' });
-            const n = parseInt(p.numero, 10);
-            if (p.tipo === 'codigo') return json(simples(p.codigo) === 'natal20' ? regra('Código NATAL20', 20) : { ok: false, erro: 'Este código não existe ou já não está ativo.' });
-            if (p.tipo === 'socio') return json(n === 123 ? regra('Desconto de sócio', 10) : { ok: false, erro: 'Não encontrámos um sócio com a quota em dia com este número e este email.' });
-            return json(n === 10 ? regra('Desconto de atleta', 15) : { ok: false, erro: 'Não encontrámos um atleta com este número e este email.' });
+            if (p.tipo === 'codigo') return json(simples(p.codigo) === 'natal20' ? regra('Cupão NATAL20', 20) : { ok: false, erro: 'Este código não existe ou já não está ativo.' });
+            return json(entrou ? regra(entrou === 'socio' ? 'Desconto de sócio' : 'Desconto de atleta', entrou === 'socio' ? 10 : 15) : { ok: false, erro: 'Entra outra vez.' });
         }
         const d = await (await original(url, op)).json();
         if (!d.ok) return json(d);
@@ -404,21 +330,24 @@
         faixa.textContent = 'Demonstração: nenhuma encomenda é enviada. Não faças pagamentos.';
         faixa.style.cssText = 'margin:0;padding:12px 16px;background:#fff3d6;color:#744b00;text-align:center;font-size:1rem';
         document.getElementById('produtos').before(faixa);
-        const espera = new MutationObserver(() => {
-            const form = document.querySelector('.desconto-form');
-            if (!form) return;
-            espera.disconnect();
-            const nota = document.createElement('p');
-            nota.innerHTML = '<strong>Para testar</strong>Código NATAL20. Sócio 123 ou atleta 10, com qualquer email.';
-            nota.className = 'loja-estado-pagamento amarelo';
-            nota.style.cssText = 'margin:0 0 12px;color:#744b00';
-            form.prepend(nota);
-        });
-        espera.observe(document.body, { childList: true, subtree: true });
+        const barra = document.createElement('p');
+        barra.style.cssText = 'margin:0;padding:10px 16px 14px;background:#fff3d6;color:#744b00;text-align:center;font-size:.95rem;line-height:2.4';
+        barra.innerHTML = 'Cupão de exemplo: <b>NATAL20</b><br>Entrar como ' + [['', 'ninguém'], ['socio', 'sócio'], ['atleta', 'atleta']].map(([id, nome]) =>
+            `<button type="button" data-entrar="${id}" style="min-height:44px;margin:0 3px;padding:0 14px;border:1px solid #744b00;border-radius:0;background:none;color:inherit;font:inherit;cursor:pointer">${nome}</button>`).join('');
+        faixa.after(barra);
+        const entrar = quem => {
+            entrou = quem;
+            barra.querySelectorAll('button').forEach(b => { b.style.background = b.dataset.entrar === quem ? '#744b00' : 'none'; b.style.color = b.dataset.entrar === quem ? '#fff' : 'inherit'; });
+            dispatchEvent(new Event('storage'));
+        };
+        barra.addEventListener('click', e => { const b = e.target.closest('button'); if (b) entrar(b.dataset.entrar); });
+        entrar('');
+        // dentro do cesto, "Entra" entra logo como sócio
+        document.addEventListener('click', e => { if (e.target.closest('.cupao-entrar a')) { e.preventDefault(); entrar('socio'); } });
     });
 })();
 </script>
-    <script src="js/loja.js?v=20261217c"></script>
+    <script src="js/loja.js?v=20261217d"></script>
 </body>
 
 </html>

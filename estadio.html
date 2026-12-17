@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-PT">
 
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="O Estádio do Grupo Recreativo Cruzado Canicense.">
+    <meta name="description" content="O estádio do GRC Canicense em 3D: bancada, zona de sócios, cabines, obras feitas e como chegar.">
     <title>GRCC - Estádio</title>
     <!-- Social -->
     <meta property="og:title" content="G. R. C. Canicense">
-    <meta property="og:description" content="O Estádio do Grupo Recreativo Cruzado Canicense.">
+    <meta property="og:description" content="O estádio do GRC Canicense em 3D: bancada, zona de sócios, cabines, obras feitas e como chegar.">
     <meta property="og:image" content="https://diogofreitascastro.github.io/GRCCanicense/images/GRCC_thumb.jpg">
     <meta property="og:url" content="https://diogofreitascastro.github.io/GRCCanicense/">
     <!-- favicon -->
@@ -21,36 +21,153 @@
     <link rel="manifest" href="site.webmanifest" />
 
     <link rel="stylesheet" href="css/foundation.css">
-    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/app.css?v=20261217est">
 </head>
 
 <body>
+    <!-- Brasão do clube enquanto a maquete carrega: js/estadio.js tira-o quando está pronta -->
+    <div class="loja-carrega" id="loja-carrega" role="status" aria-label="A carregar o estádio">
+        <div class="carrega-brasao" aria-hidden="true">
+            <img src="images/loja/brasao.webp" alt="" width="419" height="420">
+            <img class="carrega-cor" src="images/loja/brasao.webp" alt="" width="419" height="420">
+        </div>
+    </div>
+    <script>setTimeout(function () { var c = document.getElementById('loja-carrega'); if (c) c.classList.add('sai'); }, 12000); // nunca fica preso</script>
+    <noscript>
+        <style>.loja-carrega { display: none; }</style>
+    </noscript>
     <header id="header"></header>
-    <main>
-        <div class="section-container">
-            <section class="section-wrapper estadio">
-                <h2 class="title-with-bar">Estádio do GRC Canicense</h2>
-                <h3>Localicação</h3>
-                <p>Caminho da Abegoaria, 9125-010 Caniço, Madeira.</p>
-                <div class="hero-image-wrapper">
-                    <img src="images/estadio_2.jpg" alt="Estádio">
+    <main class="est">
+        <!-- visita: a maquete 3D fica parada atrás e cada secção leva a câmara a um sítio (js/estadio.js e js/estadio-3d.js) -->
+        <div class="est-tour sem-3d" id="est-tour">
+            <div class="est-palco" id="est-palco">
+                <img class="est-capa" src="images/estadio/maquete-noite.webp" alt="Maquete do estádio à noite, com as luzes acesas" width="1600" height="1000">
+                <canvas id="est-tela" aria-hidden="true"></canvas>
+                <div class="est-etiquetas" aria-hidden="true">
+                    <span data-etiqueta="sintetico">Sintético <em>a substituir</em></span>
+                    <span data-etiqueta="rega">Rega <em>a substituir</em></span>
+                    <span data-etiqueta="base">Base</span>
+                    <span data-etiqueta="drenagem">Drenagem <em>manutenção em 2026</em></span>
                 </div>
-                <h3>Capacidade</h3>
-                <p>Cerca de 1 500 espectadores, segundo o Sport Eden. É um valor de um site de estatísticas, por isso
-                    não o trato como oficial.</p>
-                <h3>Clube</h3>
-                <p>Fundado em 1938 e é do Caniço. Em julho de 2026 celebrou 88 anos de existência.</p>
-                <h3>Estado do campo</h3>
-                <p>Em maio de 2026, o presidente da direção, Alex Silva, alertou para a necessidade urgente de obras. O
-                    principal problema é o relvado sintético, com zonas danificadas e desgaste significativo, e a
-                    drenagem também foi apontada como ponto crítico.</p>
-                <h3>Obras previstas</h3>
-                <p>O campo deverá avançar para obras no primeiro semestre do próximo ano, depois de vários anos de
-                    impasses ligados ao registo da propriedade e das benfeitorias. A duração estimada é de seis a oito
-                    meses. Na festa dos 88 anos, foi prometido pelo representante do Governo Regional um campo de relvado.
-                </p>
+                <p class="est-rodar" aria-hidden="true">Arrasta para rodar</p>
+                <nav class="est-mapa" id="est-mapa" aria-label="Partes da visita"></nav>
+            </div>
+            <section class="est-passo" data-passo="0" data-nome="Entrada">
+                <div class="est-fixo"><div class="est-texto">
+                    <h1>Estádio do Canicense</h1>
+                    <p>A casa do Cruzado, entre a serra e o mar do Caniço.</p>
+                    <p class="est-desliza" aria-hidden="true">Desliza para entrar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg></p>
+                </div></div>
+            </section>
+            <section class="est-passo" data-passo="1" data-nome="Visto do céu">
+                <div class="est-fixo"><div class="est-texto">
+                    <h2>Visto do céu</h2>
+                    <p>Campo de futebol de 11, bancada coberta a poente e mata a nascente.</p>
+                </div></div>
+            </section>
+            <section class="est-passo" data-passo="2" data-nome="Serra e mar">
+                <div class="est-fixo"><div class="est-texto">
+                    <h2>Entre a serra e o mar</h2>
+                    <p>Encosta de um lado, Atlântico do outro. Caminho da Abegoaria, Caniço.</p>
+                </div></div>
+            </section>
+            <section class="est-passo" data-passo="3" data-nome="Bancada">
+                <div class="est-fixo"><div class="est-texto">
+                    <h2>Bancada coberta</h2>
+                    <p class="est-numero"><b data-conta="1500">1 500</b> lugares</p>
+                    <p>Lotação aproximada, em cadeiras azuis e brancas, as cores da casa.</p>
+                </div></div>
+            </section>
+            <section class="est-passo" data-passo="4" data-nome="Sócios">
+                <div class="est-fixo"><div class="est-texto">
+                    <h2>Só para sócios</h2>
+                    <p class="est-numero"><b data-conta="500">500</b> lugares sentados</p>
+                    <p>O patamar superior é zona exclusiva dos sócios: cerca de 500 lugares com o campo todo à vista.</p>
+                    <a class="est-botao" href="socios.html">Ser sócio</a>
+                </div></div>
+            </section>
+            <section class="est-passo" data-passo="5" data-nome="Som e média">
+                <div class="est-fixo"><div class="est-texto">
+                    <h2>Som e média</h2>
+                    <p>Cabine de som e espaço para a comunicação social, ao centro da bancada, com o relvado inteiro à frente.</p>
+                </div></div>
+            </section>
+            <section class="est-passo" data-passo="6" data-nome="Por dentro">
+                <div class="est-fixo"><div class="est-texto">
+                    <h2>Por dentro</h2>
+                    <div class="est-salas" role="group" aria-label="Espaços do estádio">
+                        <button type="button" aria-pressed="false" data-texto="Seis cabines para receber as equipas, em dia de jogo e de treino.">6 cabines</button>
+                        <button type="button" aria-pressed="false" data-texto="Onde os equipamentos ficam prontos para cada equipa.">Rouparia</button>
+                        <button type="button" aria-pressed="false" data-texto="Primeiros cuidados aos atletas, a poucos passos do campo.">Enfermaria</button>
+                        <button type="button" aria-pressed="false" data-texto="O ponto de encontro antes, durante e depois do jogo.">Snack-bar</button>
+                        <button type="button" aria-pressed="false" data-texto="Um pequeno museu com a história do clube, desde 1938.">Museu</button>
+                        <button type="button" aria-pressed="false" data-texto="Atendimento a sócios, atletas e famílias.">Secretaria</button>
+                    </div>
+                    <p id="est-sala" aria-live="polite">Escolhe um espaço.</p>
+                    <p class="est-miudo">Disposição das salas ilustrativa.</p>
+                </div></div>
+            </section>
+            <section class="est-passo" data-passo="7" data-nome="Relvado">
+                <div class="est-fixo"><div class="est-texto">
+                    <h2>Debaixo do relvado</h2>
+                    <p>A drenagem das águas pluviais teve manutenção completa em 2026. Está a ser preparada a substituição do sintético e do sistema de rega.</p>
+                </div></div>
+            </section>
+            <section class="est-passo" data-passo="8" data-nome="LED">
+                <div class="est-fixo"><div class="est-texto">
+                    <h2>Luz nova</h2>
+                    <p>Em dezembro de 2026 a iluminação foi toda substituída por LED. Mais luz no campo, menos energia gasta.</p>
+                    <div class="est-luz" role="group" aria-label="Comparar a iluminação">
+                        <button type="button" data-led="0" aria-pressed="false">Antes</button>
+                        <button type="button" data-led="1" aria-pressed="true">LED</button>
+                    </div>
+                </div></div>
             </section>
         </div>
+
+        <section class="est-obras" id="obras">
+            <div class="est-largura">
+                <h2>Obra feita</h2>
+                <ol class="est-linha" id="est-linha">
+                    <li class="est-obra" data-obra="agua">
+                        <svg class="o-icone" viewBox="0 0 32 32" aria-hidden="true"><path class="o-gota" d="M16 5c4 5 7 8.5 7 12a7 7 0 0 1-14 0c0-3.5 3-7 7-12z"/><path class="o-onda" d="M4 29c2-2 4-2 6 0s4 2 6 0 4-2 6 0 4 2 6 0"/></svg>
+                        <div><p class="o-data">2025</p><h3>Água quente</h3><p>Manutenção geral e profunda do sistema de aquecimento de águas, com substituição integral dos principais equipamentos de desgaste.</p><span class="o-estado">Feito</span></div>
+                    </li>
+                    <li class="est-obra" data-obra="chuva">
+                        <svg class="o-icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 17h26"/><path class="o-chuva" d="M9 3v6M16 3v6M23 3v6"/><path d="M6 17v5l10 5 10-5v-5M16 27v3"/></svg>
+                        <div><p class="o-data">2026</p><h3>Drenagem</h3><p>Manutenção de todo o sistema de drenagem de águas pluviais do campo.</p><span class="o-estado">Feito</span></div>
+                    </li>
+                    <li class="est-obra" data-obra="led">
+                        <svg class="o-icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 14v16M11 30h10"/><rect x="5" y="4" width="22" height="10"/><path class="o-raio" d="M10 18l-3 5M22 18l3 5M16 9h.01M10 9h.01M22 9h.01"/></svg>
+                        <div><p class="o-data">Dez. 2026</p><h3>Iluminação LED</h3><p>Sistema de iluminação do estádio substituído na íntegra. Mais luminosidade e menos gasto de energia.</p><span class="o-estado">Feito</span></div>
+                    </li>
+                    <li class="est-obra futura" data-obra="relva">
+                        <svg class="o-icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 28h26"/><path class="o-relva" d="M7 28c0-5-2-8-3-9M11 28c0-7 1-11 3-14M16 28c0-6 0-9 0-13M21 28c0-7-1-10-3-13M25 28c0-5 2-8 3-9"/></svg>
+                        <div><p class="o-data">A seguir</p><h3>Novo sintético e rega</h3><p>Está a ser preparada a substituição do relvado sintético e do respetivo sistema de rega.</p><span class="o-estado">Em preparação</span></div>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="est-fotos" aria-label="Fotografias do estádio">
+            <figure><div><img src="images/estadio_2.jpg" alt="O estádio visto da encosta, com a bancada azul e o mar ao fundo" width="600" height="337" loading="lazy"></div></figure>
+            <figure><div><img src="images/estadio_1.jpg" alt="A bancada coberta vista da baliza" width="440" height="293" loading="lazy"></div></figure>
+        </section>
+
+        <section class="est-visita">
+            <div class="est-largura">
+                <div>
+                    <h2>Vem ao estádio</h2>
+                    <address>Caminho da Abegoaria<br>9125-010 Caniço, Madeira</address>
+                    <div class="est-acoes">
+                        <a class="est-botao" href="calendario.html">Próximos jogos</a>
+                        <a class="est-botao contorno" href="https://www.google.com/maps/dir/?api=1&amp;destination=Est%C3%A1dio+do+Grupo+Recreativo+Cruzado+Canicense" target="_blank" rel="noopener">Como chegar</a>
+                    </div>
+                </div>
+                <!-- o Google só é contactado quando alguém pede o mapa -->
+                <div class="est-mapa-caixa" id="est-google"><button type="button">Ver no mapa</button></div>
+            </div>
+        </section>
     </main>
     <footer id="footer"></footer>
     <!-- SCRIPTS -->
@@ -61,6 +178,7 @@
     <script src="js/app.js"></script>
     <script src="js/header.js"></script>
     <script src="js/footer.js"></script>
+    <script src="js/estadio.js?v=20261217"></script>
 </body>
 
 </html>

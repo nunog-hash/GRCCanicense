@@ -14157,3 +14157,675 @@ html {
         transition: none !important;
     }
 }
+
+/* ========== ESTÁDIO (estadio.html) ========== */
+
+.est {
+    --azul: #1D2756;
+    --claro: #0f8fc6;
+    --ceu: #6fd0ff;
+    --noite: #080e26;
+    --topo: 60px;
+    --fundo: 130px;
+    --palco: calc(100vh - var(--topo) - var(--fundo));
+    margin-top: -20px;
+    padding-bottom: var(--fundo);
+    background: #fff;
+    color: var(--azul);
+}
+@supports (height: 100svh) {
+    .est {
+        --palco: calc(100svh - var(--topo) - var(--fundo));
+    }
+}
+@media (max-width: 767.98px) {
+    .est {
+        --fundo: 140px;
+    }
+}
+.est h1,
+.est h2 {
+    margin: 0;
+    font-family: Sportecs, Impact, sans-serif;
+    font-weight: normal;
+    text-transform: uppercase;
+    text-align: left;
+    text-wrap: balance;
+}
+.est p {
+    margin: 0;
+    text-align: left;
+}
+.est-largura {
+    width: min(1180px, 100% - 40px);
+    margin: auto;
+}
+.est a.est-botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 26px;
+    color: #fff;
+}
+.est-botao {
+    border: 2px solid #0b76a5;
+    background: #0b76a5 linear-gradient(#1D2756, #1D2756) no-repeat 0 0 / 0 100%;
+    font: bold .95rem 'Gilroy-Bold', sans-serif;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-size .4s cubic-bezier(.65, 0, .15, 1), letter-spacing .4s;
+}
+.est a.est-botao.contorno {
+    background-color: transparent;
+    color: var(--azul);
+    border-color: var(--azul);
+}
+@media (hover: hover) {
+    .est a.est-botao:hover {
+        background-size: 100% 100%;
+        letter-spacing: .09em;
+        color: #fff;
+    }
+}
+
+/* ---------- visita com a maquete ---------- */
+
+.est-tour {
+    position: relative;
+    background: var(--noite);
+    touch-action: pan-y;
+}
+.est-palco {
+    position: sticky;
+    top: var(--topo);
+    height: var(--palco);
+    overflow: hidden;
+    background: var(--noite);
+}
+.est-palco canvas,
+.est-capa {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+}
+.est-palco::after { /* escurece só o lado do texto */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(8, 14, 38, .88), rgba(8, 14, 38, .62) 30%, transparent 58%);
+    pointer-events: none;
+}
+.est-tour:not(.sem-3d) .est-capa {
+    display: none;
+}
+.est-passo {
+    position: relative;
+    z-index: 2;
+    height: calc(var(--palco) + 62vh);
+    pointer-events: none;
+}
+.est-passo[data-passo='0'] {
+    margin-top: calc(-1 * var(--palco));
+}
+.est-passo:last-of-type {
+    height: calc(var(--palco) + 30vh);
+}
+.est-fixo {
+    position: sticky;
+    top: var(--topo);
+    display: flex;
+    align-items: center;
+    height: var(--palco);
+    padding: 0 clamp(20px, 6vw, 90px);
+}
+.est-texto {
+    width: min(440px, 100%);
+    color: #fff;
+}
+.est-texto h1 {
+    font-size: clamp(3.4rem, 7.4vw, 7rem);
+    line-height: .88;
+}
+.est-texto h2 {
+    font-size: clamp(2.6rem, 4.8vw, 4.6rem);
+    line-height: .92;
+}
+.est-texto p {
+    margin-top: 18px;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: #e3e9f8;
+}
+.est-texto .est-numero {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    font: bold 1rem/1.15 'Gilroy-Bold', sans-serif;
+    text-transform: uppercase;
+    color: #fff;
+}
+.est-numero b {
+    flex: none;
+    font: 4.4rem/.8 Sportecs, Impact, sans-serif;
+    color: var(--ceu);
+    font-variant-numeric: tabular-nums;
+}
+.est-texto :is(a, button) {
+    pointer-events: auto;
+}
+.est-texto .est-botao {
+    margin-top: 24px;
+}
+.est-texto .est-miudo {
+    margin-top: 10px;
+    font-size: .85rem;
+    color: #b9c4e2;
+}
+.est-texto .est-desliza {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 34px;
+    font-size: .9rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--ceu);
+}
+.est-desliza svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    animation: est-desce 2s ease-in-out infinite;
+}
+@keyframes est-desce {
+    0%, 100% { transform: none; }
+    50% { transform: translateY(7px); }
+}
+
+/* botões das salas e da luz */
+.est-salas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+}
+.est-salas button,
+.est-luz button {
+    min-height: 44px;
+    padding: 0 15px;
+    border: 1px solid rgba(255, 255, 255, .5);
+    border-radius: 0;
+    background: rgba(8, 14, 38, .45);
+    color: #fff;
+    font: bold .85rem 'Gilroy-Bold', sans-serif;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .25s, color .25s, border-color .25s;
+}
+:is(.est-salas, .est-luz) [aria-pressed=true] {
+    border-color: var(--ceu);
+    background: var(--ceu);
+    color: var(--noite);
+}
+.est :focus-visible {
+    outline: 3px solid var(--ceu);
+    outline-offset: 3px;
+}
+#est-sala {
+    min-height: 3em;
+}
+.est-luz {
+    display: inline-flex;
+    margin-top: 22px;
+}
+.est-luz button {
+    min-width: 110px;
+    min-height: 50px;
+}
+.est-luz button + button {
+    border-left: 0;
+}
+
+/* etiquetas presas às camadas do relvado */
+.est-etiquetas span {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    padding: 7px 11px 6px;
+    border-left: 4px solid var(--claro);
+    background: #fff;
+    color: var(--azul);
+    font: bold .85rem/1.2 'Gilroy-Bold', sans-serif;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+}
+.est-etiquetas em {
+    display: block;
+    font: .8rem/1.2 'Gilroy-Regular', sans-serif;
+    text-transform: none;
+}
+.est-etiquetas [data-etiqueta=drenagem] {
+    border-color: #e08a3c;
+}
+
+/* percurso: barra azul à direita, ou em cima no telemóvel */
+.est-mapa {
+    position: absolute;
+    right: 26px;
+    top: 50%;
+    z-index: 3;
+    display: grid;
+    transform: translateY(-50%);
+}
+.est-mapa button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 34px;
+    padding: 0 20px 0 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    font: .8rem 'Gilroy-Regular', sans-serif;
+    text-transform: uppercase;
+    text-shadow: 0 1px 6px rgba(8, 14, 38, .9);
+    cursor: pointer;
+}
+.est-mapa button::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(255, 255, 255, .6);
+    transition: width .3s, background .3s;
+}
+.est-mapa button span {
+    opacity: 0;
+    transform: translateX(8px);
+    transition: opacity .25s, transform .25s;
+}
+.est-mapa:hover span,
+.est-mapa button:focus-visible span,
+.est-mapa [aria-current] span {
+    opacity: 1;
+    transform: none;
+}
+.est-mapa [aria-current]::after {
+    width: 5px;
+    background: var(--claro);
+}
+.est-rodar {
+    position: absolute;
+    right: 26px;
+    bottom: 18px;
+    z-index: 3;
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #fff;
+    opacity: 0;
+    transition: opacity .4s;
+    text-shadow: 0 1px 6px rgba(8, 14, 38, .9);
+}
+.inicio:not(.rodou) .est-rodar {
+    opacity: .85;
+}
+.sem-3d :is(canvas, .est-etiquetas, .est-mapa, .est-rodar, .est-luz, .est-desliza) {
+    display: none;
+}
+
+/* sem 3D: fotografia da maquete em cima e o texto todo seguido */
+.sem-3d .est-palco {
+    position: relative;
+    top: 0;
+}
+.sem-3d .est-passo,
+.sem-3d .est-passo:last-of-type {
+    height: auto;
+}
+.sem-3d .est-passo:not([data-passo='0']) {
+    border-top: 1px solid rgba(255, 255, 255, .15);
+}
+.sem-3d .est-passo:not([data-passo='0']) .est-fixo {
+    position: static;
+    height: auto;
+    padding-top: 44px;
+    padding-bottom: 44px;
+}
+
+@media (max-width: 767.98px) {
+    .est-palco::after {
+        background: linear-gradient(0deg, rgba(8, 14, 38, .95) 8%, rgba(8, 14, 38, .72) 34%, transparent 62%);
+    }
+    .est-fixo {
+        align-items: flex-end;
+        padding: 0 18px 22px;
+    }
+    .est-texto h1 {
+        font-size: clamp(3.2rem, 16.5vw, 4.6rem);
+    }
+    .est-texto h2 {
+        font-size: clamp(2.3rem, 11vw, 3.2rem);
+    }
+    .est-texto p {
+        margin-top: 12px;
+        font-size: 1rem;
+        line-height: 1.42;
+    }
+    .est-texto .est-numero {
+        font-size: .85rem;
+    }
+    .est-numero b {
+        font-size: 3.4rem;
+    }
+    .est-texto .est-desliza {
+        margin-top: 18px;
+    }
+    .est-salas {
+        margin-top: 14px;
+        gap: 6px;
+    }
+    .est-salas button {
+        padding: 0 11px;
+        font-size: .8rem;
+    }
+    .est-mapa {
+        inset: 0 0 auto;
+        display: block;
+        height: 5px;
+        transform: none;
+        background: rgba(255, 255, 255, .25);
+    }
+    .est-mapa::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--claro);
+        transform: scaleX(var(--avanco, 0));
+        transform-origin: left;
+    }
+    .est-mapa button {
+        display: none;
+    }
+    .est-rodar {
+        top: 20px;
+        bottom: auto;
+        right: 18px;
+    }
+    .est-etiquetas span {
+        padding: 5px 8px 4px;
+        font-size: .74rem;
+    }
+    .est-etiquetas em {
+        font-size: .72rem;
+    }
+}
+
+/* ---------- obras ---------- */
+
+.est-obras {
+    padding: clamp(70px, 10vw, 130px) 0 clamp(60px, 8vw, 110px);
+    background: #f1f1f1;
+}
+.est-obras h2,
+.est-visita h2 {
+    font-size: clamp(2.8rem, 6.4vw, 5.4rem);
+    line-height: .9;
+    color: var(--azul);
+}
+.est-linha {
+    --feito: 1;
+    position: relative;
+    display: grid;
+    gap: 44px;
+    margin: 46px 0 0;
+    padding: 0 0 0 62px;
+    list-style: none;
+}
+.est-linha::before,
+.est-linha::after {
+    content: '';
+    position: absolute;
+    left: 22px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: #b9c2d3;
+}
+.est-linha::after {
+    left: 20px;
+    width: 5px;
+    background: var(--claro);
+    transform: scaleY(var(--feito));
+    transform-origin: top;
+}
+.est-obra {
+    position: relative;
+}
+.o-icone {
+    position: absolute;
+    left: -62px;
+    top: 0;
+    z-index: 1;
+    width: 46px;
+    height: 46px;
+    padding: 9px;
+    background: var(--azul);
+    color: #fff;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: background .4s, color .4s;
+}
+.est-obra h3 {
+    margin: 4px 0 8px;
+    font: bold 1.3rem/1.2 'Gilroy-Bold', sans-serif;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--azul);
+}
+.est-obra p {
+    max-width: 34em;
+    line-height: 1.5;
+    color: #4c5166;
+}
+.est-obra .o-data {
+    font: 1.9rem/1 Sportecs, Impact, sans-serif;
+    text-transform: uppercase;
+    color: #0b76a5;
+}
+.o-estado {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 6px 11px 5px;
+    background: #1b7a3d;
+    color: #fff;
+    font: bold .78rem/1 'Gilroy-Bold', sans-serif;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+.futura .o-estado {
+    background: #fdf0d5;
+    color: #6b4700;
+}
+.futura .o-icone {
+    background: #f1f1f1;
+    color: var(--azul);
+    box-shadow: inset 0 0 0 2px var(--azul);
+}
+.animada .est-obra > div {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity .6s, transform .7s cubic-bezier(.16, 1, .3, 1);
+}
+.animada .est-obra.vista > div {
+    opacity: 1;
+    transform: none;
+}
+.animada .est-obra:not(.vista) .o-icone {
+    background: #d9dfea;
+    color: #8a90a3;
+    box-shadow: none;
+}
+.vista .o-onda { animation: o-onda 2.4s ease-in-out infinite; }
+.vista .o-chuva { stroke-dasharray: 3 6; animation: o-chuva 1s linear infinite; }
+.vista .o-raio { animation: o-raio 2.2s steps(1) infinite; }
+.vista .o-relva { stroke-dasharray: 18; animation: o-relva 3.4s ease-in-out infinite; }
+@keyframes o-onda { 50% { transform: translateX(3px); } }
+@keyframes o-chuva { from { stroke-dashoffset: 9; } to { stroke-dashoffset: 0; } }
+@keyframes o-raio { 0%, 100% { opacity: 1; } 46% { opacity: .15; } 52% { opacity: 1; } 58% { opacity: .15; } 64% { opacity: 1; } }
+@keyframes o-relva { 0% { stroke-dashoffset: 18; } 45%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 18; } }
+
+@media (min-width: 992px) {
+    .est-linha {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 30px;
+        margin-top: 70px;
+        padding: 78px 0 0;
+    }
+    .est-linha::before,
+    .est-linha::after {
+        left: 0;
+        right: 0;
+        bottom: auto;
+        top: 22px;
+        width: auto;
+        height: 1px;
+    }
+    .est-linha::after {
+        top: 20px;
+        height: 5px;
+        transform: scaleX(var(--feito));
+        transform-origin: left;
+    }
+    .o-icone {
+        left: 0;
+        top: -78px;
+    }
+}
+
+/* ---------- fotografias ---------- */
+
+.est-fotos {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(16px, 3vw, 44px);
+    padding: 0 20px clamp(70px, 9vw, 120px);
+    background: #f1f1f1;
+}
+.est-fotos figure {
+    flex: 0 1 600px;
+    margin: 0;
+}
+.est-fotos figure + figure {
+    flex-basis: 440px;
+    margin-bottom: -46px;
+}
+.est-fotos div {
+    overflow: hidden;
+}
+.est-fotos .animada div {
+    clip-path: inset(0 calc((1 - var(--abre, 1)) * 100%) 0 0);
+}
+.est-fotos img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform: scale(1.12) translateY(calc(var(--sobe, 0) * 5%));
+}
+@media (max-width: 767.98px) {
+    .est-fotos {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .est-fotos figure,
+    .est-fotos figure + figure {
+        flex: none;
+        margin: 0;
+    }
+    .est-fotos figure + figure {
+        width: 76%;
+        align-self: flex-end;
+    }
+}
+
+/* ---------- visita ---------- */
+
+.est-visita {
+    padding: clamp(60px, 8vw, 110px) 0;
+    background: #fff;
+}
+.est-visita .est-largura {
+    display: grid;
+    gap: 36px;
+}
+.est-visita address {
+    margin: 20px 0 26px;
+    font-style: normal;
+    font-size: 1.15rem;
+    line-height: 1.5;
+}
+.est-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.est-mapa-caixa {
+    display: grid;
+    place-items: center;
+    min-height: 320px;
+    background: var(--azul) url('../images/estadio/vista-ceu.webp') center / cover;
+}
+.est-mapa-caixa button {
+    min-height: 52px;
+    padding: 0 26px;
+    border: 0;
+    background: #fff;
+    color: var(--azul);
+    font: bold .95rem 'Gilroy-Bold', sans-serif;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.est-mapa-caixa iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 320px;
+    border: 0;
+}
+@media (min-width: 992px) {
+    .est-visita .est-largura {
+        grid-template-columns: 1fr 1.25fr;
+        align-items: center;
+    }
+    .est-mapa-caixa,
+    .est-mapa-caixa iframe {
+        min-height: 420px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .est *,
+    .est *::before,
+    .est *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

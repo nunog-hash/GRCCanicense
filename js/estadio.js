@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261217zb');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261218a');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -57,6 +57,7 @@
         const q = limita((andado < fixo ? andado : Math.max(fixo, andado - extra)) / alto, 0, passos.length - 1);
         estadio.ronda((andado - (LONAS + .1) * alto) / (extra + .3 * alto));
         const i = Math.floor(q), p = i + limita((q - i - PARADA) / (1 - PARADA));
+        estadio.porta(limita((q - 7 - .16) / .16)); // no Bar do Campo: primeiro as bandeiras, depois a entrada
         estadio.ir(p);
         passos.forEach((s, n) => {
             const longe = Math.abs(p - n), v = limita(1.5 - longe * 4);
@@ -90,7 +91,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261217zb');
+            const { criarSom } = await import('./estadio-som.js?v=20261218a');
             som ||= criarSom();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
             ouvir();

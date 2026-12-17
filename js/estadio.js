@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261217i');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261217j');
             await document.fonts.ready;
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
         } catch (err) {

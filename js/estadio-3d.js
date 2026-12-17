@@ -831,15 +831,28 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         }
         return new THREE.MeshStandardMaterial({ map: t, roughness: .7, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .22 });
     };
+    // painéis com o desenho verdadeiro, em images/estadio/paineis: 'arte:nome' no lugar do fundo
+    const carregador = new THREE.TextureLoader();
+    const arte = nome => {
+        const m = new THREE.MeshStandardMaterial({ color: 0xf1eff0, roughness: .7 });
+        carregador.load(`images/estadio/paineis/${nome}.webp`, t => {
+            t.colorSpace = THREE.SRGBColorSpace;
+            t.anisotropy = 8;
+            Object.assign(m, { map: t, emissiveMap: t, emissiveIntensity: .22 });
+            m.color.set(0xffffff); m.emissive.set(0xffffff);
+            m.needsUpdate = true;
+            sujo = true;
+        });
+        return m;
+    };
     const branca = '#f6f5f8';
     const NASCENTE = [ // [largura, fundo, logótipo, opções] de norte para sul; null = muro vazio
-        [3.8], [2.8, branca, 'outros/ELECTROCANICO_CORES.png'], [.5], [2, branca, 0, { texto: 'MADMED' }], [.5],
-        [3, '#f2b632', 'outros/CASADEPASTO_CORES.png'], [3, '#e0218a', 'scroll/SMARTCARTRIDGE.png'], [3, '#1e6b3a', 'scroll/AUDITRIUS.png'], ['torre', 31.5], [1.4],
-        [2.6, branca, 'outros/VENDADOBELLO_CORES.png'], [2.6, '#141416', 'scroll/VINO.png'], [2.8, branca, 0, { texto: 'IRMÃOS CALDEIRA', cor: '#28407e' }], [.4], ['banco', 'G.R.C. CANICENSE'], [.5],
-        [2.9, branca, 'outros/CALEIRAMADO_CORES.png'], [2.9, branca, 'outros/MADPREDIO_CORES.png'], [3.1, '#f5cf1f', 'outros/ON24_CORES.png'], [6, branca, 'principais/01_HOSPITALDALUZ.png', { altoMax: .62 }], ['torre', 1.5], [1.4],
-        [6, branca, 'principais/01_HOSPITALDALUZ.png', { altoMax: .62 }],
-        [6, '#d8231f', 'principais/02_CONCORENCIA.png', { extra: (c, a, b) => { const g = c.createLinearGradient(a * .3, 0, a, 0); g.addColorStop(0, '#ffffff'); g.addColorStop(.35, '#ffffff'); g.addColorStop(.62, '#f08a4a'); g.addColorStop(1, '#d8231f'); c.fillStyle = g; c.fillRect(0, 0, a, b); } }], [2.3], ['banco', 'VISITANTE'], [1],
-        [2.9, branca, 'outros/DIVAGUAS_CORES.png'], [2.9, '#c21a1a', 'scroll/AF.png', { altoMax: .94 }], [2.9, '#111113', 'scroll/OMGBAR.png'], ['torre', -31], [1.4],
+        [.7], [3, 'arte:super-tradicional'], [.3], [2.8, branca, 'outros/ELECTROCANICO_CORES.png'], [.3], [2, branca, 0, { texto: 'MADMED' }], [.3],
+        [3, 'arte:casa-de-pasto'], [3, '#e0218a', 'scroll/SMARTCARTRIDGE.png'], [3, '#1e6b3a', 'scroll/AUDITRIUS.png'], ['torre', 31.5], [1.4],
+        [2.6, branca, 'outros/VENDADOBELLO_CORES.png'], [3, 'arte:just-add-vino'], [3, 'arte:irmaos-caldeira'], [.2], ['banco', 'G.R.C. CANICENSE'], [.3],
+        [3, 'arte:caleiramado'], [2.7, branca, 'outros/MADPREDIO_CORES.png'], [3, 'arte:on24h'], [6, 'arte:hospital-da-luz'], ['torre', 1.5], [1.4],
+        [6, 'arte:hospital-da-luz'], [6, 'arte:concorencia'], [2.3], ['banco', 'VISITANTE'], [1],
+        [2.9, branca, 'outros/DIVAGUAS_CORES.png'], [3, 'arte:af'], [3, 'arte:omg'], ['torre', -31], [1.4],
         [2.7, branca, 'outros/BENFICAESCOLAS_CORES.png'], [.6], [1.9, branca, 0, { texto: 'MADMED' }], [.5], [2.8, branca, 'outros/ELECTROCARREIRA_CORES.png'], [.1], [2.8, branca, 'outros/ALBANOAKTIV_CORES.png']
     ];
     const MURO = 34.9, ALTO = 1.4, muroBranco = mat(0xf1eff0), muroAzul = mat(0x9fcbe8);
@@ -862,7 +875,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     NASCENTE.forEach(([w, fundo, logo, op]) => {
         if (w === 'torre') { px = fundo; return; }
         if (w === 'banco') { troco(inicio, px); banco(px, fundo); px -= 6; inicio = px; return; }
-        if (fundo) por(painel(w, 1.16, fundo, logo, op), w, px - w / 2, MURO - .02, Math.PI);
+        if (fundo) por(fundo.startsWith('arte:') ? arte(fundo.slice(5)) : painel(w, 1.16, fundo, logo, op), w - .04, px - w / 2, MURO - .02, Math.PI);
         px -= w;
     });
     troco(inicio, -51.5);
@@ -870,8 +883,8 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
 
     // muro norte, azul-claro, com a passagem ao lado da baliza
     [[-34, -2.4], [-1.75, 35]].forEach(([a, b]) => casa.add(caixa(.24, 1.5, b - a, muroAzul, 52.6, .75, (a + b) / 2)));
-    por(painel(5.7, 1.2, '#f4ecf6', 'outros/FAMACIADOCANICO_CORES.png', { altoMax: .86 }), 5.7, 52.45, -9.2, -Math.PI / 2, 1.2, .8);
-    por(painel(5.4, 1.2, '#6a1fb0', 'scroll/03_TACOBELL_WHITE.svg', { altoMax: .5 }), 5.4, 52.45, 8.7, -Math.PI / 2, 1.2, .8);
+    por(arte('farmacia-canico'), 6, 52.45, -9.2, -Math.PI / 2, 1, .8);
+    por(arte('taco-bell'), 6, 52.45, 8.7, -Math.PI / 2, 1.2, .8);
     cena.add(casa);
 
     /* ---------- torres de iluminação ---------- */

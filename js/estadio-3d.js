@@ -130,7 +130,16 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const ruido = (x, z) => Math.sin(x * .071 + z * .037) * .5 + Math.sin(x * .023 - z * .081 + 2) * .5;
     const PLANO = { x1: -84, x2: 53, z1: -54, z2: 36 }; // recinto: campo, bancada, edifício e estacionamento
     const PISO = 2.85, BAIXO = -3 * PISO; // quatro pisos: estacionamento (0), 1, 2 e o das cabines (3), ao nível do campo
+    /* nas costas da bancada o terreno encosta à parede, à altura da base da cabine, e segue até à estrada.
+       COSTAS: [x, z da parede, altura junto à parede] */
+    const COSTAS = [[-42, -45, 2.4], [-34, -45, 2.8], [-23.8, -45, 3.7], [-23.79, -46.7, 3.8], [-20.41, -46.7, 4.6], [-20.4, -51.4, 5.2], [22, -51.4, 5.4], [22.01, -50.2, 5.9], [44, -50.2, 6.4], [53, -50.2, 6.6]];
+    const encosto = x => { const i = limita(COSTAS.findIndex(c => c[0] >= x), 1, COSTAS.length - 1), a = COSTAS[i - 1], b = COSTAS[i], t = limita((x - a[0]) / (b[0] - a[0])); return [mistura(a[1], b[1], t), mistura(a[2], b[2], t)]; };
+    const aterro = (x, z) => { // altura do terreno entre a parede e a berma
+        const [zp, h] = encosto(x), [d, q] = ate(x, z), t = limita((zp - z) / Math.max(.5, zp - z + d - 4.4));
+        return mistura(.04, mistura(h, q.y + .12, suave(t)), degrau(-42, -34, x)) + ruido(x * 5, z * 5) * .16 * Math.sin(t * Math.PI);
+    };
     function altura(x, z) {
+        if (x > -42 && x < 53 && z < encosto(x)[0] - 1.2 && z > -75) { const [d, , oeste] = ate(x, z); if (!oeste && d > 4.4) return aterro(x, z); }
         const fx = Math.max(PLANO.x1 - x, 0, x - PLANO.x2), fz = Math.max(PLANO.z1 - z, 0, z - PLANO.z2), fora = Math.hypot(fx, fz);
         const [d, q, poente] = ate(x, z);
         let v;
@@ -175,6 +184,39 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const terreno = new THREE.Mesh(chao, mat(0xffffff, { vertexColors: true, flatShading: true, roughness: 1 }));
     terreno.receiveShadow = true;
     cena.add(terreno);
+    { // a faixa encostada à parede, com malha fina
+        const xs = [], NZ = 9, v = [], cs = [], ind = [], tufos = [], molhos = [];
+        for (let x = -42; x < 53; x += 1.1) xs.push(x);
+        COSTAS.forEach(c => xs.push(c[0]));
+        xs.sort((a, b) => a - b);
+        xs.forEach((x, i) => {
+            const zp = encosto(x)[0];
+            let fim = zp;
+            while (fim > -80 && ate(x, fim)[0] > 4.3) fim -= .25;
+            for (let k = 0; k <= NZ; k++) {
+                const z = mistura(zp + .25, fim, k / NZ);
+                v.push(x, aterro(x, z), z);
+                cor.set(0x5f7d3a).lerp(outra.set(0x7d9a48), limita(.5 + ruido(x * 4, z * 4) * .6)).offsetHSL(0, 0, (acaso() - .5) * .03);
+                cs.push(cor.r, cor.g, cor.b);
+                if (i && k) { const a = i * (NZ + 1) + k, b = a - NZ - 1; ind.push(b - 1, a - 1, a, b - 1, a, b); }
+            }
+            for (let n = 0; n < (movel ? 2 : 4); n++) { // ervas, flores e capim até à parede
+                const z = mistura(zp - .3, fim + .8, Math.pow(acaso(), 1.2)), X = x + acaso(), y = aterro(X, z), q = .28 + acaso() * .45, t = acaso();
+                if (z > encosto(X)[0] - .2) continue;
+                if (t < .62) tufos.push([X, y + q * .1, z, [q * 1.2, q * .7, q], [0x7c9a45, 0x5c7a35, 0x8ba64f, 0x4e7236][n], acaso() * 6]);
+                else if (t < .7) tufos.push([X, y + q * .35, z, [q * .8, q * .7, q * .8], n % 2 ? 0xa56a9c : 0xd9b92e, acaso() * 6]);
+                else { const h = .6 + acaso() * .7; for (let k = 0; k < 5; k++) molhos.push([X + Math.cos(k * 1.25) * .18, y + h * .45, z + Math.sin(k * 1.25) * .18, [1, h, 1], [0xc9b16a, 0xa8a65a, 0x8ba64f][n % 3], 0, Math.sin(k * 1.25) * .35, -Math.cos(k * 1.25) * .35]); }
+            }
+        });
+        const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)).setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
+        g.setIndex(ind);
+        g.computeVertexNormals();
+        const faixa = new THREE.Mesh(g, mat(0xffffff, { vertexColors: true, roughness: 1, side: THREE.DoubleSide }));
+        faixa.receiveShadow = true;
+        const a = repetir(new THREE.IcosahedronGeometry(1, 1), mat(0xffffff, { roughness: 1 }), tufos), b = repetir(new THREE.ConeGeometry(.06, 1, 4), mat(0xffffff, { roughness: 1 }), molhos);
+        a.castShadow = b.castShadow = false;
+        cena.add(faixa, a, b);
+    }
     const mar = new THREE.Mesh(new THREE.CircleGeometry(1900, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2c6f9e, roughness: .42, metalness: .1 }));
     mar.position.y = -42;
     cena.add(mar);
@@ -222,6 +264,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const perto = i < QUANTAS * .62, x = perto ? -70 + acaso() * 190 : -260 + acaso() * 520, z = perto ? -56 + acaso() * 150 : -200 + acaso() * 400;
         if (x > PLANO.x1 - 3 && x < PLANO.x2 + 5 && z > PLANO.z1 - 1 && z < PLANO.z2 + 9) continue;
         if (x > 50 && x < 70 && z < 46) continue; // barreira de rocha
+        if (x > -48 && x < 54 && z < -44 && !ate(x, z)[2]) continue; // atrás da bancada só há ervas e arbustos baixos
         const [d, , poente] = ate(x, z);
         if (d < 7 || (poente && acaso() < .93) || (x > 54 && z > 36 && z < 70 && Math.abs(z - 50 - (x - 70) * -.5) < 5)) continue;
         const y = altura(x, z);
@@ -289,7 +332,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const livre = x => (x > -49.1 && x < -44.2) || (x > -59.5 && x < -57.5);
         for (let x = -22, a = beira(x), i = 0; x > -84; x -= .8, i++) {
             const n = beira(x - .8), topo = (a.y + n.y) / 2 + .5, baixo = x < -55 ? a.y - 1.4 : -.2;
-            if (!livre((a.x + n.x) / 2)) {
+            if (!livre(x - .4)) {
                 muretes.push([(a.x + n.x) / 2, (topo + baixo) / 2, (a.z + n.z) / 2, [Math.hypot(n.x - a.x, n.z - a.z) + .06, topo - baixo, .28], [0xa7a49d, 0xa29f97, 0xaaa7a0][i % 3], a.r, 0, Math.atan2(n.y - a.y, Math.hypot(n.x - a.x, n.z - a.z))]);
                 for (let k = 0; k < 1; k += .34) { const X = a.x + (n.x - a.x) * k, Z = a.z + (n.z - a.z) * k, X2 = X + (n.x - a.x) * .8, Z2 = Z + (n.z - a.z) * .8; arameE.push(X, topo, Z, X2, topo + 1.7, Z2, X2, topo, Z2, X, topo + 1.7, Z); }
                 if (i % 3 === 0) esteios.push([a.x, topo + .85, a.z]);
@@ -452,7 +495,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
        Em cima há uma passagem larga de ponta a ponta, quatro filas e as escadas encostadas à cabine. */
     const FRENTE = -36.9, betao = mat(BETAO), bancada = new THREE.Group(), cobertura = new THREE.Group();
     const X1 = -43, X2 = 44, COMP = X2 - X1, MEIO1 = -20.4, MEIO2 = 22;
-    const PASSAGEM = 2.4, CX = -.2, CL = 6.4; // passagem de cima; centro e largura da cabine
+    const PASSAGEM = 2.4, CX = .8, CL = 5.3; // passagem de cima; centro e largura da cabine, entre os dois pilares do meio
     const FILAS = [], medidas = {}, perfil = alto => {
         const f = new THREE.Shape();
         let u = 0, v = .12;
@@ -525,10 +568,10 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     // cadeiras: azuis nas pontas e brancas ao meio. No patamar dos sócios, duas filas azuis e duas brancas
     const assento = new THREE.BoxGeometry(.42, .1, .42), costas = new THREE.BoxGeometry(.42, .42, .07);
     const lugares = { 0: [], 1: [] }, costasDe = { 0: [], 1: [] }, ESCADAS = [X1 + .8, -31.7, MEIO1, -6.3, 7.9, MEIO2, 33, X2 - .8];
-    const ESCADAS_CIMA = [CX - CL / 2 - .75, CX + CL / 2 + .75]; // junto à cabine, de um lado e do outro
+    const ESCADAS_CIMA = [CX - CL / 2 - 1.08, CX + CL / 2 + 1.08]; // junto à cabine, de um lado e do outro
     FILAS.forEach(([d, y, patamar, fila]) => {
         for (let x = X1 + .6; x < X2 - .4; x += patamar ? .48 : .56) {
-            if ((patamar ? ESCADAS_CIMA : ESCADAS).some(e => Math.abs(e - x) < (patamar ? .78 : .85))) continue;
+            if ((patamar ? ESCADAS_CIMA : ESCADAS).some(e => Math.abs(e - x) < (patamar ? 1.12 : .85))) continue;
             const frenteCabine = Math.abs(x - CX) < CL / 2;
             if (patamar && (x < MEIO1 + .4 || x > MEIO2 - .4 || (frenteCabine && fila > 1))) continue;
             const c = patamar ? (fila < 2 && !frenteCabine ? AZUL : BRANCO) : x > MEIO1 && x < MEIO2 ? BRANCO : AZUL;
@@ -558,9 +601,9 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const perfilMuro = (pts, fundo, m) => new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(q => new THREE.Vector2(...q))), { depth: fundo, bevelEnabled: false }), m);
         const tras = perfilMuro([[0, 0], [0, NIVEL + 1.35], [k * .5, NIVEL + 1.35], [k * 2.3, TOPO2 + 1.35], [k * 3.4, TOPO2 + 1.35], [k * 3.4, 0]], .2, barro);
         tras.position.set(x0, 0, meio - .9);
-        const topo = perfilMuro([[0, NIVEL], [0, NIVEL + 1.35], [1, NIVEL + 1.35], [4.1, TOPO + 1.35], [FUNDO - u0 - 1.4, TOPO + 1.35], [FUNDO - u0 - 1.4, NIVEL]], .2, barro);
+        const topo = perfilMuro([[0, NIVEL], [0, NIVEL + 1.35], [1, NIVEL + 1.35], [4.1, TOPO + 1.35], [FUNDO - u0 - 1.28, TOPO + 1.35], [FUNDO - u0 - 1.28, NIVEL]], .2, barro);
         topo.rotation.y = Math.PI / 2;
-        topo.position.set(x0 - (k > 0 ? .2 : 0), 0, meio - .7);
+        topo.position.set(x0 + (k > 0 ? -.12 : -.08), 0, meio - .7);
         [tras, topo].forEach(o => { o.castShadow = o.receiveShadow = true; o.material.side = THREE.DoubleSide; bancada.add(o); });
         bancada.add(caixa(.2, 1.35, 1.5, barro, x0 + k * 3.3, TOPO2 + .67, meio - .1));
         [1.05, .7, .35].forEach(h => { // guarda inclinada
@@ -577,7 +620,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const b = new THREE.Mesh(g, mat(0x6b4034, { flatShading: true, roughness: 1 }));
         b.position.set(36.5, 3.2, -48.2);
         b.receiveShadow = true;
-        for (let i = 0; i < 46; i++) { const x = 24 + acaso() * 25, alto = i < 26, q = .4 + acaso() * .6; tufos.push([x, alto ? 6.5 + acaso() * .5 : 3 + acaso() * 3, alto ? -50.6 : -48.9 - acaso() * .8, [q * 1.2, q * .8, q], [0x5c7a3a, 0x6f8e3e, 0x4c6b34][i % 3], acaso() * 6]); }
+        for (let i = 0; i < 46; i++) { const x = 24 + acaso() * 25, alto = i < 26, q = .4 + acaso() * .6; tufos.push([x, alto ? 6.3 + acaso() * .3 : 3 + acaso() * 3, alto ? -50.3 : -48.9 - acaso() * .8, [q * 1.2, q * .8, q], [0x5c7a3a, 0x6f8e3e, 0x4c6b34][i % 3], acaso() * 6]); }
         bancada.add(b, repetir(new THREE.IcosahedronGeometry(1, 1), mat(0xffffff, { flatShading: true }), tufos));
     }
     [X1 - .3, X2].forEach(x => { // muros inclinados nos topos
@@ -592,11 +635,15 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const cabine = new THREE.Group(), vidro = mat(0x9fd6f5, { roughness: .15, metalness: .2, emissive: 0xffe2ad, emissiveIntensity: .15 }), zc = FRENTE - FUNDO - .6;
     const cinza = mat(0xb9bab8), frenteCab = FRENTE - medidas.muro - PASSAGEM - 1.62, topoCab = TOPO + 2;
     cabine.add(caixa(CL, topoCab - NIVEL, frenteCab - zc, cinza, CX, (topoCab + NIVEL) / 2, (zc + frenteCab) / 2), caixa(CL + .3, .2, frenteCab - zc + .4, mat(0x8f9190), CX, topoCab + .1, (zc + frenteCab) / 2));
-    for (let i = 0; i < 4; i++) cabine.add(caixa(1.36, 1.25, .1, vidro, CX - 2.25 + i * 1.5, topoCab - .95, frenteCab + .03));
-    cabine.add(caixa(.62, 1.05, .5, mat(0x15171c), CX - CL / 2 - 1.9, TOPO + 1.5, zc + 1.3), tubo(.04, 1.4, mat(0x15171c), CX - CL / 2 - 1.9, TOPO + .5, zc + 1.3)); // coluna de som
+    for (let i = 0; i < 4; i++) cabine.add(caixa(1.14, 1.25, .1, vidro, CX - 1.89 + i * 1.26, topoCab - .95, frenteCab + .03));
+    [-1, 1].forEach(k => { // sistema de som: uma coluna de cada lado
+        const x = CX + k * (CL / 2 + 2.35), z = zc + 1.35, preto = mat(0x15171c), cone = mat(0x3a3f49, { roughness: .5 });
+        cabine.add(caixa(.66, 1.15, .5, preto, x, TOPO + 1.55, z), tubo(.04, 1.4, preto, x, TOPO + .5, z));
+        [[-.24, .23], [.2, .15], [.43, .07]].forEach(([y, r]) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r * .7, .06, 18).rotateX(Math.PI / 2), cone); o.position.set(x, TOPO + 1.5 + y, z + .26); cabine.add(o); });
+    });
     [-1, 1].forEach(k => { // uma porta de cada lado, ao cimo das escadas
-        const x = CX + k * (CL / 2 + .03), z = FRENTE - FUNDO + .75;
-        cabine.add(caixa(.08, 1.88, 1.05, mat(0xe4e6e8), x, TOPO + .94, z), caixa(.1, 1.8, .88, mat(0x2457b5, { roughness: .5 }), x + k * .02, TOPO + .9, z), caixa(.12, .05, .16, mat(0xd9dde2, { metalness: .6, roughness: .3 }), x + k * .05, TOPO + .95, z + .3));
+        const x = CX + k * (CL / 2 + .03), z = FRENTE - 12.72, pe = NIVEL + 1.32; // à frente do pilar
+        cabine.add(caixa(.08, 1.88, 1.05, mat(0xe4e6e8), x, pe + .94, z), caixa(.1, 1.8, .88, mat(0x2457b5, { roughness: .5 }), x + k * .02, pe + .9, z), caixa(.12, .05, .16, mat(0xd9dde2, { metalness: .6, roughness: .3 }), x + k * .05, pe + .95, z + .3));
     });
     bancada.add(cabine);
 

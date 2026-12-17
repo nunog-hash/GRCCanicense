@@ -14468,6 +14468,68 @@ html {
     width: 5px;
     background: var(--claro);
 }
+.est-som {
+    position: absolute;
+    left: 26px;
+    top: 42px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, .55);
+    background: rgba(29, 39, 86, .6);
+    color: #fff;
+    font: .8rem 'Gilroy-Bold', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    cursor: pointer;
+    transition: background .25s, border-color .25s;
+}
+.est-som:hover,
+.est-som[aria-pressed='true'] {
+    background: #0b76a5;
+    border-color: #0b76a5;
+}
+.est-som:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+.est-som i {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 16px;
+}
+.est-som b {
+    width: 3px;
+    height: 100%;
+    background: currentColor;
+    transform: scaleY(.22);
+    transform-origin: bottom;
+}
+.est-som[aria-pressed='true'] b {
+    animation: som-barra .9s ease-in-out infinite alternate;
+}
+.est-som b:nth-child(2) {
+    animation-duration: .62s !important;
+}
+.est-som b:nth-child(3) {
+    animation-duration: .78s !important;
+}
+.est-som b:nth-child(4) {
+    animation-duration: .54s !important;
+}
+@keyframes som-barra { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+@media (max-width: 767.98px) {
+    .est-som {
+        left: 14px;
+        top: 34px;
+        padding: 0 13px;
+        font-size: .74rem;
+    }
+}
 .est-rodar {
     position: absolute;
     right: 26px;
@@ -14484,7 +14546,7 @@ html {
 .inicio:not(.rodou) .est-rodar {
     opacity: .85;
 }
-.sem-3d :is(canvas, .est-etiquetas, .est-mapa, .est-rodar, .est-luz, .est-desliza) {
+.sem-3d :is(canvas, .est-etiquetas, .est-mapa, .est-rodar, .est-som, .est-luz, .est-desliza) {
     display: none;
 }
 
@@ -14562,7 +14624,7 @@ html {
         display: none;
     }
     .est-rodar {
-        top: 20px;
+        top: 48px;
         bottom: auto;
         right: 18px;
     }

@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261217k');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261217l');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -42,6 +42,7 @@
         new IntersectionObserver(([e]) => estadio.andar(e.isIntersecting && !document.hidden)).observe(palco);
         document.addEventListener('visibilitychange', () => estadio.andar(!document.hidden && palco.getBoundingClientRect().bottom > 0));
         tela.addEventListener('webglcontextlost', () => { estadio.andar(false); tour.classList.add('sem-3d'); });
+        ligarSom();
         pronto();
         window.estadio = estadio;
     }
@@ -72,6 +73,29 @@
         contar(passos[n].querySelector('[data-conta]'));
         if (n === 9) passear(); else parar();
         if (n !== 11) porLed(true);
+        ouvir();
+    }
+    /* ---------- som: música e público, só se a pessoa quiser ---------- */
+    let som = null;
+    // [música, público] em cada parte: o jogo corre na entrada, nas vistas de cima e no fim
+    const AMBIENTE = { 0: [.8, 1], 1: [.65, .6], 2: [.6, .4], 5: [.7, .5], 6: [1, .5], 11: [.8, 1] };
+    const ouvir = () => som?.ambiente(...(AMBIENTE[atual] || [.5, .12]));
+    function ligarSom() {
+        const b = $('#est-som');
+        b.addEventListener('click', async () => {
+            const sim = b.getAttribute('aria-pressed') !== 'true';
+            b.setAttribute('aria-pressed', sim);
+            b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
+            const { criarSom } = await import('./estadio-som.js?v=20261217l');
+            som ||= criarSom();
+            som.ligar(b.getAttribute('aria-pressed') === 'true');
+            ouvir();
+        });
+        // cala-se fora da visita e quando se muda de separador
+        let longe = false;
+        const ver = () => som?.pausa(longe || document.hidden);
+        new IntersectionObserver(([e]) => { longe = !e.isIntersecting; ver(); }).observe(palco);
+        document.addEventListener('visibilitychange', ver);
     }
     addEventListener('scroll', seguir, { passive: true });
     addEventListener('resize', seguir);

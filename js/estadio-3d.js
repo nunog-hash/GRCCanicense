@@ -231,7 +231,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         else { pinheiros.push([x, y + s * 2.3, z, [s * .8, s * 1.7, s * .8], 0x2f4e30, acaso() * 6]); troncos.push([x, y + s * .5, z, [1, s * 1.2, 1]]); }
     }
     // hera no talude nascente, canas a sul e arbustos em cima da rocha
-    for (let i = 0; i < (movel ? 260 : 520); i++) { const x = 3 + acaso() * 47, z = 37.5 + acaso() * 8, s = .8 + acaso() * 1.1; copas.push([x, altura(x, z) + .2, z, [s * 1.3, s * .7, s], [0x2f4d24, 0x3b5c2b, 0x46682f][i % 3], acaso() * 6]); }
+    for (let i = 0; i < (movel ? 260 : 520); i++) { const x = 3 + acaso() * 47, s = .8 + acaso() * 1.1, z = 36.2 + s * 1.35 + acaso() * 7.5; copas.push([x, altura(x, z) + .2, z, [s * 1.3, s * .7, s], [0x2f4d24, 0x3b5c2b, 0x46682f][i % 3], acaso() * 6]); }
     for (let i = 0; i < (movel ? 130 : 240); i++) { const x = -50 + acaso() * 53, z = 37 + acaso() * 9, q = .4 + acaso() * .7; copas.push([x, altura(x, z) + .1, z, [q * 1.5, q * .7, q], [0x8a7a55, 0x75693f, 0x5f6b3a, 0x93815f][i % 4], acaso() * 6]); } // mato seco
     const ervas = [];
     for (let i = 0; i < (movel ? 1500 : 3200); i++) { // ervas rasteiras na encosta por trás da bancada
@@ -816,7 +816,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const t = pintar(L, Math.round(L * h / w), (c, a, b) => {
             c.fillStyle = fundo; c.fillRect(0, 0, a, b);
             extra?.(c, a, b);
-            if (texto) { c.fillStyle = cor; c.textAlign = 'center'; c.textBaseline = 'middle'; let k = b * .34; do { c.font = `${k}px Gilroy-Regular, Arial`; k *= .94; } while (c.measureText(texto).width > a * ocupa); c.fillText(texto, a / 2, b / 2); }
+            if (texto) { c.fillStyle = cor; c.textAlign = 'center'; c.textBaseline = 'middle'; let k = b * .34; do { c.font = `${k}px Gilroy-Bold, Arial`; k *= .94; } while (c.measureText(texto).width > a * ocupa); c.fillText(texto, a / 2, b / 2); }
         });
         if (logo) {
             const i = new Image();
@@ -862,7 +862,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         p(w, 2, .1, muroBranco, 0, 1, .75); p(w + .2, .1, 1.7, muroBranco, 0, 2.15, .1, .06);
         [-1, 1].forEach(s => p(.08, 2, 1.4, muroBranco, s * w / 2, 1, .1));
         for (let i = 0; i < 12; i++) { p(.4, .08, .4, tecidoAzul, -w / 2 + .35 + i * .48, .5, .3); p(.4, .42, .07, tecidoAzul, -w / 2 + .35 + i * .48, .74, .5); }
-        const letra = new THREE.Mesh(new THREE.PlaneGeometry(w, .3), new THREE.MeshStandardMaterial({ map: pintar(512, 26, (c, a, b) => { c.fillStyle = '#f4f3f5'; c.fillRect(0, 0, a, b); c.fillStyle = '#22262f'; c.font = '20px Gilroy-Bold, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(nome, a / 2, b / 2 + 1); }) }));
+        const letra = new THREE.Mesh(new THREE.PlaneGeometry(w, .3), new THREE.MeshStandardMaterial({ map: pintar(1024, 52, (c, a, b) => { c.fillStyle = '#f4f3f5'; c.fillRect(0, 0, a, b); c.fillStyle = '#22262f'; c.font = '38px Gilroy-Bold, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(nome, a / 2, b / 2 + 1); }) }));
         letra.position.set(0, 2.2, -.8);
         letra.rotation.y = Math.PI;
         g.add(letra);

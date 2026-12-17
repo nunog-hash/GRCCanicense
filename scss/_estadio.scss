@@ -26,7 +26,7 @@
 .est h1,
 .est h2 {
     margin: 0;
-    font-family: Sportecs, Impact, sans-serif;
+    font-family: Gilroy-Bold, Arial, sans-serif;
     font-weight: normal;
     text-transform: uppercase;
     text-align: left;
@@ -129,12 +129,12 @@
     color: #fff;
 }
 .est-texto h1 {
-    font-size: clamp(3.4rem, 7.4vw, 7rem);
-    line-height: .88;
+    font-size: clamp(2.4rem, 4.8vw, 4.4rem);
+    line-height: 1;
 }
 .est-texto h2 {
-    font-size: clamp(2.6rem, 4.8vw, 4.6rem);
-    line-height: .92;
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    line-height: 1.05;
 }
 .est-texto p {
     margin-top: 18px;
@@ -152,7 +152,7 @@
 }
 .est-numero b {
     flex: none;
-    font: 4.4rem/.8 Sportecs, Impact, sans-serif;
+    font: 3.2rem/.9 Gilroy-Bold, Arial, sans-serif;
     color: var(--ceu);
     font-variant-numeric: tabular-nums;
 }
@@ -356,10 +356,10 @@
         padding: 0 18px 22px;
     }
     .est-texto h1 {
-        font-size: clamp(3.2rem, 16.5vw, 4.6rem);
+        font-size: clamp(2rem, 10vw, 2.9rem);
     }
     .est-texto h2 {
-        font-size: clamp(2.3rem, 11vw, 3.2rem);
+        font-size: clamp(1.5rem, 7vw, 2rem);
     }
     .est-texto p {
         margin-top: 12px;
@@ -370,7 +370,7 @@
         font-size: .85rem;
     }
     .est-numero b {
-        font-size: 3.4rem;
+        font-size: 2.5rem;
     }
     .est-texto .est-desliza {
         margin-top: 18px;
@@ -423,8 +423,8 @@
 }
 .est-obras h2,
 .est-visita h2 {
-    font-size: clamp(2.8rem, 6.4vw, 5.4rem);
-    line-height: .9;
+    font-size: clamp(1.9rem, 3.8vw, 3.2rem);
+    line-height: 1.05;
     color: var(--azul);
 }
 .est-linha {
@@ -486,7 +486,7 @@
     color: #4c5166;
 }
 .est-obra .o-data {
-    font: 1.9rem/1 Sportecs, Impact, sans-serif;
+    font: 1.3rem/1.1 Gilroy-Bold, Arial, sans-serif;
     text-transform: uppercase;
     color: #0b76a5;
 }

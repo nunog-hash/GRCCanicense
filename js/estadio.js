@@ -28,8 +28,9 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261217j');
-            await document.fonts.ready;
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261217k');
+            // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
+            await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
         } catch (err) {
             console.error('estadio.js: maquete indisponível', err);

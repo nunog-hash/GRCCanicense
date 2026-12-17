@@ -119,7 +119,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     /* ---------- estrada, encosta e mar ---------- */
     // eixo da ER205, medido na fotografia aérea: [x, z]
     const ESTRADA = [[230, -2], [160, -16], [101, -41], [79, -50], [64, -56], [41, -63], [26, -66.3], [0, -68.7], [-18, -65.7], [-36, -59.6], [-54, -49.3], [-76, -41], [-95, -38], [-110, -41], [-124, -51], [-133, -68], [-137, -92], [-137, -125], [-133, -170], [-130, -215], [-130, -258]]; // a sul, contorna a encosta;
-    const alturaEstrada = x => 5.5 * degrau(-66, -10, x) - 6 * degrau(-58, -104, x) + 6.8 * degrau(2, 72, x) + 6 * degrau(60, 200, x) - 26 * degrau(-110, -240, x);
+    const alturaEstrada = x => 5.5 * degrau(-66, -10, x) - 6 * degrau(-58, -104, x) + 9.6 * degrau(2, 70, x) + 5 * degrau(66, 200, x) - 26 * degrau(-110, -240, x);
     const curva = new THREE.CatmullRomCurve3(ESTRADA.map(([x, z]) => new THREE.Vector3(x, alturaEstrada(x), z)));
     const eixoEstrada = curva.getSpacedPoints(280);
     const ate = (x, z) => { // distância à estrada, e de que lado
@@ -129,7 +129,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         return [Math.sqrt(d), q, (b.x - a.x) * (z - q.z) - (b.z - a.z) * (x - q.x) > 0]; // lado da encosta
     };
     // a norte da bancada a estrada vai a subir até ao segundo patamar da rocha, segura por uma parede
-    const suporte = x => 3.4 * degrau(20, 46, x) * (1 - degrau(96, 130, x));
+    const suporte = x => 1.5 * degrau(20, 36, x) * (1 - degrau(50, 62, x)); // o terreno sobe com a estrada: a parede desaparece junto às árvores
     const ruido = (x, z) => Math.sin(x * .071 + z * .037) * .5 + Math.sin(x * .023 - z * .081 + 2) * .5;
     const PLANO = { x1: -84, x2: 53, z1: -54, z2: 36 }; // recinto: campo, bancada, edifício e estacionamento
     const PISO = 2.85, BAIXO = -3 * PISO; // quatro pisos: estacionamento (0), 1, 2 e o das cabines (3), ao nível do campo
@@ -368,10 +368,10 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             return { x: e.x + dz * 4.5, y: e.y, z: e.z - dx * 4.5, r: Math.atan2(-dz, dx) };
         };
         const livre = x => (x > -49.1 && x < -44.2) || (x > -59.5 && x < -57.5);
-        for (let x = -22, a = beira(x), i = 0; x > -84; x -= .8, i++) {
-            const n = beira(x - .8), topo = (a.y + n.y) / 2 + .5, baixo = x < -55 ? a.y - 1.4 : -.2;
+        for (let x = 68, a = beira(x), i = 0; x > -84; x -= .8, i++) { // vedação desde as primeiras árvores, com o portão principal junto à bancada
+            const n = beira(x - .8), topo = (a.y + n.y) / 2 + .5, baixo = x < -55 || x > -22 ? Math.min(a.y, n.y) - 1.1 : -.2, emParede = suporte(x) > .25;
             if (!livre(x - .4)) {
-                muretes.push([(a.x + n.x) / 2, (topo + baixo) / 2, (a.z + n.z) / 2, [Math.hypot(n.x - a.x, n.z - a.z) + .06, topo - baixo, .28], [0xa7a49d, 0xa29f97, 0xaaa7a0][i % 3], a.r, 0, Math.atan2(n.y - a.y, Math.hypot(n.x - a.x, n.z - a.z))]);
+                if (!emParede) muretes.push([(a.x + n.x) / 2, (topo + baixo) / 2, (a.z + n.z) / 2, [Math.hypot(n.x - a.x, n.z - a.z) + .06, topo - baixo, .28], [0xa7a49d, 0xa29f97, 0xaaa7a0][i % 3], a.r, 0, Math.atan2(n.y - a.y, Math.hypot(n.x - a.x, n.z - a.z))]);
                 for (let k = 0; k < 1; k += .34) { const X = a.x + (n.x - a.x) * k, Z = a.z + (n.z - a.z) * k, X2 = X + (n.x - a.x) * .8, Z2 = Z + (n.z - a.z) * .8; arameE.push(X, topo, Z, X2, topo + 1.7, Z2, X2, topo, Z2, X, topo + 1.7, Z); }
                 if (i % 3 === 0) esteios.push([a.x, topo + .85, a.z]);
             }

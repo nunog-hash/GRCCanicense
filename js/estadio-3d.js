@@ -681,7 +681,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
 
     // coberturas em arco, azuis por cima e cinzentas por baixo, com vigas curvas: [início, fim, frente, trás, altura atrás, quanto sobe]
     const chapa = mat(COBERTURA, { roughness: .6, side: THREE.DoubleSide }), forro = mat(0x8b9197, { side: THREE.DoubleSide, emissive: 0x3a4148, emissiveIntensity: 1.2 }), clara = mat(0x52a3df, { roughness: .6 }), beiral = mat(0x2a6fd0), viga = mat(0xc9ccd0);
-    [[MEIO1, MEIO2, -38.6, -52.6, TOPO + 2.6, 2.1, 1], [X1 + .3, MEIO1 - .3, -36.6, -47.5, TOPO2 + 2.7, 2, 0], [MEIO2 + .3, X2 - .2, -36.6, -47.5, TOPO2 + 2.7, 2, 0]].forEach(([a, b, z1, z2, y, sobe, convexa]) => {
+    [[MEIO1, MEIO2, -38.6, -52.6, TOPO + 3.5, 2.1, 1], [X1 + .3, MEIO1 - .3, -36.6, -47.5, TOPO2 + 4.7, 2, 0], [MEIO2 + .3, X2 - .2, -36.6, -47.5, TOPO2 + 4.7, 2, 0]].forEach(([a, b, z1, z2, y, sobe, convexa]) => {
         const w = b - a, f = z1 - z2, N = 14, n = Math.round(w / 6), arco = t => convexa ? sobe * (1 - (1 - t) * (1 - t)) + t * .25 : sobe * t * t + .1 * t; // a do meio é convexa, as laterais são côncavas
         const tira = (de, ate, cima, baixo) => { // faixa curva entre duas alturas, extrudida ao comprimento
             const q = new THREE.Shape();

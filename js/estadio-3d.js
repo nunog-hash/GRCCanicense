@@ -633,7 +633,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             medidas.nivel = v;
             u += PASSAGEM; f.lineTo(u, v);
             for (let i = 0; i < 4; i++) { FILAS.push([u + .42, v, 1, i]); u += .8; f.lineTo(u, v); v += .44; f.lineTo(u, v); }
-            u += 1;
+            u += 1.32; // passeio de cima, com a largura da porta da cabine
         } else u += 1.6; // passeio a seguir à escada que desce do patamar dos sócios
         f.lineTo(u, v);
         f.lineTo(u, 0);
@@ -733,10 +733,10 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     // cadeiras: azuis nas pontas e brancas ao meio. No patamar dos sócios, duas filas azuis e duas brancas
     const assento = new THREE.BoxGeometry(.42, .1, .42), costas = new THREE.BoxGeometry(.42, .42, .07);
     const lugares = { 0: [], 1: [] }, costasDe = { 0: [], 1: [] }, ESCADAS = [X1 + .8, -31.7, MEIO1, -6.3, 7.9, MEIO2, 33, X2 - .8];
-    const ESCADAS_CIMA = [CX - CL / 2 - 1.08, CX + CL / 2 + 1.08]; // junto à cabine, de um lado e do outro
+    const ESCADAS_CIMA = [CX - CL / 2 - .5, CX + CL / 2 + .5]; // junto à cabine, de um lado e do outro
     FILAS.forEach(([d, y, patamar, fila]) => {
         for (let x = X1 + .6; x < X2 - .4; x += patamar ? .48 : .56) {
-            if ((patamar ? ESCADAS_CIMA : ESCADAS).some(e => Math.abs(e - x) < (patamar ? 1.12 : .85))) continue;
+            if ((patamar ? ESCADAS_CIMA : ESCADAS).some(e => Math.abs(e - x) < (patamar ? .58 : .85))) continue;
             const frenteCabine = Math.abs(x - CX) < CL / 2;
             if (patamar && (x < MEIO1 + .4 || x > MEIO2 - .4 || (frenteCabine && fila > 1))) continue;
             const c = patamar ? (fila < 2 && !frenteCabine ? AZUL : BRANCO) : x > MEIO1 && x < MEIO2 ? BRANCO : AZUL;
@@ -747,7 +747,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const plastico = mat(0xffffff, { roughness: .55 }), plasticoSocios = mat(0xffffff, { roughness: .5, emissive: 0x2aa6ee, emissiveIntensity: 0 });
     [0, 1].forEach(p => bancada.add(repetir(assento, p ? plasticoSocios : plastico, lugares[p]), repetir(costas, p ? plasticoSocios : plastico, costasDe[p])));
     const degraus = [];
-    FILAS.forEach(([d, y, p]) => (p ? ESCADAS_CIMA : ESCADAS).forEach(x => degraus.push([x, y + .11, FRENTE - d - .2, [1.35, .22, .42], 0xc9c6bf])));
+    FILAS.forEach(([d, y, p]) => (p ? ESCADAS_CIMA : ESCADAS).forEach(x => degraus.push([x, y + .11, FRENTE - d - .2, [p ? .78 : 1.35, .22, .42], 0xc9c6bf])));
     bancada.add(repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff), degraus));
     // varandim de três tubos, na beira da passagem de cima
     const varas = [], beira2 = FRENTE - medidas.muro - .12;
@@ -797,23 +797,31 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     });
     // cabine de som e dos média, entre as duas escadas, com quatro vidros
     const cabine = new THREE.Group(), vidro = mat(0x9fd6f5, { roughness: .15, metalness: .2, emissive: 0xffe2ad, emissiveIntensity: .15 }), zc = FRENTE - FUNDO - .6;
-    const cinza = mat(0xb9bab8), frenteCab = FRENTE - medidas.muro - PASSAGEM - 1.62, topoCab = TOPO + 2;
-    cabine.add(caixa(CL, topoCab - NIVEL, frenteCab - zc, cinza, CX, (topoCab + NIVEL) / 2, (zc + frenteCab) / 2), caixa(CL + .3, .2, frenteCab - zc + .4, mat(0x8f9190), CX, topoCab + .1, (zc + frenteCab) / 2));
-    for (let i = 0; i < 4; i++) cabine.add(caixa(1.14, 1.25, .1, vidro, CX - 1.89 + i * 1.26, topoCab - .95, frenteCab + .03));
+    const cinza = mat(0xb9bab8), chapaPortaC = mat(0x2457b5, { roughness: .5 }), caixilhoC = mat(0xe4e6e8);
+    // duas filas com bancos, uma só com o patamar, e a cabine; as portas ficam atrás, encostadas ao muro, ao nível do passeio de cima
+    const frenteCab = FRENTE - medidas.muro - PASSAGEM - 2.42, topoCab = TOPO + 2.25, meiaAlt = TOPO + 1.02, portaZ = [FRENTE - FUNDO + .24, FRENTE - FUNDO + 1.22];
+    cabine.add(caixa(CL, meiaAlt - NIVEL, frenteCab - zc, cinza, CX, (meiaAlt + NIVEL) / 2, (zc + frenteCab) / 2), caixa(CL + .3, .18, frenteCab - zc + .4, mat(0x8f9190), CX, topoCab + .09, (zc + frenteCab) / 2));
+    cabine.add(caixa(CL, topoCab - meiaAlt, portaZ[1] - zc + .08, cinza, CX, (topoCab + meiaAlt) / 2, (zc + portaZ[1] + .08) / 2)); // parte de trás, onde estão as portas
+    { // do meio para cima é tudo vidro, de uma porta à outra
+        const zv = portaZ[1] + .08, av = topoCab - meiaAlt, yv = (topoCab + meiaAlt) / 2, lado = frenteCab - zv;
+        cabine.add(caixa(CL - .08, av, lado, vidro, CX, yv, zv + lado / 2 - .04));
+        for (let i = 0; i <= 5; i++) cabine.add(caixa(.06, av, .07, caixilhoC, CX - CL / 2 + .03 + i * (CL - .06) / 5, yv, frenteCab - .035));
+        [meiaAlt + .03, topoCab - .04].forEach(y => { cabine.add(caixa(CL, .07, .08, caixilhoC, CX, y, frenteCab - .035)); [-1, 1].forEach(k => cabine.add(caixa(.08, .07, lado, caixilhoC, CX + k * (CL / 2 - .035), y, zv + lado / 2))); });
+    }
+    [-1, 1].forEach(k => { // uma porta de cada lado: chapa em baixo, vidro em cima
+        const x = CX + k * (CL / 2 + .02), z = (portaZ[0] + portaZ[1]) / 2, L = portaZ[1] - portaZ[0];
+        cabine.add(caixa(.07, 2.04, L + .08, caixilhoC, x, TOPO + 1.02, z), caixa(.1, .94, L - .08, chapaPortaC, x + k * .015, TOPO + .5, z), caixa(.1, .86, L - .2, vidro, x + k * .015, TOPO + 1.49, z), caixa(.09, .07, L - .08, chapaPortaC, x + k * .015, TOPO + 1.02, z), caixa(.13, .05, .15, mat(0x3a3f49, { metalness: .6, roughness: .3 }), x + k * .05, TOPO + .92, z + L / 2 - .2));
+    });
     [-1, 1].forEach(k => { // sistema de som: uma coluna de cada lado
-        const x = CX + k * (CL / 2 + 2.35), z = zc + 1.35, preto = mat(0x15171c), cone = mat(0x3a3f49, { roughness: .5 });
+        const x = CX + k * (CL / 2 + 1.75), z = FRENTE - FUNDO + .5, preto = mat(0x15171c), cone = mat(0x3a3f49, { roughness: .5 });
         cabine.add(caixa(.66, 1.15, .5, preto, x, TOPO + 1.55, z), tubo(.04, 1.4, preto, x, TOPO + .5, z));
         [[-.24, .23], [.2, .15], [.43, .07]].forEach(([y, r]) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r * .7, .06, 18).rotateX(Math.PI / 2), cone); o.position.set(x, TOPO + 1.5 + y, z + .26); cabine.add(o); });
-    });
-    [-1, 1].forEach(k => { // uma porta de cada lado, ao cimo das escadas
-        const x = CX + k * (CL / 2 + .03), z = FRENTE - 12.72, pe = NIVEL + 1.32; // à frente do pilar
-        cabine.add(caixa(.08, 1.88, 1.05, mat(0xe4e6e8), x, pe + .94, z), caixa(.1, 1.8, .88, mat(0x2457b5, { roughness: .5 }), x + k * .02, pe + .9, z), caixa(.12, .05, .16, mat(0xd9dde2, { metalness: .6, roughness: .3 }), x + k * .05, pe + .95, z + .3));
     });
     bancada.add(cabine);
 
     // coberturas em arco, azuis por cima e cinzentas por baixo, com vigas curvas: [início, fim, frente, trás, altura atrás, quanto sobe]
     const chapa = mat(COBERTURA, { roughness: .6, side: THREE.DoubleSide }), forro = mat(0x8b9197, { side: THREE.DoubleSide, emissive: 0x3a4148, emissiveIntensity: 1.2 }), clara = mat(0x52a3df, { roughness: .6 }), beiral = mat(0x2a6fd0), viga = mat(0xc9ccd0);
-    [[MEIO1, MEIO2, -38.6, -52.6, TOPO + 3.5, 2.1, 1], [X1 + .3, MEIO1 - .3, -36.6, -47.5, TOPO2 + 4.7, 2, 0], [MEIO2 + .3, X2 - .2, -36.6, -47.5, TOPO2 + 4.7, 2, 0]].forEach(([a, b, z1, z2, y, sobe, convexa]) => {
+    [[MEIO1, MEIO2, -38.6, -52.95, TOPO + 3.5, 2.1, 1], [X1 + .3, MEIO1 - .3, -36.6, -47.5, TOPO2 + 4.7, 2, 0], [MEIO2 + .3, X2 - .2, -36.6, -47.5, TOPO2 + 4.7, 2, 0]].forEach(([a, b, z1, z2, y, sobe, convexa]) => {
         const w = b - a, f = z1 - z2, N = 14, n = Math.round(w / 6), arco = t => convexa ? sobe * (1 - (1 - t) * (1 - t)) + t * .25 : sobe * t * t + .1 * t; // a do meio é convexa, as laterais são côncavas
         const tira = (de, ate, cima, baixo) => { // faixa curva entre duas alturas, extrudida ao comprimento
             const q = new THREE.Shape();

@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261217y');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261217z');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -55,7 +55,7 @@
         // a secção das lonas é mais comprida: enquanto se desce por ela, a câmara dá a volta ao campo
         const andado = topo - tour.getBoundingClientRect().top, fixo = (LONAS + .18) * alto, extra = passos[LONAS].offsetHeight - alto;
         const q = limita((andado < fixo ? andado : Math.max(fixo, andado - extra)) / alto, 0, passos.length - 1);
-        estadio.ronda((andado - (LONAS - .12) * alto) / (extra + .62 * alto));
+        estadio.ronda((andado - (LONAS + .1) * alto) / (extra + .3 * alto));
         const i = Math.floor(q), p = i + limita((q - i - PARADA) / (1 - PARADA));
         estadio.ir(p);
         passos.forEach((s, n) => {
@@ -73,6 +73,7 @@
         $$('#est-mapa button').forEach((b, i) => i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
         palco.classList.toggle('com-etiquetas', n === 11);
         palco.classList.toggle('inicio', n === 0);
+        palco.classList.toggle('nas-lonas', n === LONAS);
         contar(passos[n].querySelector('[data-conta]'));
         if (n === 10) passear(); else parar();
         if (n !== 12) porLed(true);
@@ -89,7 +90,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261217y');
+            const { criarSom } = await import('./estadio-som.js?v=20261217z');
             som ||= criarSom();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
             ouvir();
@@ -113,15 +114,54 @@
         });
     }
 
-    // arrastar de lado roda a maquete; para cima e para baixo continua a ser scroll
-    let x0 = null;
-    tour.addEventListener('pointerdown', e => { if (!e.target.closest('button, a')) x0 = e.clientX; });
+    // arrastar de lado roda a maquete, ou corre as lonas quando se está nelas; para cima e para baixo continua a ser scroll
+    const dedos = new Map(), afastamento = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    let x0 = null, toque = null, veloz = 0, t0 = 0, abertos = 0;
+    tour.addEventListener('pointerdown', e => {
+        if (!estadio || e.target.closest('button, a')) return;
+        dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        x0 = e.clientX; veloz = 0; t0 = e.timeStamp;
+        toque = dedos.size === 1 ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
+        if (dedos.size === 2) abertos = afastamento();
+    });
     addEventListener('pointermove', e => {
         if (!estadio) return;
-        if (x0 !== null) { estadio.rodar((x0 - e.clientX) * .0045); x0 = e.clientX; palco.classList.add('rodou'); }
-        else if (e.pointerType === 'mouse' && !reduzido && palco.getBoundingClientRect().bottom > 0) estadio.rato(e.clientX / innerWidth - .5, .5 - e.clientY / innerHeight);
+        if (dedos.has(e.pointerId)) dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (dedos.size === 2) { // dois dedos: ampliar
+            const d = afastamento();
+            if (atual === LONAS && abertos) estadio.ampliar(d / abertos);
+            abertos = d;
+            return;
+        }
+        if (x0 !== null) {
+            const dx = x0 - e.clientX;
+            if (toque && Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 7) toque = null;
+            if (atual === LONAS) {
+                if (toque) return;
+                estadio.arrastar(dx);
+                veloz = veloz * .6 + dx / Math.max(8, e.timeStamp - t0) * .4;
+                t0 = e.timeStamp;
+            } else estadio.rodar(dx * .0045);
+            x0 = e.clientX;
+            palco.classList.add('rodou');
+        } else if (e.pointerType === 'mouse' && !reduzido && palco.getBoundingClientRect().bottom > 0) estadio.rato(e.clientX / innerWidth - .5, .5 - e.clientY / innerHeight);
     });
-    ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, () => { x0 = null; }));
+    ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, e => {
+        if (!dedos.delete(e.pointerId)) return;
+        if (atual === LONAS && t === 'pointerup') {
+            if (toque && e.timeStamp - toque.t < 450) estadio.tocar(e.clientX, e.clientY);
+            else if (x0 !== null && !dedos.size && e.timeStamp - t0 < 90 && Math.abs(veloz) > .15) estadio.arrastar(veloz * 260, .45); // solta e ainda desliza um pouco
+        }
+        x0 = toque = null;
+    }));
+    // beliscar no trackpad, ou Ctrl e roda do rato
+    tour.addEventListener('wheel', e => { if (!e.ctrlKey || atual !== LONAS || !estadio) return; e.preventDefault(); estadio.ampliar(Math.exp(-e.deltaY * .01)); }, { passive: false });
+    $('#est-lonas').addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b || !estadio) return;
+        if (b.dataset.lado) estadio.vizinha(+b.dataset.lado);
+        else estadio.ampliar(+b.dataset.amplia);
+    });
     tour.addEventListener('dragstart', e => e.preventDefault());
 
     /* ---------- salas ---------- */

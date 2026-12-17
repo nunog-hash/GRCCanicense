@@ -131,7 +131,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     // a norte da bancada a estrada vai a subir até ao segundo patamar da rocha, segura por uma parede
     const suporte = x => 1.5 * degrau(20, 36, x) * (1 - degrau(50, 62, x)); // o terreno sobe com a estrada: a parede desaparece junto às árvores
     const ruido = (x, z) => Math.sin(x * .071 + z * .037) * .5 + Math.sin(x * .023 - z * .081 + 2) * .5;
-    const PLANO = { x1: -84, x2: 53, z1: -54, z2: 38.0 }; // recinto: campo, bancada, edifício e estacionamento
+    const PLANO = { x1: -84, x2: 53, z1: -54, z2: 37.5 }; // recinto: campo, bancada, edifício e estacionamento
     const PISO = 2.85, BAIXO = -3 * PISO; // quatro pisos: estacionamento (0), 1, 2 e o das cabines (3), ao nível do campo
     /* nas costas da bancada o terreno encosta à parede, à altura da base da cabine, e segue até à estrada.
        COSTAS: [x, z da parede, altura junto à parede] */
@@ -1286,7 +1286,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const Z1 = 29.7, Z2 = 38.6, branco3 = mat(0xeef0f0, { roughness: 1 }), lajes = mat(0xa79b8a, { roughness: 1 }), riscosL = [], redeL = [];
         const m = (x1, x2, z1, z2, h = 1.55) => casa.add(caixa(x2 - x1, h, z2 - z1, branco3, (x1 + x2) / 2, h / 2 + .05, (z1 + z2) / 2));
         casa.add(caixa(10.9, -BAIXO + .1, Z2 - Z1 + .2, lajes, -57.4, (BAIXO + .1) / 2, (Z1 + Z2) / 2));
-        m(-62.8, -55.1, 31.9, 33.6); m(-62.8, -62.5, 33.6, Z2); m(-62.8, -52, Z2 - .2, Z2); m(-52.22, -52, 36.9, Z2);
+        m(-62.8, -55.1, 31.9, 33.6); m(-62.8, -62.5, 33.6, Z2); m(-62.8, -52, Z2 - .2, Z2); m(-52.22, -52, 36.4, Z2);
         casa.add(caixa(.3, 1.5, 1.7, branco3, -62.7, .8, 30.8));
         for (let x = -60.8; x < -52.2; x += 1.75) riscosL.push(x, .118, Z1, x, .118, 31.9);
         [-55.1, -54.3].forEach(x => riscosL.push(x, .118, 31.9, x, .118, Z2 - .2));
@@ -1324,18 +1324,13 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     casa.add(repetir(new THREE.CylinderGeometry(.04, .04, 1.1, 5), ferro, prumos));
     casa.add(caixa(104, .08, .08, ferro, -1, 1.08, -34.1));
     casa.add(caixa(103, .1, 2.8, mat(0xbdb6a6), 0, .05, -35.5), caixa(103, .12, .14, mat(0x9d988c), 0, .06, -33.95));
-    { // passeio largo entre o relvado e o muro dos patrocinadores, de uma ponta à outra do campo
-        const riscosP = [];
-        casa.add(caixa(104.5, .1, 2.95, mat(0xbdb6a6, { roughness: 1 }), .25, .04, 35.5), caixa(104.4, .14, .14, mat(0x9d988c), .2, .06, 34.07));
-        for (let x = -50; x < 52; x += 2) riscosP.push(x, .098, 34.15, x, .098, 36.9);
-        riscosP.push(-52, .098, 35.5, 52.4, .098, 35.5);
-        casa.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(riscosP, 3)), new THREE.LineBasicMaterial({ color: 0x8d8778 })));
-    }
+    // passeio corrido entre o relvado e o muro dos patrocinadores, um pouco mais estreito do que o da bancada
+    casa.add(caixa(104.5, .1, 2.45, mat(0xbdb6a6, { roughness: 1 }), .25, .05, 35.22), caixa(104.4, .12, .14, mat(0x9d988c), .2, .06, 34.05));
 
     // painéis dos parceiros, pela ordem em que estão no estádio
     const PASTA = 'images/sponsors/';
     const painel = (w, h, fundo, logo, { ocupa = .86, texto, cor = '#3a3f4a', extra, altoMax = .8 } = {}) => {
-        const W = movel ? 320 : 512, H = Math.round(W * h / w * (w > 5 ? 2 : 1)), L = w > 5 ? W * 2 : W;
+        const W = movel ? 448 : 768, H = Math.round(W * h / w * (w > 5 ? 2 : 1)), L = w > 5 ? W * 2 : W;
         const t = pintar(L, Math.round(L * h / w), (c, a, b) => {
             c.fillStyle = fundo; c.fillRect(0, 0, a, b);
             extra?.(c, a, b);
@@ -1379,8 +1374,8 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         [2.9, branca, 'outros/DIVAGUAS_CORES.png'], [3, 'arte:af'], [3, 'arte:omg'], ['torre', -31], [1.4],
         [2.7, branca, 'outros/BENFICAESCOLAS_CORES.png'], [.1], [2.8, branca, 'outros/SPORTSBAR_CORES.png', { altoMax: .94 }], [.1], [2.8, branca, 'outros/ELECTROCARREIRA_CORES.png'], [.1], [2.8, branca, 'outros/ALBANOAKTIV_CORES.png']
     ];
-    const MURO = 36.9, ALTO = 1.4, muroBranco = mat(0xf1eff0), muroAzul = mat(0x9fcbe8);
-    const por = (m, w, x, z, ry, h = 1.16, y = .74) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.y = ry; o.receiveShadow = true; casa.add(o); };
+    const PAINEIS = [], MURO = 36.4, ALTO = 1.4, muroBranco = mat(0xf1eff0), muroAzul = mat(0x9fcbe8);
+    const por = (m, w, x, z, ry, h = 1.16, y = .74) => { PAINEIS.push({ x, z, w }); const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.y = ry; o.receiveShadow = true; casa.add(o); };
     const banco = (x, nome) => { // x = canto norte
         const w = 6, g = new THREE.Group(), p = (a, b, c, m, px, py, pz, rx = 0) => { const o = caixa(a, b, c, m, px, py, pz); o.rotation.x = rx; g.add(o); };
         p(w, 2, .1, muroBranco, 0, 1, .75); p(w + .2, .1, 1.7, muroBranco, 0, 2.15, .1, .06);
@@ -1406,7 +1401,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
 
 
     // muro norte, azul-claro, com a passagem ao lado da baliza
-    [[-36.85, -2.4], [-1.75, 37]].forEach(([a, b]) => casa.add(caixa(.24, 1.5, b - a, muroAzul, 52.6, .75, (a + b) / 2)));
+    [[-36.85, -2.4], [-1.75, 36.5]].forEach(([a, b]) => casa.add(caixa(.24, 1.5, b - a, muroAzul, 52.6, .75, (a + b) / 2)));
     casa.add(caixa(8.4, .12, 3, mat(0xbdb6a6), 48.4, .03, -35.5));
     por(arte('farmacia-canico'), 6, 52.45, -9.2, -Math.PI / 2, 1, .8);
     por(arte('taco-bell'), 6, 52.45, 8.7, -Math.PI / 2, 1.2, .8);
@@ -1416,7 +1411,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const LUZ_LED = new THREE.Color(0xf3f9ff), LUZ_ANTIGA = new THREE.Color(0xffc27a), luzAgora = LUZ_LED.clone();
     const halo = pintar(128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.18, 'rgba(255,255,255,.55)'); g.addColorStop(.5, 'rgba(255,255,255,.1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
     const TORRES = [];
-    [[-30.6, -34.7], [1.5, -34.7], [35.3, -34.7], [-31, 37.5], [1.5, 37.5], [31.5, 37.5]].forEach(([x, z]) => {
+    [[-30.6, -34.7], [1.5, -34.7], [35.3, -34.7], [-31, 37], [1.5, 37], [31.5, 37]].forEach(([x, z]) => {
         const g = new THREE.Group(), s = Math.sign(-z), alto = 23;
         g.add(tubo(.2, alto, mat(0xd7dce4, { metalness: .4, roughness: .4 }), 0, alto / 2, 0));
         if (z < 0) { // as da bancada têm escada com guarda-costas e plataforma, nas costas dos projetores
@@ -1483,19 +1478,38 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const DIA = { cima: new THREE.Color(0x3f86c9), baixo: new THREE.Color(0xcfe2ef), nevoa: new THREE.Color(0xcfe2ef), mar: new THREE.Color(0x2d78a8) };
     const TARDE = new THREE.Color(0xffa367);
     let alturaAntes = -1;
-    // ronda das lonas, comandada pelo scroll: começa na Farmácia, atrás da baliza norte, e segue o muro nascente até ao fim
-    const NORTE_L = 52.4 - (movel ? 6 : 5.6), LESTE_L = 36.9 - (movel ? 11 : 10);
-    const RONDA = new THREE.CatmullRomCurve3([[NORTE_L, -9.4], [NORTE_L, 0], [NORTE_L, 9], [NORTE_L - .7, 16], [NORTE_L - 3, LESTE_L - 3.2], [NORTE_L - 7, LESTE_L - .5], [33, LESTE_L], [15, LESTE_L], [-5, LESTE_L], [-25, LESTE_L], [-42.8, LESTE_L]].map(q => new THREE.Vector3(q[0], 1.8, q[1])), false, 'centripetal');
+    /* Lonas: a câmara começa a meio do muro, no Hospital da Luz e na concor_ência, e desliza com o scroll até à ponta sul.
+       Com o rato ou o dedo, ou com os botões, vai-se a qualquer uma, incluindo as de trás da baliza norte, e amplia-se. */
+    const NORTE_L = 52.4 - (movel ? 6 : 8.2), LESTE_L = MURO - (movel ? 11 : 11.5), FIM_L = -41.5;
+    const RONDA = new THREE.CatmullRomCurve3([[NORTE_L, -9.4], [NORTE_L, 0], [NORTE_L, 9], [NORTE_L - .7, 16], [NORTE_L - 3, LESTE_L - 3.2], [NORTE_L - 7, LESTE_L - .5], [33, LESTE_L], [15, LESTE_L], [-5, LESTE_L], [-25, LESTE_L], [FIM_L, LESTE_L]].map(q => new THREE.Vector3(q[0], 1.8, q[1])), false, 'centripetal');
+    const COMP_L = RONDA.getLength(), MEIO_L = 1 - ((movel ? -3 : -5.9) - FIM_L) / COMP_L;
+    const viraEm = v => degrau(.15, .36, v) * Math.PI / 2; // de frente para o muro norte, depois para o nascente
     const rondaV = new THREE.Vector3();
-    let ronda = 0, rondaAlvo = 0, rondaVel = 0;
-    // mola amortecida, com velocidade máxima: arranca e para devagar, e nunca corre mesmo que o scroll seja brusco
-    function andarRonda(seg) {
-        if (reduzido || estado.muro < .03) { ronda = rondaAlvo; rondaVel = 0; return; }
-        const F = 2.6;
-        rondaVel += ((rondaAlvo - ronda) * F * F - 2 * F * rondaVel) * seg;
-        rondaVel = limita(rondaVel, -.075, .075);
-        ronda = limita(ronda + rondaVel * seg);
+    { // para cada lona, o ponto do caminho em que fica mesmo à frente
+        const P = new THREE.Vector3();
+        PAINEIS.forEach(o => { o.perto = 1e9; });
+        for (let i = 0; i <= 500; i++) {
+            const v = i / 500, d = viraEm(v); RONDA.getPointAt(v, P);
+            PAINEIS.forEach(o => { const f = (o.x - P.x) * Math.cos(d) + (o.z - P.z) * Math.sin(d), l = Math.abs((o.x - P.x) * Math.sin(d) - (o.z - P.z) * Math.cos(d)); if (f > 2 && l < o.perto) { o.perto = l; o.v = v; } });
+        }
+        PAINEIS.sort((a, b) => a.v - b.v);
     }
+    let ronda = MEIO_L, rondaVel = 0, rolado = 0, aMao = 0, pressa = 0, lupa = 1, lupaAlvo = 1;
+    const rondaAlvo = () => limita(mistura(MEIO_L, 1, rolado) + aMao);
+    // mola amortecida, com velocidade máxima: com o scroll vai devagar, com a mão acompanha logo
+    function andarRonda(seg) {
+        if (estado.muro < .03) { aMao = 0; lupaAlvo = 1; } // ao sair, volta ao princípio
+        if (reduzido || estado.muro < .03) { ronda = rondaAlvo(); rondaVel = 0; lupa = lupaAlvo; return; }
+        const F = mistura(2.6, 11, pressa), teto = mistura(.045, .9, pressa);
+        rondaVel += ((rondaAlvo() - ronda) * F * F - 2 * F * rondaVel) * seg;
+        rondaVel = limita(rondaVel, -teto, teto);
+        ronda = limita(ronda + rondaVel * seg);
+        if (Math.abs(rondaAlvo() - ronda) < .02) pressa = Math.max(0, pressa - seg * .55); // só abranda quando lá chega
+        lupa += (lupaAlvo - lupa) * (1 - Math.exp(-7 * seg));
+    }
+    const larguraVista = () => 2 * Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)) * camara.aspect * mistura(52.4 - NORTE_L, MURO - LESTE_L, degrau(.15, .36, ronda)) / lupa; // metros de muro no ecrã
+    const irPara = (v, depressa = .3) => { aMao = v - mistura(MEIO_L, 1, rolado); pressa = Math.max(pressa, depressa); sujo = true; };
+    let desvioEcra = -1;
 
     function aplicar(agora) {
         const i = Math.min(PASSOS.length - 2, Math.floor(passo)), t = suave(limita(passo - i));
@@ -1521,15 +1535,16 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         // junto ao muro, a câmara segue o scroll por todas as lonas
         if (estado.muro > 0) {
             RONDA.getPointAt(ronda, rondaV);
-            const vira = degrau(.15, .36, ronda) * Math.PI / 2; // primeiro de frente para o muro norte, depois para o nascente
+            const vira = viraEm(ronda);
             deV.lerp(rondaV, estado.muro);
-            rondaV.x += Math.cos(vira) * 8; rondaV.z += Math.sin(vira) * 8; rondaV.y = 1.05;
+            rondaV.x += Math.cos(vira) * 8; rondaV.z += Math.sin(vira) * 8; rondaV.y = mistura(1.15, .95, limita((lupa - 1) / 1.5));
             paraV.lerp(rondaV, estado.muro);
         }
         if (volta) { deV.lerp(RUA.de, volta); paraV.lerp(RUA.para, volta); deV.y += Math.sin(volta * Math.PI) * 13; }
         festa.visible = volta < .45;
         carrinhas.visible = !festa.visible;
         if (festa.visible && (estado.sul > .04 || !festejou)) { festejou = true; festejar(reduzido ? 4000 : agora); }
+        chegar();
         deV.sub(paraV).applyAxisAngle(eixo, giro + ratoX * .05).add(paraV);
         deV.y += ratoY * 1.5;
         camara.position.copy(deV);
@@ -1669,6 +1684,16 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         });
     }
 
+    // nas lonas, no computador, o texto desce e o muro ocupa a largura toda
+    function chegar() {
+        const w = tela.clientWidth, h = tela.clientHeight, m = suave(limita(estado.muro || 0)), chave = m + (mistura(1, lupa, m) - 1) * 10;
+        if (chave === desvioEcra || !w) return;
+        desvioEcra = chave;
+        camara.zoom = mistura(1, lupa, m);
+        if (w / h < 1.1) camara.setViewOffset(w, h, 0, h * .17, w, h);
+        else camara.setViewOffset(w, h, -w * .13 * (1 - m), h * .12 * m, w, h);
+        camara.updateProjectionMatrix();
+    }
     function medir() {
         const w = tela.clientWidth, h = tela.clientHeight;
         if (!w || !h) return;
@@ -1678,9 +1703,8 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const estreito = w / h < 1.1;
         camara.fov = estreito ? Math.min(66, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(19)) * Math.min(2, 1.25 / (w / h))))) : 38;
         // o texto fica à esquerda no computador e em baixo no telemóvel: a maquete chega-se para o outro lado
-        if (estreito) camara.setViewOffset(w, h, 0, h * .17, w, h);
-        else camara.setViewOffset(w, h, -w * .13, 0, w, h);
-        camara.updateProjectionMatrix();
+        desvioEcra = -1;
+        chegar();
         sujo = true;
     }
 
@@ -1702,7 +1726,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         modoLed += (querLed - modoLed) * puxa(.09);
         if (abertura < 1) { abertura = Math.min(1, abertura + dt * 16.7 / 3400); sujo = true; }
         andarRonda(dt * .0167);
-        const mexe = (estado.muro > .01 && (Math.abs(rondaAlvo - ronda) > .0001 || Math.abs(rondaVel) > .0002)) || Math.abs(alvo - antes) > .0004 || Math.abs(querGiro - giro) > .0005 || Math.abs(querLed - modoLed) > .003;
+        const mexe = (estado.muro > .01 && (Math.abs(rondaAlvo() - ronda) > .0001 || Math.abs(rondaVel) > .0002 || Math.abs(lupaAlvo - lupa) > .002)) || Math.abs(alvo - antes) > .0004 || Math.abs(querGiro - giro) > .0005 || Math.abs(querLed - modoLed) > .003;
         const salasMexem = estado.salas > .02 && (Math.abs(naRua() - rua) > .004 || Math.abs((salaAcesa === 4 ? 1 : 0) - abreMuseu) > .01 || (RUAS[salaAcesa] && RUA.de.distanceTo(RUAS[salaAcesa][0]) > .02) || Math.abs((salaAcesa === 3 ? estado.salas : 0) - desce) > .004 || Math.abs((focoSala()) - desvio) > .02 || SALAS.some(s => { const q = salaAcesa >= 0 && s.tipo === TIPOS[salaAcesa] ? 1.6 * estado.salas : 0; return Math.abs(q - s.g.position.y) > .01; }));
         // parado só o jogo, os carros e a água se mexem, a metade dos quadros, para poupar bateria
         const viva = !reduzido && (estado.camadas > .05 || estado.jogo > .02 || estado.vento > .05 || (estado.sul > .05 && festa.visible)) && (par = !par);
@@ -1762,12 +1786,36 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     desenhador.shadowMap.needsUpdate = true;
     return {
         ir(p) { p = limita(p, 0, PASSOS.length - 1); if (Math.abs(p - alvo) > .004) querGiro *= .9; alvo = p; },
-        ronda(v) { rondaAlvo = limita(v); }, // 0 a 1, ao longo das lonas
+        // lonas: 'v' de 0 a 1 é o que já se desceu na página; o que se andou à mão vai-se desfazendo com o scroll
+        ronda(v) {
+            v = limita(v);
+            const passou = Math.abs(v - rolado);
+            if (passou > .0005) { const resto = Math.max(0, 1 - passou * 4); aMao *= resto; lupaAlvo = 1 + (lupaAlvo - 1) * resto; }
+            rolado = v;
+        },
+        arrastar(px, solto = 0) { // px de ecrã
+            const d = px / tela.clientWidth * larguraVista() / COMP_L;
+            irPara(limita(rondaAlvo() + d), solto || 1);
+        },
+        vizinha(lado) { // a lona a seguir, para um lado ou para o outro
+            const aqui = rondaAlvo(), o = lado > 0 ? PAINEIS.find(q => q.v > aqui + .004) : PAINEIS.filter(q => q.v < aqui - .004).pop();
+            irPara(o ? o.v : lado > 0 ? 1 : 0);
+        },
+        ampliar(f) { lupaAlvo = limita(lupaAlvo * f, 1, 3.4); sujo = true; },
+        tocar(x, y) { // toque numa lona: vai a ela e amplia; outro toque volta ao normal
+            if (lupaAlvo > 1.15) { lupaAlvo = 1; sujo = true; return; }
+            const r = tela.getBoundingClientRect(), P = new THREE.Vector3();
+            let melhor = null, dist = 1e9;
+            PAINEIS.forEach(o => { P.set(o.x, .75, o.z).project(camara); if (P.z > 1) return; const d = Math.abs((P.x + 1) / 2 * r.width + r.left - x), dy = Math.abs((1 - P.y) / 2 * r.height + r.top - y); if (d < dist && d < o.w * .6 / larguraVista() * r.width && dy < r.height * .16) { dist = d; melhor = o; } });
+            if (!melhor) return;
+            irPara(melhor.v, .4);
+            lupaAlvo = limita(larguraVista() * lupa * .86 / melhor.w, 1.3, 3.4);
+        },
         sala(i) { salaAcesa = i; sujo = true; },
         led(sim) { querLed = sim ? 1 : 0; },
         rodar(r) { querGiro = limita(querGiro + r, -1.1, 1.1); },
         rato(x, y) { ratoX = x; ratoY = y; sujo = true; },
         andar(sim) { if (sim && !vivo) { vivo = true; ultimo = performance.now(); requestAnimationFrame(ciclo); } else if (!sim) vivo = false; },
-        fotografar(p, extra = {}) { passo = alvo = p; if ('ronda' in extra) ronda = rondaAlvo = extra.ronda; abertura = 1; if ('led' in extra) modoLed = querLed = extra.led; if ('sala' in extra) { salaAcesa = extra.sala; for (let i = 0; i < 40; i++) aplicar(1200); } medir(); desenhar(1200); } // para testes
+        fotografar(p, extra = {}) { passo = alvo = p; if ('ronda' in extra) { ronda = extra.ronda; aMao = ronda - mistura(MEIO_L, 1, rolado); lupa = lupaAlvo = extra.lupa || 1; } abertura = 1; if ('led' in extra) modoLed = querLed = extra.led; if ('sala' in extra) { salaAcesa = extra.sala; for (let i = 0; i < 40; i++) aplicar(1200); } medir(); desenhar(1200); } // para testes
     };
 }

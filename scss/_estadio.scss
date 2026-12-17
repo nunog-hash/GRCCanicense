@@ -114,7 +114,7 @@
     margin-top: calc(-1 * var(--palco));
 }
 .est-passo[data-passo='4'] { // a volta às lonas: quanto mais comprida, mais devagar passa
-    height: calc(var(--palco) + 800vh);
+    height: calc(var(--palco) + 340vh);
 }
 .est-passo:last-of-type {
     height: calc(var(--palco) + 30vh);
@@ -389,7 +389,88 @@
 .inicio:not(.rodou) .est-rodar {
     opacity: .85;
 }
-.sem-3d :is(canvas, .est-etiquetas, .est-mapa, .est-rodar, .est-som, .est-luz, .est-desliza) {
+.est-lonas {
+    position: absolute;
+    right: 64px;
+    bottom: 26px;
+    z-index: 3;
+    display: flex;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .35s, visibility .35s;
+}
+.nas-lonas .est-lonas {
+    opacity: 1;
+    visibility: visible;
+}
+.est-lonas button {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .55);
+    background: rgba(29, 39, 86, .72);
+    color: #fff;
+    cursor: pointer;
+    transition: background .25s;
+}
+.est-lonas button + button {
+    border-left: 0;
+}
+.est-lonas button:hover {
+    background: #0b76a5;
+}
+.est-lonas svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+.nas-lonas {
+    cursor: grab;
+}
+.est-palco::before { /* nas lonas o texto fica em baixo, no computador */
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(0deg, rgba(8, 14, 38, .92) 4%, rgba(8, 14, 38, .6) 30%, transparent 48%);
+    opacity: 0;
+    transition: opacity .4s;
+    pointer-events: none;
+}
+@media (min-width: 768px) {
+    .est-palco::after {
+        transition: opacity .4s;
+    }
+    .nas-lonas::after {
+        opacity: 0;
+    }
+    .nas-lonas::before {
+        opacity: 1;
+    }
+    .est-passo[data-passo='4'] .est-fixo {
+        align-items: flex-end;
+        padding-bottom: 30px;
+    }
+    .est-passo[data-passo='4'] .est-texto {
+        width: min(560px, 100%);
+    }
+}
+@media (max-width: 767.98px) {
+    .est-lonas {
+        right: 14px;
+        top: 34px;
+        bottom: auto;
+    }
+    .est-lonas button {
+        width: 44px;
+        height: 44px;
+    }
+}
+.sem-3d :is(canvas, .est-etiquetas, .est-mapa, .est-rodar, .est-som, .est-lonas, .est-luz, .est-desliza) {
     display: none;
 }
 

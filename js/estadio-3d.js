@@ -1455,6 +1455,10 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const DIA = { cima: new THREE.Color(0x3f86c9), baixo: new THREE.Color(0xcfe2ef), nevoa: new THREE.Color(0xcfe2ef), mar: new THREE.Color(0x2d78a8) };
     const TARDE = new THREE.Color(0xffa367);
     let alturaAntes = -1;
+    // ronda das lonas: começa na Farmácia, atrás da baliza norte, e segue o muro nascente até ao fim
+    const PERTO = movel ? 8 : 7, RONDA = new THREE.CatmullRomCurve3([[52.4 - PERTO, -10], [52.4 - PERTO, 0], [52.4 - PERTO, 9.5], [53.4 - PERTO, 18], [54 - PERTO, 31.6 - PERTO], [52.4 - PERTO, 34.7 - PERTO], [41, 34.9 - PERTO], [20, 34.9 - PERTO], [0, 34.9 - PERTO], [-25, 34.9 - PERTO], [-42.8, 34.9 - PERTO]].map(q => new THREE.Vector3(q[0], 1.75, q[1])), false, 'centripetal');
+    const rondaV = new THREE.Vector3(), VOLTA_LONAS = 42000; // milissegundos para cada lado
+    const vaiVem = t => { const k = t % 2, u = k > 1 ? 2 - k : k, e = .04; return u < e ? u * u / (2 * e * (1 - e)) : u > 1 - e ? 1 - (1 - u) ** 2 / (2 * e * (1 - e)) : (u - e / 2) / (1 - e); }; // arranca e para com calma
 
     function aplicar(agora) {
         const i = Math.min(PASSOS.length - 2, Math.floor(passo)), t = suave(limita(passo - i));
@@ -1477,11 +1481,16 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         desvio += (focoX - desvio) * (reduzido ? 1 : .09);
         deV.z += desvio * estado.salas;
         paraV.z += desvio * estado.salas;
-        // junto ao muro, a câmara corre devagar os painéis de uma ponta à outra
-        const corre = reduzido ? 0 : (Math.cos((agora - inicioMuro) / 9000) - 1) * 23 * estado.muro;
+        // junto ao muro, a câmara passa de perto por todas as lonas, de uma ponta à outra, e volta
         if (estado.muro < .05) inicioMuro = agora;
-        deV.x += corre;
-        paraV.x += corre;
+        if (estado.muro > 0) {
+            const v = reduzido ? .46 : vaiVem((agora - inicioMuro) / VOLTA_LONAS);
+            RONDA.getPointAt(v, rondaV);
+            const vira = degrau(.17, .27, v) * Math.PI / 2; // primeiro de frente para o muro norte, depois para o nascente
+            deV.lerp(rondaV, estado.muro);
+            rondaV.x += Math.cos(vira) * 7; rondaV.z += Math.sin(vira) * 7; rondaV.y = .95;
+            paraV.lerp(rondaV, estado.muro);
+        }
         if (volta) { deV.lerp(RUA.de, volta); paraV.lerp(RUA.para, volta); deV.y += Math.sin(volta * Math.PI) * 13; }
         festa.visible = volta < .45;
         carrinhas.visible = !festa.visible;
@@ -1659,7 +1668,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const mexe = Math.abs(alvo - antes) > .0004 || Math.abs(querGiro - giro) > .0005 || Math.abs(querLed - modoLed) > .003;
         const salasMexem = estado.salas > .02 && (Math.abs(naRua() - rua) > .004 || Math.abs((salaAcesa === 4 ? 1 : 0) - abreMuseu) > .01 || (RUAS[salaAcesa] && RUA.de.distanceTo(RUAS[salaAcesa][0]) > .02) || Math.abs((salaAcesa === 3 ? estado.salas : 0) - desce) > .004 || Math.abs((focoSala()) - desvio) > .02 || SALAS.some(s => { const q = salaAcesa >= 0 && s.tipo === TIPOS[salaAcesa] ? 1.6 * estado.salas : 0; return Math.abs(q - s.g.position.y) > .01; }));
         // parado só o jogo, os carros e a água se mexem, a metade dos quadros, para poupar bateria
-        const viva = !reduzido && (estado.camadas > .05 || estado.jogo > .02 || estado.muro > .02 || estado.vento > .05 || (estado.sul > .05 && festa.visible)) && (par = !par);
+        const viva = !reduzido && (estado.camadas > .05 || estado.jogo > .02 || estado.muro > .02 || estado.vento > .05 || (estado.sul > .05 && festa.visible)) && ((!movel && estado.muro > .5) || (par = !par));
         if (mexe || sujo || salasMexem || viva) desenhar(agora);
     }
 

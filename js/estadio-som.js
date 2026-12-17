@@ -6,8 +6,8 @@
    A música é original, feita para esta página. Para usar outra, troca o ficheiro
    e põe VOLTA a null: repete do princípio ao fim.
    ========================================================= */
-const FICHEIRO = 'audio/estadio.mp3';
-const VOLTA = [.5, .5 + 16 * 4 * 60 / 104]; // repete estes segundos: 16 compassos a 104 batidas por minuto
+const FICHEIRO = 'audio/estadio.mp3?v=2';
+const VOLTA = [.5, 64.5]; // repete estes segundos: 32 compassos a 120 batidas por minuto
 
 function ruido(ctx, seg) {
     const b = ctx.createBuffer(1, ctx.sampleRate * seg, ctx.sampleRate), d = b.getChannelData(0);

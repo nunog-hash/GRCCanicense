@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261217');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261217c');
             await document.fonts.ready;
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
         } catch (err) {
@@ -66,11 +66,11 @@
     function entrar(n) {
         atual = n;
         $$('#est-mapa button').forEach((b, i) => i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
-        palco.classList.toggle('com-etiquetas', n === 7);
+        palco.classList.toggle('com-etiquetas', n === 8);
         palco.classList.toggle('inicio', n === 0);
         contar(passos[n].querySelector('[data-conta]'));
-        if (n === 6) passear(); else parar();
-        if (n !== 8) porLed(true);
+        if (n === 7) passear(); else parar();
+        if (n !== 9) porLed(true);
     }
     addEventListener('scroll', seguir, { passive: true });
     addEventListener('resize', seguir);

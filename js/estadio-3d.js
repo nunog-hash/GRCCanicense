@@ -7,7 +7,7 @@
    A ordem das salas dentro do edifício é ilustrativa.
 
    const estadio = criarEstadio(canvas, { etiquetas, reduzido });
-   estadio.ir(passo)      0 a 9, com casas decimais: é o scroll que manda
+   estadio.ir(passo)      0 a 10, com casas decimais: é o scroll que manda
    estadio.sala(i)        acende uma sala (-1 = nenhuma)
    estadio.led(true)      true = LED novo, false = iluminação antiga
    Medidas em metros. x = comprimento do campo (norte positivo), z = largura, bancada (poente) em z negativo.
@@ -31,11 +31,12 @@ const PASSOS = [
     { de: [20, 2.9, 19], para: [20, 1.8, 35], dia: 1, led: 0, muro: 1 },                               // à volta do campo: a câmara corre o muro
     { de: [-18, 12.2, -33], para: [12, 7.6, -46], dia: .62, led: .25, socios: 1 },                     // sócios
     { de: [9, 13.2, -32.5], para: [0, 10.6, -50], dia: .4, led: .6, cabine: 1 },                       // som e média
+    { de: [-91, -.5, 21], para: [-62, -.6, -3], dia: 1, led: 0, muro: 0, sul: 1 },                     // edifício visto do estacionamento
     { de: [-40, 18.5, 4], para: [-58.5, 0, 0], dia: .75, led: .2, piso: 15, salas: 1 },                // por dentro, no edifício sul
     { de: [92, 38, 66], para: [4, 8, -4], dia: .72, led: .1, camadas: 1 },                             // debaixo do relvado
     { de: [-38, 7, 29], para: [8, 9.5, -22], dia: 0, led: 1, jogo: 1 }                                 // luzes
 ];
-const CAMPOS = ['dia', 'led', 'socios', 'cabine', 'piso', 'salas', 'camadas', 'jogo', 'muro'];
+const CAMPOS = ['dia', 'led', 'socios', 'cabine', 'piso', 'salas', 'camadas', 'jogo', 'muro', 'sul'];
 
 export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     let sujo = true;
@@ -143,8 +144,8 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             v = mistura(q.y, v, degrau(4.5, 13, d)); // talude até à estrada
         }
         v -= 90 * degrau(-150, -285, x); // a encosta mergulha no mar
-        const base = poente ? v : BAIXO * degrau(-61, -64, x); // a sul do edifício, o terreno fica dois pisos abaixo
-        return mistura(base, x < -64 && !poente ? v + BAIXO * (1 - degrau(0, 30, fora)) : v, limita(fora / 2.5));
+        const base = poente ? v : BAIXO * degrau(-55.4, -58.6, x); // a sul do edifício, o terreno fica dois pisos abaixo
+        return mistura(base, x < -57 && !poente ? v + BAIXO * (1 - degrau(0, 30, fora)) : v, limita(fora / 2.5));
     }
     const SEG = movel ? 130 : 190;
     const chao = new THREE.PlaneGeometry(620, 520, SEG, SEG).rotateX(-Math.PI / 2);
@@ -154,14 +155,14 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         pos.setY(i, y - .12);
         const [d, , poente] = ate(x, z);
         const recinto = x > PLANO.x1 && x < PLANO.x2 && z > PLANO.z1 && z < PLANO.z2;
-        const verde = poente ? limita(.48 + ruido(x * 1.7, z * 1.3) * .6) : limita(.72 + ruido(x * 1.7, z * 1.3) * .5 - (x > 52 && z < 20 ? .3 : 0));
+        const verde = poente ? limita(.22 + ruido(x * 1.7, z * 1.3) * .5) : limita(.72 + ruido(x * 1.7, z * 1.3) * .5 - (x > 52 && z < 20 ? .3 : 0));
         if (recinto) cor.set(x < -64 ? 0x55565a : 0x8b847c); // alcatrão do estacionamento, betão à volta do campo
         else cor.set(0x7b5748).lerp(outra.set(0x4d5f38), d < 8 && !poente ? .8 : verde).offsetHSL(0, 0, (acaso() - .5) * .035);
         if (!recinto && !poente) {
             const nt = x - PLANO.x2, ns = z - PLANO.z2;
             if (nt > 0 && nt < 15 && z < 44) cor.set(nt > 5 && nt < 9 ? 0x6b7a45 : 0x9b7d6b).offsetHSL(0, 0, (acaso() - .5) * .06); // rocha
             else if (ns > 0 && ns < 13) cor.set(x > 2 ? 0x3c5a2c : 0x85765a).offsetHSL(0, 0, (acaso() - .5) * .05);   // hera, ou mato seco a sul
-        } else if (poente && d < 60) cor.lerp(outra.set(0x7b8444), .25);
+        } else if (poente && d < 60) cor.lerp(outra.set(0x9b8352), .3);
         cores.push(cor.r, cor.g, cor.b);
     }
     chao.setAttribute('color', new THREE.Float32BufferAttribute(cores, 3));
@@ -235,7 +236,13 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     for (let i = 0; i < 46; i++) { const e = curva.getPointAt(.555 + i * .0027), h = 2.6 + acaso() * 1.2; sebe.push([e.x, e.y + h - .4, e.z + 6.2 + acaso() * .8, [1.3, h, 1.3], [0x23402a, 0x2c4a2d, 0x1f3a26][i % 3], acaso() * 6]); }
     cena.add(repetir(new THREE.ConeGeometry(1, 2, 7), mat(0xffffff, { flatShading: true }), sebe));
     // casas brancas ao cimo da encosta e postes da estrada
-    cena.add(caixa(34, 5, 8, mat(0xf2f1ec), 44, altura(44, -128) + 2.5, -128), caixa(35, .5, 9, mat(0xb9bcc2), 44, altura(44, -128) + 5.2, -128), caixa(22, 6, 12, mat(0xe8d27a), 118, altura(118, 30) + 3, 30));
+    cena.add(caixa(34, 12, 8, mat(0xf2f1ec), 44, altura(44, -128) - 1, -128), caixa(35, .5, 9, mat(0xb9bcc2), 44, altura(44, -128) + 5.2, -128), caixa(22, 6, 12, mat(0xe8d27a), 118, altura(118, 30) + 3, 30));
+    { // poste de alta tensão no alto da encosta
+        const y = altura(-38, -135), riscas = [], L = k => 2.4 * (1 - k / 1.15);
+        for (let n = 0; n < 9; n++) { const a = n / 9, b = (n + 1) / 9, ya = y + a * 24, yb = y + b * 24; [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([u, w], q, t) => { const [u2, w2] = t[(q + 1) % 4]; riscas.push(-38 + u * L(a), ya, -135 + w * L(a), -38 + u * L(b), yb, -135 + w * L(b), -38 + u * L(a), ya, -135 + w * L(a), -38 + u2 * L(b), yb, -135 + w2 * L(b)); }); }
+        [17, 20, 23].forEach(h => riscas.push(-44, y + h, -135, -32, y + h, -135));
+        cena.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(riscas, 3)), new THREE.LineBasicMaterial({ color: 0x8d939b })));
+    }
     for (let i = 0; i < 6; i++) { const x = -60 + i * 30, e = curva.getPointAt(limita(.28 + i * .07)); cena.add(tubo(.13, 9, mat(0x8b8f96), e.x, e.y + 4.5, e.z - 5.5)); }
 
     const arvores = new THREE.Group();
@@ -369,8 +376,8 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const lugares = { 0: [], 1: [] }, costasDe = { 0: [], 1: [] }, ESCADAS = [X1 + .7, -31.7, MEIO1, -6.3, 7.9, MEIO2, 33, X2 - .7];
     FILAS.forEach(([d, y, patamar]) => {
         for (let x = X1 + 1.3; x < X2 - 1; x += patamar ? .46 : .56) {
-            if (ESCADAS.some(e => Math.abs(e - x) < .75) || (patamar && (x < MEIO1 + .5 || x > MEIO2 - .5))) continue;
-            const c = patamar ? (d < 10.2 && Math.abs(x - .8) > 6.5 ? AZUL : BRANCO) : x > MEIO1 && x < MEIO2 ? BRANCO : AZUL;
+            if (ESCADAS.some(e => Math.abs(e - x) < .75) || (patamar && (x < MEIO1 + .5 || x > MEIO2 - .5 || (d > 10.8 && Math.abs(x + .2) < 3.6)))) continue;
+            const c = patamar ? (d < 10.2 && Math.abs(x + .2) > 3.6 ? AZUL : BRANCO) : x > MEIO1 && x < MEIO2 ? BRANCO : AZUL;
             lugares[patamar].push([x, y + .4, FRENTE - d, 1, c]);
             costasDe[patamar].push([x, y + .62, FRENTE - d - .2, 1, c]);
         }
@@ -380,10 +387,9 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const degraus = [];
     ESCADAS.forEach(x => FILAS.forEach(([d, y, p]) => { if (!p || (x > MEIO1 + 1 && x < MEIO2 - 1)) degraus.push([x, y + .12, FRENTE - d + .1, [1.2, .22, .4], 0xc9c6bf]); }));
     bancada.add(repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff), degraus));
-    const varas = [], NIVEL = TOPO - 6 * .46; // varandins brancos
-    for (let x = X1; x <= X2; x += 2) { varas.push([x, 1.7, FRENTE + .05]); if (x > MEIO1 && x < MEIO2) varas.push([x, NIVEL + .5, FRENTE - 7.9]); }
+    const varas = [], NIVEL = TOPO - 6 * .46; // varandim do patamar superior
+    for (let x = MEIO1 + .2; x < MEIO2; x += 2) varas.push([x, NIVEL + .5, FRENTE - 7.9]);
     bancada.add(repetir(new THREE.CylinderGeometry(.035, .035, 1, 5), ferro, varas));
-    [2.2, 1.75].forEach(y => bancada.add(caixa(COMP, .06, .06, ferro, (X1 + X2) / 2, y, FRENTE + .05)));
     [NIVEL + 1, NIVEL + .5].forEach(y => bancada.add(caixa(MEIO2 - MEIO1, .06, .06, ferro, .8, y, FRENTE - 7.9)));
     const barro = mat(BARRO), lateral = mat(0x8c8088);
     bancada.add(caixa(MEIO2 - MEIO1, 1.5, .12, barro, .8, NIVEL - .75, FRENTE - 7.96));
@@ -395,21 +401,17 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         m.castShadow = true;
         bancada.add(m);
     });
-    const fundoParede = barro;
-    bancada.add(caixa(MEIO2 - MEIO1, 3.4, .3, fundoParede, .8, TOPO + 1.7, FRENTE - FUNDO + .15),
-        caixa(MEIO1 - X1, 3, .3, fundoParede, (X1 + MEIO1) / 2, TOPO2 + 1.5, FRENTE - FUNDO2 + .15), caixa(X2 - MEIO2, 3, .3, fundoParede, (X2 + MEIO2) / 2, TOPO2 + 1.5, FRENTE - FUNDO2 + .15));
-
     // cabine de som e dos média, ao centro do patamar superior
     const cabine = new THREE.Group(), vidro = mat(0x9fd6f5, { roughness: .15, metalness: .2, emissive: 0xffe2ad, emissiveIntensity: .15 }), zc = FRENTE - FUNDO;
-    cabine.add(caixa(13, 2.5, 2.1, mat(0xb9bab8), .8, TOPO + 1.25, zc + 1.3), caixa(12.2, 1.2, .12, vidro, .8, TOPO + 1.5, zc + 2.4));
-    for (let i = -3; i <= 3; i++) cabine.add(caixa(.12, 1.25, .16, mat(0x2a3766), .8 + i * 2.03, TOPO + 1.5, zc + 2.43));
-    cabine.add(caixa(13.4, .22, 2.7, mat(0x8f9190), .8, TOPO + 2.6, zc + 1.4));
+    const CX = -.2, CL = 6.4, cinza = mat(0xb9bab8), frenteCab = zc + 4.6, topoCab = TOPO + 2.2;
+    cabine.add(caixa(CL, topoCab - NIVEL, frenteCab - zc, cinza, CX, (topoCab + NIVEL) / 2, (zc + frenteCab) / 2), caixa(CL + .3, .2, frenteCab - zc + .4, mat(0x8f9190), CX, topoCab + .1, (zc + frenteCab) / 2));
+    for (let i = 0; i < 4; i++) cabine.add(caixa(1.36, 1.25, .1, vidro, CX - 2.25 + i * 1.5, topoCab - .95, frenteCab + .03));
     bancada.add(cabine);
 
     // coberturas em arco, azuis por cima e cinzentas por baixo, com vigas curvas: [início, fim, frente, trás, altura atrás, quanto sobe]
     const chapa = mat(COBERTURA, { roughness: .6, side: THREE.DoubleSide }), forro = mat(0x8b9197, { side: THREE.DoubleSide, emissive: 0x3a4148, emissiveIntensity: 1.2 }), clara = mat(0x52a3df, { roughness: .6 }), beiral = mat(0x2a6fd0), viga = mat(0xc9ccd0);
-    [[MEIO1, MEIO2, -38.6, -52.6, TOPO + 2.9, 2.1], [X1 + .3, MEIO1 - .3, -36, -46.6, TOPO2 + 2.6, 1.9], [MEIO2 + .3, X2 - .2, -36, -46.8, TOPO2 + 2.6, 1.9]].forEach(([a, b, z1, z2, y, sobe]) => {
-        const w = b - a, f = z1 - z2, N = 14, n = Math.round(w / 6), arco = t => sobe * (1 - (1 - t) * (1 - t)) + t * .25;
+    [[MEIO1, MEIO2, -38.6, -52.6, TOPO + 2.9, 2.1, 1], [X1 + .3, MEIO1 - .3, -36, -46.6, TOPO2 + 2.5, 2.2, 0], [MEIO2 + .3, X2 - .2, -36, -46.8, TOPO2 + 2.5, 2.2, 0]].forEach(([a, b, z1, z2, y, sobe, convexa]) => {
+        const w = b - a, f = z1 - z2, N = 14, n = Math.round(w / 6), arco = t => convexa ? sobe * (1 - (1 - t) * (1 - t)) + t * .25 : sobe * t * t + .1 * t; // a do meio é convexa, as laterais são côncavas
         const tira = (de, ate, cima, baixo) => { // faixa curva entre duas alturas, extrudida ao comprimento
             const q = new THREE.Shape();
             for (let i = 0; i <= N; i++) { const t = mistura(de, ate, i / N); q[i ? 'lineTo' : 'moveTo'](-t * f, arco(t) + cima); }
@@ -490,8 +492,13 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     [-54.72, -63.28].forEach(x => piso.add(caixa(.12, .34, 60.6, faixaAzul, x, 3.45, 0)));
     for (let i = 0; i < 15; i++) piso.add(caixa(.1, .7, 2.4, janela, -55.17, 2.35, -27 + i * 3.85), caixa(.1, .55, 2.9, janela, -62.83, 2.6, -27 + i * 3.85));
     for (let i = 0; i < 6; i++) piso.add(caixa(.1, 2.1, 1.1, mat(0x3f6fae), -55.16, 1.1, -24 + i * 9.6)); // portas
-    casa.add(piso, caixa(7.8, -BAIXO, 59.6, cal, -59, BAIXO / 2, 0), caixa(.12, .75, 59.7, faixaAzul, -62.96, -.35, 0));
-    for (let i = 0; i < 9; i++) { const z = -26 + i * 6.5; if (i % 4 !== 1) casa.add(caixa(.14, 1.75, 5.3, mat(0x1c212b), -62.9, -1.75, z)); if (i % 3) casa.add(caixa(.14, .5, 3, janela, -62.9, -4.1, z)); }
+    const celeste = mat(0x86c5ea), vao = mat(0x1c212b);
+    casa.add(piso, caixa(7.8, -BAIXO, 59.6, cal, -59, BAIXO / 2, 0), caixa(.12, .5, 59.7, celeste, -62.96, -.28, 0), caixa(.12, .9, 59.7, celeste, -62.96, BAIXO + .45, 0));
+    for (let i = 0; i < 9; i++) {
+        const z = -26 + i * 6.5;
+        casa.add(i % 4 === 1 ? caixa(.14, 1.1, 1.8, janela, -62.9, -1.6, z) : caixa(.14, 1.7, 5.2, vao, -62.9, -1.6, z)); // primeiro andar, com vãos abertos
+        casa.add(i % 3 === 1 ? caixa(.16, 2.2, 1.5, vao, -62.9, BAIXO + 1.1, z) : caixa(.14, .9, 2.4, janela, -62.9, BAIXO + 1.9, z));  // rés do chão
+    }
     casa.add(caixa(5, 2.6, 4.5, mat(0xd9d3c7), -83, altura(-83, -20) + 1.3, -20));
     // rede verde com postes brancos atrás da baliza sul
     const rede = new THREE.Group();
@@ -571,9 +578,6 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     [[-34, -2.4], [-1.75, 35]].forEach(([a, b]) => casa.add(caixa(.24, 1.5, b - a, muroAzul, 52.6, .75, (a + b) / 2)));
     por(painel(5.7, 1.2, '#f4ecf6', 'outros/FAMACIADOCANICO_CORES.png', { altoMax: .86 }), 5.7, 52.45, -9.2, -Math.PI / 2, 1.2, .8);
     por(painel(5.4, 1.2, '#6a1fb0', 'scroll/03_TACOBELL_WHITE.svg', { altoMax: .5 }), 5.4, 52.45, 8.7, -Math.PI / 2, 1.2, .8);
-    // balizas pequenas encostadas aos muros
-    const balizinha = (x, z, ry) => { const g = new THREE.Group(), w = 5; [-1, 1].forEach(s => g.add(tubo(.05, 2, ferro, s * w / 2, 1, 0), tubo(.04, 2, ferro, s * w / 2, 1, .8))); g.add(caixa(w, .08, .08, ferro, 0, 2, 0), caixa(w, .05, .05, ferro, 0, 2, .8)); g.position.set(x, 0, z); g.rotation.y = ry; casa.add(g); };
-    balizinha(5.4, 33.6, 0); balizinha(51.3, 16, Math.PI / 2); balizinha(-28, -33.2, Math.PI); balizinha(51.3, -19, Math.PI / 2);
     cena.add(casa);
 
     /* ---------- torres de iluminação ---------- */
@@ -705,8 +709,8 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         jogo.visible = estado.jogo > .02;
         if (jogo.visible) jogar(reduzido ? 4000 : agora);
 
-        sol.position.set(mistura(70, -50, estado.muro), 90, mistura(78, -70, estado.muro)); // o sol da tarde dá no muro nascente
-        const forma = estado.piso + c * 20 + estado.muro * 40;
+        sol.position.set(mistura(mistura(70, -50, estado.muro), -90, estado.sul), mistura(90, 62, estado.sul), mistura(mistura(78, -70, estado.muro), 60, estado.sul)); // o sol da tarde dá no muro nascente
+        const forma = estado.piso + c * 20 + estado.muro * 40 + estado.sul * 60;
         if (Math.abs(forma - alturaAntes) > .05) { desenhador.shadowMap.needsUpdate = true; alturaAntes = forma; }
     }
     const aux2 = new THREE.Color(), TIPOS = ['cabine', 'rouparia', 'enfermaria', 'snack', 'museu', 'secretaria'];

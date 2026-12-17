@@ -941,12 +941,14 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     [[-30.6, -34.7], [1.5, -34.7], [35.3, -34.7], [-31, 35.5], [1.5, 35.5], [31.5, 35.5]].forEach(([x, z]) => {
         const g = new THREE.Group(), s = Math.sign(-z), alto = 23;
         g.add(tubo(.2, alto, mat(0xd7dce4, { metalness: .4, roughness: .4 }), 0, alto / 2, 0));
-        if (z < 0) { // as da bancada têm escada com guarda-costas e plataforma
-            const zinco = mat(0x9aa3ab, { metalness: .4, roughness: .5 }), deg = [];
-            [-.28, .28].forEach(d => g.add(tubo(.025, 18, zinco, d, 12.5, .42)));
+        if (z < 0) { // as da bancada têm escada com guarda-costas e plataforma, nas costas dos projetores
+            const zinco = mat(0x9aa3ab, { metalness: .4, roughness: .5 }), deg = [], tras = new THREE.Group();
+            tras.rotation.y = Math.PI;
+            g.add(tras);
+            [-.28, .28].forEach(d => tras.add(tubo(.025, 18, zinco, d, 12.5, .42)));
             for (let y = 3.6; y < 21.4; y += .42) deg.push([0, y, .42, [.56, .035, .035]]);
             for (let y = 5; y < 21.4; y += 1.1) deg.push([-.38, y, .66, [.035, .035, .55]], [.38, y, .66, [.035, .035, .55]], [0, y, .94, [.78, .035, .035]]);
-            g.add(repetir(new THREE.BoxGeometry(1, 1, 1), zinco, deg), caixa(1.5, .08, 1.3, zinco, 0, 21.4, .4), caixa(1.5, .05, .05, zinco, 0, 22.4, 1), tubo(.03, 1, zinco, -.72, 21.9, 1), tubo(.03, 1, zinco, .72, 21.9, 1), caixa(1.1, .5, 1.1, mat(0x9b958b), 0, .25, 0));
+            tras.add(repetir(new THREE.BoxGeometry(1, 1, 1), zinco, deg), caixa(1.5, .08, 1.3, zinco, 0, 21.4, .4), caixa(1.5, .05, .05, zinco, 0, 22.4, 1), tubo(.03, 1, zinco, -.72, 21.9, 1), tubo(.03, 1, zinco, .72, 21.9, 1), caixa(1.1, .5, 1.1, mat(0x9b958b), 0, .25, 0));
         }
         const cabeca = new THREE.Group(), led = new THREE.MeshBasicMaterial({ color: 0x222831, toneMapped: false });
         cabeca.add(caixa(4.2, 1.5, .25, escuro, 0, 0, -s * .16));

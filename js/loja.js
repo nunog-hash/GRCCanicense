@@ -1364,6 +1364,7 @@ async function tirarEntrada(esperarImagens) {
             });
             if (resposta.ok) concluido = [email, !!anexo, resposta.emails, resposta.mbway === 'pedido' ? campo('Telemovel') : '', fotografias];
             else erro.textContent = resposta.erro;
+            if (resposta.repetida) { renovarReferencia(); mostrarPagamento(); }
         } catch (err) {
             console.error('loja.js: envio falhou', err);
             // repetir é seguro: a mesma referência nunca é registada duas vezes

@@ -1330,12 +1330,13 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
         }
         SALAS.push({ piso, tipo, g });
     });
-    { // piso 2, da ponta da estrada para dentro: casas de banho e, logo a seguir, o bar até debaixo da rouparia
+    const FIM_BAR = 2.12; // parede do fundo do bar, no fim de uma janela
+    { // piso 2, da ponta da estrada para dentro: casas de banho e, logo a seguir, o bar
         const g = new THREE.Group(), MEIO = -14.8, claro = mat(0xdfe9ee), louca = mat(0xffffff, { roughness: .3 }), inox = mat(0xb9c2c9, { metalness: .4, roughness: .4 }), porta = mat(0x3a62b0), azulejo = mat(0xa9d3ea);
         const chaoBar = new THREE.MeshStandardMaterial({ color: 0xd99a5b, roughness: .7, emissive: 0xffe6b5, emissiveIntensity: 0 });
         const c = (x1, x2, z1, z2, y, h, m) => g.add(caixa(z2 - z1, h, x2 - x1, m, MEIO - (z1 + z2) / 2, y + h / 2, (x1 + x2) / 2 + 59)); // metros do campo, para as contas baterem com o edifício
         const cil = (r, h, m, x, y, z) => g.add(tubo(r, h, m, MEIO - z, y + h / 2, x + 59));
-        const FIMB = LARGO, K0 = -19; c(-62.7, -55.3, K0, FIMB, 0, .2, chaoBar); // até por trás das escadas, como a rouparia em cima
+        const FIMB = FIM_BAR, K0 = -19; c(-62.7, -55.3, K0, FIMB, 0, .2, chaoBar); // acaba onde antes começava a mesa de bilhar
         const KE = -23.4, XW = -58.9; // entrada larga até KE; casas de banho recuadas até XW
         c(-62.7, XW, -29.6, KE, 0, .2, chaoBar); c(-62.7, -60.3, KE, K0, 0, .2, chaoBar); c(XW, -55.3, -29.6, KE, 0, .2, claro); c(-60.3, -55.3, KE, K0, 0, .2, claro);
         c(-62.7, -62.5, -23.9, FIMB, .2, .8, parede); c(-62.7, -62.5, -29.6, FIMB, 2.3, .4, parede); // janelas para o estacionamento
@@ -1390,7 +1391,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
         for (let i = 0; i < 15; i++) cil(.05, .3, [mat(0x2f6b3c), mat(0x8a4a20), mat(0xd9b23c), mat(0xbfd8e6)][i % 4], -55.7, 1.16, B1 + .5 + i * .48);
         for (let z = B1 + .7; z < B2 - .2; z += 1.35) { cil(.2, .07, tecidoAzul, -59.1, .95, z); cil(.04, .75, inox, -59.1, .2, z); }
         const mesaBar = (x, z) => { cil(.55, .06, branco, x, .95, z); cil(.06, .75, escuro, x, .2, z); for (let q = 0; q < 4; q++) { const a = q * Math.PI / 2 + .6, X = x + Math.cos(a) * .95, Z = z + Math.sin(a) * .95; c(X - .2, X + .2, Z - .2, Z + .2, .62, .06, tecidoAzul); c(X - .16, X + .16, Z - .16, Z + .16, .2, .42, escuro); } };
-        [[-61.5, -16.8], [-61.5, -13.5], [-61.5, -10.2], [-57, -5], [-57, -1.7], [-56.8, 1.6], [-56.8, 5.2], [-61.2, -3]].forEach(q => mesaBar(...q));
+        [[-61.5, -16.8], [-61.5, -13.5], [-61.5, -10.2], [-57, -5.2], [-57, -2.5], [-56.9, .3], [-61.4, -4.3]].forEach(q => mesaBar(...q));
         { // matraquilhos, atravessados, logo a seguir ao balcão e encostados à janela
             const x = -61.6, z = -7, L = 1.6, W = .9, aro = mat(0x7a4a26), rel = mat(0x2c8a4a);
             const e = (u1, u2, w1, w2, y, h, m) => c(x + u1, x + u2, z + w1, z + w2, y, h, m); // u ao comprimento da mesa, w à largura
@@ -1399,7 +1400,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
             for (let n = 0; n < 8; n++) { const u = -.6 + n * .171, equipa = [0, 0, 1, 0, 1, 0, 1, 1][n], lado = equipa ? 1 : -1, p2 = lado * .63; e(u - .012, u + .012, -.62, .62, 1.02, .025, inox); e(u - .03, u + .03, p2 - .07, p2 + .07, 1, .06, escuro); for (let q = -1; q <= 1; q++) e(u - .025, u + .025, q * .2 - .03, q * .2 + .03, .92, .15, equipa ? vermelho : tecidoAzul); }
         }
         { // bilhar ao fundo, de frente para a entrada
-            const x = -60.4, z = 3.6, L = 2.9, W = 1.63, aro = mat(0x6d3f1f), pano2 = mat(0x1f8a50, { roughness: .95 });
+            const x = -60.4, z = -1.4, L = 2.9, W = 1.63, aro = mat(0x6d3f1f), pano2 = mat(0x1f8a50, { roughness: .95 });
             c(x - W / 2, x + W / 2, z - L / 2, z + L / 2, .72, .24, aro); c(x - W / 2 + .12, x + W / 2 - .12, z - L / 2 + .12, z + L / 2 - .12, .96, .015, pano2);
             [-1, 1].forEach(k => { c(x + k * (W / 2 - .06) - .06, x + k * (W / 2 - .06) + .06, z - L / 2, z + L / 2, .96, .07, aro); c(x - W / 2, x + W / 2, z + k * (L / 2 - .06) - .06, z + k * (L / 2 - .06) + .06, .96, .07, aro); [-1, 1].forEach(q => c(x + k * .6 - .08, x + k * .6 + .08, z + q * 1.15 - .08, z + q * 1.15 + .08, .2, .52, aro)); [-1, 0, 1].forEach(q => cil(.065, .012, mat(0x0d0f12), x + k * (W / 2 - .12), 1.025, z + q * (L / 2 - .12))); });
             const bola2 = (x2, z2, cor6) => { const o = new THREE.Mesh(new THREE.SphereGeometry(.045, 10, 8), mat(cor6, { roughness: .25 })); o.position.set(MEIO - z2, 1.02, x2 + 59); g.add(o); };
@@ -1430,16 +1431,16 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
             const bar9 = (x, z, cor5, acao, ry, mais = {}) => boneco(g, [MEIO - z, mais.chao ?? .2, x + 59], cor5, acao, { ...mais, ry: ry - Math.PI / 2, ate: mais.ate && [MEIO - mais.ate[1], mais.ate[0] + 59, (mais.ate[2] ?? ry) - Math.PI / 2] }), H = Math.PI / 2;
             bar9(-59.1, -11.85, 0x1f4fb0, 'bebe', H, { assento: .82, tem: 'copo' }); bar9(-59.1, -14.55, 0xd8452f, 'conversa', H, { assento: .82 });
             bar9(-56.95, -16.6, 0x1d2430, 'cozinha', -H, { ate: [-56.95, -11.8], pausa: 4 }); bar9(-59.15, -21.45, 0xffffff, 'cozinha', -H);
-            bar9(-61.6, -5.95, 0x2f7fbe, 'matraquilhos', Math.PI); bar9(-61.6, -8.05, 0xd8dde3, 'matraquilhos', 0); bar9(-60.4, 5.85, 0xd8452f, 'bilhar', Math.PI, { tem: 'taco' }); bar9(-58.7, 3.4, 0xf2c21b, 'bebe', -H, { tem: 'copo' });
+            bar9(-61.6, -5.95, 0x2f7fbe, 'matraquilhos', Math.PI); bar9(-61.6, -8.05, 0xd8dde3, 'matraquilhos', 0); bar9(-60.4, .85, 0xd8452f, 'bilhar', Math.PI, { tem: 'taco' }); bar9(-58.75, -1.6, 0xf2c21b, 'bebe', -H, { tem: 'copo' });
         }
         g.position.x = -MEIO;
-        g.userData.foco = movel ? -2 : -6.5; // a meio do bar, ou ao lado do texto
+        g.userData.foco = movel ? -5 : -9; // a meio do bar, ou ao lado do texto
         salasPiso1.add(g);
         SALAS.push({ piso: chaoBar, tipo: 'snack', g });
     }
     [salas, salasPiso1].forEach(o => { o.traverse(q => { if (q.isMesh) q.castShadow = false; }); o.rotation.y = Math.PI / 2; o.position.x = -59; cena.add(o); }); // portas viradas ao campo
     salasPiso1.position.y = -2.85;
-    const cheio = caixa(7.95, 2.95, 22.35, mat(0xd9dbde, { roughness: 1 }), -59.02, -1.44, 18.75); cena.add(cheio); // com o bar à vista, o resto do piso fica tapado
+    const cheio = caixa(7.95, 2.95, 29.92 - FIM_BAR - .1, mat(0xd9dbde, { roughness: 1 }), -59.02, -1.44, (30.02 + FIM_BAR) / 2); cena.add(cheio); // com o bar à vista, o resto do piso fica tapado
     const SB = movel ? { de: [-47, 19, -37], para: [-59.6, -3.2, -10.5] } : { de: [-30.5, 19.5, -16], para: [-59.6, -2.6, -9.6] }; // a vista do bar
 
     /* ---------- à volta ---------- */

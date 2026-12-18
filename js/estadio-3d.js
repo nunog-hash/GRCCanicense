@@ -381,7 +381,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             return { x: e.x + dz * 4.5, y: e.y, z: e.z - dx * 4.5, r: Math.atan2(-dz, dx) };
         };
         BERMA = beira;
-        const livre = x => (x > -53.15 && x < -48.05) || (x > -63.2 && x < -61.5);
+        const livre = x => (x > -51.6 && x < -46.5) || (x > -63.2 && x < -61.5);
         for (let x = 168, a = beira(x), i = 0; x > -84; x -= .8, i++) { // vedação desde as primeiras árvores, com o portão principal junto à bancada
             const n = beira(x - .8), topo = (a.y + n.y) / 2 + .5, baixo = x < -55 || x > -22 ? Math.min(a.y, n.y) - 1.1 : -.2, emParede = suporte(x) > .25;
             if (!livre(x - .4)) {
@@ -416,7 +416,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             cena.add(g);
             return [a, b];
         };
-        const [pa, pb] = entrada(-53, -48.15, 2.45, az, 0);
+        const [pa, pb] = entrada(-51.45, -46.6, 2.45, az, 0);
         { // portão azul: em cima é nivelado, em baixo acompanha a inclinação da estrada; duas folhas que abrem para dentro
             const L = Math.hypot(pb.x - pa.x, pb.z - pa.z), alto = Math.max(pa.y, pb.y), yT = alto + 2, yP = alto + .8, w = L / 2 - .3, ang = Math.atan2(pa.z - pb.z, pb.x - pa.x);
             [[pa, 0, -2.1], [pb, 1, 1.75]].forEach(([p, n, abre]) => {

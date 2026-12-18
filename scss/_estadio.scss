@@ -122,6 +122,25 @@
 .est-passo[data-passo='10'] {
     height: calc(var(--palco) + 200vh);
 }
+.est a.est-contactos {
+    gap: 12px;
+    min-height: 48px;
+    margin-top: 16px;
+    padding: 0 20px;
+    font-size: .85rem;
+}
+.est a.est-contactos[hidden] {
+    display: none;
+}
+.est-contactos svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
 .est-troca {
     display: grid;
     align-items: start;
@@ -551,6 +570,21 @@
     .est-opcoes button {
         width: 44px;
         height: 44px;
+    }
+}
+/* ecrãs baixos: as salas encolhem, para o título não chegar aos botões de cima */
+@media (min-width: 768px) and (max-height: 820px) {
+    .est-passo .est-salas button {
+        min-height: 36px;
+        padding: 0 12px;
+        font-size: .74rem;
+    }
+    .est-passo[data-passo='11'] .est-texto {
+        padding-top: 44px;
+    }
+    .est-passo #est-sala {
+        font-size: .95rem;
+        line-height: 1.45;
     }
 }
 /* próximos anos: abre por cima do passeio, sem entrar no scroll */

@@ -540,25 +540,25 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             return [a, b];
         };
         const [pa, pb] = entrada(-53, -48.85, 2.85, az, 0);
-        { // portão azul, como nas fotografias: duas folhas de rede com chapa em baixo, que acompanha a estrada, e uma portinha na folha do lado da bancada
-            const L = Math.hypot(pb.x - pa.x, pb.z - pa.z), alto = Math.max(pa.y, pb.y), yT = alto + 2.66, w = L / 2 - .3, HP = .72, ang = Math.atan2(pa.z - pb.z, pb.x - pa.x);
-            [[pa, 0, -.62], [pb, 1, .42]].forEach(([p, n, abre]) => {
-                const g = new THREE.Group(), r = x => mistura(pa.y, pb.y, (n ? L - .27 - x : .27 + x) / L) + .07, y0 = r(0), y1 = r(w); // altura da estrada ao longo da folha
-                const chao9 = x => mistura(y0, y1, x / w), vara = (x1, ya, x2, yb, e = .07) => { const o = caixa(Math.hypot(x2 - x1, yb - ya) + e * .5, e, e, az, (x1 + x2) / 2, (ya + yb) / 2, 0); o.rotation.z = Math.atan2(yb - ya, x2 - x1); g.add(o); };
-                const chapa = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape([[0, y0], [w, y1], [w, y1 + HP], [0, y0 + HP]].map(q => new THREE.Vector2(...q))), { depth: .04, bevelEnabled: false }).translate(0, 0, -.02), az); chapa.castShadow = true; g.add(chapa);
-                { const pts = [[0, y0 + HP], [w, y1 + HP], [w, yT], [0, y0 + HP], [w, yT], [0, yT]], gr = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap(([x, y]) => [x, y, 0]), 3)).setAttribute('uv', new THREE.Float32BufferAttribute(pts.flatMap(([x, y]) => [x / .36, y / .36]), 2)); gr.computeVertexNormals(); g.add(new THREE.Mesh(gr, arame)); }
-                vara(0, yT, w, yT, .08); vara(0, y0 + HP, w, y1 + HP); vara(0, y0 + .03, w, y1 + .03); [[.04, y0], [w - .04, y1]].forEach(([x, y]) => g.add(caixa(.08, yT - y, .08, az, x, (yT + y) / 2, 0)));
-                if (n) { // a portinha, junto ao meio
-                    const a = w - 1.16, b = w - .1, yo = chao9(a) + 2.08; [a, b].forEach(x => g.add(caixa(.06, yo - chao9(x), .11, az, x, (yo + chao9(x)) / 2, 0))); vara(a, yo, b, yo, .07); g.add(caixa(.06, yT - yo, .06, az, a, (yT + yo) / 2, 0)); vara(.06, yT - .06, a, yo - .1, .05);
-                    g.add(caixa(.07, .16, .16, mat(0x2a3342), b - .08, chao9(b) + 1.05, 0));
-                } else vara(.06, yT - .06, w - .06, y1 + HP + .04, .05);
-                g.position.set(p.x + Math.cos(ang) * (n ? -.27 : .27), 0, p.z - Math.sin(ang) * (n ? -.27 : .27)); g.rotation.y = ang + (n ? Math.PI : 0);
+        const SOL = pb.y + .04; // o portão é direito: do lado da bancada fica ao nível da estrada; para as bandeiras a estrada desce e a rampa compensa
+        { // portão azul: duas folhas iguais, de rede, com chapa em baixo e uma diagonal
+            const L = Math.hypot(pb.x - pa.x, pb.z - pa.z), w = L / 2 - .28, H = 2.6, HP = .66, ang = Math.atan2(pa.z - pb.z, pb.x - pa.x);
+            [[pa, 1, -.62], [pb, -1, .42]].forEach(([p, k, abre]) => {
+                const g = new THREE.Group(), q = (l, h, e, x, y) => g.add(caixa(l, h, e, az, k * x, y, 0));
+                q(w, HP, .04, w / 2, HP / 2 + .05); q(.05, HP, .07, w / 2, HP / 2 + .05); [.07, HP + .05, H].forEach(y => q(w, .07, .07, w / 2, y)); [.04, w - .04].forEach(x => q(.08, H, .08, x, H / 2 + .03));
+                const a = [.08, H - .06], b = [w - .08, HP + .12], d = caixa(Math.hypot(b[0] - a[0], b[1] - a[1]), .055, .05, az, k * w / 2, (a[1] + b[1]) / 2, 0); d.rotation.z = k * Math.atan2(b[1] - a[1], b[0] - a[0]); g.add(d);
+                g.add(malha([[0, HP + .05, 0, k * w, HP + .05, 0, H - HP - .05]]), caixa(.06, .16, .1, mat(0x2a3342), k * (w - .04), 1.05, 0));
+                g.position.set(p.x + Math.cos(ang) * k * .27, SOL, p.z - Math.sin(ang) * k * .27); g.rotation.y = ang;
                 cena.add(rigido(g)); PORTAO.push({ g, r0: g.rotation.y, abre });
             });
+            // rampa de cimento do lado da estrada: nada à esquerda, mais alta à direita
+            const n = [-Math.sin(ang), -Math.cos(ang)], P5 = (p, d, y) => [p.x + n[0] * d, y, p.z + n[1] * d], v = [], tri = (...t) => t.forEach(e => v.push(...e)), A1 = P5(pa, -.2, SOL), B1 = P5(pb, -.2, SOL), A2 = P5(pa, .2, SOL), B2 = P5(pb, .2, SOL), A3 = P5(pa, 1.25, pa.y + .015), B3 = P5(pb, .5, pb.y + .015), A4 = P5(pa, .2, pa.y - .3), A0 = P5(pa, -.2, -.1), B0 = P5(pb, -.2, -.1);
+            tri(A1, B1, A2); tri(A2, B1, B2); tri(A2, B2, A3); tri(A3, B2, B3); tri(A2, A3, A4); tri(A1, A0, B1); tri(B1, A0, B0);
+            const gr = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); gr.computeVertexNormals(); const o = new THREE.Mesh(gr, mat(0xb4ac9d, { roughness: 1, side: THREE.DoubleSide })); o.receiveShadow = true; const g = new THREE.Group(); g.add(o); cena.add(rigido(g));
         }
         { // rampa de cimento, suave: desce da estrada para o terraço, do primeiro pilar do portão até encostar à parede do emblema
             const Y = .215, XP = -45.92, e2 = (() => { let m = null; for (let x = XP - 5; x < XP + 1; x += .04) { const e = beira(x); if (!m || Math.abs(e.x - XP) < Math.abs(m.x - XP)) m = e; } return m; })(), alt = y => Math.max(Y + .012, y + .03);
-            const cima = [[puxa0(pa.x) + .1, alt(pa.y), pa.z], [pb.x, alt(pb.y), pb.z], [XP, alt(pb.y + .12), e2.z]], baixo = [[puxa0(pa.x) + .7, Y + .004, pa.z + 1.9], [pb.x + .95, Y + .004, pb.z + 3.3], [XP, Y + .004, e2.z + 4.5]];
+            const cima = [[puxa0(pa.x) + .1, SOL - .01, pa.z], [pb.x, SOL - .01, pb.z], [XP, alt(pb.y + .12), e2.z]], baixo = [[puxa0(pa.x) + .7, Y + .004, pa.z + 1.9], [pb.x + .95, Y + .004, pb.z + 3.3], [XP, Y + .004, e2.z + 4.5]];
             const v = [], tri = (...k) => k.forEach(q2 => v.push(...q2)), no = p2 => [p2[0], -.1, p2[2]];
             for (let n = 0; n < 2; n++) { tri(cima[n], baixo[n], cima[n + 1]); tri(cima[n + 1], baixo[n], baixo[n + 1]); } tri(cima[0], no(cima[0]), baixo[0]); tri(baixo[0], no(cima[0]), no(baixo[0]));
             const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals();
@@ -1143,11 +1143,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
             const g = posto(3); postos[3].c.add(caixa(.84, .1, .4, pretoC, 0, .11, zm));
             [-.33, -.22, -.11, 0, .11, .22, .33].forEach((d, n) => postos[3].c.add(caixa(.03, .03, .12, new THREE.MeshBasicMaterial({ color: [0x35d07f, 0xffd23f, 0x46b3dc, 0xff4d6d][n % 4] }), d, .17, zm + (n % 3 - 1) * .07)));
         }
-        const nomes5 = () => { ['MÉDIA', 'VIDEOÁRBITRO', 'DELEGADO', 'DJ'].forEach((nome, n) => { // nomes a flutuar por cima de cada cabine
-            const w5 = nome.length * .099 + .14, m = new THREE.SpriteMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, opacity: 0, map: pintar(Math.round(w5 * 420), 110, (k, a, b) => { k.clearRect(0, 0, a, b); k.fillStyle = '#fff'; k.shadowColor = 'rgba(5,9,25,.85)'; k.shadowBlur = 14; k.font = '58px Gilroy-Bold, Arial'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(nome, a / 2, b / 2 - 1, a * .92); }) });
-            const o = new THREE.Sprite(m); o.scale.set(w5, w5 * 110 / Math.round(w5 * 420), 1); o.position.set(meio4(n), topoCab + .5, frenteCab); o.renderOrder = 8; o.visible = false; cena.add(o); postos[n].nome = o; }); sujo = true; };
-        document.fonts ? document.fonts.load('40px Gilroy-Bold').then(nomes5, nomes5) : nomes5();
-        postos.y = topoCab + .5; postos.z = zg;
+        postos.z = zg;
         { // o DJ, atrás do último vidro, à direita
             const pele = mat(0xc99a78), camisola = mat(0x1f4fb0), busto = new THREE.Mesh(new THREE.CapsuleGeometry(.26, .34, 4, 14), camisola), cab = new THREE.Group();
             busto.position.y = .1; cab.position.y = .65;
@@ -2735,10 +2731,9 @@ const zs = (z1 + ZL) / 2; c(XF - .72, XF - .18, zs - .95, zs + .95, .09, .42, az
             const b9 = reduzido ? 0 : agora / 60000 * 120 * Math.PI, salto = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2);
             colunas.forEach(({ g, cones }, n) => { const k = salto(limita((estado.cabine - .4 - n * .12) / .34)); g.visible = k > .01; g.scale.setScalar(Math.max(.01, k)); cones.forEach((o, m) => o.scale.setScalar(1 + (m < 2 ? .1 : .04) * Math.pow(Math.abs(Math.sin(b9 / 2)), 6))); });
             if (estado.cabine > .86) chegouCab ||= agora; else if (estado.cabine < .3) chegouCab = 0;
-            postos.forEach(({ c, nome }, n) => {
+            postos.forEach(({ c }, n) => {
                 const d = !chegouCab ? 0 : reduzido ? 1 : limita((agora - chegouCab - 900 - n * 750) / 650), k = salto(d);
                 c.visible = k > .01; c.scale.setScalar(Math.max(.01, k)); c.position.z = (1 - Math.max(.01, k)) * postos.z;
-                if (nome) { nome.visible = k > .01; nome.material.opacity = limita(d * 1.6) * limita((estado.cabine - .3) / .4); nome.position.y = postos.y - (1 - suave(d)) * .35 + (reduzido ? 0 : Math.sin(agora / 620 + n * .9) * .075); }
             });
             dj.userData.cab.rotation.x = Math.sin(b9) * .13; dj.userData[1].rotation.y = Math.sin(b9 / 2) * .22; dj.userData[-1].rotation.x = .32 + Math.max(0, Math.sin(b9)) * -.12;
         }
@@ -2767,7 +2762,7 @@ const zs = (z1 + ZL) / 2; c(XF - .72, XF - .18, zs - .95, zs + .95, .09, .42, az
             ['de', 'para'].forEach((n, w) => { const v = w ? paraV : deV; ['x', 'y', 'z'].forEach((e, m) => { v[e] += (at[n][m] - p10[n][m]) * k; }); });
         }
         avisoDae.visible = i === 10 && dae > .55; if (avisoDae.visible) { const k = suave(limita((dae - .55) / .35)) * (1 - limita(cru * 4)), b10 = reduzido ? 0 : Math.pow(Math.abs(Math.sin(agora / 520)), 8); avisoDae.children.forEach(o => { o.material.opacity = k; }); avisoDae.children[0].scale.setScalar(.6 + b10 * .05); }
-        { const q = Math.max(estado.socios, estado.cabine); wifi.g.visible = q > .05; if (wifi.g.visible) { const c5 = estado.cabine > estado.socios; wifi.g.position.set(c5 ? -3.25 : 8.6, c5 ? 10.55 : 10.2, c5 ? -48.3 : -46.9); wifi.g.scale.setScalar(c5 ? .8 : 1.5); wifi.partes.forEach((o, n) => { o.material.opacity = limita((q - .4) / .4) * (n === 4 ? 1 : reduzido ? 1 : .22 + .78 * degrau(n * .16, n * .16 + .12, (agora / 2100) % 1)); }); } }
+        { const q = Math.max(estado.socios, estado.cabine); wifi.g.visible = q > .05; if (wifi.g.visible) { const c5 = estado.cabine > estado.socios; wifi.g.position.set(c5 ? -3.25 : 8.6, c5 ? 10.55 : 10.2, c5 ? -48.3 : -46.9); wifi.g.scale.setScalar(c5 ? .8 : 1.5); wifi.partes.forEach((o, n) => { o.material.opacity = limita((q - .4) / .4) * (n === 4 ? (c5 ? 0 : 1) : reduzido ? 1 : .22 + .78 * degrau(n * .16, n * .16 + .12, (agora / 2100) % 1)); }); } }
         abrePortao += (querPortao() - abrePortao) * (reduzido ? 1 : .035); { const k = suave(limita(abrePortao)); PORTAO.forEach(({ g, r0, abre }) => { g.rotation.y = r0 + abre * k; }); } // abre entre as bandeiras e o brasão, e fica aberto na entrada do bar
         if (b.arco) deV.y += Math.sin(t * Math.PI) * b.arco; // passa por cima do edifício
         const focoX = focoSala();

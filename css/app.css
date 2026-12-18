@@ -14741,6 +14741,14 @@ button.est-botao {
     #est-ano {
         min-height: 3em;
     }
+    .est-anos .est-salas {
+        gap: 6px;
+        margin-top: 14px;
+    }
+    .est-anos .est-salas button {
+        padding: 0 10px;
+        font-size: .74rem;
+    }
 }
 .sem-3d :is(canvas, .est-etiquetas, .est-mapa, .est-rodar, .est-som, .est-anos, .est-abrir, .est-opcoes, .est-luz, .est-desliza) {
     display: none;

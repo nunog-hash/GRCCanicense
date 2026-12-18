@@ -14279,6 +14279,25 @@ html {
 .est-passo[data-passo='7'] {
     height: calc(var(--palco) + 190vh);
 }
+.est-passo[data-passo="10"] {
+    height: calc(var(--palco) + 270vh);
+}
+.est-troca {
+    display: grid;
+    align-items: start;
+}
+.est-troca > div {
+    grid-area: 1 / 1;
+    transition: opacity .35s, transform .35s;
+}
+.est-tour:not(.sem-3d) .est-passo:not(.no-atrio) .est-troca > div:last-child,
+.est-tour:not(.sem-3d) .no-atrio .est-troca > div:first-child {
+    opacity: 0;
+    transform: translateY(14px);
+}
+.sem-3d .est-troca > div {
+    grid-area: auto;
+}
 .est-passo:last-of-type {
     height: calc(var(--palco) + 30vh);
 }

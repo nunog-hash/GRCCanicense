@@ -644,9 +644,9 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     });
     const camadas = new THREE.Group();
     const VARANDIM = -34.98, RELVA_P = -34, VALETA = .2; // o varandim passa por trás dos postes de luz; do varandim ao relvado é metade do que vai da bancada ao varandim
-    const REDE = -50.7, DEGRAU = -53.75, QUAD = (REDE - DEGRAU) / 2; // passeio dos balneários: da parede ao DEGRAU é liso; daí à REDE é mais alto e tem quadrados
+    const REDE = -50.7, DEGRAU = -53.75, QUAD = (REDE - DEGRAU) / 2, LADO = QUAD * (PX[1] + PX[2]) / PX[1], QUEDA = .1, SULCO = REDE + .27; // LADO: lado dos quadrados já no tamanho final; QUEDA: o que o passeio desce até à valeta; SULCO: onde começa o relvado, depois da valeta. passeio dos balneários: da parede ao DEGRAU é liso; daí à REDE é mais alto e tem quadrados
     const placa = (m, alto) => {
-        const g = new THREE.BoxGeometry(52 - REDE, alto, 34 - RELVA_P).translate((52 + REDE) / 2, 0, (34 + RELVA_P) / 2), u = g.attributes.uv, v = g.attributes.position;
+        const g = new THREE.BoxGeometry(52 - SULCO, alto, 34 - RELVA_P).translate((52 + SULCO) / 2, 0, (34 + RELVA_P) / 2), u = g.attributes.uv, v = g.attributes.position;
         for (let i = 8; i < 12; i++) u.setXY(i, (v.getX(i) + 52) / 104, (34 - v.getZ(i)) / 68); // o desenho do campo fica no mesmo sítio
         const o = new THREE.Mesh(g, m); o.receiveShadow = o.castShadow = true; return o;
     };
@@ -849,12 +849,14 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         };
         laje([[X1, -VARANDIM], [X1, 48.3], [-47, 47.6], [-52, 45.2], [DEGRAU, 44.28], [DEGRAU, 29.6], [REDE, 29.6], [REDE, -VARANDIM]], .2, cimento);
         bancada.add(caixa(3.2, 8.6, 63.9, cimento, -53.6, -4.2, -2.35)); // faixa lisa, junto à parede das cabines
-        bancada.add(caixa(REDE - DEGRAU, 1.4, FUNDO_P + 29.7, cimento, (REDE + DEGRAU) / 2, -.5, (FUNDO_P - 29.7) / 2), caixa(.05, .1, FUNDO_P + 29.6, mat(0x8f8676, { roughness: 1 }), DEGRAU - .02, .15, (FUNDO_P - 29.6) / 2)); // zona dos quadrados, um degrau acima
+        const rampaQ = caixa(REDE - DEGRAU, 1.4, FUNDO_P + 29.7, cimento, (REDE + DEGRAU) / 2, -.5, (FUNDO_P - 29.7) / 2); { const v = rampaQ.geometry.attributes.position; for (let i = 0; i < v.count; i++) if (v.getY(i) > 0 && v.getX(i) > 0) v.setY(i, v.getY(i) - QUEDA); rampaQ.geometry.computeVertexNormals(); } // ligeira inclinação para a valeta
+        bancada.add(rampaQ, caixa(.05, .1, FUNDO_P + 29.6, mat(0x8f8676, { roughness: 1 }), DEGRAU - .02, .15, (FUNDO_P - 29.6) / 2)); // zona dos quadrados, um degrau acima
         const juntas = [], cal0 = mat(0xf3f4f6), azul0 = mat(0x3a62b0, { roughness: .6 });
         jardim.add(caixa(DEGRAU + 55.3, 1.6, .2, cal0, (DEGRAU - 55.3) / 2, .85, -29.75), caixa(DEGRAU + 55.3, 1.05, .23, azul0, (DEGRAU - 55.3) / 2, .57, -29.75), caixa(DEGRAU + 55.3, .06, .28, cimento, (DEGRAU - 55.3) / 2, 1.67, -29.75)); // muro que fecha o passeio liso dos balneários
         const orla = x => -(x > -47 ? mistura(47.6, 49.6, (x + 47) / 4) : x > -52 ? mistura(45.2, 47.6, (x + 52) / 5) : mistura(43, 45.2, (x + 56.2) / 4.2)), YJ = .212;
-        for (let x = DEGRAU + QUAD; x < X1; x += QUAD) juntas.push(x, YJ, x < REDE - .1 ? FUNDO_P : VARANDIM, x, YJ, orla(x)); // as mesmas linhas, dos mastros até ao fundo do passeio
-        for (let z = -48.4; z < FUNDO_P; z += QUAD) { if (z < VARANDIM) { let x = DEGRAU; while (orla(x) > z && x < X1) x += .1; juntas.push(x, YJ, z, X1 - .05, YJ, z); } else juntas.push(DEGRAU, YJ, z, REDE, YJ, z); }
+        // tudo em quadrados: o passeio estica entre o DEGRAU e a REDE, por isso aí bastam duas filas
+        { const x = DEGRAU + QUAD; juntas.push(x, YJ - QUEDA / 2, FUNDO_P, x, YJ - QUEDA / 2, -29.7, x, YJ, -29.7, x, YJ, orla(x)); } for (let x = REDE; x < X1; x += LADO) juntas.push(x, YJ, VARANDIM, x, YJ, orla(x));
+        for (let z = -29.7 - LADO * 7; z < FUNDO_P; z += LADO) { if (z < VARANDIM) { let x = DEGRAU; while (orla(x) > z && x < X1) x += .1; if (x < X1) juntas.push(x, YJ, z, X1 - .05, YJ, z); } else juntas.push(DEGRAU, YJ, z, REDE, z < -29.75 ? YJ : YJ - QUEDA, z); }
         bancada.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(juntas, 3)), new THREE.LineBasicMaterial({ color: 0x8d8372 })));
         [1.1, .6].forEach(h => bancada.add(caixa(.06, .06, -32 - VARANDIM, ferro, REDE, h, (VARANDIM - 32) / 2)));
 
@@ -2183,6 +2185,9 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
     casa.add(caixa(103, .1, RELVA_P - VALETA + 37.8, mat(0xbdb6a6), 0, .05, (RELVA_P - VALETA - 37.8) / 2));
     // passeio corrido entre o relvado e o muro dos patrocinadores, um pouco mais estreito do que o da bancada
     casa.add(caixa(104.5, .1, 2.45 - VALETA, mat(0xbdb6a6, { roughness: 1 }), .25, .05, 35.22 + VALETA / 2));
+    { // a valeta do topo sul, entre o passeio dos balneários e o relvado
+        const a = RELVA_P, b = 34, xv = (REDE + SULCO) / 2, lv = SULCO - REDE; casa.add(caixa(lv, .1, b - a, mat(0x35332f, { roughness: 1 }), xv, -.1, (a + b) / 2), caixa(.09, .014, b - a, mat(0x39454a, { roughness: .15, metalness: .3 }), xv, -.044, (a + b) / 2), caixa(.04, .18, b - a, mat(0x8f897e, { roughness: 1 }), REDE + .02, .005, (a + b) / 2), caixa(.035, .16, b - a, mat(0x8f897e, { roughness: 1 }), SULCO - .018, -.01, (a + b) / 2));
+    }
     [RELVA_P - VALETA / 2, 34 + VALETA / 2].forEach(z => { // valeta de 20 cm de cada lado do relvado, por onde escorre a água
         const a = REDE + .02, b = 52, s2 = Math.sign(z);
         casa.add(caixa(b - a, .1, VALETA, mat(0x35332f, { roughness: 1 }), (a + b) / 2, -.06, z), caixa(b - a, .014, .07, mat(0x39454a, { roughness: .15, metalness: .3 }), (a + b) / 2, -.004, z), caixa(b - a, .13, .03, mat(0x6f6a60, { roughness: 1 }), (a + b) / 2, .05, z + s2 * (VALETA / 2 + .012)));

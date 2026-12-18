@@ -94,14 +94,19 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     };
     /* bonecos articulados, sempre a fazer alguma coisa. de: [x, chão, z]; ry: para onde estão virados (0 = +z); assento: altura do banco;
        ate: [x, z, ry] para andarem de um sítio ao outro, com uma pausa em cada ponta; tem: 'copo' ou 'taco' */
-    const VIVOS = [], G9 = { tronco: new THREE.CapsuleGeometry(.185, .34, 3, 10), cab: new THREE.SphereGeometry(.14, 12, 10), cabelo: new THREE.SphereGeometry(.15, 12, 8, 0, 6.3, 0, 1.55), braco: new THREE.BoxGeometry(.09, .3, .1), ante: new THREE.BoxGeometry(.078, .29, .085), mao: new THREE.SphereGeometry(.05, 8, 6), coxa: new THREE.BoxGeometry(.15, .42, .16), canela: new THREE.BoxGeometry(.13, .4, .14), pe: new THREE.BoxGeometry(.13, .07, .25) }, M9 = new Map();
-    const tinta = c => M9.get(c) || M9.set(c, mat(c, { emissive: c, emissiveIntensity: .2 })).get(c), CABELO9 = [0x2a1c14, 0x4a3020, 0x15130f, 0x7a5a38, 0x8d8d8d];
-    const boneco = (onde, [x, y, z], cor, acao, { ry = 0, assento = 0, ate, tem, pausa = 5, calca = 0x23314f } = {}) => {
+    // o mesmo formato para toda a gente: cabeça redonda, corpo em cápsula, pernas num bloco só e mãos soltas, sem braços; as senhoras têm saia
+    const VIVOS = [], G9 = { tronco: new THREE.CapsuleGeometry(.26, .34, 4, 14), cab: new THREE.SphereGeometry(.19, 16, 12), mao: new THREE.SphereGeometry(.075, 10, 8), pernas: new THREE.BoxGeometry(.38, .74, .25), coxa: new THREE.BoxGeometry(.38, .44, .22), canela: new THREE.BoxGeometry(.36, .42, .2), saia: new THREE.CylinderGeometry(.2, .36, .7, 18) }, M9 = new Map();
+    const tinta = c => M9.get(c) || M9.set(c, mat(c, { emissive: c, emissiveIntensity: .2 })).get(c);
+    const boneco = (onde, [x, y, z], cor, acao, { ry = 0, assento = 0, ate, tem, pausa = 5, calca = 0x23314f, mulher } = {}) => {
         const n = VIVOS.length, g = new THREE.Group(), corpo = new THREE.Group(), tronco = new THREE.Group(), cab = new THREE.Group(), pele = tinta([0xc99a78, 0xd9ad8c, 0xa9785a][n % 3]), p = (geo, m, pai, px = 0, py = 0, pz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.castShadow = true; pai.add(o); return o; };
-        const anca = assento ? assento + .08 : .84; corpo.position.y = anca; g.add(corpo); corpo.add(tronco);
-        p(G9.tronco, tinta(cor), tronco, 0, .34); cab.position.y = .88; tronco.add(cab); p(G9.cab, pele, cab); p(G9.cabelo, tinta(CABELO9[n % 5]), cab, 0, .012, -.018).rotation.x = -.35;
-        const bracos = [-1, 1].map(k => { const b = new THREE.Group(), a = new THREE.Group(); b.position.set(k * .245, .57, 0); p(G9.braco, tinta(cor), b, 0, -.15); a.position.y = -.3; p(G9.ante, pele, a, 0, -.12); p(G9.mao, pele, a, 0, -.28); b.add(a); tronco.add(b); return { b, a }; });
-        const pernas = [-1, 1].map(k => { const c = new THREE.Group(), a = new THREE.Group(); c.position.set(k * .095, 0, 0); p(G9.coxa, tinta(calca), c, 0, -.2); a.position.y = -.41; p(G9.canela, tinta(calca), a, 0, -.2); p(G9.pe, tinta(0xf2f2ef), a, 0, -.4, .05); c.add(a); corpo.add(c); if (assento) { c.rotation.x = -1.5; a.rotation.x = Math.min(1.5, 1.5 * assento / .5); } return { c, a }; });
+        const anca = assento ? assento + .1 : .74; corpo.position.y = anca; g.add(corpo); corpo.add(tronco);
+        p(G9.tronco, tinta(cor), tronco, 0, .29); cab.position.y = .84; tronco.add(cab); p(G9.cab, pele, cab);
+        const bracos = [-1, 1].map(k => { const b = new THREE.Group(), a = new THREE.Group(); b.position.set(k * .34, .5, 0); a.position.y = -.27; p(G9.mao, pele, a, 0, -.22); b.add(a); tronco.add(b); return { b, a }; });
+        const c9 = new THREE.Group(), a9 = new THREE.Group(), pernas = [{ c: c9, a: a9 }, { c: new THREE.Group(), a: new THREE.Group() }]; corpo.add(c9);
+        if (mulher) { // saia e rabo-de-cavalo ruivo
+            p(G9.saia, tinta(calca), c9, 0, -.36); const ruivo = tinta(0xb8481a), topo = p(new THREE.SphereGeometry(.205, 18, 12, 0, 6.3, 0, 1.6), ruivo, cab, 0, .012, -.02), laco = p(new THREE.TorusGeometry(.055, .02, 6, 12), tinta(0xf4f6f8), cab, 0, .09, -.22), rabo = p(new THREE.CapsuleGeometry(.07, .34, 4, 10), ruivo, cab, 0, -.13, -.29); topo.rotation.x = -.5; laco.rotation.x = .5; rabo.rotation.x = .16;
+        } else if (assento) { p(G9.coxa, tinta(calca), c9, 0, -.2); a9.position.y = -.4; p(G9.canela, tinta(calca), a9, 0, -.19); c9.add(a9); c9.rotation.x = -1.5; a9.rotation.x = Math.min(1.5, 1.5 * assento / .5); }
+        else p(G9.pernas, tinta(calca), c9, 0, -.37);
         let taco = null; if (tem === 'copo') p(new THREE.CylinderGeometry(.035, .03, .12, 8), tinta(0xf2c75a), bracos[1].a, 0, -.31, .05).rotation.x = 1.4;
         if (tem === 'taco') { taco = new THREE.Group(); p(new THREE.CylinderGeometry(.009, .018, 1.45, 6), tinta(0xd8b27a), taco); g.add(taco); }
         g.position.set(x, y, z); g.rotation.y = ry; g.userData.vivo = true; onde.add(g);
@@ -121,7 +126,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
                 g.position.x = mistura(ax, bx, k); g.position.z = mistura(az, bz, k);
                 const vira = suave(limita((e - o.pausa + .25) / .5)), fim = suave(limita((e - o.pausa - d + .4) / .4)); g.rotation.y = lado(lado(parado, rumo, vira), chega, fim);
                 if (e > o.pausa && u < 1) { // a andar
-                    const w = (e - o.pausa) * ANDAR * 4.6; pernas.forEach(({ c: q, a }, n) => { const h = Math.sin(w + n * Math.PI); q.rotation.x = -h * .5; a.rotation.x = Math.max(0, -Math.cos(w + n * Math.PI)) * -0 + Math.max(0, Math.cos(w + n * Math.PI)) * .7; });
+                    const w = (e - o.pausa) * ANDAR * 4.6; pernas.forEach(({ c: q, a }, n) => { const h = Math.sin(w + n * Math.PI); q.rotation.x = -h * .32; });
                     pose(0, Math.sin(w) * .45, .06, -.3); pose(1, -Math.sin(w) * .45, .06, -.3); corpo.position.y += Math.abs(Math.sin(w)) * .025 - .015; cab.rotation.y = Math.sin(T * .7) * .2; return;
                 }
             }
@@ -791,9 +796,10 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const corpos = repetir(new THREE.CapsuleGeometry(.33, .42, 3, 10), mat(0xffffff, { roughness: .6 }), camisolas);
     const pernas = repetir(new THREE.BoxGeometry(.46, .85, .3), mat(0xffffff, { roughness: .7 }), camisolas.map((_, i) => [0, 0, 0, 1, i < EQUIPA ? 0x16306e : 0x23262f]));
     const cabecas = repetir(new THREE.SphereGeometry(.24, 8, 6), mat(0x9a6a4c), camisolas.map(() => [0, 0, 0]));
+    const maos = repetir(new THREE.SphereGeometry(.095, 8, 6), mat(0x9a6a4c), [...camisolas, ...camisolas].map(() => [0, 0, 0]));
     const manchas = repetir(new THREE.CircleGeometry(.75, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .28, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }), camisolas.map(() => [0, 0, 0]));
     const bola = new THREE.Mesh(new THREE.SphereGeometry(.32, 12, 10), mat(0xffffff, { emissive: 0xffffff, emissiveIntensity: .25 }));
-    [corpos, pernas, cabecas, manchas, bola].forEach(o => { o.castShadow = false; o.frustumCulled = false; jogo.add(o); });
+    [corpos, pernas, cabecas, manchas, bola, maos].forEach(o => { o.castShadow = false; o.frustumCulled = false; jogo.add(o); });
     jogo.position.y = .25;
     sintetico.add(jogo);
     const LANCES = [[-12, 4], [4, -16], [21, -21], [33, -4], [22, 12], [6, 19], [-9, 8], [-26, 17], [-33, -3], [-18, -19], [-2, -6], [13, 5]];
@@ -1131,10 +1137,10 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
         document.fonts ? document.fonts.load('40px Gilroy-Bold').then(nomes5, nomes5) : nomes5();
         postos.y = topoCab + .5; postos.z = zg;
         { // o DJ, atrás do último vidro, à direita
-            const pele = mat(0xc99a78), camisola = mat(0x1f4fb0), busto = new THREE.Mesh(new THREE.CapsuleGeometry(.2, .34, 3, 10), camisola), cab = new THREE.Group();
-            busto.position.y = .16; cab.position.y = .62;
-            cab.add(new THREE.Mesh(new THREE.SphereGeometry(.145, 12, 10), pele)); const arcoF = new THREE.Mesh(new THREE.TorusGeometry(.155, .02, 6, 16, Math.PI), pretoC); cab.add(arcoF);
-            [-1, 1].forEach(k => { const o = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .05, 12).rotateZ(Math.PI / 2), pretoC); o.position.x = k * .155; cab.add(o); const b = new THREE.Group(), m = caixa(.09, .09, .42, camisola, 0, 0, .2), mao = new THREE.Mesh(new THREE.SphereGeometry(.055, 8, 6), pele); mao.position.z = .43; b.add(m, mao); b.position.set(k * .23, .3, 0); b.rotation.x = .32; dj.add(b); dj.userData[k] = b; });
+            const pele = mat(0xc99a78), camisola = mat(0x1f4fb0), busto = new THREE.Mesh(new THREE.CapsuleGeometry(.26, .34, 4, 14), camisola), cab = new THREE.Group();
+            busto.position.y = .1; cab.position.y = .65;
+            cab.add(new THREE.Mesh(new THREE.SphereGeometry(.19, 16, 12), pele)); const arcoF = new THREE.Mesh(new THREE.TorusGeometry(.2, .022, 6, 16, Math.PI), pretoC); cab.add(arcoF);
+            [-1, 1].forEach(k => { const o = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .05, 12).rotateZ(Math.PI / 2), pretoC); o.position.x = k * .2; cab.add(o); const b = new THREE.Group(), mao = new THREE.Mesh(G9.mao, pele); mao.position.z = .43; b.add(mao); b.position.set(k * .23, .3, 0); b.rotation.x = .32; dj.add(b); dj.userData[k] = b; });
             dj.add(busto, cab); dj.userData.cab = cab; dj.position.set(0, .02, zg);
         }
         for (let i = 0; i <= 4; i++) cabine.add(caixa(.06, av, .05, caixilhoC, XE4 + i * vao4, yv, frenteCab - .035));
@@ -1193,26 +1199,28 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
     // piso 2, por baixo das cabines: o bar é na ponta da estrada
     const PISO1 = [], salasPiso1 = new THREE.Group();
     const madeira = mat(0xb98a57), parede = mat(0xeef1f6), tecidoAzul = mat(0x1d4f9c), branco = mat(0xffffff), escuro = mat(0x25305c), vermelho = mat(0xc21d27), ouro = mat(0xe2b23c, { metalness: .6, roughness: .3 }), vao1 = mat(0x3a4152), degrau1 = mat(0xd8d4c9);
+    const vidro9 = new THREE.MeshStandardMaterial({ color: 0xa9d8f0, transparent: true, opacity: .32, roughness: .08, metalness: .2, depthWrite: false }), caixilho9 = mat(0xf7f9fb, { roughness: .4 });
     let novaCab = null; // nos próximos anos, a rouparia de hoje passa a ser mais um balneário, no mesmo sítio
     [...NOMES, ...PISO1, 'nova'].forEach((qual, i, todas) => {
         const nova = qual === 'nova', tipo = nova ? 'cabine' : qual; if (nova) i = NOMES.indexOf('rouparia');
-        const emBaixo = i >= NOMES.length, g = new THREE.Group(), vao5 = !nova && { 5: [7.375, 17.6], 6: [17.6, 22.125] }[i], x = emBaixo ? [25.8][i - NOMES.length] : vao5 ? (vao5[0] + vao5[1]) / 2 : -29.5 + (i + .5) * LARGO, w = (vao5 ? vao5[1] - vao5[0] : LARGO) - .25; // a enfermaria é mais larga, à conta da cabine ao lado
+        const emBaixo = i >= NOMES.length, g = new THREE.Group(), vao5 = !nova && { 1: [-19.1, -11.6], 2: [-11.6, -7.375], 5: [7.375, 17.6], 6: [17.6, 22.125] }[i], x = emBaixo ? [25.8][i - NOMES.length] : vao5 ? (vao5[0] + vao5[1]) / 2 : -29.5 + (i + .5) * LARGO, w = (vao5 ? vao5[1] - vao5[0] : LARGO) - .25; // a enfermaria é mais larga, à conta da cabine ao lado
         const piso = new THREE.MeshStandardMaterial({ color: { cabine: 0x5b8fc7, rouparia: 0xc9b18c, enfermaria: 0xe6eef0, snack: 0xd99a5b, museu: 0x8f2b33, secretaria: 0x8aa0b8, atrio: 0xb9b4a8 }[tipo], roughness: .7, emissive: 0xffe6b5, emissiveIntensity: 0 });
         const p = (a, b, c, m, px, py, pz) => g.add(caixa(a, b, c, m, px, py, pz));
-        // as cabines 6, 5 e 2 têm metade do tamanho; por trás da 6 e da 5 passa a 7, e por trás da 2 passa a 1, com a planta em L da cabine nova
-        const emL = nova || i === 0 || i === 7, meia = !nova && (i === 1 || i === 2 || i === 6), F0 = FUNDURA / 2;
+        // a 6 e a 5 vão até à parede do parque; a 7 passa por trás dos seus chuveiros, que ficam à frente, no retângulo entre ela e a 6; a 2 só tem meia fundura, e por trás da 2 passa a 1, com a planta em L da cabine nova
+        const emL = nova || i === 7, sete = !nova && i === 0, meia = !nova && i === 6, ARM = 3.025, F0 = FUNDURA / 2;
         tipo === 'atrio' ? p(w, .2, 2.75, piso, 0, .1, FUNDURA / 2 - 1.375) : meia ? p(w, .2, F0, piso, 0, .1, F0 / 2) : p(w, .2, FUNDURA, piso, 0, .1, 0);
         const ESC = FUNDURA / 2 - 2.75, curta = k => { p(.18, 2.7, 2.75, parede, k * w / 2, 1.35, FUNDURA / 2 - 1.375); }; // só até às costas das escadas
         if (meia || (emL && !nova)) p(.18, 2.7, F0, parede, -w / 2, 1.35, F0 / 2); else tipo === 'rouparia' || nova ? curta(-1) : tipo === 'atrio' ? curta(-1) : p(.18, 2.7, FUNDURA, parede, -w / 2, 1.35, 0);
-        tipo === 'atrio' ? curta(1) : meia ? p(.18, 2.7, F0, parede, w / 2, 1.35, F0 / 2) : p(.18, 2.7, FUNDURA, parede, w / 2, 1.35, 0);
-        if (meia) p(w, 2.7, .12, parede, 0, 1.35, .06); else if (tipo !== 'atrio') p(w, 2.7, .18, parede, 0, 1.35, -FUNDURA / 2);
+        tipo === 'atrio' ? curta(1) : meia || sete ? p(.18, 2.7, F0, parede, w / 2, 1.35, F0 / 2) : p(.18, 2.7, FUNDURA, parede, w / 2, 1.35, 0);
+        if (meia) p(w, 2.7, .12, parede, 0, 1.35, .06); else if (tipo !== 'atrio') p(w, 2.15, .18, parede, 0, 1.075, -FUNDURA / 2);
         const porta = tipo === 'atrio' ? .12 : .4; // o átrio é quase todo aberto
-        if (tipo === 'enfermaria') { p(.12, 2.7, .18, parede, -w / 2 + .06, 1.35, FUNDURA / 2); p(w - 1.2, 2.7, .18, parede, .6, 1.35, FUNDURA / 2); } // entra-se pela ponta esquerda
-        else [-1, 1].forEach(k => p(w * porta, 2.7, .18, parede, k * w * (.5 - porta / 2), 1.35, FUNDURA / 2));
+        if (tipo === 'enfermaria') { p(.12, 2.15, .18, parede, -w / 2 + .06, 1.075, FUNDURA / 2); p(w - 1.2, 2.15, .18, parede, .6, 1.075, FUNDURA / 2); } // entra-se pela ponta esquerda
+        else if (!nova && (i === 1 || i === 2)) { const d = i === 1 ? -3.05 : 1.14, a = d - .55 + w / 2, b = w / 2 - d - .55; p(a, 2.15, .18, parede, -w / 2 + a / 2, 1.075, FUNDURA / 2); p(b, 2.15, .18, parede, w / 2 - b / 2, 1.075, FUNDURA / 2); } // portas no sítio das da fachada
+        else { const h5 = tipo === 'atrio' ? 2.7 : 2.15; [-1, 1].forEach(k => p(w * porta, h5, .18, parede, k * w * (.5 - porta / 2), h5 / 2, FUNDURA / 2)); }
         const L = w / 2, F = FUNDURA / 2;
         if (emL) { // planta em L, como a cabine nova no lugar da rouparia: bancos e cacifos à frente, e atrás das escadas mais bancos e os duches
-            const E9 = nova ? ESC : 0, EX = i === 7 ? 4.525 : i === 0 ? LARGO * 2 : LARGO, X0 = -EX - L, M = (X0 - L) / 2, vidroN = mat(0xbfe3f2), XD = X0 + 2.5, banco = (x1, x2, z1, z2) => p(x2 - x1, .12, z2 - z1, madeira, (x1 + x2) / 2, .75, (z1 + z2) / 2), cor7 = k => k % 2 ? tecidoAzul : branco;
-            p(EX + .12, .2, E9 + F, piso, M, .1, (E9 - F) / 2); p(EX + .1, 2.7, .18, parede, M, 1.35, -F); p(.18, 2.7, E9 + F, parede, X0, 1.35, (E9 - F) / 2); p(EX, 2.7, .12, parede, M, 1.35, E9 - .07);
+            const E9 = nova ? ESC : 0, EX = i === 7 ? 4.525 : LARGO, X0 = -EX - L, M = (X0 - L) / 2, vidroN = mat(0xbfe3f2), XD = X0 + 2.5, banco = (x1, x2, z1, z2) => p(x2 - x1, .12, z2 - z1, madeira, (x1 + x2) / 2, .75, (z1 + z2) / 2), cor7 = k => k % 2 ? tecidoAzul : branco;
+            p(EX + .12, .2, E9 + F, piso, M, .1, (E9 - F) / 2); p(EX + .1, 2.15, .18, parede, M, 1.075, -F); p(.18, 2.7, E9 + F, parede, X0, 1.35, (E9 - F) / 2); p(EX, 2.7, .12, parede, M, 1.35, E9 - .07);
             banco(L - .9, L - .2, -F + .9, F - .9); for (let z = -F + 1.3; z < F - 1; z += 1.02) p(.14, .95, .7, cor7(Math.round(z)), L - .24, 1.4, z); p(.1, .1, F * 2 - 1.8, escuro, L - .16, 1.9, 0);
             banco(XD + .5, L - 1.1, -F + .2, -F + .9); p(L - 1.6 - XD, .1, .1, escuro, (XD + L - .6) / 2, 1.9, -F + .16); for (let x2 = XD + .95, k = 0; x2 < L - 1.2; x2 += 1.02, k++) p(.7, .95, .14, cor7(k), x2, 1.4, -F + .24);
             banco(XD + .5, -L - .3, E9 - .85, E9 - .15); for (let x2 = XD + .95, k = 1; x2 < -L - .5; x2 += 1.02, k++) p(.7, .95, .14, cor7(k), x2, 1.4, E9 - .22);
@@ -1225,6 +1233,20 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
             p(.7, .12, F - 1.1, madeira, -L + .55, .75, F / 2 + .05); p(.1, .1, F - 1.1, escuro, -L + .16, 1.9, F / 2 + .05); for (let k = 0; k < 2; k++) p(.14, .95, .7, k % 2 ? tecidoAzul : branco, -L + .24, 1.4, 1.35 + k * 1.1);
             p(w - 2.4, .12, .7, madeira, -.25, .75, .5); p(w - 2.4, .1, .1, escuro, -.25, 1.9, .2); for (let k = 0, x2 = -L + 1.35; x2 < L - 1.55; x2 += 1, k++) p(.7, .95, .14, k % 2 ? branco : tecidoAzul, x2, 1.4, .24);
             duche(L - 1.35);
+        } else if (sete) { // a 7: sala à esquerda e por trás, e os chuveiros no retângulo da frente, à direita
+            const vidroN = mat(0xbfe3f2), X2 = L + .125 + ARM - .13, MX = (L + X2) / 2, cac = k => k % 2 ? tecidoAzul : branco;
+            p(X2 - L + .1, .2, FUNDURA, piso, MX, .1, 0); p(X2 - L + .1, 2.15, .18, parede, MX, 1.075, -F); p(X2 - L + .1, 2.15, .18, parede, MX, 1.075, F); // chão, fundo e frente do lado dos chuveiros
+            p(1, 2.7, .12, parede, L + .5, 1.35, 0); p(X2 - L - 1.95, 2.7, .12, parede, (L + 1.95 + X2) / 2, 1.35, 0); p(X2 - L, .03, F - .1, mat(0xdfeaf0), MX, .215, F / 2); // entrada para os chuveiros
+            [-1, 1].forEach(k => [0, 1, 2].forEach(n => { const xw = k < 0 ? L + .12 : X2 - .06, z = .75 + n * 1.12; p(.28, .05, .05, escuro, xw - k * .15, 2.1, z); p(.2, .04, .2, branco, xw - k * .3, 2.06, z); if (n) p(.95, 1.7, .05, vidroN, xw - k * .5, 1.05, z - .56); }));
+            p(.7, .12, F * 2 - 1.8, madeira, -L + .55, .75, 0); p(.1, .1, F * 2 - 1.8, escuro, -L + .16, 1.9, 0); for (let z = -F + 1.3, k = 0; z < F - 1; z += 1.02, k++) p(.14, .95, .7, cac(k), -L + .24, 1.4, z);
+            { const a = -L + 1.1, b = X2 - .3; p(b - a, .12, .7, madeira, (a + b) / 2, .75, -F + .55); p(b - a, .1, .1, escuro, (a + b) / 2, 1.9, -F + .16); for (let x2 = a + .45, k = 0; x2 < b - .3; x2 += 1.02, k++) p(.7, .95, .14, cac(k), x2, 1.4, -F + .24); }
+            p(.7, .12, F - 1.3, madeira, L - .55, .75, F / 2 - .25); for (let z = .75, k = 0; z < F - 1; z += 1.02, k++) p(.14, .95, .7, cac(k + 1), L - .24, 1.4, z);
+            p(1.6, .06, .9, mat(0x1d4f9c), 0, 1.02, -.3); [-.6, .6].forEach(d => p(.1, .8, .7, escuro, d, .6, -.3)); // marquesa ao meio
+        } else if (i === 1 || i === 2) { // a 6 e a 5, da frente até ao fundo: bancos dos dois lados e chuveiros junto à parede do parque
+            const vidroN = mat(0xbfe3f2), ZD = -F + 1.75, n5 = Math.floor((w - .3) / 1.22), porta5 = i === 1 ? -1 : 1;
+            p(w - 1.3, 1.9, .06, vidroN, -.55, 1.15, ZD); for (let k = 0; k < n5; k++) { const x2 = -L + .75 + k * 1.22; if (k) p(.05, 1.7, 1.45, vidroN, x2 - .61, 1.05, -F + .85); p(.05, .05, .3, escuro, x2, 2.1, -F + .25); p(.2, .04, .2, branco, x2, 2.06, -F + .42); p(1, .03, 1.4, mat(0xdfeaf0), x2, .215, -F + .85); }
+            [-1, 1].forEach(k => { const a = ZD + .35, b = k === porta5 ? F - 1.6 : F - .5; p(.6, .12, b - a, madeira, k * (L - .48), .75, (a + b) / 2); p(.1, .1, b - a, escuro, k * (L - .16), 1.9, (a + b) / 2); for (let z = a + .45, n = 0; z < b - .3; z += 1, n++) p(.14, .95, .7, (n + (k > 0)) % 2 ? tecidoAzul : branco, k * (L - .24), 1.4, z); });
+            if (i === 1) { p(1.6, .06, .9, mat(0x1d4f9c), .3, 1.02, .5); [-.3, .9].forEach(d => p(.1, .8, .7, escuro, d, .6, .5)); }
         } else if (tipo === 'cabine') {
             [-1, 1].forEach(s => { p(.7, .12, 5, madeira, s * (L - .55), .75, .6); p(.1, .1, 5, escuro, s * (L - .16), 1.9, .6); });
             for (let k = 0; k < 5; k++) [-1, 1].forEach(s => p(.14, .95, .7, k % 2 ? tecidoAzul : branco, s * (L - .24), 1.4, -1.5 + k * 1.05));
@@ -1241,7 +1263,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
             const X0 = -LARGO - L, fz = ESC + F, inox2 = mat(0xc3cad0, { metalness: .4, roughness: .35 }), maquina = mat(0xf7f8fa, { roughness: .35 }), tambor = mat(0x2a3446, { roughness: .2 });
             g.userData.foco = -LARGO * .5;
             p(LARGO + .12, .2, fz, piso, (X0 - L) / 2, .1, (ESC - F) / 2); // o retângulo por trás das escadas
-            p(LARGO + .1, 2.7, .18, parede, (X0 - L) / 2, 1.35, -F); p(.18, 2.7, fz, parede, X0, 1.35, (ESC - F) / 2); p(LARGO, .95, .12, parede, (X0 - L) / 2, .475, ESC - .07);
+            p(LARGO + .1, 2.15, .18, parede, (X0 - L) / 2, 1.075, -F); p(.18, 2.7, fz, parede, X0, 1.35, (ESC - F) / 2); p(LARGO, .95, .12, parede, (X0 - L) / 2, .475, ESC - .07);
             // três máquinas de lavar e três de secar, de costas para as escadas
             for (let n = 0; n < 6; n++) {
                 const seca = n > 2, mx = X0 + .85 + n * .98 + (seca ? .35 : 0), mz = ESC - .52;
@@ -1274,7 +1296,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
                 p(.05, .55, .9, mat(0xe3eef4), L - .13, 1.6, z2); p(.3, .06, .3, inox7, L - .3, 2.1, z2); // painel e candeeiro
                 if (n) { p(1.9, .04, .04, inox7, L - 1.05, 2.15, z2 - 1.1); p(.5, 1.55, .05, mat(0xa9d3ea), L - .4, 1.35, z2 - 1.1); p(.3, 1.55, .09, mat(0x8fc3e0), L - .25, 1.35, z2 - 1.1); } // cortina corrida
             });
-            p(1.6, .42, .1, vermelho, .2, 1.95, -F + .16); p(.42, 1.6, .1, vermelho, .2, 1.95, -F + .16);
+            p(1.1, .3, .1, vermelho, .2, 1.56, -F + .16); p(.3, 1.1, .1, vermelho, .2, 1.56, -F + .16);
             p(2.6, .9, .5, branco, .2, .65, -F + .38); p(2.66, .05, .54, inox7, .2, 1.12, -F + .38); [[-.7, 0x1d4f9c], [-.35, 0xc21d27], [0, 0xffffff], [.5, 0x6fb4e6], [.85, 0xffffff]].forEach(([x2, cor6], n) => p(.24, .16 + (n % 3) * .06, .24, mat(cor6), .2 + x2, 1.24, -F + .36)); // bancada com o material de primeiros socorros
             p(1.3, .06, .62, madeira, XC + .85, .95, F - .6); [XC + .25, XC + 1.45].forEach(x2 => p(.05, .72, .55, escuro, x2, .56, F - .6)); p(.4, .28, .04, escuro, XC + .85, 1.16, F - .5);
             boneco(g, [L - 1.45, .2, -.95], 0xffffff, 'lava', { ry: 0 }); boneco(g, [L - 1.45, .62, -.35], 0x1d4f9c, 'observa', { ry: Math.PI, assento: .42 }); // um tratamento a decorrer
@@ -1283,7 +1305,17 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
             p(3, .1, 1.5, madeira, -.6, 1, -1); p(.12, .9, 1.4, escuro, -2, .55, -1); p(.12, .9, 1.4, escuro, .8, .55, -1);
             p(1.2, .8, .08, escuro, -.6, 1.5, -1.3); p(.9, 1, .9, tecidoAzul, -.6, .7, .7); p(.8, 2, 3.5, parede, L - .6, 1.2, -1.8);
         }
-        g.position.set(x, 0, 0); if (i === 0 && !nova) g.scale.x = -1; // a 7 é a 1 ao espelho
+        if (tipo !== 'atrio' && !emBaixo) { // janelas de 50 cm encostadas ao teto, nos sítios das que se veem por fora
+            const faixa9 = (a, b, z, vaos) => { // a, b: por onde a parede corre, contado do meio da sala
+                let u = a; const cheio9 = (x1, x2) => x2 - x1 > .02 && p(x2 - x1, .5, .18, parede, (x1 + x2) / 2, 2.4, z);
+                vaos.map(([c, l]) => [Math.max(a + .12, c - l / 2 - x), Math.min(b - .12, c + l / 2 - x)]).filter(([x1, x2]) => x2 - x1 > .35).sort((m, n) => m[0] - n[0]).forEach(([x1, x2]) => {
+                    cheio9(u, x1); u = x2; p(x2 - x1, .5, .03, vidro9, (x1 + x2) / 2, 2.4, z); [2.17, 2.63].forEach(y => p(x2 - x1, .04, .1, caixilho9, (x1 + x2) / 2, y, z)); const q = Math.max(1, Math.round((x2 - x1) / .95)); for (let n = 0; n <= q; n++) p(.04, .5, .1, caixilho9, mistura(x1 + .02, x2 - .02, n / q), 2.4, z);
+                });
+                cheio9(u, b); p(b - a, .05, .18, parede, (a + b) / 2, 2.675, z);
+            }, tras9 = Array.from({ length: 15 }, (_, n) => [27 - n * 3.85, 2.9]), frente9 = [[28.2, 1.9], [23.5, 2.2], [20.8, 2.3], [16.1, 2.2], [11, 2.6], [13.3, 1.2], [-11.6, 2.8], [-16.1, 2], [-21, 2.4], [-23.6, 1.6], [-28.1, 2]].map(([z, l]) => [-z, l]);
+            const fim9 = sete ? L + .125 + ARM - .1 : L; faixa9(-L, fim9, F, frente9); if (!meia) faixa9(emL || tipo === 'rouparia' ? -(i === 7 ? 4.525 : LARGO) - L : -L, fim9, -F, tras9);
+        }
+        g.position.set(x, 0, 0);
         (emBaixo ? salasPiso1 : salas).add(g);
         if (nova) {
             novaCab = g; g.visible = false; return;
@@ -1378,8 +1410,8 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
                     k.strokeStyle = 'rgba(255,255,255,.2)'; k.lineWidth = 7; k.beginPath(); k.arc(a * .74, b / 2, 205, 0, 7); k.moveTo(a * .74, 0); k.lineTo(a * .74, b); k.stroke(); k.restore();
                     [[.485, '#c21d27', 16], [.515, '#ffffff', 8]].forEach(([x, cor, w]) => { k.strokeStyle = cor; k.lineWidth = w; k.beginPath(); k.moveTo(a * x, -10); k.lineTo(a * (x - .143), b + 10); k.stroke(); });
                     const poe = (i, x, y, w, h) => { if (!i.naturalWidth) return; const r = Math.min(w / i.naturalWidth, h / i.naturalHeight), l = i.naturalWidth * r, n = i.naturalHeight * r; k.drawImage(i, x - l / 2, y - n / 2, l, n); };
-                    poe(clube, a * .2, b * .36, 330, 300); poe(logo, a * .74, b * .5, 560, 520);
-                    k.fillStyle = '#ffffff'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.font = '62px Gilroy-Bold, Arial'; k.fillText('BAR DO CAMPO', a * .2, b * .73, a * .34); k.fillStyle = '#9fd8ff'; k.font = '34px Gilroy-Regular, Arial'; k.fillText('a nossa casa desde 1938', a * .185, b * .84, a * .3);
+                    poe(clube, a * .2, b * .4, 360, 340); poe(logo, a * .74, b * .5, 560, 520);
+                    k.fillStyle = '#ffffff'; k.textBaseline = 'middle'; k.textAlign = 'left'; k.font = '66px Gilroy-Bold, Arial'; const w9 = k.measureText('grc ').width; k.font = '66px Gilroy-Regular, Arial'; const x9 = a * .2 - (w9 + k.measureText('canicense').width) / 2; k.fillText('canicense', x9 + w9, b * .82); k.font = '66px Gilroy-Bold, Arial'; k.fillText('grc ', x9, b * .82);
                 }); m.color.set(0xffffff); m.needsUpdate = true; sujo = true;
             };
             logo.onload = clube.onload = () => (document.fonts ? Promise.all([document.fonts.load('40px Gilroy-Bold'), document.fonts.load('40px Gilroy-Regular')]).then(gravar, gravar) : gravar());
@@ -1392,11 +1424,6 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
             bar9(-56.95, -16.6, 0x1d2430, 'cozinha', -H, { ate: [-56.95, -11.8], pausa: 4 }); bar9(-59.15, -21.45, 0xffffff, 'cozinha', -H);
             bar9(-61.6, -5.95, 0x2f7fbe, 'matraquilhos', Math.PI); bar9(-61.6, -8.05, 0xd8dde3, 'matraquilhos', 0); bar9(-60.4, 5.85, 0xd8452f, 'bilhar', Math.PI, { tem: 'taco' }); bar9(-58.7, 3.4, 0xf2c21b, 'bebe', -H, { tem: 'copo' });
         }
-        // nomes no chão
-        [['MASCULINO', -57.9, -25, 1.5], ['FEMININO', -57.9, -28.1, 1.45], ['COZINHA', -56.9, -21.2, 1.6]].forEach(([nome, x, z, w2]) => {
-            const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: pintar(512, 96, (k, a, b) => { k.clearRect(0, 0, a, b); k.fillStyle = '#1d2756'; k.font = '66px Gilroy-Bold, Arial'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(nome, a / 2, b / 2 + 3, a * .98); }) });
-            const o = new THREE.Mesh(new THREE.PlaneGeometry(w2, w2 * 96 / 512).rotateX(-Math.PI / 2), m); o.position.set(MEIO - z, .215, x + 59); g.add(o);
-        });
         g.position.x = -MEIO;
         g.userData.foco = movel ? -2 : -6.5; // a meio do bar, ou ao lado do texto
         salasPiso1.add(g);
@@ -1498,18 +1525,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
     { const o = solto(wifi.g, 1.9, .36, 760, (c, a, b) => { c.clearRect(0, 0, a, b); c.fillStyle = '#fff'; c.shadowColor = 'rgba(5,9,25,.85)'; c.shadowBlur = 14; c.font = '62px Gilroy-Bold, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('WI-FI SÓCIOS EM BREVE', a / 2, b / 2 - 1, a * .92); }); o.position.y = -.82; wifi.partes.push(o); }
     // à porta da enfermaria e da rouparia, duas pessoas à conversa
     const conversa = new THREE.Group(), FALAM = []; piso.add(conversa);
-    [[-54.5, -7.5, 0x2f7fd6, 0], [-54.45, -6.25, 0xf2f4f7, 1]].forEach(([x, z, cor9, mulher]) => {
-        const g = new THREE.Group(), roupa9 = mat(cor9), pele9 = mat(mulher ? 0xd9ad8c : 0xc99a78), cab = new THREE.Group(), tronco = new THREE.Group(), bracos9 = [];
-        const o = new THREE.Mesh(new THREE.CapsuleGeometry(mulher ? .165 : .2, mulher ? .4 : .46, 3, 10), roupa9); o.position.y = .33; tronco.add(o); tronco.position.y = .82;
-        cab.add(new THREE.Mesh(new THREE.SphereGeometry(.14, 12, 10), pele9)); cab.position.y = mulher ? .84 : .9; tronco.add(cab);
-        if (mulher) { // rabo-de-cavalo e saia
-            const cabelo = mat(0xb8481a, { roughness: .55, emissive: 0x5a1c05, emissiveIntensity: .35 }), topo = new THREE.Mesh(new THREE.SphereGeometry(.156, 16, 12, 0, 6.3, 0, 1.6), cabelo), rabo = new THREE.Mesh(new THREE.CapsuleGeometry(.055, .3, 4, 10), cabelo), ponta = new THREE.Mesh(new THREE.ConeGeometry(.05, .16, 10).rotateX(Math.PI), cabelo), laco = new THREE.Mesh(new THREE.TorusGeometry(.045, .018, 6, 12), mat(0xf4f6f8));
-            topo.position.set(0, .012, -.016); topo.rotation.x = -.5; laco.position.set(0, .075, -.17); laco.rotation.x = .5; rabo.position.set(0, -.11, -.235); rabo.rotation.x = .16; ponta.position.set(0, -.36, -.275); ponta.rotation.x = .16; cab.add(topo, laco, rabo, ponta); // rabo-de-cavalo ruivo
-            const saia = new THREE.Mesh(new THREE.CylinderGeometry(.16, .27, .46, 14), mat(0x1d4f9c)); saia.position.y = .7; g.add(saia); [-1, 1].forEach(k => g.add(caixa(.09, .48, .1, pele9, k * .08, .28, 0), caixa(.1, .06, .2, mat(0x1d2756), k * .08, .03, .03)));
-        } else [-1, 1].forEach(k => g.add(caixa(.15, .78, .14, mat(0x1d2756), k * .1, .42, 0), caixa(.12, .07, .25, mat(0xf4f4f2), k * .1, .035, .04)));
-        [-1, 1].forEach(k => { const b = new THREE.Group(), largo9 = mulher ? .2 : .25; b.add(caixa(.085, .3, .085, roupa9, 0, -.15, 0)); const ante = new THREE.Group(); ante.position.y = -.3; ante.add(caixa(.075, .28, .075, pele9, 0, -.13, 0)); b.add(ante); b.position.set(k * largo9, .6, 0); tronco.add(b); bracos9.push([b, ante]); });
-        g.add(tronco); g.position.set(empurra(x) + .35, .1, z); g.rotation.y = mulher ? Math.PI + .2 : -.15; conversa.add(rigido(g)); FALAM.push({ g, tronco, cab, bracos9 });
-    });
+    [[-54.5, -7.55, 0x2f7fd6, 0], [-54.45, -6.25, 0xf2f4f7, 1]].forEach(([x, z, cor9, mulher]) => rigido(boneco(conversa, [empurra(x) + .35, .1, z], cor9, 'conversa', { mulher, ry: mulher ? Math.PI + .2 : -.15, calca: mulher ? 0x1d4f9c : 0x1d2756 })));
     const quadro = letreiro3(.95, 1.15, 2.15, -9.4, 256, (c, a, b) => { c.fillStyle = '#f7f8f9'; c.fillRect(0, 0, a, b); c.fillStyle = '#1d2756'; c.textAlign = 'center'; c.font = '17px Gilroy-Bold, Arial'; c.fillText('Grupo Recreativo Cruzado', a / 2, 26, a * .94); c.font = '22px Gilroy-Bold, Arial'; c.fillText('Canicense', a / 2, 50); c.font = '17px Gilroy-Bold, Arial'; c.fillText('Fundado 1938', a / 2, b - 14); });
     const brasao = new Image();
     brasao.onload = () => { const c = quadro.image.getContext('2d'), h = 210; c.drawImage(brasao, 128 - h * 419 / 420 / 2, 60, h * 419 / 420, h); quadro.needsUpdate = true; sujo = true; };
@@ -1785,10 +1801,9 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
         { const w = ZL - z1 - .1, o = new THREE.Mesh(new THREE.PlaneGeometry(w, 2.5).rotateY(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1d2756 })), im = new Image(); o.position.set(XF - .012, y + 1.42, (z1 + ZL) / 2); tecnica.add(o);
             const gravar = () => { o.material.map = pintar(880, 660, (k, a, b) => { k.fillStyle = '#1d2756'; k.fillRect(0, 0, a, b); if (im.naturalWidth) { const h = 372, l = h * im.naturalWidth / im.naturalHeight; k.drawImage(im, (a - l) / 2, 22, l, h); } k.fillStyle = '#fff'; k.textBaseline = 'middle'; k.textAlign = 'left'; k.font = '92px Gilroy-Bold, Arial'; const g = k.measureText('grc ').width; k.font = '92px Gilroy-Regular, Arial'; const n = k.measureText('canicense').width, x0 = (a - g - n) / 2; k.fillText('canicense', x0 + g, 455); k.font = '92px Gilroy-Bold, Arial'; k.fillText('grc ', x0, 455); k.textAlign = 'center'; k.font = '36px Gilroy-Regular, Arial'; k.fillStyle = '#9fd8ff'; k.fillText('ÁREA TÉCNICA', a / 2, 528); }); o.material.color.set(0xffffff); o.material.needsUpdate = true; sujo = true; };
             im.onload = () => (document.fonts ? document.fonts.load('40px Gilroy-Bold').then(gravar, gravar) : gravar()); im.src = 'images/loja/brasao.webp'; }
-        c(-62.2, -59.9, z1 + .5, ZL - .35, .09, .1, tapete);
         c(-61.15, XF - .15, z1 + .28, z1 + .86, .09, .42, az); c(-61.15, XF - .15, z1 + .12, z1 + .28, .09, .74, az); // sofá baixo, na parede do lado, para o emblema ficar livre
         const roda8 = (r, h1, h2, m, x, z) => tecnica.add(tubo(r, h2 - h1, m, x, y + (h1 + h2) / 2, z)); roda8(.27, .38, .42, mad, -60.4, z1 + 1.45); roda8(.04, .09, .38, al, -60.4, z1 + 1.45);
-        // três espaços, com vidro do chão ao teto: presidente e direção juntos, coordenação e sala de reuniões
+        // presidente por trás do emblema, direção em espaço aberto, coordenação e sala de reuniões com vidro do chão ao teto
         const VA = .09, VB8 = PISO - .08, SALAS8 = [[ZL, ZL + 3.55], [ZL + 3.55, ZL + 5.75], [ZL + 5.75, z2 - .08]], preto = A(0x20242c, .2), ripa = A(0x9a6b3f, .3), fundo8 = A(0x4d3522, .25), soalho = A(0xb08458, .26), fosco = new THREE.MeshBasicMaterial({ color: 0xeaf4fb, transparent: true, opacity: .34, depthWrite: false }), led8 = new THREE.MeshBasicMaterial({ color: 0xffe9c4 }), planta8 = [];
         const semSombra = o => { o.castShadow = false; return o; }, cadeira = (x, z, lado, m) => { c(x - .22, x + .22, z - .22, z + .22, .46, .53, m); c(x + lado * .2 - .03, x + lado * .2 + .03, z - .22, z + .22, .53, 1.02, m); roda8(.03, .09, .46, al, x, z); roda8(.2, .09, .12, al, x, z); };
         const mesa8 = (z, dois) => { // secretária: tampo de madeira em pés pretos, ecrã e cadeira
@@ -1796,24 +1811,32 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
             (dois ? [-.31, .31] : [0]).forEach(d => { c(-57.3, -57.27, z + d - .28, z + d + .28, .98, 1.31, pr); c(-57.268, -57.26, z + d - .25, z + d + .25, 1.01, 1.28, ecraT); c(-57.31, -57.25, z + d - .03, z + d + .03, .83, 1, pr); }); cadeira(-56.6, z, 1, pr);
         };
         const planta9 = (x, z) => { roda8(.16, .09, .46, br, x, z); for (let q = 0; q < 9; q++) planta8.push([x + Math.cos(q * 2.4) * .13, y + .62 + q * .06, z + Math.sin(q * 2.4) * .13, [.09, .3, .09], [0x4f8a3c, 0x3f7a34, 0x62a048][q % 3], 0, Math.sin(q * 2.4) * .45, -Math.cos(q * 2.4) * .45]); };
+        c(-62.85, -55.4, z1, z2, .09, .1, soalho); for (let z = z1 + .24; z < z2; z += .24) c(-62.85, -55.4, z, z + .012, .1, .102, fundo8); // o mesmo chão em tudo
         SALAS8.forEach(([a, b], n) => {
-            c(XF + .03, -55.4, a + .02, b - .02, .09, .1, soalho); for (let z = a + .24; z < b; z += .24) c(XF + .03, -55.4, z, z + .012, .1, .102, fundo8);
             // parede do fundo em ripas de madeira, com uma linha de luz em cima
             c(-55.46, -55.4, a, b, .1, VB8, fundo8); for (let z = a + .06; z < b - .06; z += .13) c(-55.52, -55.46, z, z + .075, .1, VB8, ripa); c(-55.62, -55.52, a + .05, b - .05, VB8 - .05, VB8 - .02, led8);
-            // a frente: dois panos de vidro sem caixilho e a porta, também de vidro, entreaberta
-            const p1 = a + .12, p2 = p1 + .9;
-            [[a + .01, p1 - .01], [p2 + .01, b - .01]].forEach(([u, v]) => semSombra(c(XF - .015, XF + .015, u, v, VA, VB8, vidT)));
-            for (let k = 0; k < 4; k++) semSombra(c(XF - .022, XF - .018, p2 + .01, b - .01, .98 + k * .075, 1.025 + k * .075, fosco)); // faixas foscas
-            const porta8 = new THREE.Group(); porta8.add(semSombra(caixa(.03, VB8 - VA - .02, .88, vidT, 0, (VB8 + VA) / 2, .44)), caixa(.05, 1.3, .03, preto, -.04, 1.15, .8), caixa(.07, 1.3, .03, preto, .03, 1.15, .8)); porta8.position.set(XF, y, p1); porta8.rotation.y = .95; tecnica.add(porta8);
-            c(XF - .02, XF + .02, a, b, VB8 - .03, VB8, preto); c(XF - .02, XF + .02, p2, b, VA, VA + .025, preto); // só uma calha fina em cima e em baixo
-            if (n) semSombra(c(XF, -55.5, a - .012, a + .012, VA, VB8, vidT)); c(XF - .015, XF + .015, a - .012, a + .012, VA, VB8, preto);
+            if (!n) return; // o primeiro espaço é aberto, sem vidro
+            const abrir = (x, z, ry, L = .88) => { const g = new THREE.Group(); g.add(semSombra(caixa(.03, VB8 - VA - .02, L, vidT, 0, (VB8 + VA) / 2, L / 2)), caixa(.05, 1.3, .03, preto, -.04, 1.15, L - .08), caixa(.07, 1.3, .03, preto, .03, 1.15, L - .08)); g.position.set(x, y, z); g.rotation.y = ry; tecnica.add(g); };
+            if (n === 1) { // coordenação: à frente, dois panos de vidro sem caixilho e a porta, também de vidro, entreaberta
+                const p1 = a + .12, p2 = p1 + .9; [[a + .01, p1 - .01], [p2 + .01, b - .01]].forEach(([u, v]) => semSombra(c(XF - .015, XF + .015, u, v, VA, VB8, vidT)));
+                for (let k = 0; k < 4; k++) semSombra(c(XF - .022, XF - .018, p2 + .01, b - .01, .98 + k * .075, 1.025 + k * .075, fosco)); // faixas foscas
+                abrir(XF, p1, .95); c(XF - .02, XF + .02, a, b, VB8 - .03, VB8, preto); c(XF - .02, XF + .02, p2, b, VA, VA + .025, preto);
+                semSombra(c(XF, -55.5, a - .012, a + .012, VA, VB8, vidT)); c(XF - .015, XF + .015, a - .012, a + .012, VA, VB8, preto);
+            } else { // sala de reuniões: vai até à parede da frente, com a porta de lado, para o hall
+                const d1 = -61.75, d2 = -60.83; [[-62.68, d1 - .01], [d2 + .01, -55.5]].forEach(([u, v]) => semSombra(c(u, v, a - .015, a + .015, VA, VB8, vidT))); for (let k = 0; k < 4; k++) semSombra(c(d2 + .02, -55.5, a - .022, a - .018, .98 + k * .075, 1.025 + k * .075, fosco));
+                c(-62.68, -55.5, a - .02, a + .02, VB8 - .03, VB8, preto); c(d2, -55.5, a - .02, a + .02, VA, VA + .025, preto); [d1 - .02, d2].forEach(x => c(x, x + .02, a - .02, a + .02, VA, VB8, preto)); abrir(d1, a + .02, .5);
+            }
         });
-        { // presidente e direção, lado a lado
-            const [a, b] = SALAS8[0], m = (a + b) / 2; mesa8(a + .92); mesa8(b - .92); cadeira(-58.6, a + 1.25, -1, az); cadeira(-58.6, b - .92, -1, az);
+        { // direção, aberta para o hall, com uma secretária; à esquerda, a porta do gabinete que fica por trás do emblema
+            const [a, b] = SALAS8[0], m = (a + b) / 2 + .25, d1 = -59.05, d2 = -58.15; mesa8(m); cadeira(-58.6, m, -1, az);
             c(-55.95, -55.52, a + .2, b - .2, .25, .72, br); c(-55.97, -55.52, a + .18, b - .18, .72, .75, mad);
             const e8 = new THREE.Mesh(new THREE.PlaneGeometry(.95, .95).rotateY(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 })), i8 = new Image(); e8.position.set(-55.54, y + 1.75, m); tecnica.add(e8);
             i8.onload = () => { const r = i8.naturalWidth / i8.naturalHeight; e8.material.map = pintar(384, 384, (k, w, h) => { k.clearRect(0, 0, w, h); k.drawImage(i8, (w - h * r) / 2, 0, h * r, h); }); e8.material.opacity = 1; e8.material.needsUpdate = true; sujo = true; }; i8.src = 'images/loja/brasao.webp';
-            [m - .35, m + .35].forEach((z, q) => roda8(.06, .75, q ? .98 : 1.06, q ? prataT : ouroT, -55.75, z));
+            [m - .5, m + .5].forEach((z, q) => roda8(.06, .75, q ? .98 : 1.06, q ? prataT : ouroT, -55.75, z));
+            c(XF + .12, d1, ZL - .1, ZL, .09, VB8, br); c(d2, -55.4, ZL - .1, ZL, .09, VB8, br); c(d1, d2, ZL - .1, ZL, 2.15, VB8, br); [[d1 - .05, d1], [d2, d2 + .05]].forEach(([u, v]) => c(u, v, ZL - .12, ZL + .02, .09, 2.2, preto)); c(d1 - .05, d2 + .05, ZL - .12, ZL + .02, 2.15, 2.2, preto);
+            { const po = new THREE.Group(); po.add(caixa(.88, 2.03, .05, az, .44, 1.13, 0), caixa(.12, .04, .12, al, .78, 1.1, 0)); po.position.set(d1 + .01, y, ZL - .1); po.rotation.y = .95; tecnica.add(po); }
+            // o gabinete por trás do emblema
+            const g0 = (z1 + ZL) / 2; c(-55.46, -55.4, z1 + .08, ZL - .1, .1, VB8, fundo8); for (let z = z1 + .14; z < ZL - .2; z += .13) c(-55.52, -55.46, z, z + .075, .1, VB8, ripa); mesa8(g0 - .2); cadeira(-58.5, g0 - .2, -1, az); planta9(-56, z1 + .45);
         }
         { // coordenação: dois ecrãs e o quadro da semana
             const [a, b] = SALAS8[1], m = (a + b) / 2; mesa8(m + .05, 1); cadeira(-58.6, m + .3, -1, az);
@@ -1821,16 +1844,23 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
             c(-55.9, -55.52, a + .2, b - .2, .09, .8, br);
         }
         { // sala de reuniões: mesa comprida para oito, ecrã na parede e dois candeeiros por cima
-            const [a, b] = SALAS8[2], m = (a + b) / 2 + .08; c(-58.35, -56.2, m - .5, m + .5, .75, .8, mad); [-58, -56.55].forEach(x => c(x - .05, x + .05, m - .3, m + .3, .09, .75, preto));
-            [-58.05, -57.28, -56.5].forEach((x, q) => [-1, 1].forEach(k => { c(x - .22, x + .22, m + k * .78 - .22, m + k * .78 + .22, .46, .53, q % 2 ? pr : az); c(x - .22, x + .22, m + k * .98 - .03, m + k * .98 + .03, .53, 1.02, q % 2 ? pr : az); roda8(.03, .09, .46, al, x, m + k * .78); c(x - .13, x + .13, m + k * .3 - .09, m + k * .3 + .09, .8, .805, br); }));
+            const [a, b] = SALAS8[2], m = (a + b) / 2 + .1; c(-61.1, -56.5, m - .48, m + .48, .75, .8, mad); [-60.5, -58.8, -57.1].forEach(x => c(x - .05, x + .05, m - .3, m + .3, .09, .75, preto));
+            [-60.6, -59.7, -58.8, -57.9, -57].forEach((x, q) => [-1, 1].forEach(k => { c(x - .22, x + .22, m + k * .74 - .2, m + k * .74 + .2, .46, .53, q % 2 ? pr : az); c(x - .22, x + .22, m + k * .93 - .03, m + k * .93 + .03, .53, 1.02, q % 2 ? pr : az); roda8(.03, .09, .46, al, x, m + k * .74); c(x - .13, x + .13, m + k * .28 - .09, m + k * .28 + .09, .8, .805, br); }));
             c(-55.56, -55.5, m - .78, m + .78, 1.2, 2.12, pr); c(-55.568, -55.56, m - .74, m + .74, 1.24, 2.08, ecraT);
-            [-57.9, -56.7].forEach(x => { roda8(.2, 1.95, 2.1, preto, x, m); roda8(.16, 1.94, 1.952, led8, x, m); roda8(.01, 2.1, VB8, preto, x, m); });
-            planta9(-55.9, b - .3);
+            [-60.3, -58.8, -57.3].forEach(x => { roda8(.2, 1.95, 2.1, preto, x, m); roda8(.16, 1.94, 1.952, led8, x, m); roda8(.01, 2.1, VB8, preto, x, m); });
+            // parede da direita: o emblema antigo e o de hoje
+            const LP = 7.1, AP = VB8 - .1, mP = new THREE.MeshBasicMaterial({ color: 0x1d2756 }), oP = new THREE.Mesh(new THREE.PlaneGeometry(LP, AP).rotateY(Math.PI), mP), antigo = new Image(), novo8 = new Image(); oP.position.set(-59.1, y + .1 + AP / 2, b - .02); tecnica.add(oP);
+            const gravarP = () => { mP.map = pintar(1800, Math.round(1800 * AP / LP), (k, w, h) => {
+                k.fillStyle = '#f4f6f9'; k.fillRect(0, 0, w, h); k.fillStyle = '#1d2756'; k.beginPath(); k.moveTo(w * .56, 0); k.lineTo(w, 0); k.lineTo(w, h); k.lineTo(w * .44, h); k.closePath(); k.fill();
+                [['#0f6fa3', 0, 34], ['#c21d27', 44, 14]].forEach(([cor, d, e]) => { k.fillStyle = cor; k.beginPath(); k.moveTo(w * .56 - d, 0); k.lineTo(w * .56 - d - e, 0); k.lineTo(w * .44 - d - e, h); k.lineTo(w * .44 - d, h); k.closePath(); k.fill(); });
+                const poe = (i, x, alt) => { if (i.naturalWidth) { const l = alt * i.naturalWidth / i.naturalHeight; k.drawImage(i, x - l / 2, (h - alt) / 2, l, alt); } }; k.globalCompositeOperation = 'multiply'; poe(antigo, w * .23, h * .74); k.globalCompositeOperation = 'source-over'; poe(novo8, w * .76, h * .7);
+            }); mP.color.set(0xffffff); mP.needsUpdate = true; sujo = true; };
+            antigo.onload = novo8.onload = gravarP; antigo.src = 'images/estadio/emblema-antigo.webp'; novo8.src = 'images/loja/brasao.webp';
         }
         planta9(XF - .3, ZL - .25);
         tecnica.add(repetir(new THREE.SphereGeometry(1, 6, 5), mat(0xffffff, { roughness: .9 }), planta8));
         // quem lá está: o presidente, um diretor, quem coordena e uma pessoa no lobby
-        [[.92, 0x1d2756], [2.63, 0x2f7fbe], [4.7, 0xd8452f]].forEach(([d, c2]) => boneco(tecnica, [-56.62, y + .1, ZL + d], c2, 'escreve', { ry: -Math.PI / 2, assento: .44 })); boneco(tecnica, [-61.4, y + .09, ZL - .4], 0xf4f4f2, 'observa', { ry: Math.PI / 2, ate: [-60.6, ZL + 6.6, Math.PI / 2], pausa: 4 });
+        [[-1.9, 0x1d2756], [2.02, 0x2f7fbe], [4.7, 0xd8452f]].forEach(([d, c2]) => boneco(tecnica, [-56.62, y + .1, ZL + d], c2, 'escreve', { ry: -Math.PI / 2, assento: .44 })); boneco(tecnica, [-61.4, y + .09, ZL - .4], 0xf4f4f2, 'observa', { ry: Math.PI / 2, ate: [-61.2, ZL + 4.9, Math.PI / 2], pausa: 4 });
     }
     /* cozinha de convívio, ao nível do estacionamento: a parede do parque também corre para o lado */
     const cozinha = new THREE.Group(), tampaC = new THREE.Group();
@@ -2015,9 +2045,9 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
     }
     for (let i = 0; i < 5; i++) { povo.push([-76.6 + i * 1.3, 2.02, ZP + .6, 1, ROUPA[[2, 0, 7, 2, 1][i]]]); pernasP.push([-76.6 + i * 1.3, 1.3, ZP + .6, 1, 0x23314f]); caras.push([-76.6 + i * 1.3, 2.58, ZP + .6, 1, 0xc99a78]); }
     const GENTE = povo.map(([x, , z, h], i) => ({ x, z, h, chao: i > 94 ? .9 : 0, tipo: i > 94 ? 'banda' : i < 24 ? 'bar' : i < 70 ? 'danca' : 'passeia', f: acaso() * 6.3, v: .7 + acaso() * .6 }));
-    const DANCA = GENTE.filter(g => g.tipo === 'danca' || g.tipo === 'banda'), bracosP = DANCA.flatMap((g, i) => [0, 1].map(() => [g.x, 1.5, g.z, 1, povo[GENTE.indexOf(g)][4]]));
-    const MASSA = [repetir(new THREE.CapsuleGeometry(.23, .34, 3, 8), mat(0xffffff), povo), repetir(new THREE.BoxGeometry(.34, .8, .24), mat(0xffffff), pernasP), repetir(new THREE.SphereGeometry(.15, 8, 6), mat(0xffffff), caras)];
-    const bracos = repetir(new THREE.BoxGeometry(.1, .58, .1).translate(0, .26, 0), mat(0xffffff), bracosP);
+    const DANCA = GENTE, bracosP = DANCA.flatMap((g, i) => [0, 1].map(() => [g.x, 1.5, g.z, 1, caras[GENTE.indexOf(g)][4]]));
+    const MASSA = [repetir(new THREE.CapsuleGeometry(.26, .34, 3, 10), mat(0xffffff), povo), repetir(G9.pernas, mat(0xffffff), pernasP), repetir(new THREE.SphereGeometry(.19, 10, 8), mat(0xffffff), caras)];
+    const bracos = repetir(new THREE.SphereGeometry(.075, 8, 6).translate(0, .46, 0), mat(0xffffff), bracosP);
     const sombras = repetir(new THREE.CircleGeometry(.36, 10).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x05070f, transparent: true, opacity: .32, depthWrite: false }), povo.map(q => [q[0], .03, q[2]]));
     [...MASSA, bracos, sombras].forEach(o => { o.castShadow = false; o.frustumCulled = false; festa.add(o); });
     const projetores = [0xff4d6d, 0x46b3dc, 0xffd23f, 0x7bd389].map((c, i) => { const m = new THREE.MeshBasicMaterial({ color: c, toneMapped: false }); festa.add(caixa(.34, .3, .3, m, -77 + i * 2, 4.2, ZP + 2.4)); return m; });
@@ -2035,16 +2065,16 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
                 x = limita(g.x + Math.sin(w) * 2.6, -83, -69.9); z = limita(g.z + Math.cos(w * .8 + g.f) * 2.6, -5, 18);
                 gira = Math.atan2(dx, dz); y += Math.abs(Math.sin(agora / 190 + g.f)) * .05; passo2 = Math.sin(agora / 190 + g.f) * .45;
             }
-            [1.12, .4, 1.68].forEach((alto, n) => {
+            [1.03, .37, 1.58].forEach((alto, n) => {
                 pecaF.position.set(x + (n === 2 ? inclina * -.6 : 0), y + alto * g.h, z);
                 pecaF.rotation.set(n === 1 ? passo2 * .5 : 0, gira, n === 1 ? 0 : inclina, 'YXZ');
                 pecaF.scale.setScalar(g.h); pecaF.updateMatrix(); MASSA[n].setMatrixAt(i, pecaF.matrix);
             });
             pecaF.position.set(x, g.chao + .03, z); pecaF.rotation.set(0, 0, 0); pecaF.scale.setScalar(1); pecaF.updateMatrix(); sombras.setMatrixAt(i, pecaF.matrix);
-            if (g.tipo === 'danca' || g.tipo === 'banda') [-1, 1].forEach(k => {
+            [-1, 1].forEach(k => {
                 const cima = g.tipo === 'danca' && g.f > 1.6 ? 1 : 0; // a maior parte de braços no ar
-                pecaF.position.set(x + Math.cos(gira) * .27 * k, y + 1.36 * g.h, z - Math.sin(gira) * .27 * k);
-                pecaF.rotation.set(cima ? -.25 + Math.sin(t * .5 + g.f) * .3 : 2.1 + Math.sin(t + k) * .25, gira, cima ? -k * (.3 + Math.sin(t * .5 + g.f) * .25) : 0, 'YXZ');
+                pecaF.position.set(x + Math.cos(gira) * .34 * k, y + 1.24 * g.h, z - Math.sin(gira) * .34 * k);
+                pecaF.rotation.set(cima ? -.25 + Math.sin(t * .5 + g.f) * .3 : g.tipo === 'banda' ? 2.1 + Math.sin(t + k) * .25 : g.tipo === 'bar' ? 2 + Math.max(0, Math.sin(agora / 900 + g.f + k)) * -.9 : 2.9 - k * passo2 * 1.1, gira, cima ? -k * (.3 + Math.sin(t * .5 + g.f) * .25) : 0, 'YXZ');
                 pecaF.scale.setScalar(g.h); pecaF.updateMatrix(); bracos.setMatrixAt(nb++, pecaF.matrix);
             });
         });
@@ -2815,10 +2845,10 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
             for (let i = e * EQUIPA + 1; i < (e + 1) * EQUIPA; i++) { const k = Math.hypot(alvos[i][0] - bx, alvos[i][1] - bz); if (k < d) { d = k; m = i; } }
             alvos[m] = [mistura(alvos[m][0], bx - (e ? -1 : 1) * 1.1, .85), mistura(alvos[m][1], bz + e * .8, .85)];
         });
-        const anda = k => [corpos, pernas, cabecas, manchas].forEach((o, n) => { peca.position.set(lugar[k][0], [1.5, .55, 2.3, .03][n], lugar[k][1]); peca.rotation.set(0, n === 1 ? Math.sin(agora / 110 + k) * .5 : 0, 0); peca.scale.setScalar(1.25); peca.updateMatrix(); o.setMatrixAt(k, peca.matrix); });
+        const anda = k => [corpos, pernas, cabecas, manchas].forEach((o, n) => { peca.position.set(lugar[k][0], [1.5, .55, 2.3, .03][n], lugar[k][1]); peca.rotation.set(0, n === 1 ? Math.sin(agora / 110 + k) * .5 : 0, 0); peca.scale.setScalar(1.25); peca.updateMatrix(); o.setMatrixAt(k, peca.matrix); if (!n) [-1, 1].forEach(m => { peca.position.set(lugar[k][0] + m * .52, 1.4, lugar[k][1] + Math.sin(agora / 110 + k) * .28 * m); peca.updateMatrix(); maos.setMatrixAt(k * 2 + (m > 0), peca.matrix); }); });
         alvos.forEach((a, i) => { const l = lugar[i] || (lugar[i] = [...a]); l[0] += (a[0] - l[0]) * .07; l[1] += (a[1] - l[1]) * .07; l[0] = limita(l[0], -48, 48); l[1] = limita(l[1], -31.5, 31.5); anda(i); });
         peca.scale.setScalar(1);
-        [corpos, pernas, cabecas, manchas].forEach(o => { o.instanceMatrix.needsUpdate = true; });
+        [corpos, pernas, cabecas, manchas, maos].forEach(o => { o.instanceMatrix.needsUpdate = true; });
         CARROS.forEach(o => { const k = ((o.t + agora * o.v) % 1 + 1) % 1, q = curva.getPointAt(k), g = curva.getTangentAt(k), s = Math.sign(o.v); o.g.position.set(empurra(q.x - g.z * 2 * s), q.y + .3, q.z + g.x * 2 * s); o.g.rotation.y = -Math.atan2(g.z * s, g.x * s); });
     }
     function correrAguas(agora) {

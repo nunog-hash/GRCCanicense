@@ -14277,7 +14277,7 @@ html {
     height: calc(var(--palco) + 560vh);
 }
 .est-passo[data-passo='7'] {
-    height: calc(var(--palco) + 260vh);
+    height: calc(var(--palco) + 190vh);
 }
 .est-passo:last-of-type {
     height: calc(var(--palco) + 30vh);

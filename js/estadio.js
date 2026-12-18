@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261218p');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261218r');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -48,18 +48,18 @@
     }
 
     // cada secção tem um tempo parada e um tempo de viagem até à seguinte
-    const PARADA = .36, LONAS = 4, BAR = 7;
+    const PARADA = .36, LONAS = 4, IDENTIDADE = 7;
     function seguir() {
         if (!estadio) return;
         const topo = parseFloat(getComputedStyle(palco).top) || 0, alto = passos[0].offsetHeight;
         // a secção das lonas é mais comprida: enquanto se desce por ela, a câmara dá a volta ao campo
         const andado = topo - tour.getBoundingClientRect().top, extra = n => passos[n].offsetHeight - alto;
-        // duas secções são mais compridas: numa a câmara dá a volta às lonas, na outra vai das bandeiras ao brasão da bancada e à entrada do bar
+        // duas secções são mais compridas: numa a câmara dá a volta às lonas, na outra vai das bandeiras ao brasão da bancada
         const encurta = (a, n) => { const fixo = (n + .18) * alto; return a < fixo ? a : Math.max(fixo, a - extra(n)); };
-        const semLonas = encurta(andado, LONAS), q = limita(encurta(semLonas, BAR) / alto, 0, passos.length - 1);
+        const semLonas = encurta(andado, LONAS), q = limita(encurta(semLonas, IDENTIDADE) / alto, 0, passos.length - 1);
         estadio.ronda((andado - (LONAS + .1) * alto) / (extra(LONAS) + .3 * alto));
-        const f = (semLonas - (BAR + .1) * alto) / (extra(BAR) + .2 * alto);
-        estadio.porta(f < .5 ? limita((f - .14) / .26) * .5 : .5 + limita((f - .62) / .28) * .5);
+        const f = (semLonas - (IDENTIDADE + .1) * alto) / (extra(IDENTIDADE) + .2 * alto);
+        estadio.porta(limita((f - .3) / .36)); // primeiro as bandeiras, depois o brasão
         const i = Math.floor(q), p = i + limita((q - i - PARADA) / (1 - PARADA));
         estadio.ir(p);
         passos.forEach((s, n) => {
@@ -75,18 +75,18 @@
     function entrar(n) {
         atual = n;
         $$('#est-mapa button').forEach((b, i) => i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
-        palco.classList.toggle('com-etiquetas', n === 11);
+        palco.classList.toggle('com-etiquetas', n === 12);
         palco.classList.toggle('inicio', n === 0);
         palco.classList.toggle('nas-lonas', n === LONAS);
         contar(passos[n].querySelector('[data-conta]'));
-        if (n === 10) passear(); else parar();
-        if (n !== 12) porLed(true);
+        if (n === 11) passear(); else parar();
+        if (n !== 13) porLed(true);
         ouvir();
     }
     /* ---------- som: música e público, só se a pessoa quiser ---------- */
     let som = null;
     // [música, público] em cada parte: o jogo corre na entrada, nas vistas de cima e no fim
-    const AMBIENTE = { 0: [.8, 1], 1: [.65, .6], 2: [.6, .4], 5: [.7, .5], 6: [1, .5], 8: [.9, .9], 12: [.8, 1] };
+    const AMBIENTE = { 0: [.8, 1], 1: [.65, .6], 2: [.6, .4], 5: [.7, .5], 6: [1, .5], 7: [.8, .4], 9: [.9, .9], 13: [.8, 1] };
     const ouvir = () => som?.ambiente(...(AMBIENTE[atual] || [.5, .12]));
     function ligarSom() {
         const b = $('#est-som');
@@ -94,7 +94,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261218p');
+            const { criarSom } = await import('./estadio-som.js?v=20261218r');
             som ||= criarSom();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
             ouvir();
@@ -114,7 +114,7 @@
             const b = e.target.closest('[data-ir]');
             if (!b) return;
             const topo = parseFloat(getComputedStyle(palco).top) || 0;
-            scrollTo({ top: tour.getBoundingClientRect().top + scrollY - topo + passos[0].offsetHeight * (+b.dataset.ir + .06) + [LONAS, BAR].reduce((h, n) => h + (+b.dataset.ir > n ? passos[n].offsetHeight - passos[0].offsetHeight : 0), 0), behavior: reduzido ? 'instant' : 'smooth' });
+            scrollTo({ top: tour.getBoundingClientRect().top + scrollY - topo + passos[0].offsetHeight * (+b.dataset.ir + .06) + [LONAS, IDENTIDADE].reduce((h, n) => h + (+b.dataset.ir > n ? passos[n].offsetHeight - passos[0].offsetHeight : 0), 0), behavior: reduzido ? 'instant' : 'smooth' });
         });
     }
 

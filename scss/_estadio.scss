@@ -116,8 +116,8 @@
 .est-passo[data-passo='4'] { // a volta às lonas: quanto mais comprida, mais devagar passa
     height: calc(var(--palco) + 560vh);
 }
-.est-passo[data-passo='7'] { // das bandeiras ao brasão da bancada e à entrada do bar
-    height: calc(var(--palco) + 260vh);
+.est-passo[data-passo='7'] { // das bandeiras ao brasão da bancada
+    height: calc(var(--palco) + 190vh);
 }
 .est-passo:last-of-type {
     height: calc(var(--palco) + 30vh);

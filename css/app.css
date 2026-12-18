@@ -14176,6 +14176,7 @@ html {
 @supports (height: 100svh) {
     .est {
         --palco: calc(100svh - var(--topo) - var(--fundo));
+        --barra: calc(100lvh - 100svh); /* a barra do navegador do telemóvel, quando se esconde */
     }
 }
 @media (max-width: 767.98px) {
@@ -14240,7 +14241,7 @@ html {
 .est-palco {
     position: sticky;
     top: var(--topo);
-    height: var(--palco);
+    height: calc(var(--palco) + var(--barra, 0px));
     overflow: hidden;
     background: var(--noite);
 }
@@ -14271,7 +14272,7 @@ html {
     pointer-events: none;
 }
 .est-passo[data-passo='0'] {
-    margin-top: calc(-1 * var(--palco));
+    margin-top: calc(-1 * (var(--palco) + var(--barra, 0px)));
 }
 .est-passo[data-passo='4'] {
     height: calc(var(--palco) + 560vh);
@@ -14279,6 +14280,7 @@ html {
 .est-passo[data-passo='7'] {
     height: calc(var(--palco) + 190vh);
 }
+.est-passo[data-passo="9"],
 .est-passo[data-passo="10"] {
     height: calc(var(--palco) + 200vh);
 }

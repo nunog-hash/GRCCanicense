@@ -1199,7 +1199,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
     let novaCab = null; // nos próximos anos, a rouparia de hoje passa a ser mais um balneário, no mesmo sítio
     [...NOMES, ...PISO1, 'nova'].forEach((qual, i, todas) => {
         const nova = qual === 'nova', tipo = nova ? 'cabine' : qual; if (nova) i = NOMES.indexOf('rouparia');
-        const emBaixo = i >= NOMES.length, g = new THREE.Group(), x = emBaixo ? [25.8][i - NOMES.length] : -29.5 + (i + .5) * LARGO, w = LARGO - .25;
+        const emBaixo = i >= NOMES.length, g = new THREE.Group(), vao5 = !nova && { 5: [7.375, 17.6], 6: [17.6, 22.125] }[i], x = emBaixo ? [25.8][i - NOMES.length] : vao5 ? (vao5[0] + vao5[1]) / 2 : -29.5 + (i + .5) * LARGO, w = (vao5 ? vao5[1] - vao5[0] : LARGO) - .25; // a enfermaria é mais larga, à conta da cabine ao lado
         const piso = new THREE.MeshStandardMaterial({ color: { cabine: 0x5b8fc7, rouparia: 0xc9b18c, enfermaria: 0xe6eef0, snack: 0xd99a5b, museu: 0x8f2b33, secretaria: 0x8aa0b8, atrio: 0xb9b4a8 }[tipo], roughness: .7, emissive: 0xffe6b5, emissiveIntensity: 0 });
         const p = (a, b, c, m, px, py, pz) => g.add(caixa(a, b, c, m, px, py, pz));
         // as cabines 5 e 2 têm metade do tamanho; por trás delas passam a 6 e a 1, com a planta em L da cabine nova
@@ -1210,11 +1210,12 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
         tipo === 'atrio' ? curta(1) : meia ? p(.18, 2.7, F0, parede, w / 2, 1.35, F0 / 2) : p(.18, 2.7, FUNDURA, parede, w / 2, 1.35, 0);
         if (meia) p(w, 2.7, .12, parede, 0, 1.35, .06); else if (tipo !== 'atrio') p(w, 2.7, .18, parede, 0, 1.35, -FUNDURA / 2);
         const porta = tipo === 'atrio' ? .12 : .4; // o átrio é quase todo aberto
-        [-1, 1].forEach(k => p(w * porta, 2.7, .18, parede, k * w * (.5 - porta / 2), 1.35, FUNDURA / 2));
+        if (tipo === 'enfermaria') { p(.12, 2.7, .18, parede, -w / 2 + .06, 1.35, FUNDURA / 2); p(w - 1.2, 2.7, .18, parede, .6, 1.35, FUNDURA / 2); } // entra-se pela ponta esquerda
+        else [-1, 1].forEach(k => p(w * porta, 2.7, .18, parede, k * w * (.5 - porta / 2), 1.35, FUNDURA / 2));
         const L = w / 2, F = FUNDURA / 2;
         if (emL) { // planta em L, como a cabine nova no lugar da rouparia: bancos e cacifos à frente, e atrás das escadas mais bancos e os duches
-            const E9 = nova ? ESC : 0, X0 = -LARGO - L, M = (X0 - L) / 2, vidroN = mat(0xbfe3f2), XD = X0 + 2.5, banco = (x1, x2, z1, z2) => p(x2 - x1, .12, z2 - z1, madeira, (x1 + x2) / 2, .75, (z1 + z2) / 2), cor7 = k => k % 2 ? tecidoAzul : branco;
-            p(LARGO + .12, .2, E9 + F, piso, M, .1, (E9 - F) / 2); p(LARGO + .1, 2.7, .18, parede, M, 1.35, -F); p(.18, 2.7, E9 + F, parede, X0, 1.35, (E9 - F) / 2); p(LARGO, 2.7, .12, parede, M, 1.35, E9 - .07);
+            const E9 = nova ? ESC : 0, EX = i === 7 ? 4.525 : LARGO, X0 = -EX - L, M = (X0 - L) / 2, vidroN = mat(0xbfe3f2), XD = X0 + 2.5, banco = (x1, x2, z1, z2) => p(x2 - x1, .12, z2 - z1, madeira, (x1 + x2) / 2, .75, (z1 + z2) / 2), cor7 = k => k % 2 ? tecidoAzul : branco;
+            p(EX + .12, .2, E9 + F, piso, M, .1, (E9 - F) / 2); p(EX + .1, 2.7, .18, parede, M, 1.35, -F); p(.18, 2.7, E9 + F, parede, X0, 1.35, (E9 - F) / 2); p(EX, 2.7, .12, parede, M, 1.35, E9 - .07);
             banco(L - .9, L - .2, -F + .9, F - .9); for (let z = -F + 1.3; z < F - 1; z += 1.02) p(.14, .95, .7, cor7(Math.round(z)), L - .24, 1.4, z); p(.1, .1, F * 2 - 1.8, escuro, L - .16, 1.9, 0);
             banco(XD + .5, L - 1.1, -F + .2, -F + .9); p(L - 1.6 - XD, .1, .1, escuro, (XD + L - .6) / 2, 1.9, -F + .16); for (let x2 = XD + .95, k = 0; x2 < L - 1.2; x2 += 1.02, k++) p(.7, .95, .14, cor7(k), x2, 1.4, -F + .24);
             banco(XD + .5, -L - .3, E9 - .85, E9 - .15); for (let x2 = XD + .95, k = 1; x2 < -L - .5; x2 += 1.02, k++) p(.7, .95, .14, cor7(k), x2, 1.4, E9 - .22);
@@ -1225,7 +1226,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
         } else if (meia) { // bancos e cacifos de um lado e ao fundo, duches do outro
             const vidroN = mat(0xbfe3f2), duche = XD2 => { p(.06, 1.9, F - 1.1, vidroN, XD2, 1.15, .2 + (F - 1.1) / 2); [0, 1].forEach(k => { const z = .75 + k * 1.2; if (k) p(1.15, 1.7, .05, vidroN, L - .7, 1.05, z - .6); p(.3, .05, .05, escuro, L - .25, 2.1, z); p(.2, .04, .2, branco, L - .42, 2.06, z); p(1.05, .03, 1.05, mat(0xdfeaf0), L - .7, .215, z); }); };
             p(.7, .12, F - 1.1, madeira, -L + .55, .75, F / 2 + .05); p(.1, .1, F - 1.1, escuro, -L + .16, 1.9, F / 2 + .05); for (let k = 0; k < 2; k++) p(.14, .95, .7, k % 2 ? tecidoAzul : branco, -L + .24, 1.4, 1.35 + k * 1.1);
-            p(w - 3, .12, .7, madeira, -.65, .75, .5); p(w - 3, .1, .1, escuro, -.65, 1.9, .2); for (let k = 0; k < 4; k++) p(.7, .95, .14, k % 2 ? branco : tecidoAzul, -2.1 + k * 1, 1.4, .24);
+            p(w - 2.4, .12, .7, madeira, -.25, .75, .5); p(w - 2.4, .1, .1, escuro, -.25, 1.9, .2); for (let k = 0, x2 = -L + 1.35; x2 < L - 1.55; x2 += 1, k++) p(.7, .95, .14, k % 2 ? branco : tecidoAzul, x2, 1.4, .24);
             duche(L - 1.35);
         } else if (i === 0) { // a 7: como a cabine nova, mas ao contrário, com os chuveiros à esquerda
             const vidroN = mat(0xbfe3f2), XD = -L + 1.75, passo7 = (2 * F - 1.5) / 4; p(.08, 1.9, 2 * F - 1.5, vidroN, XD, 1.15, -F + .1 + (2 * F - 1.5) / 2);
@@ -1270,8 +1271,23 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
             p(2.6, .08, 1, madeira, .9, 1.02, .1); [-.2, 2].forEach(x2 => p(.08, .8, .9, escuro, x2, .6, .1)); [[.3, 0x1d4f9c], [.9, 0xffffff], [1.5, 0x6fb4e6]].forEach(([x2, cor6]) => p(.4, .2, .5, mat(cor6), x2, 1.16, .1));
             p(2, .9, .6, madeira, 1.6, .65, 2.6);
         } else if (tipo === 'enfermaria') {
-            p(1.5, .75, 4, branco, -1.1, .6, -1); p(1.5, .2, .9, tecidoAzul, -1.1, 1.05, -2.4);
-            p(1.6, .12, .5, vermelho, 1.3, 1.9, -F + .18); p(.5, 1.6, .12, vermelho, 1.3, 1.9, -F + .18); p(1.1, 1.6, 2, parede, L - .8, 1, 1.8);
+            // corredor da porta até ao WC, ao fundo à esquerda; à direita do corredor, a sala com três marquesas encostadas à parede
+            const XC = -L + 2.05, ZW = -1.15, HI = 2.15, loica7 = mat(0xffffff, { roughness: .25 }), inox7 = mat(0xc3cad0, { metalness: .4, roughness: .3 }), azulejo7 = mat(0xcfe5ee), porta9 = mat(0x3a62b0, { roughness: .6 }), folha = (x2, z2, ry) => { const f = new THREE.Group(); f.add(caixa(.82, 2, .05, porta9, .41, 1, 0), caixa(.1, .05, .12, inox7, .7, 1, 0)); f.position.set(x2, .2, z2); f.rotation.y = ry; g.add(f); };
+            p(.1, HI, F - 2.25, parede, XC, HI / 2 + .2, (F + 2.25) / 2); p(.1, HI, 1.35 - ZW, parede, XC, HI / 2 + .2, (1.35 + ZW) / 2); folha(XC + .03, 1.36, .15); // parede do corredor, com a porta para as marquesas
+            p(.1, HI, F + ZW, parede, XC, HI / 2 + .2, (ZW - F) / 2); // lado do WC
+            p(1.02, HI, .1, parede, -L + .51, HI / 2 + .2, ZW); p(XC + L - 1.9, HI, .1, parede, (XC - L + 1.9) / 2, HI / 2 + .2, ZW); folha(-L + 1.06, ZW - .04, 1.25); // ao lado da pia, a porta do WC
+            p(.98, 1.2, .03, azulejo7, -L + .5, .8, ZW + .07); p(.8, .5, .5, loica7, -L + .52, .75, ZW + .34); p(.62, .06, .34, mat(0x9fc7d8, { roughness: .1 }), -L + .52, .985, ZW + .35); p(.05, .3, .05, inox7, -L + .52, 1.2, ZW + .12); p(.05, .05, .2, inox7, -L + .52, 1.34, ZW + .2); // pia de serviço, de frente para quem entra
+            p(XC + L, .02, ZW + F, azulejo7, (XC - L) / 2, .212, (ZW - F) / 2); p(.38, .42, .5, loica7, -L + .5, .42, -F + .5); p(.42, .5, .2, loica7, -L + .5, .85, -F + .22); p(.5, .14, .36, loica7, XC - .34, 1, -F + .45); p(.4, .5, .03, mat(0xbfe3f2, { roughness: .15 }), XC - .34, 1.7, -F + .11); // WC
+            [-2.55, -.35, 1.85].forEach((z2, n) => { // marquesas ao comprido, com a cabeceira na parede da direita
+                const X7 = L - 1.12; p(2, .1, .74, tecidoAzul, X7, .96, z2); p(2, .07, .7, escuro, X7, .88, z2); p(1.5, .012, .5, branco, X7 - .2, 1.018, z2); p(.42, .09, .5, mat(0x6fb4e6), X7 + .72, 1.05, z2); [-.82, .82].forEach(a => [-.28, .28].forEach(d => p(.06, .66, .06, inox7, X7 + a, .53, z2 + d)));
+                p(.05, .55, .9, mat(0xe3eef4), L - .13, 1.6, z2); p(.3, .06, .3, inox7, L - .3, 2.1, z2); // painel e candeeiro
+                if (n) { p(1.9, .04, .04, inox7, L - 1.05, 2.15, z2 - 1.1); p(.5, 1.55, .05, mat(0xa9d3ea), L - .4, 1.35, z2 - 1.1); p(.3, 1.55, .09, mat(0x8fc3e0), L - .25, 1.35, z2 - 1.1); } // cortina corrida
+            });
+            p(1.6, .42, .1, vermelho, .2, 1.95, -F + .16); p(.42, 1.6, .1, vermelho, .2, 1.95, -F + .16);
+            p(2.6, .9, .5, branco, .2, .65, -F + .38); p(2.66, .05, .54, inox7, .2, 1.12, -F + .38); [[-.7, 0x1d4f9c], [-.35, 0xc21d27], [0, 0xffffff], [.5, 0x6fb4e6], [.85, 0xffffff]].forEach(([x2, cor6], n) => p(.24, .16 + (n % 3) * .06, .24, mat(cor6), .2 + x2, 1.24, -F + .36)); // bancada com o material de primeiros socorros
+            p(1.3, .06, .62, madeira, XC + .85, .95, F - .6); [XC + .25, XC + 1.45].forEach(x2 => p(.05, .72, .55, escuro, x2, .56, F - .6)); p(.4, .28, .04, escuro, XC + .85, 1.16, F - .5);
+            boneco(g, [L - 1.45, .2, -.95], 0xffffff, 'lava', { ry: 0 }); boneco(g, [L - 1.45, .62, -.35], 0x1d4f9c, 'observa', { ry: Math.PI, assento: .42 }); // um tratamento a decorrer
+            boneco(g, [-.6, .2, 1.4], 0x6fb4e6, 'observa', { ry: 2.6, ate: [-.6, -2.4, Math.PI], pausa: 5 });
         } else {
             p(3, .1, 1.5, madeira, -.6, 1, -1); p(.12, .9, 1.4, escuro, -2, .55, -1); p(.12, .9, 1.4, escuro, .8, .55, -1);
             p(1.2, .8, .08, escuro, -.6, 1.5, -1.3); p(.9, 1, .9, tecidoAzul, -.6, .7, .7); p(.8, 2, 3.5, parede, L - .6, 1.2, -1.8);

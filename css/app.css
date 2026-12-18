@@ -14280,7 +14280,7 @@ html {
     height: calc(var(--palco) + 190vh);
 }
 .est-passo[data-passo="10"] {
-    height: calc(var(--palco) + 270vh);
+    height: calc(var(--palco) + 200vh);
 }
 .est-troca {
     display: grid;

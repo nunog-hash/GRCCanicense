@@ -147,7 +147,16 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     // eixo da ER205, medido na fotografia aérea: [x, z]
     const ESTRADA = [[230, -2], [160, -16], [101, -41], [79, -50], [64, -56], [41, -63], [26, -66.3], [0, -68.7], [-18, -65.7], [-36, -59.6], [-54, -49.3], [-76, -41], [-95, -39], [-120, -41.5], [-145, -46], [-170, -53], [-196, -64], [-214, -79], [-225, -100], [-231, -127], [-234, -154], [-232, -196], [-224, -258]]; // a sul, o traçado do mapa: desce sempre, vira à direita para o Caniço e deixa de se ver, atrás da encosta
     const desceMar = x => 34.3 * limita((-80 - x) / 165); // daqui para baixo, sempre inclinada até ao mar
-    const alturaEstrada = (x, z = 0) => 5.5 * degrau(-56, -10, x) - 6 * degrau(-58, -104, x) + 9.6 * degrau(2, 70, x) + 5 * degrau(66, 200, x) - desceMar(x);
+    // a estrada sobe sempre, de sul para norte, sem patamares: [x, altura], ligados por uma curva que nunca desce
+    const SUBIDA = [[-104, -6.2], [-80, -3.1], [-62, -.6], [-50, .4], [-36, 2], [-20, 4], [0, 6.3], [20, 8.7], [40, 11.2], [70, 14.9], [130, 18.6], [200, 20.1]];
+    const inclina8 = SUBIDA.slice(1).map((b, i) => (b[1] - SUBIDA[i][1]) / (b[0] - SUBIDA[i][0])), tang8 = SUBIDA.map((_, i) => !i || i === SUBIDA.length - 1 ? 0 : 2 * inclina8[i - 1] * inclina8[i] / (inclina8[i - 1] + inclina8[i]));
+    const sobe8 = x => {
+        if (x <= SUBIDA[0][0]) return SUBIDA[0][1];
+        const i = SUBIDA.findIndex(q => q[0] >= x); if (i < 0) return SUBIDA.at(-1)[1];
+        const [a, ya] = SUBIDA[i - 1], [b, yb] = SUBIDA[i], h = b - a, t = (x - a) / h, t2 = t * t, t3 = t2 * t;
+        return ya * (2 * t3 - 3 * t2 + 1) + h * tang8[i - 1] * (t3 - 2 * t2 + t) + yb * (3 * t2 - 2 * t3) + h * tang8[i] * (t3 - t2);
+    };
+    const alturaEstrada = x => sobe8(x) - desceMar(x);
     const curva = new THREE.CatmullRomCurve3(ESTRADA.map(([x, z]) => new THREE.Vector3(x, alturaEstrada(x, z), z)));
     const eixoEstrada = curva.getSpacedPoints(280);
     const ate = (x, z) => { // distância à estrada, e de que lado
@@ -163,7 +172,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const PISO = 2.85, BAIXO = -3 * PISO; // quatro pisos: estacionamento (0), 1, 2 e o das cabines (3), ao nível do campo
     /* nas costas da bancada o terreno encosta à parede, à altura da base da cabine, e segue até à estrada.
        COSTAS: [x, z da parede, altura junto à parede] */
-    const COSTAS = [[-44.8, -47.3, 1.6], [-34, -47.3, 2.8], [-23.8, -47.3, 3.7], [-20.41, -47.4, 4.6], [-20.4, -52.3, 5.2], [22, -52.3, 5.4], [22.01, -51.1, 5.9], [44, -51.1, 6.4], [53, -51.1, 6.6]];
+    const COSTAS = [[-44.8, -48.1, 1.6], [-34, -48.1, 2.8], [-23.8, -48.1, 3.7], [-20.41, -48.1, 4.6], [-20.4, -52.3, 5.2], [22, -52.3, 5.4], [22.01, -51.1, 5.9], [44, -51.1, 6.4], [53, -51.1, 6.6]];
     const encosto = x => { const i = limita(COSTAS.findIndex(c => c[0] >= x), 1, COSTAS.length - 1), a = COSTAS[i - 1], b = COSTAS[i], t = limita((x - a[0]) / (b[0] - a[0])); return [mistura(a[1], b[1], t), mistura(a[2], b[2], t)]; };
     const aterro = (x, z) => { // altura do terreno entre a parede e a berma
         const [zp, h] = encosto(x), [d, q] = ate(x, z), t = limita((zp - z) / Math.max(.5, zp - z + d - 4.4));
@@ -496,12 +505,12 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         { const u = [Math.cos(q1.r), -Math.sin(q1.r)], c = caixa(1.25, .5, .03, mat(0xe9eaea)); tab.position.set(q1.x + u[0] * .87, topoP - .4, q1.z + u[1] * .87); c.position.copy(tab.position); c.rotation.y = q1.r; tab.rotation.y = q1.r; tab.position.x += Math.sin(q1.r) * .025; tab.position.z += Math.cos(q1.r) * .025; cena.add(tab, c); } // na linha da estrada, virada para quem passa
         // quatro mastros das bandeiras, junto à rede
         [-53.75, -54.35, -54.95, -55.55].forEach(x => { const e = naFinal(x); postes.push([x, 5.3, e.z + .6]); MASTROS.push([x, 9.9, e.z + .6]); });
-        [-46.8, -48.25].forEach((x, i) => { // contentores do lixo grandes, entre a parede da bancada e o portão
-            const e = naFinal(x), g = new THREE.Group(), verdeL = mat(0x1f6b43, { roughness: .7 }), tampaL = mat(i ? 0x2a7a4e : 0xc23a32, { roughness: .6 }), rodaL = mat(0x1b1e24), q = (w, h, d, m, X, Y, Z, rx = 0) => { const o = caixa(w, h, d, m, X, Y, Z); o.rotation.x = rx; g.add(o); };
+        [-31.2, -32.75].forEach((z5, i) => { // contentores do lixo grandes, no terraço, encostados à vedação por trás das caldeiras
+            const g = new THREE.Group(), verdeL = mat(0x1f6b43, { roughness: .7 }), tampaL = mat(i ? 0x2a7a4e : 0xc23a32, { roughness: .6 }), rodaL = mat(0x1b1e24), q = (w, h, d, m, X, Y, Z, rx = 0) => { const o = caixa(w, h, d, m, X, Y, Z); o.rotation.x = rx; g.add(o); };
             const corpoL = new THREE.Mesh(new THREE.CylinderGeometry(.98, .84, 1.05, 4, 1).rotateY(Math.PI / 4).scale(1, 1, .78), verdeL); corpoL.position.y = .74; corpoL.castShadow = corpoL.receiveShadow = true; g.add(corpoL);
             q(1.44, .08, 1.14, verdeL, 0, 1.28, 0); q(1.4, .1, 1.12, tampaL, 0, 1.38, 0, .06); q(1.2, .05, .5, tampaL, 0, 1.45, -.12, .06);
             [-1, 1].forEach(k => { q(.08, .06, .7, rodaL, k * .76, 1.16, 0); q(.05, .7, .03, verdeL, k * .3, .8, -.53); [-1, 1].forEach(z => { const r = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .07, 12).rotateZ(Math.PI / 2), rodaL); r.position.set(k * .48, .11, z * .34); g.add(r); }); });
-            const yB = Math.max(.23, e.y + .15), dB = (yB - .215) / 4.3; g.position.set(e.x - Math.sin(e.r) * 1, mistura(yB, .215, 1 / 4.3) + .01, e.z - Math.cos(e.r) * 1); g.rotation.set(-Math.atan(dB), e.r, 0, 'YXZ'); g.scale.setScalar(.92); cena.add(g); // em cima da rampa, com a mesma inclinação
+            g.position.set(empurra(-53.85) + .68, .21, z5); g.rotation.y = -Math.PI / 2; g.scale.setScalar(.92); cena.add(rigido(g));
         });
         cena.add(rigido(repetir(new THREE.CylinderGeometry(.06, .1, 10.4, 8), mat(0xc3cacf, { metalness: .4, roughness: .4 }), postes)));
         // árvores só a seguir à entrada do bar, por cima da esplanada
@@ -748,10 +757,10 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     /* ---------- bancada: três corpos, o do meio com segundo patamar ----------
        Em baixo começa ao nível do relvado. Atrás da última fila só passa uma pessoa.
        Em cima há uma passagem larga de ponta a ponta, quatro filas e as escadas encostadas à cabine. */
-    const FRENTE = -37.8, betao = mat(BETAO), bancada = new THREE.Group(), cobertura = new THREE.Group();
+    const FRENTE = -38.8, betao = mat(BETAO), bancada = new THREE.Group(), cobertura = new THREE.Group();
     // a norte a bancada vai até ao muro azul; a pala acaba antes (PALA2)
     const X1 = -45.6, X2 = 52.36, PALA2 = 44, COMP = X2 - X1, MEIO1 = -20.4, MEIO2 = 22;
-    const PASSAGEM = 2.4, CX = .8, CL = 5.3; // passagem de cima; centro e largura da cabine, entre os dois pilares do meio
+    const PASSAGEM = 1.4, CX = .8, CL = 5.3; // passagem de cima, da largura das escadas das pontas; centro e largura da cabine, entre os dois pilares do meio
     const FILAS = [], medidas = {}, perfil = alto => {
         const f = new THREE.Shape();
         let u = 0, v = .12;
@@ -766,7 +775,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             u += PASSAGEM; f.lineTo(u, v);
             for (let i = 0; i < 4; i++) { FILAS.push([u + .42, v, 1, i]); u += .8; f.lineTo(u, v); v += .44; f.lineTo(u, v); }
             u += 1.32; // passeio de cima, com a largura da porta da cabine
-        } else u += 1.6; // passeio a seguir à escada que desce do patamar dos sócios
+        } else u += 1.4; // passeio a seguir à escada que desce do patamar dos sócios
         f.lineTo(u, v);
         f.lineTo(u, 0);
         return [f, u, v];
@@ -893,10 +902,10 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
                 for (let i = 0; i < 240; i++) { const faixa = i < 120, x = faixa ? -56.05 + acaso() * 2 : -58.4 + acaso() * 4.4, z = faixa ? -30 - acaso() * 4.3 : -34.5 - acaso() * 5.9, h = .12 + acaso() * .16; ervaJ.push([x, .36 + h * .4, z, [1, h, 1], [0x5f9a38, 0x79ad48, 0x4c8530][i % 3], 0, (acaso() - .5) * .5, (acaso() - .5) * .5]); }
                 jardim.add(repetir(new THREE.IcosahedronGeometry(1, movel ? 0 : 1), mat(0xffffff, { flatShading: true }), verdeJ), repetir(new THREE.IcosahedronGeometry(1, 0), mat(0xffffff), florJ), repetir(new THREE.ConeGeometry(.05, 1, 4), mat(0xffffff), ervaJ));
             }
-            // arbusto de flor branca na guarda da esplanada
+            // arbusto de flor branca, na relva a seguir à guarda da esplanada
             const folha = [], flor = [];
-            for (let i = 0; i < 16; i++) { const A = acaso() * 6.3, r = acaso() * .7; folha.push([-66 + Math.cos(A) * r, NB + .5 + acaso() * 1.1, -30.5 + Math.sin(A) * r * .7, [.45, .38, .42], [0x4f7d34, 0x5f8f3c, 0x3f6a2c][i % 3], A]); }
-            for (let i = 0; i < 46; i++) { const A = acaso() * 6.3, h = acaso(); flor.push([-66 + Math.cos(A) * (1.05 - h * .4), NB + .5 + h * 1.4, -30.5 + Math.sin(A) * (.85 - h * .3), [.08, .08, .08], 0xfaf7f2]); }
+            for (let i = 0; i < 16; i++) { const A = acaso() * 6.3, r = acaso() * .7; folha.push([-66 + Math.cos(A) * r, NB - .3 + acaso() * 1.1, -28.75 + Math.sin(A) * r * .7, [.45, .38, .42], [0x4f7d34, 0x5f8f3c, 0x3f6a2c][i % 3], A]); }
+            for (let i = 0; i < 46; i++) { const A = acaso() * 6.3, h = acaso(); flor.push([-66 + Math.cos(A) * (1.05 - h * .4), NB - .3 + h * 1.4, -28.75 + Math.sin(A) * (.85 - h * .3), [.08, .08, .08], 0xfaf7f2]); }
             bancada.add(repetir(new THREE.IcosahedronGeometry(1, movel ? 0 : 1), mat(0xffffff, { flatShading: true }), folha), repetir(new THREE.IcosahedronGeometry(1, 0), mat(0xffffff), flor));
         }
         laje([[-56.2, 39.6], [-56.2, 29.7], [-70.5, 29.7], [-70.5, 37.6], [-58.9, 39.6]], NB, chaoBar);
@@ -971,7 +980,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
         const perfilMuro = (pts, fundo, m) => new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(q => new THREE.Vector2(...q))), { depth: fundo, bevelEnabled: false }), m);
         const tras = perfilMuro([[0, 0], [0, NIVEL + 1.35], [k * .5, NIVEL + 1.35], [k * 2.3, TOPO2 + 1.35], [k * 3.4, TOPO2 + 1.35], [k * 3.4, 0]], .2, barro);
         tras.position.set(x0, 0, meio - .9);
-        const topo = perfilMuro([[0, NIVEL], [0, NIVEL + 1.35], [1, NIVEL + 1.35], [4.1, TOPO + 1.35], [FUNDO - u0 - 1.28, TOPO + 1.35], [FUNDO - u0 - 1.28, NIVEL]], .2, barro);
+        const topo = perfilMuro([[0, NIVEL], [0, NIVEL + 1.35], [.1, NIVEL + 1.35], [3.1, TOPO + 1.35], [FUNDO - u0 - 1.28, TOPO + 1.35], [FUNDO - u0 - 1.28, NIVEL]], .2, barro);
         topo.rotation.y = Math.PI / 2;
         topo.position.set(x0 + (k > 0 ? -.12 : -.08), 0, meio - .7);
         [tras, topo].forEach(o => { o.castShadow = o.receiveShadow = true; o.material.side = THREE.DoubleSide; bancada.add(o); });
@@ -993,7 +1002,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
         bancada.add(b, repetir(new THREE.IcosahedronGeometry(1, movel ? 0 : 1), mat(0xffffff, { flatShading: true }), tufos));
     }
     [X1 - .3, X2].forEach(x => { // muros inclinados nos topos
-        const f = new THREE.Shape([[0, 0], [0, 1], [7.2, 4.6], [8.1, 4.9], [9.5, 4.9], [9.5, 0]].map(q => new THREE.Vector2(...q)));
+        const f = new THREE.Shape([[0, 0], [0, 1], [7.2, 4.6], [8.1, 4.9], [9.3, 4.9], [9.3, 0]].map(q => new THREE.Vector2(...q)));
         const m = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: .3, bevelEnabled: false }), lateral);
         m.rotation.y = Math.PI / 2;
         m.position.set(x, 0, FRENTE);
@@ -1094,7 +1103,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
 
     // coberturas em arco, azuis por cima e cinzentas por baixo, com vigas curvas: [início, fim, frente, trás, altura atrás, quanto sobe]
     const chapa = mat(COBERTURA, { roughness: .6, side: THREE.DoubleSide }), forro = mat(0x8b9197, { side: THREE.DoubleSide, emissive: 0x3a4148, emissiveIntensity: 1.2 }), clara = mat(0x52a3df, { roughness: .6 }), beiral = mat(0x2a6fd0), viga = mat(0xc9ccd0);
-    [[MEIO1, MEIO2, -39.5, -53.85, TOPO + 3.5, 2.1, 1], [X1 + .3, MEIO1 - .3, -37.5, -48.4, TOPO2 + 4.7, 2, 0], [MEIO2 + .3, PALA2 - .2, -37.5, -48.4, TOPO2 + 4.7, 2, 0]].forEach(([a, b, z1, z2, y, sobe, convexa]) => {
+    [[MEIO1, MEIO2, -39.5, -53.85, TOPO + 3.5, 2.1, 1], [X1 + .3, MEIO1 - .3, -38.4, -49.2, TOPO2 + 4.7, 2, 0], [MEIO2 + .3, PALA2 - .2, -38.4, -49.2, TOPO2 + 4.7, 2, 0]].forEach(([a, b, z1, z2, y, sobe, convexa]) => {
         const w = b - a, f = z1 - z2, N = 14, n = Math.round(w / 6), arco = t => convexa ? sobe * (1 - (1 - t) * (1 - t)) + t * .25 : sobe * t * t + .1 * t; // a do meio é convexa, as laterais são côncavas
         const tira = (de, ate, cima, baixo) => { // faixa curva entre duas alturas, extrudida ao comprimento
             const q = new THREE.Shape();

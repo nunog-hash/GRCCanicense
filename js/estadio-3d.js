@@ -1404,7 +1404,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
     for (let i = 0; i < 9; i++) if (i % 4 !== 3 && i > 3) (i < 6 ? tampaB : i === 6 ? tampa : casa).add(caixa(.12, .62, i % 4 === 1 ? .7 : 2.6, janela, -62.9, -4, -24 + i * 6)); // janelas do piso 1
     tampaB.add(caixa(.12, 2, .9, mat(0xb9cdd6, { roughness: .3 }), -62.9, -4.3, 2), caixa(.2, PISO - .02, BIL.z2 - BIL.z1, cal, -62.79, BIL.y + PISO / 2, (BIL.z1 + BIL.z2) / 2));
     const azulPorta = mat(0x2f54a0, { roughness: .6 }), chapaPorta = mat(0x9a9c9e, { roughness: .6 }), caixilho = mat(0xf2f3f4), noite2 = mat(0x2b3850, { roughness: .3, emissive: 0x31507a, emissiveIntensity: .12 });
-    [[2, 1.5, 2], [9.4, 1, 1]].forEach(([z, w, folhas]) => { // portas azuis: a da escadaria central, que sobe ao campo, e outra mais à frente
+    [[2, 1.5, 2], [13.75, 1, 1]].forEach(([z, w, folhas]) => { // portas azuis: a da escadaria central, que sobe ao campo, e a da Escola de Futebol do Benfica
         const q = (dz, y, larg, h, e, m) => casa.add(caixa(e, h, larg, m, -62.92, BAIXO + y, z + dz)), H = 2.12;
         q(0, H / 2, w, H, .16, real); q(0, H + .04, w + .16, .08, .2, caixilho); [-1, 1].forEach(k => q(k * (w / 2 + .04), H / 2, .08, H, .2, caixilho));
         for (let n = 0; n < folhas; n++) { const c = (n + .5) / folhas * w - w / 2, l = w / folhas; [.55, 1.5].forEach((y, k) => q(c, y, l - .22, k ? .82 : .72, .19, azulPorta)); }
@@ -1418,6 +1418,10 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
     casa.add(caixa(.12, 2.15, 2, chapaPorta, -62.95, BAIXO + 1.08, -17.4), secretaria, tampaS);
     tampaS.add(caixa(.12, 2.2, 2.5, chapaPorta, -62.95, BAIXO + 1.1, -7.4), caixa(.06, .12, .06, vao, -63.03, BAIXO + 1.1, -8.4), caixa(.2, PISO - .02, SEC.z2 - SEC.z1, cal, -62.79, BAIXO + PISO / 2, (SEC.z1 + SEC.z2) / 2), caixa(.1, 1.25, SEC.z2 - SEC.z1, claraAzul, -62.9, BAIXO + .62, (SEC.z1 + SEC.z2) / 2));
     janelaB(tampaS, -12.4, BAIXO + 1.5, 2.5, 1.35, 11, true);
+    janelaB(casa, 4.95, BAIXO + 1.5, 2.5, 1.35, 11, true); // Escola de Futebol do Benfica: janela como a da secretaria e placa ao lado da porta
+    { const o = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .68).rotateY(-Math.PI / 2), new THREE.MeshStandardMaterial({ roughness: .6 })); o.position.set(-63.02, BAIXO + 1.72, 12.1); casa.add(o, caixa(.05, .72, 1.74, caixilho, -62.98, BAIXO + 1.72, 12.1));
+        const gravar = () => { o.material.map = pintar(850, 340, (c, a, b) => { c.fillStyle = '#1d2756'; c.fillRect(0, 0, a, b); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '124px Gilroy-Bold, Arial'; c.fillText('EFB MADEIRA', a / 2, b * .38, a * .9); c.font = '54px Gilroy-Regular, Arial'; c.fillText('Escola de Futebol da Madeira', a / 2, b * .74, a * .9); }); o.material.needsUpdate = true; sujo = true; };
+        document.fonts ? document.fonts.load('40px Gilroy-Bold').then(gravar, gravar) : gravar(); }
     const letreiro = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .6, map: pintar(512, 220, (c, a, b) => { c.fillStyle = '#e9edf0'; c.fillRect(0, 0, a, b); c.fillStyle = '#1d2756'; c.fillRect(0, b * .36, a, b * .64); c.fillStyle = '#ffffff'; c.font = '74px Gilroy-Bold, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('SECRETARIA', a / 2, b * .69, a * .9); }) });
     [[0, .03], [Math.PI, -.03]].forEach(([r, d]) => { const t = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .64), letreiro); t.rotation.y = r; t.position.set(-63.8, BAIXO + 2.5, -9.1 + d); tampaS.add(t); });
     { // por dentro: balcão com o emblema para receber as pessoas e três salas com secretárias

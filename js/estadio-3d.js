@@ -371,7 +371,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             return { x: e.x + dz * 4.5, y: e.y, z: e.z - dx * 4.5, r: Math.atan2(-dz, dx) };
         };
         BERMA = beira;
-        const livre = x => (x > -49.1 && x < -44.2) || (x > -63.2 && x < -61.5);
+        const livre = x => (x > -52.9 && x < -46.7) || (x > -63.2 && x < -61.5);
         for (let x = 68, a = beira(x), i = 0; x > -84; x -= .8, i++) { // vedação desde as primeiras árvores, com o portão principal junto à bancada
             const n = beira(x - .8), topo = (a.y + n.y) / 2 + .5, baixo = x < -55 || x > -22 ? Math.min(a.y, n.y) - 1.1 : -.2, emParede = suporte(x) > .25;
             if (!livre(x - .4)) {
@@ -401,12 +401,21 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             }
             folha.position.set((a.x + b.x) / 2, (a.y + b.y) / 2 + .05, (a.z + b.z) / 2);
             folha.rotation.y = Math.atan2(a.z - b.z, b.x - a.x);
+            if (m === az) folha.rotation.z = Math.atan2(b.y - a.y, L); // acompanha a subida da estrada
             if (m !== az) { folha.rotation.y -= 1.5; folha.position.x = a.x + Math.cos(folha.rotation.y) * L / 2; folha.position.z = a.z - Math.sin(folha.rotation.y) * L / 2; } // a do bar está aberta para dentro
             g.add(folha);
             cena.add(g);
             return [a, b];
         };
-        entrada(-44.6, -48.9, 2.2, az, 2);
+        const [pa, pb] = entrada(-52.8, -46.8, 2.45, az, 2);
+        { // rampa de cimento, da base do portão até aos contentores, ao nível do terraço
+            const Y = .215, A = [pa.x + .2, pa.y + .02, pa.z], B = [pb.x - .1, pb.y + .02, pb.z], C = [pb.x - .25, Y, -44.6], D = [pa.x + .6, Y, pa.z + 3.1], chao = p2 => [p2[0], -.1, p2[2]];
+            const v = [], tri = (...k) => k.forEach(q2 => v.push(...q2)); tri(A, D, B, B, D, C); tri(A, chao(A), D, D, chao(A), chao(D)); tri(B, C, chao(B), C, chao(C), chao(B)); tri(D, chao(D), C, C, chao(D), chao(C));
+            const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals();
+            const o = new THREE.Mesh(g, mat(0xa9a498, { roughness: 1, side: THREE.DoubleSide })); o.receiveShadow = true; cena.add(o);
+            const r = []; for (let k = 1; k < 14; k++) { const f = k / 14, m2 = (P, Q) => P.map((u, n) => mistura(u, Q[n], f) + (n === 1 ? .012 : 0)); r.push(...m2(A, D), ...m2(B, C)); }
+            cena.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(r, 3)), new THREE.LineBasicMaterial({ color: 0x847e71 })));
+        }
         const [, q] = entrada(-63.2, -61.5, 1.75, mat(0x7fa195), 1);
         // placa do bar, presa ao pilar
         const placa = new THREE.MeshStandardMaterial({ roughness: .6, map: pintar(256, 96, (c, a, b) => { c.fillStyle = '#f7f7f5'; c.fillRect(0, 0, a, b); c.fillStyle = '#16181d'; c.font = '36px Gilroy-Bold, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('BAR DO CAMPO', a / 2, b / 2 + 2, a * .92); }) });
@@ -415,7 +424,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         tab.rotation.y = Math.PI;
         cena.add(tab, caixa(1.25, .5, .03, mat(0xe9eaea), tab.position.x, tab.position.y, tab.position.z + .025), caixa(.46, 1.6, .46, pilar, q.x, q.y + 2.75, q.z));
         // quatro mastros das bandeiras, junto à rede
-        [-55.3, -53.6, -51.9, -50.2].forEach(x => { const e = beira(x); postes.push([e.x, 5.3, e.z + .6]); MASTROS.push([e.x, 9.9, e.z + .6]); });
+        [-57.4, -56.3, -55.2, -54.1].forEach(x => { const e = beira(x); postes.push([e.x, 5.3, e.z + .6]); MASTROS.push([e.x, 9.9, e.z + .6]); });
         cena.add(repetir(new THREE.CylinderGeometry(.06, .1, 10.4, 8), mat(0xc3cacf, { metalness: .4, roughness: .4 }), postes));
         // árvores só a seguir à entrada do bar, por cima da esplanada
         const copasBar = [], pes = [];
@@ -631,7 +640,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             BANDEIRAS.push({ o, base: Float32Array.from(g.attributes.position.array), f });
         };
         MASTROS.forEach(([x, y, z], i) => {
-            icar(cena, pano(i, i ? 384 : 768, i ? 256 : 512), x, y - .35, z, 1, i * 1.3);
+            icar(cena, pano(i, i ? 384 : 768, i ? 256 : 512), x, y - .35, z, .84, i * 1.3); // mais pequenas, para não se taparem com os mastros juntos
             cena.add(caixa(.16, .16, .16, mat(0xd9b84a, { metalness: .5, roughness: .4 }), x, y + .62, z));
         });
         // bandeirolas de canto, com a bandeira do clube
@@ -709,7 +718,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         for (let z = -48.4; z < FUNDO_P; z += QUAD) { if (z < VARANDIM) { let x = -56.1; while (orla(x) > z && x < -43) x += .1; juntas.push(x, YJ, z, -43.05, YJ, z); } else juntas.push(z < -29.6 ? -56.1 : DEGRAU, YJ, z, REDE, YJ, z); }
         bancada.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(juntas, 3)), new THREE.LineBasicMaterial({ color: 0x8d8372 })));
         [1.1, .6].forEach(h => bancada.add(caixa(.06, .06, -32 - VARANDIM, ferro, REDE, h, (VARANDIM - 32) / 2)));
-        [0, 1.5].forEach((d, i) => bancada.add(caixa(1.25, 1.05, .9, mat(0x1f6b43), -45.4 - d, .68, -42.4), caixa(1.3, .14, .95, mat(i ? 0x2a7a4e : 0xc23a32), -45.4 - d, 1.27, -42.4)));
+        [0, 1.4].forEach((d, i) => bancada.add(caixa(.9, 1.05, 1.25, mat(0x1f6b43), -43.79, .73, -45.75 + d), caixa(.95, .14, 1.3, mat(i ? 0x2a7a4e : 0xc23a32), -43.79, 1.32, -45.75 + d)));
 
         /* Bar do Campo: entra-se pela porta da estrada e desce-se em rampa, ao lado do edifício, até ao piso 2 */
         const chaoBar = mat(0xb3aea5, { roughness: 1 }), NB = -PISO, BZ = -37.6;
@@ -884,6 +893,28 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
         m.castShadow = true;
         bancada.add(m);
     });
+    { // emblema do clube em relevo na parede da bancada, virado para quem vem da estrada
+        const g = new THREE.Group(), T = 2.75, forma = pts => { const f = new THREE.Shape(); pts.forEach(([c, ...n], i) => f[c](...n.map((u, k) => k % 2 ? 1 - u / 1000 : u / 1000))); return f; };
+        const escudo = forma([['moveTo', 65, 107], ['quadraticCurveTo', 240, 0, 500, 0], ['quadraticCurveTo', 760, 0, 935, 107], ['quadraticCurveTo', 1000, 250, 1000, 400], ['bezierCurveTo', 1000, 700, 800, 920, 500, 1000], ['bezierCurveTo', 200, 920, 0, 700, 0, 400], ['quadraticCurveTo', 0, 250, 65, 107]]);
+        const cruz = forma([[358, 96], [650, 96], [582, 200], [582, 347], [738, 347], [832, 281], [832, 573], [738, 516], [582, 516], [582, 655], [650, 752], [358, 752], [416, 655], [416, 516], [277, 516], [175, 573], [175, 281], [277, 347], [416, 347], [416, 200]].map((q, i) => [i ? 'lineTo' : 'moveTo', ...q]));
+        const arteE = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .45, emissive: 0xffffff, emissiveIntensity: .25 }), ladoB = mat(0xdfe5ee, { roughness: .5 }), ladoA = mat(0x1d2756, { roughness: .5 });
+        arteE.userData.solto = true;
+        { const i = new Image(); i.onload = () => { const x = pintar(1024, 1024, (c, a, b) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, a, b); c.drawImage(i, 0, 0, a, b); }); arteE.map = arteE.emissiveMap = x; arteE.needsUpdate = true; sujo = true; }; i.src = 'images/loja/brasao.webp'; }
+        const corpo = new THREE.Mesh(new THREE.ExtrudeGeometry(escudo, { depth: .075, bevelEnabled: false, curveSegments: 20 }), [arteE, ladoB]), relevo = new THREE.Mesh(new THREE.ExtrudeGeometry(cruz, { depth: .045, bevelEnabled: false }), [arteE, ladoA]);
+        relevo.position.z = .075; const emb = new THREE.Group(); emb.add(corpo, relevo); emb.scale.setScalar(T); emb.position.set(.12, 1.72, 0); emb.traverse(o => { o.castShadow = true; }); g.add(emb);
+        // letras em relevo: a mesma letra em camadas, azul por trás e branca à frente
+        const letras = (txt, fonte, alt, x, y, fundo3) => {
+            const H = 160, medir = document.createElement('canvas').getContext('2d');
+            const fazer = cor6 => pintar(1400, H, (c, a, b) => { c.clearRect(0, 0, a, b); c.fillStyle = cor6; c.textBaseline = 'middle'; let px = 8; txt.forEach(([s3, f3]) => { c.font = `${fonte}px ${f3}, Arial`; c.fillText(s3, px, b / 2 + 4); px += c.measureText(s3).width; }); });
+            const geo = new THREE.PlaneGeometry(alt * 1400 / H, alt).translate(alt * 700 / H, 0, 0), N = 9;
+            for (let n = 0; n <= N; n++) { const frente = n === N, o = new THREE.Mesh(geo, frente ? letras.f[txt] ??= new THREE.MeshStandardMaterial({ map: fazer('#ffffff'), alphaTest: .5, roughness: .5, emissive: 0xffffff, emissiveIntensity: .35 }) : letras.t[txt] ??= new THREE.MeshStandardMaterial({ map: fazer('#0f6f9f'), alphaTest: .5, roughness: .6 })); o.position.set(x, y, .012 + fundo3 * n / N); g.add(o); }
+        };
+        letras.f = {}; letras.t = {};
+        document.fonts?.load('40px Gilroy-Bold'); document.fonts?.load('40px Gilroy-Regular');
+        const escrever = () => { letras([['grc ', 'Gilroy-Bold'], ['canicense', 'Gilroy-Regular']], 138, .92, 3.02, 2.02, .13); letras([['DESDE ', 'Gilroy-Regular'], ['1938', 'Gilroy-Bold']], 138, .42, 3.04, 1.4, .08); sujo = true; };
+        document.fonts ? Promise.all([document.fonts.load('40px Gilroy-Bold'), document.fonts.load('40px Gilroy-Regular')]).then(escrever, escrever) : escrever();
+        g.rotation.y = -Math.PI / 2; g.position.set(X1 - .3, 0, FRENTE - 9.45); bancada.add(g);
+    }
     // cabine de som e dos média, entre as duas escadas, com quatro vidros
     const cabine = new THREE.Group(), vidro = mat(0x9fd6f5, { roughness: .15, metalness: .2, emissive: 0xffe2ad, emissiveIntensity: .15 }), zc = FRENTE - FUNDO - .6;
     const cinza = mat(0xb9bab8), chapaPortaC = mat(0x2457b5, { roughness: .5 }), caixilhoC = mat(0xe4e6e8);
@@ -1590,7 +1621,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
     // passeio corrido entre o relvado e o muro dos patrocinadores, um pouco mais estreito do que o da bancada
     casa.add(caixa(104.5, .1, 2.45 - VALETA, mat(0xbdb6a6, { roughness: 1 }), .25, .05, 35.22 + VALETA / 2));
     [RELVA_P - VALETA / 2, 34 + VALETA / 2].forEach(z => { // valeta de 20 cm de cada lado do relvado, por onde escorre a água
-        const a = REDE + .02, b = 52.4, s2 = Math.sign(z);
+        const a = REDE + .02, b = 52, s2 = Math.sign(z);
         casa.add(caixa(b - a, .1, VALETA, mat(0x35332f, { roughness: 1 }), (a + b) / 2, -.06, z), caixa(b - a, .014, .07, mat(0x39454a, { roughness: .15, metalness: .3 }), (a + b) / 2, -.004, z), caixa(b - a, .13, .03, mat(0x6f6a60, { roughness: 1 }), (a + b) / 2, .05, z + s2 * (VALETA / 2 + .012)));
     });
 
@@ -1657,7 +1688,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
     };
     let px = 51.8;
     const troco = (a, b, z = MURO + .12) => { if (a - b > .05) casa.add(caixa(a - b, ALTO, .24, muroBranco, (a + b) / 2, ALTO / 2, z)); };
-    let inicio = 52.72; // encosta ao muro norte
+    let inicio = 52.25; // encosta ao muro norte
     NASCENTE.forEach(([w, fundo, logo, op]) => {
         if (w === 'torre') { px = fundo; return; }
         if (w === 'banco') { troco(inicio, px); banco(px, fundo); px -= 6; inicio = px; return; }
@@ -1668,10 +1699,10 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
 
 
     // muro norte, azul-claro, com a passagem ao lado da baliza
-    [[-36.85, -2.4], [-1.75, 36.64]].forEach(([a, b]) => casa.add(caixa(.24, 1.5, b - a, muroAzul, 52.6, .75, (a + b) / 2)));
+    [[-36.85, -2.4], [-1.75, 36.64]].forEach(([a, b]) => casa.add(caixa(.24, 1.5, b - a, muroAzul, 52.13, .75, (a + b) / 2)));
     casa.add(caixa(8.4, .12, 3, mat(0xbdb6a6), 48.4, .03, -35.5));
-    por(arte('farmacia-canico'), 6, 52.45, -9.2, -Math.PI / 2, 1, .8);
-    por(arte('taco-bell'), 6, 52.45, 8.7, -Math.PI / 2, 1.2, .8);
+    por(arte('farmacia-canico'), 6, 51.98, -9.2, -Math.PI / 2, 1, .8);
+    por(arte('taco-bell'), 6, 51.98, 8.7, -Math.PI / 2, 1.2, .8);
     cena.add(casa);
 
     /* ---------- torres de iluminação ---------- */

@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261218zn');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261218zo');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -60,7 +60,7 @@
         estadio.ronda((andado - (LONAS + .1) * alto) / (extra(LONAS) + .3 * alto));
         const f = (semLonas - (IDENTIDADE + .1) * alto) / (extra(IDENTIDADE) + .2 * alto);
         estadio.porta(limita((f - .3) / .36)); // primeiro as bandeiras, depois o brasão
-        const d = limita(((semId - (CABINES + .1) * alto) / (extra(CABINES) + .2 * alto) - .25) / .42); // primeiro as portas, depois o DAE no átrio
+        const d = limita(((semId - (CABINES + .1) * alto) / (extra(CABINES) + .2 * alto) - .2) / .4); // primeiro as portas, depois o DAE no átrio
         estadio.atrio(d);
         passos[CABINES].classList.toggle('no-atrio', d > .45);
         const i = Math.floor(q), p = i + limita((q - i - PARADA) / (1 - PARADA));
@@ -97,7 +97,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261218zn');
+            const { criarSom } = await import('./estadio-som.js?v=20261218zo');
             som ||= criarSom();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
             ouvir();

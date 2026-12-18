@@ -124,8 +124,8 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
 
     /* ---------- estrada, encosta e mar ---------- */
     // eixo da ER205, medido na fotografia aérea: [x, z]
-    const ESTRADA = [[230, -2], [160, -16], [101, -41], [79, -50], [64, -56], [41, -63], [26, -66.3], [0, -68.7], [-18, -65.7], [-36, -59.6], [-54, -49.3], [-76, -41], [-95, -38], [-130, -37], [-170, -38], [-208, -41], [-238, -46], [-257, -58], [-266, -80], [-268, -115], [-268, -170], [-266, -258]]; // a sul segue em frente, sempre a descer; só ao nível do mar vira à direita, ao longo da costa
-    const desceMar = x => 34.3 * limita((-80 - x) / 180); // daqui para baixo, sempre inclinada até ao mar
+    const ESTRADA = [[230, -2], [160, -16], [101, -41], [79, -50], [64, -56], [41, -63], [26, -66.3], [0, -68.7], [-18, -65.7], [-36, -59.6], [-54, -49.3], [-76, -41], [-95, -39], [-120, -41.5], [-145, -46], [-170, -53], [-196, -64], [-214, -79], [-225, -100], [-231, -127], [-234, -154], [-232, -196], [-224, -258]]; // a sul, o traçado do mapa: desce sempre, vira à direita para o Caniço e deixa de se ver, atrás da encosta
+    const desceMar = x => 34.3 * limita((-80 - x) / 165); // daqui para baixo, sempre inclinada até ao mar
     const alturaEstrada = (x, z = 0) => 5.5 * degrau(-56, -10, x) - 6 * degrau(-58, -104, x) + 9.6 * degrau(2, 70, x) + 5 * degrau(66, 200, x) - desceMar(x);
     const curva = new THREE.CatmullRomCurve3(ESTRADA.map(([x, z]) => new THREE.Vector3(x, alturaEstrada(x, z), z)));
     const eixoEstrada = curva.getSpacedPoints(280);
@@ -168,7 +168,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         if (poente) { // campo de terra vermelha, em socalcos, acima da estrada
             const t = Math.max(0, d - 5) * .3 * degrau(-170, 40, x) + Math.max(0, d - 5) * .06;
             const chaoP = x < -40 ? mistura(q.y, alturaEstrada(x, z), degrau(7, 45, d)) : q.y; // longe da estrada, a encosta desce com ela
-            v = chaoP + Math.floor(t / 4) * 4 + degrau(.5, 1, (t % 4) / 4) * 4 + ruido(x, z) * 1.6 * limita((d - 5) / 12);
+            v = 24 * degrau(7, 42, d) * degrau(-112, -165, x) * degrau(-58, -92, z) + chaoP + Math.floor(t / 4) * 4 + degrau(.5, 1, (t % 4) / 4) * 4 + ruido(x, z) * 1.6 * limita((d - 5) / 12);
         } else {
             const nasce = Math.max(0, z - PLANO.z2), norte = Math.max(0, x - PLANO.x2), sul = Math.max(0, PLANO.x1 - x);
             v = Math.min(34, nasce * .34) * (.3 + .7 * degrau(-110, 20, x)) + Math.min(24, norte * .24) - desceMar(x) * 1.02 - 6 * degrau(-90, -120, x) + ruido(x, z) * 2 * limita(fora / 16);
@@ -179,6 +179,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             const s = suporte(q.x);
             v = s > .1 ? (d < 2.4 ? q.y - .2 : mistura(q.y - s, v, degrau(4.5, 13, d))) : mistura(q.y, v, degrau(4.5, 13, d)); // talude, ou parede, até à estrada
         }
+        if (x > -270) v = Math.max(v, -40.4 + ruido(x, z) * .5); // sem poças de mar a meio da terra
         v -= 90 * degrau(-273, -296, x); // a encosta mergulha no mar
         const base = poente ? v : BAIXO * degrau(-52.3, -54.6, x); // a sul do edifício, o terreno fica três pisos abaixo
         // talude de ervas entre a estrada e o estacionamento
@@ -241,6 +242,15 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const a = repetir(new THREE.IcosahedronGeometry(1, movel ? 0 : 1), mat(0xffffff, { roughness: 1 }), tufos), b = repetir(new THREE.ConeGeometry(.06, 1, 4), mat(0xffffff, { roughness: 1 }), molhos);
         a.castShadow = b.castShadow = false;
         cena.add(faixa, a, b);
+    }
+    { // casas à volta da curva, como no mapa: paredes claras e telhado de telha
+        const bairro = new THREE.Group(); cena.add(bairro);
+        [[-184, -78, 11, 8, .5], [-196, -90, 9, 8, .8], [-203, -112, 12, 8, 1.3], [-210, -140, 10, 9, 1.5], [-176, -90, 9, 7, .4], [-190, -108, 10, 8, 1], [-196, -134, 9, 8, 1.4], [-222, -60, 11, 8, .7], [-240, -80, 10, 8, 1.1], [-246, -108, 12, 8, 1.4], [-249, -138, 10, 8, 1.6], [-206, -42, 10, 9, .4], [-232, -42, 12, 9, .3], [-188, -30, 10, 8, .2], [-250, -60, 9, 8, .9], [-216, -22, 11, 8, .1]].forEach(([x, z, w, f, r], n) => {
+            const y = altura(x, z), h = n % 3 ? 5.4 : 3.6, cor5 = [0xf3efe6, 0xf7f4ee, 0xefe3cf, 0xf4e9d8][n % 4], casaG = new THREE.Group(), o = caixa(w, h + 5, f, mat(cor5)), c5 = new THREE.Mesh(new THREE.ConeGeometry(.74, 1, 4).rotateY(Math.PI / 4).scale((w + 1.2) / 1.046, 2.1, (f + 1.2) / 1.046), mat(n % 2 ? 0xc4623a : 0xb5532f, { roughness: .9, flatShading: true }));
+            o.position.y = h / 2 - 2.5; c5.position.y = h + 1; casaG.add(o, c5); for (let k = 0; k < (h > 4 ? 2 : 1); k++) for (let q = -1; q < 2; q++) [1, -1].forEach(l => casaG.add(caixa(1.1, 1.2, .1, mat(0x3b4a5a), q * w * .3, 1.6 + k * 2.6, l * f / 2)));
+            casaG.position.set(x, y, z); casaG.rotation.y = r; bairro.add(casaG);
+        });
+        juntar(bairro);
     }
     { // socalco de terra a norte da bancada, com erva por cima
         const v = [], cs = [], ind = [], NX = 9, NZ = 26, moitas = [];

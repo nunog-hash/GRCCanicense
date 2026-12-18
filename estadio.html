@@ -21,7 +21,7 @@
     <link rel="manifest" href="site.webmanifest" />
 
     <link rel="stylesheet" href="css/foundation.css">
-    <link rel="stylesheet" href="css/app.css?v=20261217lst7">
+    <link rel="stylesheet" href="css/app.css?v=20261218css1">
 </head>
 
 <body>
@@ -51,6 +51,21 @@
                 </div>
                 <p class="est-rodar" aria-hidden="true">Arrasta para rodar</p>
                 <button class="est-som" id="est-som" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Ligar o som</span></button>
+                <button class="est-som est-futuro" id="est-futuro" type="button" aria-expanded="false" aria-controls="est-anos">Próximos anos</button>
+                <div class="est-anos" id="est-anos" role="dialog" aria-labelledby="est-anos-titulo" hidden>
+                    <div class="est-texto">
+                        <h2 id="est-anos-titulo">Próximos anos</h2>
+                        <div class="est-salas" role="group" aria-label="O que está pensado">
+                            <button type="button" aria-pressed="true" data-texto="O que está pensado para a zona dos balneários: mais uma cabine, rouparia nova, bilheteira e bombas de calor.">Tudo</button>
+                            <button type="button" aria-pressed="false" data-texto="A rouparia passa para cima da casa das caldeiras, alinhada com os balneários.">Rouparia</button>
+                            <button type="button" aria-pressed="false" data-texto="Fica por cima do jardim, virada para a entrada da estrada.">Bilheteira</button>
+                            <button type="button" aria-pressed="false" data-texto="A rouparia de hoje passa a cabine. O estádio fica com seis.">Nova cabine</button>
+                            <button type="button" aria-pressed="false" data-texto="Três bombas de calor no lugar dos três termoacumuladores de 300 litros. Água quente com menos gasto de energia.">Água quente</button>
+                        </div>
+                        <p id="est-ano" aria-live="polite"></p>
+                        <button class="est-botao" id="est-voltar" type="button">Voltar ao passeio</button>
+                    </div>
+                </div>
                 <button class="est-abrir" id="est-abrir" type="button" aria-expanded="false" aria-controls="est-opcoes" aria-label="Rodar e ampliar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v8M8 12h8M20.5 12a8.5 8.5 0 1 1-2.6-6.1M18.4 2.4v3.9h-3.9"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                 <div class="est-opcoes" id="est-opcoes" role="group" aria-label="Rodar e ampliar">
                     <button type="button" data-lado="-1" aria-label="Lona anterior" title="Lona anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -209,7 +224,7 @@
     <script src="js/app.js"></script>
     <script src="js/header.js"></script>
     <script src="js/footer.js"></script>
-    <script src="js/estadio.js?v=20261218k"></script>
+    <script src="js/estadio.js?v=20261218m"></script>
 </body>
 
 </html>

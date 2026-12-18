@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261218k');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261218m');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -48,16 +48,19 @@
     }
 
     // cada secção tem um tempo parada e um tempo de viagem até à seguinte
-    const PARADA = .36, LONAS = 4;
+    const PARADA = .36, LONAS = 4, BAR = 7;
     function seguir() {
         if (!estadio) return;
         const topo = parseFloat(getComputedStyle(palco).top) || 0, alto = passos[0].offsetHeight;
         // a secção das lonas é mais comprida: enquanto se desce por ela, a câmara dá a volta ao campo
-        const andado = topo - tour.getBoundingClientRect().top, fixo = (LONAS + .18) * alto, extra = passos[LONAS].offsetHeight - alto;
-        const q = limita((andado < fixo ? andado : Math.max(fixo, andado - extra)) / alto, 0, passos.length - 1);
-        estadio.ronda((andado - (LONAS + .1) * alto) / (extra + .3 * alto));
+        const andado = topo - tour.getBoundingClientRect().top, extra = n => passos[n].offsetHeight - alto;
+        // duas secções são mais compridas: numa a câmara dá a volta às lonas, na outra vai das bandeiras ao brasão da bancada e à entrada do bar
+        const encurta = (a, n) => { const fixo = (n + .18) * alto; return a < fixo ? a : Math.max(fixo, a - extra(n)); };
+        const semLonas = encurta(andado, LONAS), q = limita(encurta(semLonas, BAR) / alto, 0, passos.length - 1);
+        estadio.ronda((andado - (LONAS + .1) * alto) / (extra(LONAS) + .3 * alto));
+        const f = (semLonas - (BAR + .1) * alto) / (extra(BAR) + .2 * alto);
+        estadio.porta(f < .5 ? limita((f - .14) / .26) * .5 : .5 + limita((f - .62) / .28) * .5);
         const i = Math.floor(q), p = i + limita((q - i - PARADA) / (1 - PARADA));
-        estadio.porta(limita((q - 7 - .16) / .16)); // no Bar do Campo: primeiro as bandeiras, depois a entrada
         estadio.ir(p);
         passos.forEach((s, n) => {
             const longe = Math.abs(p - n), v = limita(1.5 - longe * 4);
@@ -91,7 +94,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261218k');
+            const { criarSom } = await import('./estadio-som.js?v=20261218m');
             som ||= criarSom();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
             ouvir();
@@ -111,7 +114,7 @@
             const b = e.target.closest('[data-ir]');
             if (!b) return;
             const topo = parseFloat(getComputedStyle(palco).top) || 0;
-            scrollTo({ top: tour.getBoundingClientRect().top + scrollY - topo + passos[0].offsetHeight * (+b.dataset.ir + .06) + (+b.dataset.ir > LONAS ? passos[LONAS].offsetHeight - passos[0].offsetHeight : 0), behavior: reduzido ? 'instant' : 'smooth' });
+            scrollTo({ top: tour.getBoundingClientRect().top + scrollY - topo + passos[0].offsetHeight * (+b.dataset.ir + .06) + [LONAS, BAR].reduce((h, n) => h + (+b.dataset.ir > n ? passos[n].offsetHeight - passos[0].offsetHeight : 0), 0), behavior: reduzido ? 'instant' : 'smooth' });
         });
     }
 
@@ -178,7 +181,7 @@
     tour.addEventListener('dragstart', e => e.preventDefault());
 
     /* ---------- salas ---------- */
-    const botoes = $$('.est-salas button'), frase = $('#est-sala');
+    const botoes = $$('.est-passo .est-salas button'), frase = $('#est-sala');
     let relogio = null;
     function sala(i) {
         botoes.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
@@ -194,6 +197,28 @@
     }
     function parar() { clearInterval(relogio); relogio = null; }
     botoes.forEach((b, i) => b.addEventListener('click', () => { passear.escolheu = true; parar(); sala(i); }));
+
+    /* ---------- próximos anos: fora do scroll, só quando se carrega ---------- */
+    const futuro = $('#est-futuro'), anos = $('#est-anos'), escolhas = $$('#est-anos .est-salas button');
+    let yFuturo = null;
+    function ano(i) {
+        escolhas.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
+        $('#est-ano').textContent = escolhas[i].dataset.texto;
+        estadio?.futuro(i);
+    }
+    function abrirFuturo(sim) {
+        if (sim === !anos.hidden) return;
+        anos.hidden = !sim;
+        futuro.setAttribute('aria-expanded', sim);
+        tour.classList.toggle('no-futuro', sim);
+        yFuturo = sim ? scrollY : null;
+        if (sim) { mostrarOpcoes(false); ano(0); } else estadio?.futuro(-1);
+    }
+    futuro.addEventListener('click', () => abrirFuturo(anos.hidden));
+    $('#est-voltar').addEventListener('click', () => { abrirFuturo(false); futuro.focus({ preventScroll: true }); });
+    escolhas.forEach((b, i) => b.addEventListener('click', () => ano(i)));
+    addEventListener('keydown', e => { if (e.key === 'Escape') abrirFuturo(false); });
+    addEventListener('scroll', () => { if (yFuturo !== null && Math.abs(scrollY - yFuturo) > 140) abrirFuturo(false); }, { passive: true }); // quem continua a descer volta ao passeio
 
     /* ---------- luz antiga e LED ---------- */
     function porLed(sim) {

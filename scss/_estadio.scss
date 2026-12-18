@@ -116,6 +116,9 @@
 .est-passo[data-passo='4'] { // a volta às lonas: quanto mais comprida, mais devagar passa
     height: calc(var(--palco) + 560vh);
 }
+.est-passo[data-passo='7'] { // das bandeiras ao brasão da bancada e à entrada do bar
+    height: calc(var(--palco) + 260vh);
+}
 .est-passo:last-of-type {
     height: calc(var(--palco) + 30vh);
 }
@@ -514,7 +517,72 @@
         height: 44px;
     }
 }
-.sem-3d :is(canvas, .est-etiquetas, .est-mapa, .est-rodar, .est-som, .est-abrir, .est-opcoes, .est-luz, .est-desliza) {
+/* próximos anos: abre por cima do passeio, sem entrar no scroll */
+.est-futuro {
+    left: 190px;
+}
+button.est-botao {
+    min-height: 52px;
+    padding: 0 26px;
+    color: #fff;
+    cursor: pointer;
+}
+.est-futuro[aria-expanded='true'] {
+    border-color: var(--ceu);
+    background: var(--ceu);
+    color: var(--noite);
+}
+.est-anos {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    padding: 70px max(26px, (100% - 1180px) / 2) 20px;
+    pointer-events: none;
+}
+.est-anos[hidden] {
+    display: none;
+}
+#est-ano {
+    min-height: 4.5em;
+}
+.no-futuro .est-passo .est-fixo,
+.no-futuro .est-mapa,
+.no-futuro .est-etiquetas,
+.no-futuro .est-rodar {
+    visibility: hidden !important;
+}
+.no-futuro .est-passo .est-texto {
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+.no-futuro .est-palco {
+    z-index: 2;
+}
+.no-futuro .est-palco::after {
+    opacity: 1;
+}
+.no-futuro .est-palco::before {
+    opacity: 0;
+}
+@media (max-width: 767.98px) {
+    .est-futuro {
+        left: 158px;
+    }
+    .est-anos {
+        align-items: flex-end;
+        padding: 0 18px 22px;
+        background: linear-gradient(0deg, rgba(8, 14, 38, .94) 30%, rgba(8, 14, 38, .55) 48%, transparent 62%);
+    }
+    .est-anos .est-texto .est-botao {
+        margin-top: 14px;
+    }
+    #est-ano {
+        min-height: 3em;
+    }
+}
+.sem-3d :is(canvas, .est-etiquetas, .est-mapa, .est-rodar, .est-som, .est-anos, .est-abrir, .est-opcoes, .est-luz, .est-desliza) {
     display: none;
 }
 

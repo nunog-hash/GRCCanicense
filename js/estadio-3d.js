@@ -1209,9 +1209,9 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
     const madeira = mat(0xb98a57), parede = mat(0xeef1f6), tecidoAzul = mat(0x1d4f9c), branco = mat(0xffffff), escuro = mat(0x25305c), vermelho = mat(0xc21d27), ouro = mat(0xe2b23c, { metalness: .6, roughness: .3 }), vao1 = mat(0x3a4152), degrau1 = mat(0xd8d4c9);
     const vidro9 = new THREE.MeshStandardMaterial({ color: 0xa9d8f0, transparent: true, opacity: .32, roughness: .08, metalness: .2, depthWrite: false }), caixilho9 = mat(0xf7f9fb, { roughness: .4 });
     let novaCab = null; // nos próximos anos, a rouparia de hoje passa a ser mais um balneário, no mesmo sítio
-    [...NOMES, ...PISO1, 'nova'].forEach((qual, i, todas) => {
-        const nova = qual === 'nova', tipo = nova ? 'cabine' : qual; if (nova) i = NOMES.indexOf('rouparia');
-        const emBaixo = i >= NOMES.length, g = new THREE.Group(), vao5 = !nova && { 1: [-19.1, -11.6], 2: [-11.6, -7.375], 5: [7.375, 17.6], 6: [17.6, 22.125] }[i], x = emBaixo ? [25.8][i - NOMES.length] : vao5 ? (vao5[0] + vao5[1]) / 2 : -29.5 + (i + .5) * LARGO, w = (vao5 ? vao5[1] - vao5[0] : LARGO) - .25; // a enfermaria é mais larga, à conta da cabine ao lado
+    [...NOMES, ...PISO1, 'nova', 'tres'].forEach((qual, i, todas) => {
+        const nova = qual === 'nova', tres = qual === 'tres', tipo = nova || tres ? 'cabine' : qual; if (nova) i = NOMES.indexOf('rouparia'); if (tres) i = 1; // a 3, entre a enfermaria e a 2, é igual à 6
+        const emBaixo = i >= NOMES.length, g = new THREE.Group(), vao5 = !nova && (tres ? [12.7, 17.6] : { 1: [-19.1, -11.6], 2: [-11.6, -7.375], 5: [7.375, 12.7], 6: [17.6, 22.125] }[i]), x = emBaixo ? [25.8][i - NOMES.length] : vao5 ? (vao5[0] + vao5[1]) / 2 : -29.5 + (i + .5) * LARGO, w = (vao5 ? vao5[1] - vao5[0] : LARGO) - .25; 
         const piso = new THREE.MeshStandardMaterial({ color: { cabine: 0x5b8fc7, rouparia: 0xc9b18c, enfermaria: 0xe6eef0, snack: 0xd99a5b, museu: 0x8f2b33, secretaria: 0x8aa0b8, atrio: 0xb9b4a8 }[tipo], roughness: .7, emissive: 0xffe6b5, emissiveIntensity: 0 });
         const p = (a, b, c, m, px, py, pz) => g.add(caixa(a, b, c, m, px, py, pz));
         // a 6 e a 5 vão até à parede do parque; a 7 passa por trás dos seus chuveiros, que ficam à frente, no retângulo entre ela e a 6; a 2 só tem meia fundura, e por trás da 2 passa a 1, com a planta em L da cabine nova
@@ -1223,7 +1223,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
         if (meia) p(w, 2.7, .12, parede, 0, 1.35, .06); else if (tipo !== 'atrio') p(w, 2.15, .18, parede, 0, 1.075, -FUNDURA / 2);
         const porta = tipo === 'atrio' ? .12 : .4; // o átrio é quase todo aberto
         if (tipo === 'enfermaria') { p(.12, 2.15, .18, parede, -w / 2 + .06, 1.075, FUNDURA / 2); p(w - 1.2, 2.15, .18, parede, .6, 1.075, FUNDURA / 2); } // entra-se pela ponta esquerda
-        else if (!nova && (i === 1 || i === 2)) { const d = i === 1 ? -3.05 : 1.14, a = d - .55 + w / 2, b = w / 2 - d - .55; p(a, 2.15, .18, parede, -w / 2 + a / 2, 1.075, FUNDURA / 2); p(b, 2.15, .18, parede, w / 2 - b / 2, 1.075, FUNDURA / 2); } // portas no sítio das da fachada
+        else if (!nova && (i === 1 || i === 2)) { const d = tres ? -1.05 : i === 1 ? -3.05 : 1.14, a = d - .55 + w / 2, b = w / 2 - d - .55; p(a, 2.15, .18, parede, -w / 2 + a / 2, 1.075, FUNDURA / 2); p(b, 2.15, .18, parede, w / 2 - b / 2, 1.075, FUNDURA / 2); } // portas no sítio das da fachada
         else { const h5 = tipo === 'atrio' ? 2.7 : 2.15; [-1, 1].forEach(k => p(w * porta, h5, .18, parede, k * w * (.5 - porta / 2), h5 / 2, FUNDURA / 2)); }
         const L = w / 2, F = FUNDURA / 2;
         if (emL) { // planta em L, como a cabine nova no lugar da rouparia: bancos e cacifos à frente, e atrás das escadas mais bancos e os duches
@@ -1292,9 +1292,9 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
             p(2.6, .08, 1, madeira, .9, 1.02, .1); [-.2, 2].forEach(x2 => p(.08, .8, .9, escuro, x2, .6, .1)); [[.3, 0x1d4f9c], [.9, 0xffffff], [1.5, 0x6fb4e6]].forEach(([x2, cor6]) => p(.4, .2, .5, mat(cor6), x2, 1.16, .1));
             p(2, .9, .6, madeira, 1.6, .65, 2.6);
         } else if (tipo === 'enfermaria') {
-            // corredor da porta até ao WC, ao fundo à esquerda; à direita do corredor, a sala com três marquesas encostadas à parede
+            // corredor da porta até ao WC, ao fundo à esquerda; à direita, a sala estreita com três marquesas e passagem para uma pessoa
             const XC = -L + 2.05, ZW = -1.15, HI = 2.15, loica7 = mat(0xffffff, { roughness: .25 }), inox7 = mat(0xc3cad0, { metalness: .4, roughness: .3 }), azulejo7 = mat(0xcfe5ee), porta9 = mat(0x3a62b0, { roughness: .6 }), folha = (x2, z2, ry) => { const f = new THREE.Group(); f.add(caixa(.82, 2, .05, porta9, .41, 1, 0), caixa(.1, .05, .12, inox7, .7, 1, 0)); f.position.set(x2, .2, z2); f.rotation.y = ry; g.add(f); };
-            p(.1, HI, F - 2.25, parede, XC, HI / 2 + .2, (F + 2.25) / 2); p(.1, HI, 1.35 - ZW, parede, XC, HI / 2 + .2, (1.35 + ZW) / 2); folha(XC + .03, 1.36, .15); // parede do corredor, com a porta para as marquesas
+            p(.1, HI, F - ZW - 1, parede, XC, HI / 2 + .2, (F + ZW + 1) / 2); folha(XC + .09, ZW + 1, -1.5); // parede do corredor; a porta para as marquesas é logo à direita da casa de banho, do lado de fora
             p(.1, HI, F + ZW, parede, XC, HI / 2 + .2, (ZW - F) / 2); // lado do WC
             p(1.02, HI, .1, parede, -L + .51, HI / 2 + .2, ZW); p(XC + L - 1.9, HI, .1, parede, (XC - L + 1.9) / 2, HI / 2 + .2, ZW); folha(-L + 1.06, ZW - .04, 1.25); // ao lado da pia, a porta do WC
             p(.98, 1.2, .03, azulejo7, -L + .5, .8, ZW + .07); p(.8, .5, .5, loica7, -L + .52, .75, ZW + .34); p(.62, .06, .34, mat(0x9fc7d8, { roughness: .1 }), -L + .52, .985, ZW + .35); p(.05, .3, .05, inox7, -L + .52, 1.2, ZW + .12); p(.05, .05, .2, inox7, -L + .52, 1.34, ZW + .2); // pia de serviço, de frente para quem entra
@@ -1304,11 +1304,12 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
                 p(.05, .55, .9, mat(0xe3eef4), L - .13, 1.6, z2); p(.3, .06, .3, inox7, L - .3, 2.1, z2); // painel e candeeiro
                 if (n) { p(1.9, .04, .04, inox7, L - 1.05, 2.15, z2 - 1.1); p(.5, 1.55, .05, mat(0xa9d3ea), L - .4, 1.35, z2 - 1.1); p(.3, 1.55, .09, mat(0x8fc3e0), L - .25, 1.35, z2 - 1.1); } // cortina corrida
             });
-            p(1.1, .3, .1, vermelho, .2, 1.56, -F + .16); p(.3, 1.1, .1, vermelho, .2, 1.56, -F + .16);
-            p(2.6, .9, .5, branco, .2, .65, -F + .38); p(2.66, .05, .54, inox7, .2, 1.12, -F + .38); [[-.7, 0x1d4f9c], [-.35, 0xc21d27], [0, 0xffffff], [.5, 0x6fb4e6], [.85, 0xffffff]].forEach(([x2, cor6], n) => p(.24, .16 + (n % 3) * .06, .24, mat(cor6), .2 + x2, 1.24, -F + .36)); // bancada com o material de primeiros socorros
+            const XM = (XC + L) / 2;
+            p(1.1, .3, .1, vermelho, XM, 1.56, -F + .16); p(.3, 1.1, .1, vermelho, XM, 1.56, -F + .16);
+            p(2.6, .9, .5, branco, XM, .65, -F + .38); p(2.66, .05, .54, inox7, XM, 1.12, -F + .38); [[-.7, 0x1d4f9c], [-.35, 0xc21d27], [0, 0xffffff], [.5, 0x6fb4e6], [.85, 0xffffff]].forEach(([x2, cor6], n) => p(.24, .16 + (n % 3) * .06, .24, mat(cor6), XM + x2, 1.24, -F + .36)); // bancada com o material de primeiros socorros
             p(1.3, .06, .62, madeira, XC + .85, .95, F - .6); [XC + .25, XC + 1.45].forEach(x2 => p(.05, .72, .55, escuro, x2, .56, F - .6)); p(.4, .28, .04, escuro, XC + .85, 1.16, F - .5);
             boneco(g, [L - 1.45, .2, -.95], 0xffffff, 'lava', { ry: 0 }); boneco(g, [L - 1.45, .62, -.35], 0x1d4f9c, 'observa', { ry: Math.PI, assento: .42 }); // um tratamento a decorrer
-            boneco(g, [-.6, .2, 1.4], 0x6fb4e6, 'observa', { ry: 2.6, ate: [-.6, -2.4, Math.PI], pausa: 5 });
+            boneco(g, [XC + .48, .2, 1.9], 0x6fb4e6, 'observa', { ry: 2.6, ate: [XC + .48, -2.3, Math.PI], pausa: 5 }); // há espaço para passar entre as marquesas e a parede
         } else {
             p(3, .1, 1.5, madeira, -.6, 1, -1); p(.12, .9, 1.4, escuro, -2, .55, -1); p(.12, .9, 1.4, escuro, .8, .55, -1);
             p(1.2, .8, .08, escuro, -.6, 1.5, -1.3); p(.9, 1, .9, tecidoAzul, -.6, .7, .7); p(.8, 2, 3.5, parede, L - .6, 1.2, -1.8);
@@ -1498,11 +1499,11 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
     };
     const dizeres = (...linhas) => (c, a, b) => { c.fillStyle = '#f6f7f8'; c.fillRect(0, 0, a, b); c.fillStyle = '#22336e'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${Math.round(b / linhas.length * .62)}px Gilroy-Bold, Arial`; linhas.forEach((l, i) => c.fillText(l, a / 2, b * (i + .55) / linhas.length, a * .9)); };
     // [z da porta, janelas [z, largura], aberta] da esquerda para a direita; o número conta da direita
-    const PORTAS = [[25.8, [[28.2, 1.9], [23.5, 2.2]]], [18.4, [[20.8, 2.3], [16.1, 2.2]]], [8.35, [[11, 2.6], [13.3, 1.2]]], null, [-6.55, []], [-8.15, [[-11.6, 2.8]], 1], [-18.4, [[-16.1, 2], [-21, 2.4]]], [-25.8, [[-23.6, 1.6], [-28.1, 2]]]];
+    const PORTAS = [[25.8, [[28.2, 1.9], [23.5, 2.2]]], [18.4, [[20.8, 2.3], [16.1, 2.2]]], [8.35, [[11, 2.6], [13.3, 1.2]]], null, [-6.55, []], [-8.15, [[-11.6, 2.8]], 1], [-14.1, []], [-18.4, [[-16.1, 2], [-21, 2.4]]], [-25.8, [[-23.6, 1.6], [-28.1, 2]]]];
     let numero = 8;
     PORTAS.forEach(d => {
         if (!d) return;
-        const n = --numero, [z, vidros3, aberta] = d;
+        const [z, vidros3, aberta] = d, n = aberta ? 0 : --numero; // a enfermaria não tem número
         if (!aberta) piso.add(caixa(.1, 2.2, 1.12, real, -55.16, 1.18, z));
         piso.add(caixa(.07, 2.32, .07, cal, -55.11, 1.2, z - .6), caixa(.07, 2.32, .07, cal, -55.11, 1.2, z + .6), caixa(.07, .07, 1.27, cal, -55.11, 2.32, z));
         if (!aberta) {

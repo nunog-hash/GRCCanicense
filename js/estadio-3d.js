@@ -1096,13 +1096,23 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
         const p = (a, b, c, m, px, py, pz) => g.add(caixa(a, b, c, m, px, py, pz));
         tipo === 'atrio' ? p(w, .2, 2.75, piso, 0, .1, FUNDURA / 2 - 1.375) : p(w, .2, FUNDURA, piso, 0, .1, 0);
         const ESC = FUNDURA / 2 - 2.75, curta = k => { p(.18, 2.7, 2.75, parede, k * w / 2, 1.35, FUNDURA / 2 - 1.375); }; // só até às costas das escadas
-        tipo === 'rouparia' ? curta(-1) : tipo === 'atrio' ? curta(-1) : p(.18, 2.7, FUNDURA, parede, -w / 2, 1.35, 0);
+        tipo === 'rouparia' || nova ? curta(-1) : tipo === 'atrio' ? curta(-1) : p(.18, 2.7, FUNDURA, parede, -w / 2, 1.35, 0);
         tipo === 'atrio' ? curta(1) : p(.18, 2.7, FUNDURA, parede, w / 2, 1.35, 0);
         if (tipo !== 'atrio') p(w, 2.7, .18, parede, 0, 1.35, -FUNDURA / 2);
         const porta = tipo === 'atrio' ? .12 : .4; // o átrio é quase todo aberto
         [-1, 1].forEach(k => p(w * porta, 2.7, .18, parede, k * w * (.5 - porta / 2), 1.35, FUNDURA / 2));
         const L = w / 2, F = FUNDURA / 2;
-        if (tipo === 'cabine') {
+        if (nova) { // a cabine nova ocupa a rouparia toda: bancos e cacifos à frente, e atrás das escadas mais bancos e os duches
+            const X0 = -LARGO - L, M = (X0 - L) / 2, vidroN = mat(0xbfe3f2), XD = X0 + 2.5, banco = (x1, x2, z1, z2) => p(x2 - x1, .12, z2 - z1, madeira, (x1 + x2) / 2, .75, (z1 + z2) / 2), cor7 = k => k % 2 ? tecidoAzul : branco;
+            p(LARGO + .12, .2, ESC + F, piso, M, .1, (ESC - F) / 2); p(LARGO + .1, 2.7, .18, parede, M, 1.35, -F); p(.18, 2.7, ESC + F, parede, X0, 1.35, (ESC - F) / 2); p(LARGO, 2.7, .12, parede, M, 1.35, ESC - .07);
+            banco(L - .9, L - .2, -F + .9, F - .9); for (let z = -F + 1.3; z < F - 1; z += 1.02) p(.14, .95, .7, cor7(Math.round(z)), L - .24, 1.4, z); p(.1, .1, F * 2 - 1.8, escuro, L - .16, 1.9, 0);
+            banco(XD + .5, L - 1.1, -F + .2, -F + .9); p(L - 1.6 - XD, .1, .1, escuro, (XD + L - .6) / 2, 1.9, -F + .16); for (let x2 = XD + .95, k = 0; x2 < L - 1.2; x2 += 1.02, k++) p(.7, .95, .14, cor7(k), x2, 1.4, -F + .24);
+            banco(XD + .5, -L - .3, ESC - .85, ESC - .15); for (let x2 = XD + .95, k = 1; x2 < -L - .5; x2 += 1.02, k++) p(.7, .95, .14, cor7(k), x2, 1.4, ESC - .22);
+            banco(-L + .2, -L + .9, ESC + .4, F - .9); for (let z = ESC + .8, k = 0; z < F - 1; z += 1.02, k++) p(.14, .95, .7, cor7(k), -L + .24, 1.4, z);
+            // duches ao fundo, com divisórias de vidro
+            p(.08, 1.9, ESC + F - 1.3, vidroN, XD, 1.15, -F + (ESC + F - 1.3) / 2); const passo7 = (ESC + F - .2) / 4; for (let k = 0; k < 4; k++) { const z = -F + .1 + passo7 * (k + .5); if (k) p(1.2, 1.7, .05, vidroN, X0 + .7, 1.05, z - passo7 / 2); p(.3, .05, .05, escuro, X0 + .25, 2.1, z); p(.2, .04, .2, branco, X0 + .42, 2.06, z); p(1.1, .03, passo7 - .2, mat(0xdfeaf0), X0 + .68, .215, z); }
+            p(1.6, .06, .9, mat(0x1d4f9c), .3, 1.02, .1); p(.1, .8, .7, escuro, -.3, .6, .1); p(.1, .8, .7, escuro, .9, .6, .1); // marquesa ao meio
+        } else if (tipo === 'cabine') {
             [-1, 1].forEach(s => { p(.7, .12, 5, madeira, s * (L - .55), .75, .6); p(.1, .1, 5, escuro, s * (L - .16), 1.9, .6); });
             for (let k = 0; k < 5; k++) [-1, 1].forEach(s => p(.14, .95, .7, k % 2 ? tecidoAzul : branco, s * (L - .24), 1.4, -1.5 + k * 1.05));
             p(w - .6, 1.9, .1, mat(0xbfe3f2), 0, 1.15, -F + 1.3); // duches
@@ -1147,8 +1157,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
         }
         g.position.set(x, 0, 0);
         (emBaixo ? salasPiso1 : salas).add(g);
-        if (nova) { // atrás das escadas fica só o chão e as paredes, sem as máquinas
-            const X0 = -LARGO - L; p(LARGO + .12, .2, ESC + F, mat(0xcfd3d8), (X0 - L) / 2, .1, (ESC - F) / 2); p(LARGO + .1, 2.7, .18, parede, (X0 - L) / 2, 1.35, -F); p(.18, 2.7, ESC + F, parede, X0, 1.35, (ESC - F) / 2); p(LARGO, .95, .12, parede, (X0 - L) / 2, .475, ESC - .07);
+        if (nova) {
             novaCab = g; g.visible = false; return;
         }
         SALAS.push({ piso, tipo, g });
@@ -1444,9 +1453,9 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
     tampaS.add(caixa(.12, 2.2, 2.5, chapaPorta, -62.95, BAIXO + 1.1, -7.4), caixa(.06, .12, .06, vao, -63.03, BAIXO + 1.1, -8.4), caixa(.2, PISO - .02, SEC.z2 - SEC.z1, cal, -62.79, BAIXO + PISO / 2, (SEC.z1 + SEC.z2) / 2), caixa(.1, 1.25, SEC.z2 - SEC.z1, claraAzul, -62.9, BAIXO + .62, (SEC.z1 + SEC.z2) / 2));
     janelaB(tampaS, -12.4, BAIXO + 1.5, 2.5, 1.35, 11, true);
     janelaB(casa, 9.2, BAIXO + 1.75, 2.1, .8, 9, true); // Escola de Futebol do Benfica: janela como a da secretaria e placa ao lado da porta
-    { const o = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .68).rotateY(-Math.PI / 2), new THREE.MeshStandardMaterial({ roughness: .6 })); o.scale.setScalar(.58); o.position.set(-63.02, BAIXO + 1.68, 11.05); casa.add(o, caixa(.05, .43, 1.02, caixilho, -62.98, BAIXO + 1.68, 11.05));
-        const gravar = () => { o.material.map = pintar(850, 340, (c, a, b) => { c.fillStyle = '#c8141c'; c.fillRect(0, 0, a, b); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '124px Gilroy-Bold, Arial'; c.fillText('EFB MADEIRA', a / 2, b * .38, a * .9); c.font = '54px Gilroy-Regular, Arial'; c.fillText('Escola de Futebol da Madeira', a / 2, b * .74, a * .9); }); o.material.needsUpdate = true; sujo = true; };
-        document.fonts ? document.fonts.load('40px Gilroy-Bold').then(gravar, gravar) : gravar(); }
+    { const o = new THREE.Mesh(new THREE.PlaneGeometry(.8, 1.16).rotateY(-Math.PI / 2), new THREE.MeshStandardMaterial({ roughness: .6, color: 0xc8141c })), im = new Image(); o.position.set(-63.02, BAIXO + 1.55, 11.05); casa.add(o, caixa(.05, 1.22, .86, caixilho, -62.98, BAIXO + 1.55, 11.05)); // ao alto: emblema do Benfica em cima, escola de futebol por baixo
+        const gravar = () => { o.material.map = pintar(480, 696, (c, a, b) => { c.fillStyle = '#c8141c'; c.fillRect(0, 0, a, b); if (im.naturalWidth) c.drawImage(im, 0, 0, 160, 190, (a - 337) / 2, 34, 337, 400); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '70px Gilroy-Bold, Arial'; c.fillText('BENFICA', a / 2, 496, a * .9); c.font = '46px Gilroy-Regular, Arial'; c.fillText('ESCOLA DE FUTEBOL', a / 2, 566, a * .9); c.fillText('MADEIRA', a / 2, 628, a * .9); }); o.material.color.set(0xffffff); o.material.needsUpdate = true; sujo = true; };
+        im.onload = () => document.fonts ? document.fonts.load('40px Gilroy-Bold').then(gravar, gravar) : gravar(); im.src = 'images/sponsors/scroll/BENFICAESCOLAS.png'; }
     const letreiro = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .6, map: pintar(512, 220, (c, a, b) => { c.fillStyle = '#e9edf0'; c.fillRect(0, 0, a, b); c.fillStyle = '#1d2756'; c.fillRect(0, b * .36, a, b * .64); c.fillStyle = '#ffffff'; c.font = '74px Gilroy-Bold, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('SECRETARIA', a / 2, b * .69, a * .9); }) });
     [[0, .03], [Math.PI, -.03]].forEach(([r, d]) => { const t = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .64), letreiro); t.rotation.y = r; t.position.set(-63.8, BAIXO + 2.5, -9.1 + d); tampaS.add(t); });
     { // por dentro: balcão com o emblema para receber as pessoas e três salas com secretárias
@@ -1570,15 +1579,16 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
             q(1.15, 1.25, .05, mat(0x2a2320), x, 1.55, z1 + .12); q(1.03, 1.13, .06, aceso(0xf7f5ee, .4), x, 1.55, z1 + .125);
             const c = new THREE.Mesh(new THREE.ShapeGeometry(camisola), aceso([0x1f4fb0, 0xf28a1d, 0x1d2756][n], .35)); c.position.set(x, y + 1.55, z1 + .17); museu.add(c);
         });
-        // ao canto, à frente do emblema: a Taça da Madeira de 2015, num expositor de vidro com a base branca e fotografias do clube à volta
+        // ao canto, à frente do emblema: a Taça da Madeira de 2015/16, num expositor de vidro com a base branca e fotografias do clube à volta
         const vidroM = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, transparent: true, opacity: .16, roughness: .1, depthWrite: false }), XF = -58.9, ZF = z2 - 1.75, baseM = aceso(0xffffff, .42);
         q(1.5, .1, 1.5, baseM, XF, .14, ZF); q(1.24, .96, 1.24, baseM, XF, .66, ZF); q(1.3, .05, 1.3, ouroM, XF, 1.16, ZF);
         { const v = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.3, 1.1), vidroM); v.position.set(XF, y + 1.83, ZF); museu.add(v); q(1.14, .05, 1.14, baseM, XF, 2.5, ZF); q(.8, .02, .8, luzM, XF, 2.47, ZF); }
         ouros.push([XF, y + 1.18, ZF, 1.16]); [-1, 1].forEach(a => asas.push([XF, y + 1.18 + .9, ZF + a * .38, 1.16]));
-        [['images/imagem_1.jpg', -1, 0], ['images/estadio_1.jpg', 0, -1], ['images/estadio_2.jpg', 0, 1], ['images/GRCC_thumb.jpg', 1, 0]].forEach(([src, dx, dz]) => { // uma fotografia de cada lado e, por cima, a chapa
+        [[null, -1, 0], ['images/estadio_1.jpg', 0, -1], ['images/estadio_2.jpg', 0, 1], ['images/GRCC_thumb.jpg', 1, 0]].forEach(([src, dx, dz]) => { // uma fotografia de cada lado e, por cima, a chapa
             const ry = Math.atan2(dx, dz), m = new THREE.MeshBasicMaterial({ color: 0xe8ecf2 }), o = new THREE.Mesh(new THREE.PlaneGeometry(1.08, .6).rotateY(ry), m), im = new Image(); o.position.set(XF + dx * .627, y + .54, ZF + dz * .627); museu.add(o);
-            im.onload = () => { m.map = pintar(720, 400, (c, a, b) => { const k = Math.max(a / im.naturalWidth, b / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; c.drawImage(im, (a - w) / 2, (b - h) / 2, w, h); }); m.color.set(0xffffff); m.needsUpdate = true; sujo = true; }; im.src = src;
-            const ch = new THREE.Mesh(new THREE.PlaneGeometry(1.08, .19).rotateY(ry), new THREE.MeshBasicMaterial({ map: pintar(720, 127, (c, a, b) => { c.fillStyle = '#e2b23c'; c.fillRect(0, 0, a, b); c.fillStyle = '#1d2756'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '72px Gilroy-Bold, Arial'; c.fillText('Taça da Madeira 2015', a / 2, b / 2 + 5, a * .94); }) })); ch.position.set(XF + dx * .628, y + 1, ZF + dz * .628); museu.add(ch);
+            im.onload = () => { m.map = pintar(720, 400, (c, a, b) => { const k = Math.max(a / im.naturalWidth, b / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; c.drawImage(im, (a - w) / 2, (b - h) / 2, w, h); }); m.color.set(0xffffff); m.needsUpdate = true; sujo = true; };
+            if (src) im.src = src; else { const gravar = () => { m.map = pintar(720, 400, (c, a, b) => { c.fillStyle = '#1d2756'; c.fillRect(0, 0, a, b); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#9fd8ff'; c.font = '44px Gilroy-Regular, Arial'; c.fillText('FINAL', a / 2, 56); c.fillStyle = '#fff'; c.font = '58px Gilroy-Bold, Arial'; c.fillText('CANICENSE', a * .27, 130, a * .46); c.fillText('RIBEIRA BRAVA', a * .74, 130, a * .46); c.font = '130px Gilroy-Bold, Arial'; c.fillText('2 - 2', a / 2, 236); c.fillStyle = '#ffd23f'; c.font = '54px Gilroy-Bold, Arial'; c.fillText('3-1 nos penáltis', a / 2, 342); }); m.color.set(0xffffff); m.needsUpdate = true; sujo = true; }; document.fonts ? document.fonts.load('40px Gilroy-Bold').then(gravar, gravar) : gravar(); }
+            const ch = new THREE.Mesh(new THREE.PlaneGeometry(1.08, .19).rotateY(ry), new THREE.MeshBasicMaterial({ map: pintar(720, 127, (c, a, b) => { c.fillStyle = '#e2b23c'; c.fillRect(0, 0, a, b); c.fillStyle = '#1d2756'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '72px Gilroy-Bold, Arial'; c.fillText('Taça da Madeira 2015/16', a / 2, b / 2 + 5, a * .94); }) })); ch.position.set(XF + dx * .628, y + 1, ZF + dz * .628); museu.add(ch);
         });
         // duas vitrinas baixas e bancos corridos
         [z1 + 2.2, z1 + 6.1].forEach((z, n) => { q(.75, .85, 2.1, brancoM, -59.4, .5, z); q(.8, .04, 2.15, ouroM, -59.4, .94, z); const v = new THREE.Mesh(new THREE.BoxGeometry(.72, .6, 2.05), vidroM); v.position.set(-59.4, y + 1.26, z); museu.add(v); [-.75, -.25, .25, .75].forEach((d, k) => (k % 2 ? ouros : pratas).push([-59.4, y + .96, z + d, .34 + ((k + n) % 3) * .06])); });
@@ -2261,8 +2271,8 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
         cena.updateMatrixWorld(true); cena.traverse(o => { if (!o.isInstancedMesh || g.children.includes(o)) return; for (let n = 0; n < o.count; n++) { o.getMatrixAt(n, mi); vi.setFromMatrixPosition(mi).applyMatrix4(o.matrixWorld); if (vi.x > D - 3 && vi.x < E + 3 && vi.z > 35.6 && vi.z < TC + 3 && vi.y < 5) { recorta(o.material); break; } } });
     }
     // [de, para]: tudo, rouparia, bilheteira, cabine nova, água quente, entrada do bar, placar, bancos e zona do material
-    const FUTUROS = (movel ? [[[-24, 19, -27], [-55.5, -5, -25.5]], [[-39.5, 16.5, -37.4], [-56.4, -3.4, -35.6]], [[-58.6, 4.6, -52], [-56.4, .5, -41.2]], [[-41.5, 19, -1.4], [-58.6, -4.6, -3.6]], [[-67.5, 1.9, -32.6], [-57.5, -2.6, -32.05]], [[-72.6, .4, -26.4], [-62.8, -2.9, -26.6]], [[-3.4, 3.6, 12.6], [-2.9, 2.5, 39.4]], [[18.6, 2.6, 23.4], [18.2, -.9, 36.4]], [[-42.4, 11.6, 23.8], [-49.6, -1, 38.2]]]
-        : [[[-30.5, 14.5, -27.5], [-55.5, -.6, -29.5]], [[-45.2, 11.2, -38.2], [-56.5, .4, -34.4]], [[-58.6, 3.2, -49], [-54.9, 1.7, -41.2]], [[-45.4, 14.2, -.6], [-58.3, .4, -3.9]], [[-64.4, .7, -32.2], [-57.4, -.9, -32.95]], [[-71.3, .2, -24.6], [-62.8, -1.7, -27.7]], [[.7, 3.2, 20.4], [.4, 4.55, 39.4]], [[19, 2.5, 25.6], [20.4, 1.25, 36.4]], [[-46.4, 7.4, 27.6], [-49.9, 1.35, 37.8]]]).map(v => v.map(q => new THREE.Vector3(...q)));
+    const FUTUROS = (movel ? [[[-24, 19, -27], [-55.5, -5, -25.5]], [[-39.5, 16.5, -37.4], [-56.4, -3.4, -35.6]], [[-58.6, 4.6, -52], [-56.4, .5, -41.2]], [[-37.5, 24, 0], [-58.6, -7, 0]], [[-67.5, 1.9, -32.6], [-57.5, -2.6, -32.05]], [[-72.6, .4, -26.4], [-62.8, -2.9, -26.6]], [[-3.4, 3.6, 12.6], [-2.9, 2.5, 39.4]], [[18.6, 2.6, 23.4], [18.2, -.9, 36.4]], [[-42.4, 11.6, 23.8], [-49.6, -1, 38.2]]]
+        : [[[-30.5, 14.5, -27.5], [-55.5, -.6, -29.5]], [[-45.2, 11.2, -38.2], [-56.5, .4, -34.4]], [[-58.6, 3.2, -49], [-54.9, 1.7, -41.2]], [[-44, 18.6, 3.6], [-59, -.4, 2.6]], [[-64.4, .7, -32.2], [-57.4, -.9, -32.95]], [[-71.3, .2, -24.6], [-62.8, -1.7, -27.7]], [[.7, 3.2, 20.4], [.4, 4.55, 39.4]], [[19, 2.5, 25.6], [20.4, 1.25, 36.4]], [[-46.4, 7.4, 27.6], [-49.9, 1.35, 37.8]]]).map(v => v.map(q => new THREE.Vector3(...q)));
     const BV = FUTUROS[7].map(v => v.clone().add(new THREE.Vector3(-35.5, 0, 0))), alvoFut = () => vistaFut === 7 && !reduzido && performance.now() - trocaEm > 4900 ? BV : FUTUROS[vistaFut]; // nos bancos, a câmara segue para o dos visitantes
     const FUT = { de: FUTUROS[0][0].clone(), para: FUTUROS[0][1].clone() };
     let abreCab = 0, fut = 0, querFut = 0, vistaFut = 0, trocaEm = 0, abreFut = 0;

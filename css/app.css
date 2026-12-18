@@ -14798,7 +14798,7 @@ button.est-botao {
 @media (max-width: 767.98px) {
     .est-anos {
         align-items: flex-end;
-        padding: 0 18px 22px;
+        padding: 0 18px calc(22px + var(--barra, 0px));
         background: linear-gradient(0deg, rgba(8, 14, 38, .94) 30%, rgba(8, 14, 38, .55) 48%, transparent 62%);
     }
     .est-anos .est-texto .est-botao {

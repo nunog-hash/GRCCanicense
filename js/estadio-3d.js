@@ -200,8 +200,8 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     cena.add(ambiente, sol);
 
     /* ---------- estrada, encosta e mar ---------- */
-    // eixo da ER205, medido na fotografia aérea: [x, z]
-    const ESTRADA = [[230, -2], [160, -16], [101, -41], [79, -50], [64, -56], [41, -63], [26, -66.3], [0, -68.7], [-18, -65.7], [-36, -59.6], [-54, -49.3], [-76, -41], [-95, -39], [-120, -41.5], [-145, -46], [-170, -53], [-196, -64], [-214, -79], [-225, -100], [-231, -127], [-234, -154], [-232, -196], [-224, -258]]; // a sul, o traçado do mapa: desce sempre, vira à direita para o Caniço e deixa de se ver, atrás da encosta
+    // eixo da ER205, medido na fotografia aérea: [x, z], já nas posições finais, para a curva sair seguida, sem bicos
+    const ESTRADA = [[230, -2], [160, -16], [101, -41], [79, -50], [64, -56], [41, -63], [26, -66.3], [0, -68.7], [-18, -65.7], [-36, -59.6], [-57, -49.3], [-79, -41], [-98, -39], [-120, -41.5], [-145, -46], [-170, -53], [-196, -64], [-214, -79], [-225, -100], [-231, -127], [-234, -154], [-232, -196], [-224, -258]]; // a sul, o traçado do mapa: desce sempre, vira à direita para o Caniço e deixa de se ver, atrás da encosta
     const desceMar = x => 34.3 * limita((-80 - x) / 165); // daqui para baixo, sempre inclinada até ao mar
     // a estrada sobe sempre, de sul para norte, sem patamares: [x, altura], ligados por uma curva que nunca desce
     const SUBIDA = [[-104, -6.2], [-80, -3.1], [-62, -.6], [-50, .4], [-36, 2], [-20, 4], [0, 6.3], [20, 8.7], [40, 11.2], [70, 14.9], [130, 18.6], [200, 20.1]];
@@ -213,7 +213,12 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         return ya * (2 * t3 - 3 * t2 + 1) + h * tang8[i - 1] * (t3 - 2 * t2 + t) + yb * (3 * t2 - 2 * t3) + h * tang8[i] * (t3 - t2);
     };
     const alturaEstrada = x => sobe8(x) - desceMar(x);
-    const curva = new THREE.CatmullRomCurve3(ESTRADA.map(([x, z]) => new THREE.Vector3(x, alturaEstrada(x, z), z)));
+    const curva = new THREE.CatmullRomCurve3(new THREE.CatmullRomCurve3(ESTRADA.map(([x, z]) => new THREE.Vector3(x, 0, z))).getSpacedPoints(420).map(q => { const x = puxa0(q.x); return new THREE.Vector3(x, alturaEstrada(x), q.z); }));
+    curva.arcLengthDivisions = 2400;
+    const LARGA = X => 2.2 * degrau(-125, -75, X) * (1 - degrau(50, 110, X)); // junto ao estádio a estrada é mais larga, sempre por igual, para o lado de lá
+    const noEixo = k => { // ponto e rumo da estrada, nas posições finais
+        const q = curva.getPointAt(limita(k)), a = curva.getPointAt(limita(k - .002)), b = curva.getPointAt(limita(k + .002)), dx = empurra(b.x) - empurra(a.x), dz = b.z - a.z, L = Math.hypot(dx, dz), x = empurra(q.x); return { x, y: q.y, z: q.z, dx: dx / L, dz: dz / L, w: LARGA(x) };
+    };
     const eixoEstrada = curva.getSpacedPoints(280);
     const ate = (x, z) => { // distância à estrada, e de que lado
         let d = 1e9, q = null;
@@ -266,9 +271,9 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const [d, q, poente] = ate(x, z);
         let v;
         if (poente) { // campo de terra vermelha, em socalcos, acima da estrada
-            const t = Math.max(0, d - 5) * .3 * degrau(-170, 40, x) + Math.max(0, d - 5) * .06;
+            const t = Math.max(0, d - 7) * .3 * degrau(-170, 40, x) + Math.max(0, d - 7) * .06;
             const chaoP = x < -40 ? mistura(q.y, alturaEstrada(x, z), degrau(7, 45, d)) : q.y; // longe da estrada, a encosta desce com ela
-            v = 24 * degrau(7, 42, d) * degrau(-112, -165, x) * degrau(-58, -92, z) + chaoP + Math.floor(t / 4) * 4 + degrau(.5, 1, (t % 4) / 4) * 4 + ruido(x, z) * 1.6 * limita((d - 5) / 12);
+            v = 24 * degrau(9, 44, d) * degrau(-112, -165, x) * degrau(-58, -92, z) + chaoP + Math.floor(t / 4) * 4 + degrau(.5, 1, (t % 4) / 4) * 4 + ruido(x, z) * 1.6 * limita((d - 7) / 12);
         } else {
             const nasce = Math.max(0, z - PLANO.z2), norte = Math.max(0, x - PLANO.x2), sul = Math.max(0, PLANO.x1 - x);
             v = Math.min(34, nasce * .34) * (.3 + .7 * degrau(-110, 20, x)) + Math.min(24, norte * .24) - desceMar(x) * 1.02 - 6 * degrau(-90, -120, x) + ruido(x, z) * 2 * limita(fora / 16);
@@ -399,13 +404,16 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         return o;
     };
     const alcatrao = mat(0x46484f, { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-    cena.add(fita(curva.getSpacedPoints(380), 8, alcatrao, .35));
+    { // a estrada, desenhada já nas posições finais
+        const v3 = [], ind = [], N = 460; for (let i = 0; i <= N; i++) { const e = noEixo(i / N); v3.push(e.x + e.dz * 4, e.y + .35, e.z - e.dx * 4, e.x - e.dz * (4 + e.w), e.y + .35, e.z + e.dx * (4 + e.w)); if (i) { const k = i * 2; ind.push(k - 2, k, k - 1, k - 1, k, k + 1); } }
+        const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v3, 3)); g.setIndex(ind); g.computeVertexNormals(); const o = new THREE.Mesh(g, alcatrao), r = new THREE.Group(); o.receiveShadow = true; r.add(o); cena.add(rigido(r));
+    }
     cena.add(fita(PONTOS_A, 4.6, alcatrao, .3));
     const tracos = [];
-    for (let i = 4; i < 376; i += 4) { const t = i / 380, q = curva.getPointAt(t), g = curva.getTangentAt(t); tracos.push([q.x, q.y + .5, q.z, [2.4, .06, .24], 0xf4f4f4, -Math.atan2(g.z, g.x)]); }
+    for (let i = 4; i < 376; i += 4) { const e = noEixo(i / 380); tracos.push([e.x - e.dz * e.w / 2, e.y + .5, e.z + e.dx * e.w / 2, [2.4, .06, .24], 0xf4f4f4, -Math.atan2(e.dz, e.dx)]); }
     const riscos = repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff), tracos);
     riscos.castShadow = false;
-    cena.add(riscos);
+    { const r = new THREE.Group(); r.add(riscos); cena.add(rigido(r)); }
     const CORES_CARRO = [0xf2f4f7, 0x2b3550, 0xb9c0cb, 0xc21d27, 0xe9ebef, 0x8fb4d6], parados = [], vidros = [];
     [[-72.5, 3.4, .06], [-72.4, 5.9, .04], [-72.3, 8.3, .05], [-65.2, 3, 1.43], [-65.3, 8.2, 1.43]].forEach(([x, z, r], i) => { parados.push([x, BAIXO + .75, z, [4.3, .9, 1.8], CORES_CARRO[i % 6], r]); vidros.push([x, BAIXO + 1.4, z, [2.3, .6, 1.6], 0x2a3346, r]); });
     const carrosP = new THREE.Group(); cena.add(carrosP); carrosP.add(repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff, { roughness: .35 }), parados), repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff, { roughness: .2 }), vidros));
@@ -439,8 +447,8 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     for (let i = 0; i < (movel ? 130 : 240); i++) { const x = -50 + acaso() * 53, q = .4 + acaso() * .7, z = 37.5 + q * 1.5 + acaso() * 8; copas.push([x, altura(x, z) + .1, z, [q * 1.5, q * .7, q], [0x8a7a55, 0x75693f, 0x5f6b3a, 0x93815f][i % 4], acaso() * 6]); } // mato seco
     const ervas = [];
     for (let i = 0; i < (movel ? 1500 : 3200); i++) { // ervas rasteiras na encosta por trás da bancada
-        const x = -95 + acaso() * 190, z = -54.5 - Math.pow(acaso(), 1.6) * 85, [d] = ate(x, z);
-        if (d < 5) continue;
+        const x = -95 + acaso() * 190, z = -54.5 - Math.pow(acaso(), 1.6) * 85, [d, , p5] = ate(x, z);
+        if (d < (p5 ? 7.6 : 5)) continue;
         const q = .35 + acaso() * .55;
         if (i % 5 < 2) continue;
         ervas.push([x, altura(x, z) - q * .12, z, [q * 1.1, q * .62, q], [0x7c9a45, 0x6f8e3e, 0x8ba64f, 0x68873b, 0x94a955][i % 5], acaso() * 6]);
@@ -454,7 +462,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const N = movel ? 620 : 1300;
         for (let i = 0; i < N; i++) {
             const x = -128 + acaso() * 235, z = -50 - Math.pow(acaso(), 1.35) * 105, [d, , poente] = ate(x, z);
-            if (!poente || d < 5.5) continue;
+            if (!poente || d < 8) continue;
             const y = altura(x, z) - .1, tipo = acaso(), r = acaso() * 6;
             if (tipo < .4) { // capim, em molhos
                 const h = .7 + acaso() * .9, cor = [0xc9b16a, 0xb89f5c, 0xa8a65a, 0xd3c07c][i % 4];
@@ -501,8 +509,9 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     { // ao longo da estrada: murete, rede, portão azul junto à bancada e entrada do Bar do Campo
         const fino = curva.getSpacedPoints(1200), muretes = [], esteios = [], arameE = [], postes = [], betaoVelho = mat(0xffffff, { roughness: 1 });
         const beira = x => { // ponto na berma do lado do campo, e direção da estrada
-            const i = fino.findIndex((e, k) => k && e.x <= x), n = fino[i], c5 = fino[i - 1], e = c5.clone().lerp(n, limita((c5.x - x) / (c5.x - n.x || 1), 0, .999)), L = Math.hypot(n.x - e.x, n.z - e.z), dx = (n.x - e.x) / L, dz = (n.z - e.z) / L;
-            return { x: e.x + dz * 4.5, y: e.y, z: e.z - dx * 4.5, r: Math.atan2(-dz, dx) };
+            const i = fino.findIndex((e, k) => k && e.x <= x), n = fino[i], c5 = fino[i - 1], e = c5.clone().lerp(n, limita((c5.x - x) / (c5.x - n.x || 1), 0, .999));
+            const ax = empurra(fino[Math.max(0, i - 3)].x), bx = empurra(fino[Math.min(fino.length - 1, i + 2)].x), az5 = fino[Math.max(0, i - 3)].z, bz = fino[Math.min(fino.length - 1, i + 2)].z, L = Math.hypot(bx - ax, bz - az5), dx = (bx - ax) / L, dz = (bz - az5) / L, X = empurra(e.x) + dz * 4.5, x0 = puxa0(X); // a distância à estrada mede-se nas posições finais
+            return { x: x0, y: e.y, z: e.z - dx * 4.5, r: Math.atan2(-dz * .1, puxa0(X + dx * .1) - x0) };
         };
         BERMA = beira;
         const naFinal = X => { const x0 = puxa0(X); let m = null; for (let x = x0 - 3.2; x < x0 + .5; x += .02) { const e = beira(x); if (!m || Math.abs(e.x - x0) < Math.abs(m.x - x0)) { m = e; m.p = x; } } const k = X < PX[0] && X > PX[0] - PX[1] - PX[2] ? 1 + PX[2] / PX[1] : 1; return { ...m, x: X, r: Math.atan2(Math.sin(m.r), Math.cos(m.r) * k) }; }; // ponto da vedação já com o passeio alargado
@@ -604,7 +613,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([u, w]) => { for (let k = 0; k < 4; k++) cena.add(tubo(.09, h / 4, mat(k % 2 ? 0xe9e6e2 : 0xc0392f), x + u * L, y0 + (k + .5) * h / 4, z + w * L)); });
         [0, 1, 2].forEach(k => cena.add(caixa(.4, 2, .25, mat(0xe9edf0), x + Math.cos(k * 2.1) * 1.5, y0 + h - 1.4, z + Math.sin(k * 2.1) * 1.5)));
     });
-    for (let i = 0; i < 6; i++) { const x = -60 + i * 30, e = curva.getPointAt(limita((.28 + i * .07) * .8)); cena.add(tubo(.13, 9, mat(0x8b8f96), e.x, e.y + 4.5, e.z - 5.5)); }
+    for (let i = 0; i < 6; i++) { const e = noEixo((.28 + i * .07) * .8), l = 5.2 + e.w, r = new THREE.Group(); r.add(tubo(.13, 9, mat(0x8b8f96), e.x - e.dz * l, e.y + 4.5, e.z + e.dx * l)); cena.add(rigido(r)); } // postes na berma de lá
 
     function ondular(agora) {
         BANDEIRAS.forEach(({ o, base, f }) => {
@@ -2944,7 +2953,7 @@ const zs = (z1 + ZL) / 2; c(XF - .72, XF - .18, zs - .95, zs + .95, .09, .42, az
         alvos.forEach((a, i) => { const l = lugar[i] || (lugar[i] = [...a]); l[0] += (a[0] - l[0]) * .07; l[1] += (a[1] - l[1]) * .07; l[0] = limita(l[0], -48, 48); l[1] = limita(l[1], -31.5, 31.5); anda(i); });
         peca.scale.setScalar(1);
         [corpos, pernas, cabecas, manchas].forEach(o => { o.instanceMatrix.needsUpdate = true; });
-        CARROS.forEach(o => { const k = ((o.t + agora * o.v) % 1 + 1) % 1, q = curva.getPointAt(k), g = curva.getTangentAt(k), s = Math.sign(o.v); o.g.position.set(empurra(q.x - g.z * 2 * s), q.y + .3, q.z + g.x * 2 * s); o.g.rotation.y = -Math.atan2(g.z * s, g.x * s); });
+        CARROS.forEach(o => { const k = ((o.t + agora * o.v) % 1 + 1) % 1, e = noEixo(k), s = Math.sign(o.v), lado = e.w / 2 + s * (2 + e.w / 4); o.g.position.set(e.x - e.dz * lado, e.y + .3, e.z + e.dx * lado); o.g.rotation.y = -Math.atan2(e.dz * s, e.dx * s); });
     }
     function correrAguas(agora) {
         let n = 0;

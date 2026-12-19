@@ -310,7 +310,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i), z = pos.getZ(i), y = x > -60 && x < -49.5 && z > -29.3 && z < 37.6 ? BAIXO : altura(x, z); // por baixo do edifício, senão a malha, mais larga no telemóvel, entrava pelas salas do piso 0; e a seguir, até ao muro do campo
         const [dE, qE, oE] = ate(x, z), mE = oE ? MURO_E(empurra(qE.x)) : 0; if (mE > .02 && dE < FORA_E(empurra(qE.x)) + 7) { pos.setY(i, qE.y - 3 * limita(mE * 5)); } else
-        pos.setY(i, y - (x > -107 && x < -82 && z > -34.5 && z < -9.5 && ate(x, z)[0] > 5 ? 1.5 : x > 43 && x < 58 && z < -33.5 && z > -66 && !ate(x, z)[2] ? (z > -41 ? 2 : .9) : .12)); // o socalco a norte da bancada tem malha própria
+        pos.setY(i, z > 32 && z < PLANO.z2 + 520 / SEG + .2 && x > -54 && x < 57 ? Math.min(y, 0) - 2.5 /* por trás do muro dos patrocinadores a encosta tem malha própria: esta, mais larga, entrava pelos bancos de suplentes */ : y - (x > -107 && x < -82 && z > -34.5 && z < -9.5 && ate(x, z)[0] > 5 ? 1.5 : x > 43 && x < 58 && z < -33.5 && z > -66 && !ate(x, z)[2] ? (z > -41 ? 2 : .9) : .12)); // o socalco a norte da bancada tem malha própria
         const [d, , poente] = ate(x, z);
         const recinto = x > PLANO.x1 && x < PLANO.x2 && z > PLANO.z1 && z < PLANO.z2;
         const verde = poente ? limita(.92 + ruido(x * 1.7, z * 1.3) * .22) : limita(.72 + ruido(x * 1.7, z * 1.3) * .5 - (x > 52 && z < 20 ? .3 : 0));
@@ -329,6 +329,11 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const terreno = new THREE.Mesh(chao, mat(0xffffff, { vertexColors: true, flatShading: true, roughness: 1 }));
     terreno.receiveShadow = true;
     cena.add(terreno);
+    { // a encosta por trás do muro dos patrocinadores, em malha fina, a começar só depois dos bancos
+        const X1 = -50.3, X2 = 52.6, Z1 = 37.62, Z2 = PLANO.z2 + 520 / SEG * 2 + .5, g = new THREE.PlaneGeometry(X2 - X1, Z2 - Z1, 60, 8).rotateX(-Math.PI / 2).translate((X1 + X2) / 2, 0, (Z1 + Z2) / 2), v = g.attributes.position, cs = [];
+        for (let i = 0; i < v.count; i++) { const x = v.getX(i), z = v.getZ(i); v.setY(i, altura(x, z) - (z > Z2 - .1 ? .7 : .1)); cor.set(x > 2 ? 0x3c5a2c : 0x85765a).offsetHSL(0, 0, Math.sin(i * 12.9) * .02); cs.push(cor.r, cor.g, cor.b); }
+        g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3)); g.computeVertexNormals(); const o = new THREE.Mesh(g, mat(0xffffff, { vertexColors: true, flatShading: true, roughness: 1 })); o.receiveShadow = true; cena.add(o);
+    }
     { // a faixa encostada à parede, com malha fina
         const xs = [], NZ = 9, v = [], cs = [], ind = [], tufos = [], molhos = [];
         for (let x = -39.8; x < 52.7; x += 1.1) xs.push(x);
@@ -2344,10 +2349,6 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
         m(-55.3, DEGRAU, ZM, ZM + .2); m(-55.1, -54.15, ZM - .03, ZM, 1.05, .03, real); // murete, azul em baixo
         m(DEGRAU - .2, DEGRAU, ZM, Z2); m(DEGRAU - .2, REDE + .2, Z2, Z2 + .2, H, 0, branco3, canto); m(REDE, REDE + .2, 36.4, Z2 + .2, H, 0, branco3, canto); // a direito, fundo e volta ao muro
         m(-54.95, -54.2, ZM - .5, ZM - .1, .06, .55, mat(0x4a4d55)); [-54.9, -54.3].forEach(x => m(x, x + .06, ZM - .46, ZM - .14, .5, .08, mat(0x4a4d55))); // banco
-        [[DEGRAU - .1, ZM + .12], [DEGRAU - .1, ZM + 1.5], [DEGRAU - .1, 34.6]].forEach(([x, z]) => casa.add(tubo(.05, 1.1, ferro, x, H + .5, z)));
-        const redeL = []; for (let z = 36.5; z < Z2; z += .25) redeL.push(REDE + .1, H, z, REDE + .1, 3.05, z + .5, REDE + .1, H, z + .5, REDE + .1, 3.05, z);
-        [36.5, 37.6, 38.6].forEach(z => canto.add(tubo(.035, 1.5, mat(0x9aa5a8), REDE + .1, 2.35, z)));
-        canto.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(redeL, 3)), new THREE.LineBasicMaterial({ color: 0x7fa3a0, transparent: true, opacity: .55 })));
     }
     let panoRede;
     // rede verde com postes brancos atrás da baliza sul
@@ -2477,6 +2478,8 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
         letra.position.set(0, 2.2, -.8);
         letra.rotation.y = Math.PI;
         g.add(letra);
+        g.traverse(o => { o.receiveShadow = false; }); // lá dentro não se desenham sombras: faziam riscas em diagonal e o chão parecia inclinado
+        const chaoB = caixa(w - .08, .02, 2.08, mat(0xbdb6a6, { roughness: 1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 0, .092, -.34); chaoB.castShadow = chaoB.receiveShadow = false; g.add(chaoB); // o mesmo chão do passeio, direito, até à parede
         g.position.set(x - w / 2, 0, MURO - .1);
         bancosV.add(g);
     };

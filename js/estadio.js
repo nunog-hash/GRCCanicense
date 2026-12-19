@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261219e');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261219f');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -101,7 +101,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261219e');
+            const { criarSom } = await import('./estadio-som.js?v=20261219f');
             som ||= criarSom();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
             ouvir();
@@ -216,17 +216,32 @@
     }
     function abrirFuturo(sim) {
         if (sim === !anos.hidden) return;
+        if (sim) abrirParque(false);
         anos.hidden = !sim;
         futuro.setAttribute('aria-expanded', sim);
         tour.classList.toggle('no-futuro', sim);
         yFuturo = sim ? scrollY : null;
         if (sim) { mostrarOpcoes(false); ano(0); } else estadio?.futuro(-1);
     }
+    /* estacionamento: da estrada até ao portão, que abre para se ver o parque */
+    const parque = $('#est-parque'), estaciona = $('#est-estaciona');
+    function abrirParque(sim) {
+        if (sim === !estaciona.hidden) return;
+        if (sim) abrirFuturo(false);
+        estaciona.hidden = !sim;
+        parque.setAttribute('aria-expanded', sim);
+        tour.classList.toggle('no-futuro', sim);
+        yFuturo = sim ? scrollY : null;
+        if (sim) mostrarOpcoes(false);
+        estadio?.futuro(sim ? 9 : -1);
+    }
+    parque.addEventListener('click', () => abrirParque(estaciona.hidden));
+    $('#est-sair').addEventListener('click', () => { abrirParque(false); parque.focus({ preventScroll: true }); });
     futuro.addEventListener('click', () => abrirFuturo(anos.hidden));
     $('#est-voltar').addEventListener('click', () => { abrirFuturo(false); futuro.focus({ preventScroll: true }); });
     escolhas.forEach((b, i) => b.addEventListener('click', () => ano(i)));
-    addEventListener('keydown', e => { if (e.key === 'Escape') abrirFuturo(false); });
-    addEventListener('scroll', () => { if (yFuturo !== null && Math.abs(scrollY - yFuturo) > 140) abrirFuturo(false); }, { passive: true }); // quem continua a descer volta ao passeio
+    addEventListener('keydown', e => { if (e.key === 'Escape') { abrirFuturo(false); abrirParque(false); } });
+    addEventListener('scroll', () => { if (yFuturo !== null && Math.abs(scrollY - yFuturo) > 140) { abrirFuturo(false); abrirParque(false); } }, { passive: true }); // quem continua a descer volta ao passeio
 
     /* ---------- luz antiga e LED ---------- */
     function porLed(sim) {

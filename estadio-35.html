@@ -21,7 +21,7 @@
     <link rel="manifest" href="site.webmanifest" />
 
     <link rel="stylesheet" href="css/foundation.css">
-    <link rel="stylesheet" href="css/app.css?v=20261218css11">
+    <link rel="stylesheet" href="css/app.css?v=20261218css12">
 </head>
 
 <body>
@@ -53,6 +53,7 @@
                 <div class="est-botoes">
                     <button class="est-som" id="est-som" type="button" aria-pressed="false" title="Som"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2v5.6h3.6L12.4 19V5L7.6 9.2z"/><path class="mudo" d="M16.2 9.6l4.8 4.8M21 9.6l-4.8 4.8"/><path class="onda" d="M15.8 9.2a4 4 0 0 1 0 5.6"/><path class="onda" d="M18.4 6.6a7.6 7.6 0 0 1 0 10.8"/></svg><span>Ligar o som</span></button>
                     <button class="est-som est-futuro" id="est-futuro" type="button" aria-expanded="false" aria-controls="est-anos" title="Próximos anos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10.2V6.4A1.4 1.4 0 0 0 18.6 5H5.4A1.4 1.4 0 0 0 4 6.4v12.2A1.4 1.4 0 0 0 5.4 20h6M4 9.6h16M8.2 3v3.6M15.8 3v3.6M13.6 16.4h7.2M17.8 13.2l3.2 3.2-3.2 3.2"/></svg><span>Próximos anos</span></button>
+                    <button class="est-som est-futuro est-parque" id="est-parque" type="button" aria-expanded="false" aria-controls="est-estaciona" title="Estacionamento"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M9.6 17V7.4h3.2a2.9 2.9 0 0 1 0 5.8H9.6"/></svg><span>Estacionamento</span></button>
                 </div>
                 <div class="est-anos" id="est-anos" role="dialog" aria-labelledby="est-anos-titulo" hidden>
                     <div class="est-texto">
@@ -70,6 +71,13 @@
                         </div>
                         <p id="est-ano" aria-live="polite"></p>
                         <button class="est-botao" id="est-voltar" type="button">Voltar ao passeio</button>
+                    </div>
+                </div>
+                <div class="est-anos" id="est-estaciona" role="dialog" aria-labelledby="est-estaciona-titulo" hidden>
+                    <div class="est-texto">
+                        <h2 id="est-estaciona-titulo">Estacionamento</h2>
+                        <p>Acesso exclusivo a dirigentes, treinadores e jogadores da equipa principal, e ao staff da Escola do Benfica e da Associação de Bilhar.</p>
+                        <button class="est-botao" id="est-sair" type="button">Voltar ao passeio</button>
                     </div>
                 </div>
                 <button class="est-abrir" id="est-abrir" type="button" aria-expanded="false" aria-controls="est-opcoes" aria-label="Rodar e ampliar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v8M8 12h8M20.5 12a8.5 8.5 0 1 1-2.6-6.1M18.4 2.4v3.9h-3.9"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -254,7 +262,7 @@
     <script src="js/app.js"></script>
     <script src="js/header.js"></script>
     <script src="js/footer.js"></script>
-    <script src="js/estadio.js?v=20261219e"></script>
+    <script src="js/estadio.js?v=20261219f"></script>
 </body>
 
 </html>

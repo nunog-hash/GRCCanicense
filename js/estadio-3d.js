@@ -1756,7 +1756,11 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
     };
     // piso 0: janela com grades e porta da secretaria
     casa.add(secretaria, tampaS);
-    tampaS.add(caixa(.12, 2.15, 2, chapaPorta, -62.95, BAIXO + 1.08, -17.4), caixa(.13, 2.1, .03, vao, -62.95, BAIXO + 1.06, -17.4), caixa(.06, .12, .06, vao, -63.03, BAIXO + 1.1, -17.2), caixa(.12, 2.2, 2.5, chapaPorta, -62.95, BAIXO + 1.1, -7.4), caixa(.06, .12, .06, vao, -63.03, BAIXO + 1.1, -8.4), caixa(.2, PISO - .02, SEC.z2 - SEC.z1, cal, -62.79, BAIXO + PISO / 2, (SEC.z1 + SEC.z2) / 2), caixa(.1, 1.25, SEC.z2 - SEC.z1, claraAzul, -62.9, BAIXO + .62, (SEC.z1 + SEC.z2) / 2));
+    const ranhura = mat(0x3c3f43, { roughness: .7 }); [-18.6, -7.4].forEach(z => { // duas portas iguais, cinzentas, tipo garagem, com ranhuras na vertical: a da escada, encostada ao primeiro degrau, e a da secretaria
+        tampaS.add(caixa(.1, 2.2, 2.5, ranhura, -62.95, BAIXO + 1.1, z)); [-1.22, 1.22].forEach(d => tampaS.add(caixa(.17, 2.2, .06, chapaPorta, -62.95, BAIXO + 1.1, z + d))); tampaS.add(caixa(.17, .07, 2.5, chapaPorta, -62.95, BAIXO + 2.17, z));
+        for (let n = 0; n < 17; n++) tampaS.add(caixa(.14, 2.12, .105, chapaPorta, -62.95, BAIXO + 1.07, z + (n - 8) * .14)); tampaS.add(caixa(.06, .14, .06, vao, -63.04, BAIXO + 1.05, z - 1.02));
+    });
+    tampaS.add(caixa(.2, PISO - .02, SEC.z2 - SEC.z1, cal, -62.79, BAIXO + PISO / 2, (SEC.z1 + SEC.z2) / 2), caixa(.1, 1.25, SEC.z2 - SEC.z1, claraAzul, -62.9, BAIXO + .62, (SEC.z1 + SEC.z2) / 2));
     janelaB(tampaS, -12.4, BAIXO + 1.5, 2.5, 1.35, 11, true);
     janelaB(casa, 9.2, BAIXO + 1.75, 2.1, .8, 9, true); // Escola de Futebol do Benfica: janela como a da secretaria e placa ao lado da porta
     { const o = new THREE.Mesh(new THREE.PlaneGeometry(.8, 1.16).rotateY(-Math.PI / 2), new THREE.MeshStandardMaterial({ roughness: .6, color: 0xc8141c })), im = new Image(); o.position.set(-63.02, BAIXO + 1.55, 11.05); casa.add(o, caixa(.05, 1.22, .86, caixilho, -62.98, BAIXO + 1.55, 11.05)); // ao alto: emblema do Benfica em cima, escola de futebol por baixo

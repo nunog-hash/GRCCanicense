@@ -2365,7 +2365,7 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
         const Z1 = 29.7, ZM = 30.7, Z2 = FUNDO_P, H = 1.5, branco3 = mat(0xeef0f0, { roughness: 1 }), m = (x1, x2, z1, z2, h = H, y = 0, cor = branco3, onde = casa) => onde.add(caixa(x2 - x1, h, z2 - z1, cor, (x1 + x2) / 2, y + h / 2, (z1 + z2) / 2));
         m(DEGRAU - .2, DEGRAU, ZM, Z2 + .2, -BAIXO + .05, BAIXO - .05); m(-55.3, DEGRAU, Z1, ZM + .2, -BAIXO + .05, BAIXO - .05); m(DEGRAU - .2, REDE + .2, Z2, Z2 + .2, -BAIXO + .05, BAIXO - .05); // por fora, o muro do campo desce a direito até ao estacionamento
         for (let i = 0; i < 184; i++) acaso(); // mantém o resto da paisagem igual
-        m(-55.3, -55.1, Z1, ZM); m(-55.3, -55.08, Z1, ZM, 1.05, .03, real);
+        m(-55.3, -55.1, Z1, ZM); m(-55.2, -55.08, Z1, ZM, 1.05, .03, real); // só do lado de dentro: por fora não toca na face branca, senão pisca
         m(-55.3, DEGRAU, ZM, ZM + .2); m(-55.1, -54.15, ZM - .03, ZM, 1.05, .03, real); // murete, azul em baixo
         m(DEGRAU - .2, DEGRAU, ZM, Z2); m(DEGRAU - .2, REDE + .2, Z2, Z2 + .2, H, 0, branco3, canto); m(REDE, REDE + .2, 36.4, Z2 + .2, H, 0, branco3, canto); // a direito, fundo e volta ao muro
         m(-54.95, -54.2, ZM - .5, ZM - .1, .06, .55, mat(0x4a4d55)); [-54.9, -54.3].forEach(x => m(x, x + .06, ZM - .46, ZM - .14, .5, .08, mat(0x4a4d55))); // banco

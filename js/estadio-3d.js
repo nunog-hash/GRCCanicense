@@ -976,13 +976,13 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
             }
             // arbusto de flor branca, na relva a seguir à guarda da esplanada
             const folha = [], flor = [];
-            for (let i = 0; i < 16; i++) { const A = acaso() * 6.3, r = acaso() * .7; folha.push([-66 + Math.cos(A) * r, NB - .85 + acaso() * 1.1, -27.6 + Math.sin(A) * r * .7, [.45, .38, .42], [0x4f7d34, 0x5f8f3c, 0x3f6a2c][i % 3], A]); }
-            for (let i = 0; i < 46; i++) { const A = acaso() * 6.3, h = acaso(); flor.push([-66 + Math.cos(A) * (1.05 - h * .4), NB - .85 + h * 1.4, -27.6 + Math.sin(A) * (.85 - h * .3), [.08, .08, .08], 0xfaf7f2]); }
+            for (let i = 0; i < 16; i++) { const A = acaso() * 6.3, r = acaso() * .7; folha.push([-66 + Math.cos(A) * r, NB - 1.5 + acaso() * 1.1, -26.3 + Math.sin(A) * r * .7, [.45, .38, .42], [0x4f7d34, 0x5f8f3c, 0x3f6a2c][i % 3], A]); }
+            for (let i = 0; i < 46; i++) { const A = acaso() * 6.3, h = acaso(); flor.push([-66 + Math.cos(A) * (1.05 - h * .4), NB - 1.5 + h * 1.4, -26.3 + Math.sin(A) * (.85 - h * .3), [.08, .08, .08], 0xfaf7f2]); }
             bancada.add(repetir(new THREE.IcosahedronGeometry(1, movel ? 0 : 1), mat(0xffffff, { flatShading: true }), folha), repetir(new THREE.IcosahedronGeometry(1, 0), mat(0xffffff), flor));
         }
-        laje([[-56.2, 39.6], [-56.2, 29.7], [-62.95, 29.7], [-62.95, 28.7], [-70.5, 28.7], [-70.5, 37.6], [-58.9, 39.6]], NB, chaoBar); // a esplanada vai a direito até ao patamar da escada
+        laje([[-56.2, 39.6], [-56.2, 29.7], [-62.95, 29.7], [-62.95, 27.6], [-70.5, 27.6], [-70.5, 37.6], [-58.9, 39.6]], NB, chaoBar); // a esplanada acompanha toda a saída do bar, até ao murete
         { // patamar de ferro, um quadrado direito, de onde parte a escada do estacionamento
-            const ferroE = mat(0x8b939a, { metalness: .35, roughness: .6 }), galvaE = mat(0x9fabb6, { metalness: .4, roughness: .5 }), xm = -63.68, zm = -28.04, L = 1.34;
+            const ferroE = mat(0x8b939a, { metalness: .35, roughness: .6 }), galvaE = mat(0x9fabb6, { metalness: .4, roughness: .5 }), xm = -63.68, zm = -26.94, L = 1.3; // só a seguir à saída, já à frente do murete
             bancada.add(caixa(L, .05, L, mat(0x8f979e, { metalness: .3, roughness: .65 }), xm, NB - .02, zm)); for (let n = 1; n < 9; n++) bancada.add(caixa(L, .012, .02, ferroE, xm, NB + .01, zm - L / 2 + n * L / 9));
             [-1, 1].forEach(k => bancada.add(caixa(.07, .16, L, ferroE, xm + k * (L / 2 - .03), NB - .12, zm), caixa(L, .16, .07, ferroE, xm, NB - .12, zm + k * (L / 2 - .03))));
             [1.05, .55].forEach((h, n) => bancada.add(caixa(n ? .035 : .05, n ? .05 : .08, L, galvaE, xm - L / 2, NB + h, zm))); [-1, 0, 1].forEach(k => bancada.add(tubo(.03, 1.08, galvaE, xm - L / 2, NB + .53, zm + k * (L / 2 - .03))));
@@ -996,7 +996,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
             g.rotation.y = Math.atan2(z1 - z2, x2 - x1);
             bancada.add(g);
         };
-        guarda(-70.3, BZ, -70.3, -28.82, NB); guarda(-70.3, -28.82, -64.38, -28.82, NB);
+        guarda(-70.3, BZ, -70.3, -27.74, NB); guarda(-70.3, -27.74, -64.38, -27.74, NB);
         { // rede entre o terraço e o bar, como a da estrada
             const XV = DEGRAU - .1, ZV = -41.9, p0 = [];
             for (let z = ZV; z < -29.8; z += 2.38) p0.push([XV, 1.25, z]);
@@ -1682,7 +1682,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -61.4, -38.6], 
         c(-59.6, -59.2, z2 - .55, z2 - .15, .09, .4, br); [[0, 0], [.1, .12], [-.1, .1]].forEach(([dx, dz], n) => { const f = new THREE.Mesh(new THREE.IcosahedronGeometry(.28, 0), A(0x4f8a3c, .2)); f.position.set(-59.4 + dx, BAIXO + .8 + n * .22, z2 - .38 - dz); secretaria.add(f); });
     }
     // piso 1
-    janelaB(tampaB, -25.9, -4.25, 1.1, .95, 5, true); janelaB(tampaB, -18.6, -4.15, 3.2, 1, 4); janelaB(tampaB, -10.6, -4.15, 3.4, 1, 4); janelaB(tampaB, -3.6, -4.15, 2.2, .9, 3);
+    janelaB(tampaB, -24.5, -4.2, 1.1, .95, 5, true); janelaB(tampaB, -18.6, -4.15, 3.2, 1, 4); janelaB(tampaB, -10.6, -4.15, 3.4, 1, 4); janelaB(tampaB, -3.6, -4.15, 2.2, .9, 3);
     // porta do salão de bilhar, no patamar da escada de ferro
     tampaB.add(caixa(.1, 2.16, 1.04, caixilho, -62.9, BIL.y + 1.09, BIL.porta), caixa(.12, 2.05, .9, mat(0x2457b5, { roughness: .5 }), -62.93, BIL.y + 1.04, BIL.porta), caixa(.08, .05, .16, mat(0xd7dade), -63.02, BIL.y + 1.02, BIL.porta + .3));
     {
@@ -1956,8 +1956,8 @@ const zs = (z1 + ZL) / 2; c(XF - .72, XF - .18, zs - .95, zs + .95, .09, .42, az
         boneco(cozinha, [-60.94, Yc, 20.6], 0xf2c21b, 'conversa', { ry: -Math.PI / 2, assento: .44 }); boneco(cozinha, [-60.94, Yc, 21.5], 0xf4f4f2, 'bebe', { ry: -Math.PI / 2, assento: .44, tem: 'copo' }); boneco(cozinha, [-57.7, Yc, 21.42], 0x2f7fbe, 'bebe', { assento: .44, tem: 'copo' });
     }
     { // escada de ferro por fora, do estacionamento ao bar
-        const ferrugem = mat(0x8b939a, { metalness: .35, roughness: .6 }), galva = mat(0x9fabb6, { metalness: .4, roughness: .5 }), sobeE = PISO * 2, z0 = -18.9, compE = 8.5, deg = [];
-        const PATAMAR = 1.3, LANCO = (compE - PATAMAR) / 2, ND = 14, meia = sobeE / 2;
+        const ferrugem = mat(0x8b939a, { metalness: .35, roughness: .6 }), galva = mat(0x9fabb6, { metalness: .4, roughness: .5 }), sobeE = PISO * 2, z0 = -19.95, compE = 6.34, deg = []; // começa depois da saída do bar, por isso é mais curta e inclinada
+        const PATAMAR = 1.3, LANCO = (compE - PATAMAR) / 2, ND = 13, meia = sobeE / 2;
         [0, 1].forEach(l2 => { // dois lanços com um patamar a meio; cada degrau são três barras, com vãos
             const zi = z0 - l2 * (LANCO + PATAMAR), yi = BAIXO + l2 * meia;
             for (let i = 0; i < ND; i++) for (let k = 0; k < 3; k++) deg.push([-63.72, yi + (i + 1) * meia / ND, zi - (i + (k + .5) / 3) * LANCO / ND, [1.22, .035, .075], [0x8f979e, 0x9aa2a9, 0x858d94][(i * 3 + k * 2 + l2) % 3]]);
@@ -1974,8 +1974,8 @@ const zs = (z1 + ZL) / 2; c(XF - .72, XF - .18, zs - .95, zs + .95, .09, .42, az
         // talude de erva por baixo da esplanada, com estrelícias
         const ZM = -21.4, perfilV = (pts, fundo, x) => { const o = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([z, y]) => new THREE.Vector2(-z, y))), { depth: fundo, bevelEnabled: false }).rotateY(Math.PI / 2), mat(0x5c8f38, { roughness: 1 })); o.position.set(x, BAIXO, 0); o.receiveShadow = true; return o; };
         const t = perfilV([[ZM, 0], [ZM, 1.6], [-29.7, sobeE - .35], [-29.7, 0]], 6.1, -70.5);
-        casa.add(perfilV([[ZM, 0], [ZM, 1.6], [-22.4, 1.85], [-23.9, 2.1], [-27.5, 4.95], [-29.7, sobeE - .35], [-29.7, 0]], 1.5, -64.4)); // por baixo da escada, encostado à parede
-        casa.add(caixa(17.65, 1.7, .25, mat(0xcfcbc1, { roughness: 1 }), -71.68, BAIXO + .85, ZM + .12), caixa(17.65, .08, .33, mat(0xb5b0a6, { roughness: 1 }), -71.68, BAIXO + 1.72, ZM + .12));
+        casa.add(perfilV([[ZM, 0], [ZM, .95], [-22.4, 1.6], [-23.9, 2.1], [-27.5, 4.6], [-29.7, sobeE - .35], [-29.7, 0]], 1.5, -64.4)); // por baixo da escada, encostado à parede
+        casa.add(caixa(16, 1.7, .25, mat(0xcfcbc1, { roughness: 1 }), -72.5, BAIXO + .85, ZM + .12), caixa(16, .08, .33, mat(0xb5b0a6, { roughness: 1 }), -72.5, BAIXO + 1.72, ZM + .12), caixa(1.62, 1, .25, mat(0xcfcbc1, { roughness: 1 }), -63.68, BAIXO + .5, ZM + .12)); // por baixo da escada o murete é mais baixo
         const relvaV = mat(0xffffff, { vertexColors: true, roughness: 1, side: THREE.DoubleSide }), lanca = [], fios = [], secos = [];
         // encosta de relva por trás do palco, do estacionamento até ao muro da estrada
         const zPe = () => ZM;
@@ -2031,8 +2031,8 @@ const zs = (z1 + ZL) / 2; c(XF - .72, XF - .18, zs - .95, zs + .95, .09, .42, az
             casa.add(o, repetir(new THREE.CylinderGeometry(1.06, .88, 1, 9), mat(0xffffff, { flatShading: true }), casca));
         }
         // arbusto no cimo da escada
-        const moita = []; for (let i = 0; i < 12; i++) { const A = acaso() * 6.3, r = acaso() * .55; moita.push([-65.4 + Math.cos(A) * r, relvado(-65.4, -28.6) + .3 + acaso() * .6, -28.6 + Math.sin(A) * r, [.34, .28, .34], [0x6fa544, 0x5a9038, 0x83b552][i % 3], A]); }
-        const relvaFina = [repetir(new THREE.ConeGeometry(.035, 1, 3), mat(0xffffff, { roughness: 1 }), fios.filter(q => q[2] > -28.5 || q[0] < -70.4)), repetir(new THREE.ConeGeometry(.02, 1, 3), mat(0xffffff, { roughness: 1 }), secos.filter(q => q[2] > -28.5 || q[0] < -70.4))];
+        const moita = []; for (let i = 0; i < 12; i++) { const A = acaso() * 6.3, r = acaso() * .55; moita.push([-65.4 + Math.cos(A) * r, relvado(-65.6, -26.8) + .3 + acaso() * .6, -26.8 + Math.sin(A) * r, [.34, .28, .34], [0x6fa544, 0x5a9038, 0x83b552][i % 3], A]); }
+        const relvaFina = [repetir(new THREE.ConeGeometry(.035, 1, 3), mat(0xffffff, { roughness: 1 }), fios.filter(q => q[2] > -27.4 || q[0] < -70.4)), repetir(new THREE.ConeGeometry(.02, 1, 3), mat(0xffffff, { roughness: 1 }), secos.filter(q => q[2] > -27.4 || q[0] < -70.4))];
         relvaFina.forEach(o => { o.castShadow = false; casa.add(o); });
         casa.add(repetir(new THREE.IcosahedronGeometry(1, 0), mat(0xffffff, { flatShading: true }), moita));
         casa.add(t, repetir(new THREE.CylinderGeometry(.015, .09, 1, 4), mat(0xffffff), lanca));

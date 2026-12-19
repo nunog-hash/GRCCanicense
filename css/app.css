@@ -14280,6 +14280,7 @@ html {
 .est-passo[data-passo='7'] {
     height: calc(var(--palco) + 190vh);
 }
+.est-passo[data-passo="6"],
 .est-passo[data-passo="9"],
 .est-passo[data-passo="10"] {
     height: calc(var(--palco) + 200vh);

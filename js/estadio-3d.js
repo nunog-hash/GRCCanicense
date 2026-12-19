@@ -206,7 +206,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
 
     /* ---------- estrada, encosta e mar ---------- */
     // eixo da ER205, medido na fotografia aérea: [x, z], já nas posições finais, para a curva sair seguida, sem bicos
-    const ESTRADA = [[230, -2], [160, -16], [101, -41], [79, -50], [64, -56], [41, -63], [26, -66.3], [0, -68.7], [-18, -65.7], [-36, -59.6], [-57, -49.3], [-79, -41], [-98, -39], [-120, -41.5], [-145, -46], [-170, -53], [-196, -64], [-214, -79], [-225, -100], [-231, -127], [-234, -154], [-232, -196], [-224, -258]]; // a sul, o traçado do mapa: desce sempre, vira à direita para o Caniço e deixa de se ver, atrás da encosta
+    const ESTRADA = [[230, -2], [160, -16], [101, -41], [79, -50], [64, -56], [41, -63], [26, -65.6], [0, -64.6], [-18, -60.4], [-37, -54.3], [-57, -49.1], [-79, -41], [-98, -39], [-120, -41.5], [-145, -46], [-170, -53], [-196, -64], [-214, -79], [-225, -100], [-231, -127], [-234, -154], [-232, -196], [-224, -258]]; // a sul, o traçado do mapa: desce sempre, vira à direita para o Caniço e deixa de se ver, atrás da encosta
     const desceMar = x => 34.3 * limita((-80 - x) / 165); // daqui para baixo, sempre inclinada até ao mar
     // a estrada sobe sempre, de sul para norte, sem patamares: [x, altura], ligados por uma curva que nunca desce
     const SUBIDA = [[-250, -36], [-200, -24.5], [-150, -13.2], [-120, -7.1], [-100.5, -4], [-80, -2.2], [-62, -.65], [-50, .05], [-44, .4], [-34, 1.8], [-20, 4], [0, 6.3], [20, 8.7], [40, 11.2], [70, 14.9], [130, 18.6], [200, 20.1]];
@@ -541,7 +541,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     cena.add(repetir(new THREE.CylinderGeometry(.05, .07, 1, 4), mat(0xffffff), canas));
     const MASTROS = [], PORTAO = [], jardim = new THREE.Group(), frenteC = new THREE.Group(), termos = [], bombas = [], rota = {}, helices = [], portasC = [];
     cena.add(jardim, frenteC);
-    const ESTEIOS = []; let BERMA;
+    let BERMA;
     const arame = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: .6, metalness: .2, emissive: 0x9db8ae, emissiveIntensity: .12, map: pintar(192, 192, (c, a, b) => { // três losangos por lado, em 36 cm
         c.clearRect(0, 0, a, b); c.lineCap = 'round'; const q = a / 3;
         [['#5f7770', 13, 2], ['#b4ccc3', 9, 0]].forEach(([cor, w, d]) => { c.strokeStyle = cor; c.lineWidth = w; c.beginPath(); for (let i = -4; i <= 7; i++) { c.moveTo(i * q + d, -q); c.lineTo(i * q + 5 * q + d, 4 * q); c.moveTo(i * q + d, -q); c.lineTo(i * q - 5 * q + d, 4 * q); } c.stroke(); });
@@ -554,7 +554,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         return new THREE.Mesh(g, arame);
     };
     { // ao longo da estrada: murete, rede, portão azul junto à bancada e entrada do Bar do Campo
-        const MUR = X => .42 * (1 - degrau(-57, -53.6, X)); // da entrada para o bar, o murete fica mais alto e a estrada mais em baixo
+        const MUR = X => .32 * (1 - degrau(-46.5, -45, X)); // sempre à mesma altura, da entrada do bar até ao pilar do portão
         const fino = curva.getSpacedPoints(1200), muretes = [], esteios = [], arameE = [], postes = [], betaoVelho = mat(0xffffff, { roughness: 1 });
         const beira = x => { // ponto na berma do lado do campo, e direção da estrada
             const i = fino.findIndex((e, k) => k && e.x <= x), n = fino[i], c5 = fino[i - 1], e = c5.clone().lerp(n, limita((c5.x - x) / (c5.x - n.x || 1), 0, .999));
@@ -564,12 +564,14 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         BERMA = beira;
         const naFinal = X => { const x0 = puxa0(X); let m = null; for (let x = x0 - 3.2; x < x0 + .5; x += .02) { const e = beira(x); if (!m || Math.abs(e.x - x0) < Math.abs(m.x - x0)) { m = e; m.p = x; } } const k = X < PX[0] && X > PX[0] - PX[1] - PX[2] ? 1 + PX[2] / PX[1] : 1; return { ...m, x: X, r: Math.atan2(Math.sin(m.r), Math.cos(m.r) * k) }; }; // ponto da vedação já com o passeio alargado
         const G1 = naFinal(-48.1).p, G2 = naFinal(-43.95).p, livre = x => (x > G1 && x < G2) || (x > -63.2 && x < -61.5);
+        let desde9 = 99; // um poste a cada 2,4 m, do lado de fora da rede
         for (let x = 168, a = beira(x), i = 0, dx5 = .8; x > -84; x -= dx5, i += dx5 / .8) { // vedação desde as primeiras árvores, com o portão principal junto à bancada
             dx5 = x < G2 + 3 && x > G1 - 2 ? .1 : .8; const n = beira(x - dx5), topo = (a.y + n.y) / 2 + .5, baixo = x < -55 || x > -22 ? Math.min(a.y, n.y) - 1.1 : -.2- suporte(x) * 1.15;
             if (!livre(x - dx5 / 2)) {
                 muretes.push([a, n, topo, baixo]);
                 arameE.push([a.x, a.y + .48 + MUR(a.X), a.z, n.x, n.y + .48 + MUR(n.X), n.z, 1.74]);
-                if (Math.abs(i / 3 - Math.round(i / 3)) < .01) { esteios.push([a.x, a.y + 1.35 + MUR(a.X), a.z]); ESTEIOS.push([a.X, a.y + 2.25 + MUR(a.X), a.z]); }
+                if (desde9 > 2.35) { desde9 = 0; esteios.push([a.x - a.dz * .07, a.y + 1.35 + MUR(a.X), a.z + a.dx * .07]); } desde9 += dx5;
+            } else if (desde9 < 90) { desde9 = 99; esteios.push([a.x - a.dz * .07, a.y + 1.35 + MUR(a.X), a.z + a.dx * .07]);
             }
             a = n;
         }
@@ -582,7 +584,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             });
             const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v7, 3)); g.computeVertexNormals(); const o = new THREE.Mesh(g, mat(0xa6a39b, { roughness: 1, side: THREE.DoubleSide })), r = new THREE.Group(); o.castShadow = o.receiveShadow = true; r.add(o); cena.add(rigido(r));
         }
-        cena.add(repetir(new THREE.CylinderGeometry(.05, .05, 1.8, 6), mat(0x8f9a9c), esteios));
+        cena.add(repetir(new THREE.CylinderGeometry(.055, .055, 1.86, 8), mat(0x6f7b7e, { roughness: .6 }), esteios));
         cena.add(malha(arameE));
         const az = mat(0x4f86cc), pilar = mat(0xb5b2aa, { roughness: 1 });
         const entrada = (x1, x2, alto, m, folhas) => {
@@ -1066,7 +1068,8 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
             // porta de passagem do terraço para o bar, entre a vedação e a estrada
             // tudo nas medidas finais, para a folha não esticar: fecha certinha entre os dois postes, e daí até à rede da estrada há vedação
             const XF = empurra(XV), Z1 = ZV - .08, Z2 = ZV - 1.98, V = Z1 - Z2 - .16, H = 2.2, verde = mat(0x7fa195), folha = new THREE.Group(), ent = new THREE.Group();
-            const [X9, Y9, Z9] = ESTEIOS.reduce((m, e) => Math.hypot(e[0] - XF, e[2] - Z2 + 1) < Math.hypot(m[0] - XF, m[2] - Z2 + 1) ? e : m); // o poste da vedação da estrada mais perto: a rede acaba nele
+            let e9 = null; for (let x = XV - 4; x < XV + 3; x += .03) { const e = BERMA(x); if (!e9 || Math.abs(e.X - XF) < Math.abs(e9.X - XF)) e9 = e; }
+            const [X9, Y9, Z9] = [XF, e9.y + 2.57, e9.z]; ent.add(tubo(.055, 1.86, verde, XF, e9.y + 1.67, e9.z)); // vai a direito até ao murete da estrada, a um poste na mesma linha: uma só vedação
             [.03, H / 2, H - .03].forEach(h => folha.add(caixa(V, .06, .06, verde, V / 2, h, 0))); [.03, V - .03].forEach(x => folha.add(caixa(.06, H, .06, verde, x, H / 2, 0)));
             folha.add(malha([[0, .03, 0, V, .03, 0, H - .06]])); folha.position.set(XF, .24, Z1 - .08); folha.rotation.y = Math.PI / 2 + 1.1;
             ent.add(folha, tubo(.06, 2.45, verde, XF, 1.3, Z1), tubo(.06, 2.45, verde, XF, 1.3, Z2), malha([[XF, .2, Z2, X9, .2, Z9, Y9 - .24]])); { const L9 = Math.hypot(X9 - XF, Z9 - Z2), o = caixa(L9, .06, .06, verde, (XF + X9) / 2, Y9 - .05, (Z2 + Z9) / 2); o.rotation.y = Math.atan2(Z2 - Z9, X9 - XF); ent.add(o); }

@@ -122,6 +122,9 @@
 .est-passo[data-passo='4'] { // a volta às lonas: quanto mais comprida, mais devagar passa
     height: calc(var(--palco) + 560vh);
 }
+.est-passo[data-passo='10'] { /* das cinco cabines: a câmara passa por todas, da 7 à 1 */
+    height: calc(var(--palco) + 280vh);
+}
 .est-passo[data-passo='7'] { // das bandeiras ao brasão da bancada
     height: calc(var(--palco) + 190vh);
 }

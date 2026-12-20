@@ -3438,7 +3438,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
     const irPara = (v, depressa = .3) => { aMao = v - rolado; pressa = Math.max(pressa, depressa); sujo = true; };
     let desvioEcra = -1;
 
-    let fovBar = 0, fov0 = 38, espreita = false, salaEm = 0, vB = 0, salto = null; // salto: do menu, a câmara vai direta de uma vista para outra, sem passar pelas do meio
+    let cabV = 0, fovBar = 0, fov0 = 38, espreita = false, salaEm = 0, vB = 0, salto = null; // salto: do menu, a câmara vai direta de uma vista para outra, sem passar pelas do meio
     function aplicar(agora) {
         const i = Math.min(PASSOS.length - 2, Math.floor(passo)), t = suave(limita(passo - i));
         const a = PASSOS[i], b = PASSOS[i + 1];
@@ -3597,6 +3597,10 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         }
         abrePortao += (querPortao() - abrePortao) * (reduzido ? 1 : .035); { const k = suave(limita(abrePortao)); PORTAO.forEach(({ g, r0, abre }) => { g.rotation.y = r0 + abre * k; }); } // abre entre as bandeiras e o brasão, e fica aberto na entrada do bar
         if (b.arco) deV.y += Math.sin(t * Math.PI) * b.arco; // passa por cima do edifício
+        if (cabV > 0 && cabV < 1 && Math.abs(passo - 10) < .03) { // pelo passeio, da cabine 7 à 1, a olhar para as portas
+            const e = suave(limita(cabV / .12)) * (1 - suave(limita((cabV - .88) / .12))), u = suave(limita((cabV - .08) / .84)), z = mistura(26.5, -26.5, u);
+            deV.lerp(aux.set(movel ? -50.6 : -51.2, 1.9, z + (movel ? 4.5 : 3.6)), e); paraV.lerp(aux.set(-56, 1.35, z - 3.2), e);
+        }
         const focoX = focoSala();
         desvio += (focoX - desvio) * (reduzido ? 1 : .09);
         deV.z += desvio * estado.salas;
@@ -3894,6 +3898,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         // lonas: 'v' de 0 a 1 é o que já se desceu na página; o que se andou à mão vai-se desfazendo com o scroll
         porta(v) { querPorta = v; },
         som(v) { querSom = v; },
+        cabines(v) { if (v !== cabV) { cabV = v; sujo = true; } },
         ronda(v) {
             v = limita(v); { const P = [[0, 0], [.09, 0], [.27, .245], [.4, .315], [1, 1]], n = P.findIndex(q => q[0] >= v), b = P[Math.max(1, n)], a = P[Math.max(1, n) - 1]; v = mistura(a[1], b[1], (v - a[0]) / (b[0] - a[0])); } // a Farmácia e a Electrocaniço ficam mais tempo à vista
             const passou = Math.abs(v - rolado);

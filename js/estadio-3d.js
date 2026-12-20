@@ -1891,6 +1891,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
             const X = -56.95, z = 6.91, L = .92, H9 = 2.08; [[X - L / 2 - .07, X - L / 2], [X + L / 2, X + L / 2 + .07]].forEach(([a, b]) => c(a, b, z, z + .05, .09, H9 + .07, al)); c(X - L / 2 - .07, X + L / 2 + .07, z, z + .05, .09 + H9, .07, al); c(X - L / 2, X + L / 2, z, z + .012, .09, H9, pr);
             const f9 = new THREE.Group(); f9.add(caixa(L - .02, H9 - .02, .05, mad, (L - .02) / 2, H9 / 2, 0), caixa(.05, .3, .06, br, L - .12, 1.12, .03)); [.5, 1.02, 1.54].forEach(y => f9.add(caixa(L - .2, .02, .056, madE, L / 2, y, 0))); f9.position.set(X - L / 2, BAIXO + .1, z + .045); f9.rotation.y = -.32; formacao.add(f9);
         }
+        { const aro9 = A(0x3a62b0, .3), P = FORMA.porta; [-.55, .55].forEach(d => c(-62.85, -62.7, P + d - .05, P + d + .05, .05, 2.15, aro9)); c(-62.85, -62.7, P - .6, P + .6, 2.15, .1, aro9); } // aro da porta: fica à vista quando a frente desce
         // sala grande
         const cx = -59.72, cz = 8.35, mesa = (a, b, y, h, m) => { const s9 = new THREE.Shape(), R = b; s9.moveTo(-a + R, -b); s9.lineTo(a - R, -b); s9.absarc(a - R, 0, b, -Math.PI / 2, Math.PI / 2); s9.lineTo(-a + R, b); s9.absarc(-a + R, 0, b, Math.PI / 2, Math.PI * 1.5); const o = new THREE.Mesh(new THREE.ExtrudeGeometry(s9, { depth: h, bevelEnabled: false, curveSegments: 20 }).rotateX(-Math.PI / 2), m); o.position.set(cx, BAIXO + y, cz); formacao.add(o); };
         mesa(2.35, .84, .1, .012, madE); mesa(2.05, .62, .12, .62, pr); mesa(2.3, .8, .79, .035, pr); mesa(2.28, .78, .825, .05, madC); mesa(1.5, .2, .876, .008, pr);
@@ -1958,6 +1959,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
         const br = A(0xf3f4f6, .26), az = A(0x1d4f9c, .3), azE = A(0x1d2756, .4), chaoS = A(0xb7b2a6, .2), mad = A(0xb98a57, .25), madE = A(0x7a5535, .25), pr = mat(0x15181e), al = A(0xc3cad0, .2, { metalness: .4, roughness: .35 }), ecraS = new THREE.MeshBasicMaterial({ color: 0x3f9fd8 }), luzS = new THREE.MeshBasicMaterial({ color: 0xfff3d8 }), vidS = new THREE.MeshStandardMaterial({ color: 0xbfe3f7, transparent: true, opacity: .16, roughness: .05, depthWrite: false });
         c(-62.85, -55.3, z1, z2, .02, .07, chaoS); c(-62.85, -55.3, z1, z2, PISO - .08, .06, br); c(-55.4, -55.28, z1, z2, 0, PISO, br); [z1, z2 - .1].forEach(z => c(-62.85, -55.3, z, z + .1, 0, PISO, br));
         const foscoS = new THREE.MeshBasicMaterial({ color: 0xeaf4fb, transparent: true, opacity: .62, depthWrite: false, side: THREE.DoubleSide });
+        { const P = -7.4; [-1.22, 1.22].forEach(d => c(-62.85, -62.7, P + d - .05, P + d + .05, .05, 2.23, al)); c(-62.85, -62.7, P - 1.27, P + 1.27, 2.23, .1, al); } // aro da porta de duas folhas: fica à vista quando a frente desce
         const XS = -58.55, L3 = (z2 - z1) / 3; // frente das salas
         for (let n = 0; n < 3; n++) {
             const a = z1 + L3 * n, b = a + L3, m = (a + b) / 2, zp = a + .75; // porta de cada sala à esquerda

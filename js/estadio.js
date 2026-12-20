@@ -12,7 +12,11 @@
     let estadio = null, atual = -1;
 
     // o rodapé é fixo e muda de altura com os logótipos: a maquete ocupa exatamente o que sobra
-    const rodape = $('#footer'), medirRodape = () => { $('.est').style.setProperty('--fundo', rodape.offsetHeight + 'px'); };
+    const rodape = $('#footer'), medirRodape = () => { // se o rodapé muda de altura a meio da visita, fica-se no mesmo sítio do passeio
+        const n = passos.findIndex(p => { const r = p.getBoundingClientRect(); return r.top <= 70 && r.bottom > 70; }), r0 = passos[n]?.getBoundingClientRect(), k = r0 ? (70 - r0.top) / r0.height : 0;
+        $('.est').style.setProperty('--fundo', rodape.offsetHeight + 'px');
+        if (n > 0) { const r1 = passos[n].getBoundingClientRect(), d = r1.top + k * r1.height - 70; if (Math.abs(d) > 1) scrollTo({ top: scrollY + d, behavior: 'instant' }); }
+    };
     new ResizeObserver(() => { medirRodape(); seguir(); }).observe(rodape);
 
     const pronto = () => {
@@ -28,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261220t');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261220u');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -98,7 +102,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261220t');
+            const { criarSom } = await import('./estadio-som.js?v=20261220u');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -222,8 +226,21 @@
         $('#est-contactos').hidden = $('#est-liga').hidden = true;
         estadio?.sala(-1);
     }
-    botoes.forEach((b, i) => b.addEventListener('click', () => { passear.escolheu = true; sala(i); tema(); }));
+    botoes.forEach((b, i) => b.addEventListener('click', () => {
+        passear.escolheu = true; sala(i); tema();
+        const topo = parseFloat(getComputedStyle(palco).top) || 0, d = passos[11].getBoundingClientRect().top - topo, alto = passos[0].offsetHeight; // a ver um espaço, a página assenta nesta secção
+        if (d > 0 || d < -.34 * alto) scrollTo({ top: scrollY + d + .06 * alto, behavior: reduzido ? 'instant' : 'smooth' });
+    }));
     const tema = () => som?.tema(passear.escolheu || !anos.hidden); // música própria para quem escolhe ver ao detalhe
+
+    // as escolhas numa só fila que desliza para o lado; a escolhida fica sempre ao meio
+    $$('.est-salas').forEach(fila => {
+        const caixa = document.createElement('div'); caixa.className = 'est-fila'; fila.replaceWith(caixa); caixa.append(fila);
+        [['antes', 'Ver as anteriores', 'M15 5l-7 7 7 7', -1], ['depois', 'Ver as seguintes', 'M9 5l7 7-7 7', 1]].forEach(([classe, nome, d, k]) => { const b = document.createElement('button'); b.type = 'button'; b.className = `est-seta ${classe}`; b.setAttribute('aria-label', nome); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; b.addEventListener('click', () => fila.scrollBy({ left: k * fila.clientWidth * .7, behavior: reduzido ? 'instant' : 'smooth' })); caixa.append(b); });
+        const ver = () => { const resto = fila.scrollWidth - fila.clientWidth; caixa.classList.toggle('ha-antes', fila.scrollLeft > 4); caixa.classList.toggle('ha-depois', fila.scrollLeft < resto - 4); };
+        const aoMeio = () => { const b = fila.querySelector('[aria-pressed=true]'); if (b) fila.scrollTo({ left: b.offsetLeft - (fila.clientWidth - b.offsetWidth) / 2, behavior: reduzido ? 'instant' : 'smooth' }); };
+        fila.addEventListener('scroll', ver, { passive: true }); new ResizeObserver(ver).observe(fila); new MutationObserver(aoMeio).observe(fila, { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] }); ver();
+    });
 
     /* ---------- próximos anos: fora do scroll, só quando se carrega ---------- */
     const futuro = $('#est-futuro'), anos = $('#est-anos'), escolhas = $$('#est-anos .est-salas button');

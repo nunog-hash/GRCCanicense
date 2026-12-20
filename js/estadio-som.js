@@ -5,11 +5,14 @@
    (os navegadores não deixam tocar nada antes disso).
    A música é original, feita para esta página. Para usar outra, troca o ficheiro
    e põe VOLTA a null: repete do princípio ao fim.
+   Há dois temas, os dois originais: o do passeio e um mais calmo, 'detalhe',
+   para quando se escolhe um espaço ou uma obra para ver de perto.
    ========================================================= */
 const FICHEIRO = 'audio/estadio.mp3?v=2';
 // Música do golo: com um ficheiro em audio/ e os segundos a repetir, por exemplo { ficheiro: 'audio/golo.mp3', volta: [0, 12] }.
 // Sem ficheiro, sobe a música do estádio.
 const GOLO = { ficheiro: null, volta: null };
+const DETALHE = 'audio/detalhe.mp3?v=1', VOLTA_D = [.5, 77.3]; // 32 compassos a 100 batidas por minuto
 const VOLTA = [.5, 64.5]; // repete estes segundos: 32 compassos a 120 batidas por minuto
 
 function ruido(ctx, seg) {
@@ -19,7 +22,7 @@ function ruido(ctx, seg) {
 }
 
 export function criarSom() {
-    let festa = null, fala = 0;
+    let festa = null, fala = 0, t1 = null, t2 = null, detalhe = false, aCaminho = false;
     let ctx = null, geral, musica, gente, ligado = false, alvo = { musica: .8, gente: 1 };
     const chega = (p, v, seg) => { p.cancelScheduledValues(ctx.currentTime); p.setTargetAtTime(v, ctx.currentTime, seg); };
 
@@ -27,6 +30,7 @@ export function criarSom() {
         ctx = new (window.AudioContext || window.webkitAudioContext)();
         geral = ctx.createGain(); musica = ctx.createGain(); gente = ctx.createGain();
         geral.gain.value = musica.gain.value = gente.gain.value = 0;
+        t1 = ctx.createGain(); t2 = ctx.createGain(); t1.gain.value = 1; t2.gain.value = 0; t1.connect(musica); t2.connect(musica);
         musica.connect(geral); gente.connect(geral); geral.connect(ctx.destination);
         // público: ruído filtrado que sobe e desce devagar
         [[480, .5, .07], [900, .8, .11], [1500, .7, .05]].forEach(([f, q, v], i) => {
@@ -43,8 +47,19 @@ export function criarSom() {
         s.buffer = await ctx.decodeAudioData(await r.arrayBuffer());
         s.loop = true;
         if (VOLTA) [s.loopStart, s.loopEnd] = VOLTA;
-        s.connect(musica);
+        s.connect(t1);
         s.start(0, VOLTA ? VOLTA[0] : 0);
+    }
+    async function trocar() { // passa de um tema para o outro sem corte; o segundo só se vai buscar quando faz falta
+        if (!ctx) return;
+        if (detalhe && !aCaminho) {
+            aCaminho = true;
+            try {
+                const r = await fetch(DETALHE); if (!r.ok) throw new Error(DETALHE + ': ' + r.status);
+                const s = ctx.createBufferSource(); s.buffer = await ctx.decodeAudioData(await r.arrayBuffer()); s.loop = true; [s.loopStart, s.loopEnd] = VOLTA_D; s.connect(t2); s.start(0, VOLTA_D[0]); trocar.pronto = true;
+            } catch (err) { aCaminho = false; console.error('estadio-som.js: sem o segundo tema', err); }
+        }
+        const dois = detalhe && trocar.pronto; chega(t1.gain, dois ? 0 : 1, .7); chega(t2.gain, dois ? .95 : 0, .7);
     }
     function acertar(seg = .6) {
         if (!ctx) return;
@@ -63,10 +78,13 @@ export function criarSom() {
             ligado = sim;
             if (sim && !ctx) preparar().catch(err => console.error('estadio-som.js: sem música', err)); // o público ouve-se logo
             if (!ctx) return;
+            if (detalhe) trocar();
             if (sim) ctx.resume();
             else setTimeout(() => { if (!ligado) ctx.suspend(); }, 700);
             acertar();
         },
+        // 'detalhe' quando se escolhe um espaço ou uma obra; no passeio, o tema de sempre
+        tema(sim) { if (sim === detalhe) return; detalhe = sim; if (ligado || !sim) trocar(); },
         // durante o jogo ouve-se o público; nas outras partes fica a música, mais baixa
         ambiente(m, g) { alvo = { musica: m, gente: g }; acertar(); },
         // golo no placar: o relato, a bancada a gritar, a corneta e a música

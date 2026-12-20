@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261220p');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261220r');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -44,6 +44,7 @@
         tela.addEventListener('webglcontextlost', () => { estadio.andar(false); tour.classList.add('sem-3d'); });
         ligarSom();
         pronto();
+        comecarPasseio();
         window.estadio = estadio;
     }
 
@@ -80,7 +81,9 @@
         palco.classList.toggle('inicio', n === 0);
         palco.classList.toggle('nas-lonas', n === LONAS);
         contar(passos[n].querySelector('[data-conta]'));
-        if (n === 11) passear(); else parar();
+        if (n !== 11) passear.escolheu = false;
+        if (n === 11 || Math.abs(n - 11) === 1) passear();
+        tema();
         if (n !== 13) porLed(true);
         ouvir();
     }
@@ -95,8 +98,9 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261220p');
+            const { criarSom } = await import('./estadio-som.js?v=20261220r');
             som ||= criarSom();
+            tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
             ouvir();
             if (sim && !anos.hidden && escolhas[6].getAttribute('aria-pressed') === 'true') festejarGolo(600);
@@ -203,7 +207,6 @@
 
     /* ---------- salas ---------- */
     const botoes = $$('.est-passo .est-salas button'), frase = $('#est-sala');
-    let relogio = null;
     function sala(i) {
         botoes.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
         frase.textContent = botoes[i].dataset.texto;
@@ -211,15 +214,16 @@
         const L = $('#est-liga'), q = botoes[i].dataset; L.hidden = !q.liga; if (q.liga) { L.href = q.liga; L.querySelector('span').textContent = q.rotulo; }
         estadio?.sala(+q.sala);
     }
-    // mostra-as uma a uma, até a pessoa escolher
+    // no passeio vê-se o piso todo, por cima; só entra num espaço quem o escolhe
     function passear() {
-        if (passear.escolheu || relogio) return;
-        let i = 0;
-        sala(0);
-        if (!reduzido) relogio = setInterval(() => sala(i = (i + 1) % botoes.length), 3200);
+        if (passear.escolheu) return;
+        botoes.forEach(b => b.setAttribute('aria-pressed', false));
+        frase.textContent = 'Escolhe um espaço para o ver por dentro.';
+        $('#est-contactos').hidden = $('#est-liga').hidden = true;
+        estadio?.sala(-1);
     }
-    function parar() { clearInterval(relogio); relogio = null; }
-    botoes.forEach((b, i) => b.addEventListener('click', () => { passear.escolheu = true; parar(); sala(i); }));
+    botoes.forEach((b, i) => b.addEventListener('click', () => { passear.escolheu = true; sala(i); tema(); }));
+    const tema = () => som?.tema(passear.escolheu || !anos.hidden); // música própria para quem escolhe ver ao detalhe
 
     /* ---------- próximos anos: fora do scroll, só quando se carrega ---------- */
     const futuro = $('#est-futuro'), anos = $('#est-anos'), escolhas = $$('#est-anos .est-salas button');
@@ -239,6 +243,7 @@
         futuro.setAttribute('aria-expanded', sim);
         tour.classList.toggle('no-futuro', sim);
         yFuturo = sim ? scrollY : null;
+        tema();
         if (sim) { mostrarOpcoes(false); ano(0); } else { festejarGolo(0); ouvir(); estadio?.futuro(-1); }
     }
     /* estacionamento: da estrada até ao portão, que abre para se ver o parque */
@@ -260,6 +265,36 @@
     escolhas.forEach((b, i) => b.addEventListener('click', () => ano(i)));
     addEventListener('keydown', e => { if (e.key === 'Escape') { abrirFuturo(false); abrirParque(false); } });
     addEventListener('scroll', () => { if (yFuturo !== null && Math.abs(scrollY - yFuturo) > 140) { abrirFuturo(false); abrirParque(false); } }, { passive: true }); // quem continua a descer volta ao passeio
+
+    /* ---------- passeio automático: se ninguém mexer, a página desce sozinha, do princípio ao fim ----------
+       Quem toca, roda ou carrega fica com o comando; parado uns segundos, o passeio continua de onde está.
+       Não anda com um espaço ou uma obra escolhidos, nem para quem pede menos movimento. */
+    const ESPERA = 6000, POR_PASSO = 4300; // quanto se espera parado, e quanto demora cada vista
+    let mexeu = performance.now(), auto = false, yAuto = 0, embalo = 0, tAuto = 0, premido = false, yVisto = scrollY;
+    let ratoEm = 0; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') ratoEm = performance.now(); }, { passive: true });
+    const temRato = matchMedia('(hover: hover)').matches, comando = () => { mexeu = performance.now(); auto = false; };
+    const ocupado = () => premido || document.hidden || !estadio || !anos.hidden || !estaciona.hidden || aberto() || passear.escolheu || document.body.style.overflow === 'hidden' || !!document.querySelector('.modal.show, .offcanvas.show, .navbar-collapse.show') || (temRato && performance.now() - ratoEm < 4000 && !!document.querySelector('#est-palco button:hover, #est-palco a:hover, .est-passo button:hover, .est-passo a:hover, header:hover'));
+    ['wheel', 'touchstart', 'touchmove', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, () => { if (t === 'pointerdown' || t === 'touchstart') premido = true; comando(); }, { passive: true, capture: true }));
+    ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(t => addEventListener(t, e => { premido = !!e.touches?.length; comando(); }, { passive: true, capture: true }));
+    function passeio(agora) {
+        requestAnimationFrame(passeio);
+        const dt = Math.min(60, agora - tAuto); tAuto = agora;
+        if (!auto && Math.abs(scrollY - yVisto) > 1) mexeu = agora; // ainda desliza do último gesto
+        if (auto && Math.abs(scrollY - yAuto) > 60) comando(); // foi alguém, não o passeio
+        yVisto = scrollY;
+        if (ocupado()) { if (!premido && auto) auto = false; mexeu = Math.max(mexeu, agora - ESPERA * .5); return; }
+        const fundo = document.documentElement.scrollHeight - innerHeight, noTour = tour.getBoundingClientRect().bottom > innerHeight * .9;
+        if (!auto) {
+            if (agora - mexeu < ESPERA || scrollY >= fundo - 2 || !noTour) return; // na parte de baixo, quem lá foi pela mão fica a ler
+            auto = true; yAuto = scrollY; embalo = 0;
+        }
+        embalo = Math.min(1, embalo + dt / 1400);
+        const alto = passos[0].offsetHeight, comprida = passos[atual] && passos[atual].offsetHeight > alto * 1.3; // a volta às lonas e afins são mais compridas: passa-se mais depressa
+        yAuto = Math.min(fundo, yAuto + dt * embalo * (noTour ? alto / POR_PASSO * (comprida ? 1.5 : 1) : .13));
+        scrollTo({ top: yAuto, behavior: 'instant' });
+        if (yAuto >= fundo - 1) auto = false;
+    }
+    const comecarPasseio = () => { if (reduzido) return; mexeu = performance.now(); requestAnimationFrame(passeio); };
 
     /* ---------- luz antiga e LED ---------- */
     function porLed(sim) {

@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261220v');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261220w');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -102,7 +102,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261220v');
+            const { criarSom } = await import('./estadio-som.js?v=20261220w');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -162,7 +162,7 @@
         if (dedos.has(e.pointerId)) dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (dedos.size === 2) {
             const d = afastamento();
-            if (aberto() && abertos) estadio.ampliar(d / abertos);
+            if ((aberto() || !subBar.hidden) && abertos) estadio.ampliar(d / abertos);
             abertos = d;
             return;
         }
@@ -181,7 +181,7 @@
         x0 = toque = null;
     }));
     // beliscar no trackpad, ou Ctrl e roda do rato
-    tour.addEventListener('wheel', e => { if (!e.ctrlKey || !aberto() || !estadio) return; e.preventDefault(); estadio.ampliar(Math.exp(-e.deltaY * .01)); }, { passive: false });
+    tour.addEventListener('wheel', e => { if (!e.ctrlKey || !(aberto() || !subBar.hidden) || !estadio) return; e.preventDefault(); estadio.ampliar(Math.exp(-e.deltaY * .01)); }, { passive: false });
 
     /* ---------- ícone que aparece quando se para, e abre as opções ---------- */
     const abrir = $('#est-abrir'), opcoes = $('#est-opcoes');
@@ -212,11 +212,23 @@
     /* ---------- salas ---------- */
     const botoes = $$('.est-passo .est-salas button'), frase = $('#est-sala'), subBancadas = $('#est-bancadas'), tresBancadas = $$('#est-bancadas button');
     tresBancadas.forEach(b => b.addEventListener('click', () => { const ja = b.getAttribute('aria-pressed') === 'true'; tresBancadas.forEach(o => o.setAttribute('aria-pressed', o === b && !ja)); estadio?.bancada(ja ? 3 : +b.dataset.bancada); frase.textContent = ja ? botoes.find(o => o.dataset.sala === '11').dataset.texto : b.dataset.texto; })); // carregar outra vez volta às três
+    const subBar = $('#est-bar'), sitiosBar = $$('#est-bar [data-bar]'), subAcessos = $('#est-acessos'), doisAcessos = $$('#est-acessos [data-acesso]');
+    sitiosBar.forEach(b => b.addEventListener('click', () => { estadio?.bar(+b.dataset.bar >= 0, Math.max(0, +b.dataset.bar)); }));
+    doisAcessos.forEach(b => b.addEventListener('click', () => { const ja = b.getAttribute('aria-pressed') === 'true'; doisAcessos.forEach(o => o.setAttribute('aria-pressed', o === b && !ja)); estadio?.acesso(ja ? -1 : +b.dataset.acesso); $('#est-ano').textContent = ja ? escolhas[9].dataset.texto : b.dataset.texto; porParar(subAcessos, !ja, true); })); // carregar outra vez volta à obra toda
+    const porParar = (sub, ver, roda) => { const b = sub.querySelector('[data-parar]'); b.hidden = !ver || reduzido; b.setAttribute('aria-pressed', !roda); b.textContent = roda ? 'Parar' : 'Rodar'; };
+    [subBar, subAcessos].forEach(s => s.querySelector('[data-parar]').addEventListener('click', e => estadio?.parar(e.target.getAttribute('aria-pressed') !== 'true')));
+    tela.addEventListener('volta', ({ detail: { bar, roda, rodaA } }) => { // também se entra a ampliar e se sai a afastar
+        sitiosBar.forEach(b => { const sim = +b.dataset.bar === bar; if (sim && b.getAttribute('aria-pressed') !== 'true' && !subBar.hidden) frase.textContent = b.dataset.texto || botoes.find(o => o.dataset.sala === '3').dataset.texto; b.setAttribute('aria-pressed', sim); });
+        porParar(subBar, bar >= 0, roda); porParar(subAcessos, doisAcessos.some(b => b.getAttribute('aria-pressed') === 'true'), rodaA);
+    });
+    tela.addEventListener('dblclick', () => { if (atual === 11 && !subBar.hidden) estadio?.bar(true, 1); });
+
     function sala(i) {
         botoes.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
         frase.textContent = botoes[i].dataset.texto;
         $('#est-contactos').hidden = !('contactos' in botoes[i].dataset); // a Cozinha pode ser alugada
         const L = $('#est-liga'), q = botoes[i].dataset; L.hidden = !q.liga; if (q.liga) { L.href = q.liga; L.querySelector('span').textContent = q.rotulo; }
+        subBar.hidden = +q.sala !== 3; if (+q.sala === 3) estadio?.bar(false);
         subBancadas.hidden = +q.sala !== 11; tresBancadas.forEach(b => b.setAttribute('aria-pressed', false)); estadio?.bancada(3);
         estadio?.sala(+q.sala);
     }
@@ -226,7 +238,7 @@
         botoes.forEach(b => b.setAttribute('aria-pressed', false));
         frase.textContent = 'Escolhe um espaço para o ver por dentro.';
         $('#est-contactos').hidden = $('#est-liga').hidden = true;
-        subBancadas.hidden = true;
+        subBancadas.hidden = subBar.hidden = true;
         estadio?.sala(-1);
     }
     botoes.forEach((b, i) => b.addEventListener('click', () => {
@@ -253,6 +265,7 @@
     function ano(i) {
         escolhas.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
         $('#est-ano').textContent = escolhas[i].dataset.texto; $('#est-loja').hidden = i !== 2; // na loja e bilheteira, o caminho para a loja do clube
+        subAcessos.hidden = i !== 9; doisAcessos.forEach(b => b.setAttribute('aria-pressed', false));
         festejarGolo(i === 6 ? 4500 : 0); if (i !== 6) ouvir();
         estadio?.futuro(i > 8 ? i + 1 : i); // o 9 é o estacionamento
     }

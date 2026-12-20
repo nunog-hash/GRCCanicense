@@ -1657,6 +1657,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
     }
     [[-29.7, ENF.a], [ENF.b, HALL[0]], [HALL[1], 29.7]].forEach(([a, b]) => piso.add(caixa(.24, 3.3, b - a, cal, -55.32, 1.68, (a + b) / 2), caixa(.06, 1.05, b - a, real, -55.18, .55, (a + b) / 2))); // oco: pelas janelas da estrada vêem-se os balneários
     [[-29.7, -29.5], [29.5, 29.7]].forEach(([a, b]) => piso.add(caixa(7.6, 3.3, b - a, cal, -59, 1.68, (a + b) / 2)));
+    piso.add(caixa(7.3, .6, 59.2, cal, -59.05, 3.03, 0)); // teto falso por cima das paredes das salas: pelas portas e janelas não se vê o outro lado
     [19.1, 11.6, 7.375, 0, -12.7, -18.3].forEach(z => piso.add(caixa(z === 7.375 || !z ? 4.9 : 7.4, .72, .16, cal, z === 7.375 || !z ? -60.35 : -59, 2.97, z))); // as divisórias sobem até ao teto
     piso.add(caixa(.2, 3.3, LARGO, cal, -58, 1.68, cH), caixa(.06, 1.05, LARGO, real, -57.88, .55, cH), caixa(.3, 3.2, .45, cal, -57.8, 1.65, cH), caixa(.34, 1.05, .49, real, -57.8, .56, cH));
     [[HALL[0] + .03, 1], [HALL[1] - .03, -1]].forEach(([z]) => piso.add(caixa(2.7, 1.05, .05, real, -56.55, .56, z)));
@@ -3672,8 +3673,8 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         salas.position.y = 13 * desce;
         andar1.visible = desce < .02; tampaBar.visible = andar1.visible && abreBar < .97;
         salasPiso1.visible = !andar1.visible;
-        const daRua = camara.position.x < -62.6 && desce < .02; salas.visible = estado.piso > .02 && desce < .97 || daRua; // da estrada, vêem-se pelas janelas
-        salas.scale.y = daRua ? 1 : limita(estado.piso / 5, .001); // crescem à medida que o piso sobe
+        salas.visible = desce < .97; // os balneários estão sempre lá dentro: vêem-se pelas portas e pelas janelas, e quando o telhado sobe
+        salas.scale.y = 1; // crescem à medida que o piso sobe
         janela.emissiveIntensity = (1 - d) * .9; vidroR.uniforms.dia.value = d;
         panoRede.color.setScalar(.3 + .7 * d);
         quente.emissiveIntensity = .15 + (1 - d) * .75;

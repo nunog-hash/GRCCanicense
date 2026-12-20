@@ -15338,25 +15338,106 @@ button.est-botao {
         border-left: 2px solid #fff;
         transform: rotate(45deg);
     }
+    /* a barra das escolhas e, quando há, o botão ao lado dela, na mesma linha */
     .est-passo[data-passo='11'] .est-texto,
     .est-anos .est-texto {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 8px;
         align-items: stretch;
+    }
+    .est-passo[data-passo='11'] .est-texto > *,
+    .est-anos .est-texto > * {
+        grid-column: 1 / -1;
+    }
+    .est-texto > h2 {
+        grid-row: 1;
+    }
+    .est-texto > .est-fila {
+        grid-row: 2;
+    }
+    .est-texto:has(> .est-contactos:not([hidden])) > .est-fila {
+        grid-column: 1;
     }
     .est-passo[data-passo='11'] .est-texto > .est-contactos,
     .est-anos .est-texto > .est-contactos {
-        order: 2;
-        align-self: flex-start;
-        margin-top: 12px;
+        grid-column: 2;
+        grid-row: 2;
+        align-self: stretch;
+        max-width: 46vw;
+        min-height: 48px;
+        margin: 12px 0 0;
+        padding: 6px 12px;
+        font-size: .72rem;
+        line-height: 1.15;
+        white-space: normal;
+        text-align: left;
+    }
+    .est-texto > .est-sub {
+        grid-row: 3;
     }
     #est-sala,
     #est-ano {
-        order: 3;
+        grid-row: 4;
+    }
+    /* voltar ao tour: pequeno, ao lado do título */
+    .est-anos .est-texto {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 8px;
+    }
+    .est-anos .est-texto > * {
+        grid-column: 1 / -1;
+    }
+    #est-estaciona .est-texto > h2 {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: center;
+        min-width: 0;
+        font-size: clamp(1.15rem, 6vw, 1.6rem);
+        white-space: nowrap;
+    }
+    .est-escolha span {
+        min-width: 0;
+        overflow: hidden;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    #est-anos .est-texto > .est-fila {
+        grid-column: 1;
+    }
+    #est-anos .est-texto > .est-contactos {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        justify-self: start;
+        max-width: none;
     }
     #est-voltar {
-        order: 4;
-        align-self: flex-start;
+        grid-column: 2;
+        grid-row: 2;
+        align-self: stretch;
+        min-height: 48px;
+        margin: 12px 0 0;
+        padding: 0 14px;
+        font-size: .78rem;
+        white-space: nowrap;
+    }
+    #est-sair {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: center;
+        min-height: 40px;
+        margin: 0;
+        justify-self: end;
+        padding: 0 14px;
+        font-size: .78rem;
+        white-space: nowrap;
+    }
+    #est-anos .est-fila .est-salas,
+    .est-texto:has(> .est-contactos:not([hidden])) .est-fila .est-salas {
+        right: auto;
+        width: calc(100vw - 36px);
     }
     #est-sala.aberto,
     #est-ano.aberto {

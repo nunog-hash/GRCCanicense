@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261220y');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261220z');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -102,7 +102,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261220y');
+            const { criarSom } = await import('./estadio-som.js?v=20261220z');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -283,7 +283,7 @@
         escolhas.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
         $('#est-ano').textContent = escolhas[i].dataset.texto; $('#est-loja').hidden = i !== 2; // na loja e bilheteira, o caminho para a loja do clube
         subAcessos.hidden = i !== 9; doisAcessos.forEach(b => b.setAttribute('aria-pressed', false));
-        festejarGolo(i === 6 ? 4500 : 0); if (i !== 6) ouvir();
+        festejarGolo(i === 6 ? 10100 : 0); if (i !== 6) ouvir();
         estadio?.futuro(i > 8 ? i + 1 : i); // o 9 é o estacionamento
     }
     function abrirFuturo(sim) {

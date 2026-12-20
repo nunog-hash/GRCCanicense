@@ -11,9 +11,9 @@
 const FICHEIRO = 'audio/estadio.mp3?v=2';
 // Música do golo: com um ficheiro em audio/ e os segundos a repetir, por exemplo { ficheiro: 'audio/golo.mp3', volta: [0, 12] }.
 // Sem ficheiro, sobe a música do estádio.
-const GOLO = { ficheiro: null, volta: null };
+const GOLO = { ficheiro: 'audio/golo.mp3', volta: [2.6, 24.6] }; // o Hey Baby, em volta, depois do relato
 const RELATO = 'audio/golo-estadio.mp3'; // "Gooooolo! É golo do Canicense!" com som de estádio
-let relato = null;
+let relato = null, voz = null, depois = 0;
 const DETALHE = 'audio/detalhe.mp3?v=1', VOLTA_D = [.5, 77.3]; // 32 compassos a 100 batidas por minuto
 const VOLTA = [.5, 64.5]; // repete estes segundos: 32 compassos a 120 batidas por minuto
 
@@ -94,8 +94,8 @@ export function criarSom() {
             if (!ctx || !ligado) return;
             if (relato !== false) { // o relato de estádio, gravado: voz no altifalante com eco, a bancada, a corneta e o cântico
                 (relato ||= fetch(RELATO).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => ctx.decodeAudioData(b))).then(buf => {
-                    if (!ligado) return; const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 1.1; s.buffer = buf; s.connect(g); g.connect(geral); s.start(); festa?.stop(); festa = s;
-                    chega(musica.gain, .1, .2); fala = setTimeout(() => chega(musica.gain, 1, .8), buf.duration * 1000 - 600);
+                    if (!ligado) return; const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 1.1; s.buffer = buf; s.connect(g); g.connect(geral); s.start(); voz?.stop(); voz = s;
+                    chega(musica.gain, .1, .2); clearTimeout(depois); depois = setTimeout(() => { if (!ligado) return; if (GOLO.ficheiro) { chega(musica.gain, 0, .6); tocarFesta().catch(err => { console.error('estadio-som.js: sem música do golo', err); chega(musica.gain, 1, .8); }); } else chega(musica.gain, 1, .8); }, buf.duration * 1000 - 1800); // no fim do relato entra a música do golo
                 }, err => { relato = false; console.error('estadio-som.js: sem o relato', err); });
                 return;
             }
@@ -110,7 +110,7 @@ export function criarSom() {
             const vozes = speechSynthesis.getVoices(), voz = vozes.find(v => /^pt[-_]PT/i.test(v.lang)) || vozes.find(v => /^pt/i.test(v.lang));
             [['Gooooooolo!', .55, 1.15], ['É golo do Canicense!', .95, 1.2]].forEach(([texto, rate, pitch]) => { const u = new SpeechSynthesisUtterance(texto); u.lang = 'pt-PT'; if (voz) u.voice = voz; Object.assign(u, { rate, pitch, volume: 1 }); speechSynthesis.speak(u); });
         },
-        calar() { clearTimeout(fala); if ('speechSynthesis' in window) speechSynthesis.cancel(); if (festa) { festa.stop(); festa = null; } },
+        calar() { clearTimeout(fala); clearTimeout(depois); if (voz) { voz.stop(); voz = null; } if (ctx && musica) chega(musica.gain, alvo.musica, .6); if ('speechSynthesis' in window) speechSynthesis.cancel(); if (festa) { festa.stop(); festa = null; } },
         pausa(sim) { if (sim) { clearTimeout(fala); if ('speechSynthesis' in window) speechSynthesis.cancel(); } if (ctx && ligado) sim ? ctx.suspend() : ctx.resume(); }
     };
 }

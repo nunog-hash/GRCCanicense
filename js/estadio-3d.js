@@ -213,7 +213,8 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const ESTRADA = [[230, -2], [160, -16], [101, -41], [79, -50], [64, -56], [41, -63], [26, -65.6], [0, -64.6], [-18, -60.4], [-37, -54.3], [-57, -49.1], [-79, -41], [-98, -39], [-120, -41.5], [-145, -46], [-170, -53], [-196, -64], [-214, -79], [-225, -100], [-231, -127], [-234, -154], [-232, -196], [-224, -258]]; // a sul, o traçado do mapa: desce sempre, vira à direita para o Caniço e deixa de se ver, atrás da encosta
     const desceMar = x => 34.3 * limita((-80 - x) / 165); // daqui para baixo, sempre inclinada até ao mar
     // a estrada sobe sempre, de sul para norte, sem patamares: [x, altura], ligados por uma curva que nunca desce
-    const SUBIDA = [[-250, -36], [-200, -24.5], [-150, -13.2], [-120, -7.1], [-100.5, -4], [-80, -2.2], [-62, -.65], [-50, .05], [-44, .4], [-34, 1.8], [-20, 4], [0, 6.3], [20, 8.7], [40, 11.2], [70, 14.9], [130, 18.6], [200, 20.1]];
+    // medida nas posições finais: do fundo da rampa do parque até ao cimo da bancada a inclinação é sempre a mesma, sem patamares
+    const SUBIDA = [[-250, -36], [-200, -21.5], [-165, -13.08], [-150, -11.4], [-120, -8.04], [-90, -4.68], [-68, -2.21], [-46, .25], [-24, 3.04], [0, 6.09], [20, 8.63], [40, 11.17], [70, 14.95], [130, 18.6], [200, 20.1]];
     const inclina8 = SUBIDA.slice(1).map((b, i) => (b[1] - SUBIDA[i][1]) / (b[0] - SUBIDA[i][0])), tang8 = SUBIDA.map((_, i) => !i || i === SUBIDA.length - 1 ? 0 : 2 * inclina8[i - 1] * inclina8[i] / (inclina8[i - 1] + inclina8[i]));
     const sobe8 = x => {
         if (x <= SUBIDA[0][0]) return SUBIDA[0][1];
@@ -221,7 +222,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const [a, ya] = SUBIDA[i - 1], [b, yb] = SUBIDA[i], h = b - a, t = (x - a) / h, t2 = t * t, t3 = t2 * t;
         return ya * (2 * t3 - 3 * t2 + 1) + h * tang8[i - 1] * (t3 - 2 * t2 + t) + yb * (3 * t2 - 2 * t3) + h * tang8[i] * (t3 - t2);
     };
-    const alturaEstrada = x => sobe8(x); // já com a descida até ao mar, sem mudar de inclinação de repente
+    const alturaEstrada = x => sobe8(empurra(x)); // já com a descida até ao mar, sem mudar de inclinação de repente
     const curva = new THREE.CatmullRomCurve3(new THREE.CatmullRomCurve3(ESTRADA.map(([x, z]) => new THREE.Vector3(x, 0, z))).getSpacedPoints(420).map(q => { const x = puxa0(q.x); return new THREE.Vector3(x, alturaEstrada(x), q.z); }));
     curva.arcLengthDivisions = 2400;
     const LARGA0 = X => 3.4 * degrau(-150, -110, X) * (1 - degrau(70, 125, X)), ALARGA = [], LARGA = X => { const i = (X + 100) * 2, n = Math.floor(i), a = ALARGA[n], b = ALARGA[n + 1]; return LARGA0(X) + (a === undefined || b === undefined ? 0 : mistura(a, b, i - n)); }; // junto ao estádio a estrada é mais larga, sempre por igual, para o lado de lá
@@ -489,11 +490,21 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const oM = peca(muro, mat(0xffffff, { roughness: 1, side: THREE.DoubleSide, map: cimentoE })); oM.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvM, 2)); oM.castShadow = true;
         const gT = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(terra, 3)).setAttribute('color', new THREE.Float32BufferAttribute(corT, 3)); gT.setIndex(indT); gT.computeVertexNormals(); const oT = new THREE.Mesh(gT, mat(0xffffff, { vertexColors: true, flatShading: true, roughness: 1, side: THREE.DoubleSide })); oT.receiveShadow = true; r.add(oT); cena.add(rigido(r));
     }
-    const tracos = [];
-    for (let i = 4; i < 376; i += 4) { const e = noEixo(i / 380); tracos.push([e.x - e.dz * e.w / 2, e.y + .5, e.z + e.dx * e.w / 2, [2.4, .06, .24], 0xf4f4f4, -Math.atan2(e.dz, e.dx)]); }
-    const riscos = repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff), tracos);
-    riscos.castShadow = false;
-    { const r = new THREE.Group(); r.add(riscos); cena.add(rigido(r)); }
+    { // traços ao meio, pintados no alcatrão: acompanham a curva e a subida
+        const v = [], LE = curva.getLength(), meio = (k, d) => { const e = noEixo(k), o = e.w / 2 + d; return [e.x - e.dz * o, e.y + .358, e.z + e.dx * o]; };
+        for (let i = 4; i < 376; i += 4) for (let n = 0; n < 3; n++) { const k1 = i / 380 + (n * .8 - 1.2) / LE, k2 = k1 + .8 / LE, A = meio(k1, -.07), B = meio(k1, .07), C = meio(k2, -.07), D = meio(k2, .07); v.push(...A, ...B, ...C, ...C, ...B, ...D); }
+        const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); const o = new THREE.Mesh(g, mat(0xe9e9e6, { side: THREE.DoubleSide, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -6 })), q = new THREE.Group(); o.receiveShadow = true; q.add(o); cena.add(rigido(q));
+    }
+    { // a subir, do lado direito: passeio em terra batida, da largura de um carro, e plantas rasteiras na borda
+        const v = [], cs = [], ind = [], COL = [[4.4, .335], [5.2, .33], [6.1, .3], [6.95, .24], [7.5, -.1], [8.6, -1.1]], NC = COL.length, moitas = [], ervas = [], flores = []; let n = 0, sem = 7; const a = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+        for (let k = .0; k < 1; k += .0016) {
+            const e = noEixo(k); if (e.x < -190 || e.x > -107) continue; const P = (d, y) => [e.x + e.dz * d, e.y + y, e.z - e.dx * d], fecha = limita((-107 - e.x) / 5);
+            COL.forEach(([d, y], c) => { const w = 4.4 + (d - 4.4) * mistura(.15, 1, fecha); v.push(...P(w, y - (c && c < 4 ? a() * .025 : 0))); cor.set(c < 4 ? 0x8c6d4d : 0x62803a).lerp(outra.set(c < 4 ? 0xa88a66 : 0x7c6a45), a() * .75); cs.push(cor.r, cor.g, cor.b); if (n && c) { const u = n * NC + c, w2 = u - NC; ind.push(w2 - 1, w2, u - 1, w2, u, u - 1); } }); n++;
+            if (fecha > .6) for (let q = 0; q < (movel ? 1 : 2); q++) { const d = 7.05 + a() * .9, [x, y, z] = P(d, .12 - (d - 7.05) * .4), t = a(); if (t < .5) { const h = .16 + a() * .2; moitas.push([x, y + h * .35, z, [h * 1.9, h, h * 1.7], [0x5f8f3c, 0x6f9a45, 0x4f7d34, 0x86a04a][Math.floor(a() * 4)], a() * 6]); if (t < .24) for (let m = 0; m < 5; m++) flores.push([x + (a() - .5) * h * 3, y + h * (.9 + a() * .5), z + (a() - .5) * h * 3, .045, [0xf2c21b, 0xfaf7f2, 0xd65aa8, 0xe8552f][Math.floor(t * 16)]]); } else for (let m = 0; m < 5; m++) { const h = .2 + a() * .28; ervas.push([x + (a() - .5) * .5, y + h * .42, z + (a() - .5) * .5, [1, h, 1], [0x79ad48, 0x5f9a38, 0xb7a35f][m % 3], 0, (a() - .5) * .7, (a() - .5) * .7]); } }
+        }
+        const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)).setAttribute('color', new THREE.Float32BufferAttribute(cs, 3)); g.setIndex(ind); g.computeVertexNormals(); const o = new THREE.Mesh(g, mat(0xffffff, { vertexColors: true, roughness: 1, side: THREE.DoubleSide })), q = new THREE.Group(); o.receiveShadow = true;
+        q.add(o, repetir(new THREE.IcosahedronGeometry(1, 1), mat(0xffffff, { flatShading: true }), moitas), repetir(new THREE.ConeGeometry(.04, 1, 4), mat(0xffffff), ervas), repetir(new THREE.IcosahedronGeometry(1, 0), mat(0xffffff), flores)); cena.add(rigido(q));
+    }
     const CORES_CARRO = [0xf2f4f7, 0x2b3550, 0xb9c0cb, 0xc21d27, 0xe9ebef, 0x8fb4d6], parados = [], vidros = [];
     [[-72.5, 3.4, .06], [-72.4, 5.9, .04], [-72.3, 8.3, .05], [-65.2, 3, 1.43], [-65.3, 8.2, 1.43]].forEach(([x, z, r], i) => { parados.push([x, BAIXO + .75, z, [4.3, .9, 1.8], CORES_CARRO[i % 6], r]); vidros.push([x, BAIXO + 1.4, z, [2.3, .6, 1.6], 0x2a3346, r]); });
     const carrosP = new THREE.Group(); cena.add(carrosP); carrosP.add(repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff, { roughness: .35 }), parados), repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff, { roughness: .2 }), vidros));
@@ -1316,7 +1327,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
     const NOMES = ['cabine', 'cabine', 'cabine', 'atrio', 'rouparia', 'enfermaria', 'cabine', 'cabine'];
     const LARGO = 59 / NOMES.length, FUNDURA = 7.4;
     // piso 2, por baixo das cabines: o bar é na ponta da estrada
-    const PISO1 = [], salasPiso1 = new THREE.Group(), barVisto = new THREE.Group(), barDentro = new THREE.Group();
+    const JUNTO_ESC = [], PISO1 = [], salasPiso1 = new THREE.Group(), barVisto = new THREE.Group(), barDentro = new THREE.Group();
     const madeira = mat(0xb98a57), parede = mat(0xeef1f6), tecidoAzul = mat(0x1d4f9c), branco = mat(0xffffff), escuro = mat(0x25305c), vermelho = mat(0xc21d27), ouro = mat(0xe2b23c, { metalness: .6, roughness: .3 }), vao1 = mat(0x3a4152), degrau1 = mat(0xd8d4c9);
     const vidro9 = new THREE.MeshStandardMaterial({ color: 0xa9d8f0, transparent: true, opacity: .32, roughness: .08, metalness: .2, depthWrite: false }), caixilho9 = mat(0xf7f9fb, { roughness: .4 });
     let novaCab = null; // nos próximos anos, a rouparia de hoje passa a ser mais um balneário, no mesmo sítio
@@ -1328,9 +1339,9 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
         // a 6 e a 5 vão até à parede do parque; a 7 passa por trás dos seus chuveiros, que ficam à frente, no retângulo entre ela e a 6; a 2 é igual à 5, e a 1 fica com o resto, até à ponta da estrada
         const emL = nova, sete = !nova && i === 0, meia = false, um = !nova && i === 7, ARM = 3.025, F0 = FUNDURA / 2;
         tipo === 'atrio' ? (() => { const z0 = F0 - 2.75, za = z0 + .15, zb = F0 - .22, q = (x1, x2, z1, z2) => p(x2 - x1, .2, z2 - z1, piso, (x1 + x2) / 2, .1, (z1 + z2) / 2); q(-1.05, 1.05, z0, F0); [-1, 1].forEach(k => { const c = (a, b, z1, z2) => q(Math.min(k * a, k * b), Math.max(k * a, k * b), z1, z2); c(2.9, w / 2, z0, F0); c(1.05, 2.9, z0, za); c(1.05, 2.9, zb, F0); }); })() /* chão com os dois vãos abertos: vê-se a escada verdadeira a descer */ : meia ? p(w, .2, F0, piso, 0, .1, F0 / 2) : p(w, .2, FUNDURA, piso, 0, .1, 0);
-        const ESC = FUNDURA / 2 - 2.75, curta = k => { p(.18, 2.7, 2.75, parede, k * w / 2, 1.35, FUNDURA / 2 - 1.375); }; // só até às costas das escadas
-        if (meia || (emL && !nova)) p(.18, 2.7, F0, parede, -w / 2, 1.35, F0 / 2); else tipo === 'rouparia' || nova ? curta(-1) : tipo === 'atrio' ? curta(-1) : p(.18, 2.7, FUNDURA, parede, -w / 2, 1.35, 0);
-        tipo === 'atrio' ? curta(1) : meia || sete ? p(.18, 2.7, F0, parede, w / 2, 1.35, F0 / 2) : p(.18, 2.7, FUNDURA, parede, w / 2, 1.35, 0);
+        const ESC = FUNDURA / 2 - 2.75, curta = k => { const o = caixa(.18, 2.7, 2.75, parede, k * w / 2, 1.35, FUNDURA / 2 - 1.375); o.userData.vivo = true; g.add(o); JUNTO_ESC.push(o); }; // só até às costas das escadas; com a rouparia à vista, estas paredes saem
+        if (meia || (emL && !nova)) p(.18, 2.7, F0, parede, -w / 2, 1.35, F0 / 2); else tipo === 'rouparia' || nova ? curta(-1) : tipo === 'atrio' ? 0 : p(.18, 2.7, FUNDURA, parede, -w / 2, 1.35, 0);
+        tipo === 'atrio' ? 0 : !nova && todas[i + 1] === 'atrio' ? (curta(1), p(.18, 2.7, FUNDURA - 2.75, parede, w / 2, 1.35, -1.375)) : meia || sete ? p(.18, 2.7, F0, parede, w / 2, 1.35, F0 / 2) : p(.18, 2.7, FUNDURA, parede, w / 2, 1.35, 0);
         if (meia) p(w, 2.7, .12, parede, 0, 1.35, .06); else if (tipo !== 'atrio') p(w, 2.15, .18, parede, 0, 1.075, -FUNDURA / 2);
         const porta = tipo === 'atrio' ? .12 : .4; // o átrio é quase todo aberto
         if (tipo === 'enfermaria') { p(.12, 2.15, .18, parede, -w / 2 + .06, 1.075, FUNDURA / 2); p(w - 1.2, 2.15, .18, parede, .6, 1.075, FUNDURA / 2); } // entra-se pela ponta esquerda
@@ -2259,7 +2270,7 @@ const zs = (z1 + ZL) / 2; c(XF - .72, XF - .18, zs - .95, zs + .95, .09, .42, az
             if (!bermas.has(c)) { let z = -30; while (z > -46 && ate(c, z)[0] > 4.9) z -= .2; bermas.set(c, [z, ate(c, z)[1].y]); }
             return bermas.get(c);
         };
-        const canteiro = (x, z) => { const [zb, yb] = berma(x); return mistura(-PISO + .88, yb - .12, Math.pow(limita((ESP.z - z) / (ESP.z - zb)), .8)); };
+        const canteiro = (x, z) => { const [zb, yb] = berma(x); return mistura(Math.min(-PISO + .88, yb + .5), yb - .12, Math.pow(limita((ESP.z - z) / (ESP.z - zb)), .8)); };
         const relvado = (x, z) => {
             const plano = mistura(BAIXO + mistura(1.6, sobeE - .35, limita((ZM - z) / 8.3)), canteiro(x, Math.min(z, ESP.z)), degrau(ESP.z + 1.6, ESP.z, z)); // por baixo da esplanada e, depois do muro, o jardim
             if (x >= ESP.x) return z > ESP.z ? BAIXO + mistura(1.6, sobeE - .35, limita((ZM - z) / 8.3)) : canteiro(x, z);
@@ -2514,7 +2525,10 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
             const L = (Z2 - Z1) / 2 - .24, fo = new THREE.Group(), q = (w, h, e, m, u, y) => fo.add(caixa(e, h, w, m, 0, y, k * u)); [.03, L - .03].forEach(u => q(.07, 2.75, .07, azulG, u, 1.43)); [.08, .86, 2.8].forEach(y => q(L, .06, .06, azulG, L / 2, y)); q(.05, .78, .05, azulG, L / 2, .47);
             const ch = new THREE.Mesh(new THREE.PlaneGeometry(L - .06, .74).rotateY(Math.PI / 2), azulG); ch.position.set(0, .47, k * L / 2); const di = caixa(.05, .05, Math.hypot(L - .1, 1.9), azulG, 0, 1.83, k * L / 2); di.rotation.x = k * Math.atan2(1.9, L - .1); fo.add(ch, di, malha([[0, .88, 0, 0, .88, k * L, 1.9]])); fo.position.set(XP + .05, .03, z); fo.rotation.y = abre; fo.userData.vivo = true; PORTAP.push({ fo, abre }); g.add(fo);
         });
-        for (let z = Z1 + .25; z < Z2 - .2; z += .13) g.add(caixa(.3, .02, .05, mat(0x2c2f33), XP - .4, .075, z)); // grelha da água
+        { // grelha da água: um caleiro direito, de pilar a pilar, paralelo ao portão
+            const a = Z1 + .22, b = Z2 - .22, xg = XP - .34, ferroG = mat(0x8b9196, { metalness: .4, roughness: .5 }); g.add(caixa(.34, .03, b - a, mat(0x1d2024), xg, .05, (a + b) / 2)); [-.16, .16].forEach(d => g.add(caixa(.04, .03, b - a, ferroG, xg + d, .062, (a + b) / 2)));
+            const n = Math.round((b - a) / .075), bar = []; for (let k = 0; k <= n; k++) bar.push([xg, .064, mistura(a + .015, b - .015, k / n), [.3, .02, .026], 0x8b9196]); g.add(repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff, { metalness: .4, roughness: .5 }), bar));
+        }
         { // à volta da entrada: postes, a árvore de vários troncos, o muro com trepadeiras e o lancil
             g.add(caixa(.42, 9.5, .34, betaoV, -86.95, 4, -23.35)); for (let y = 1; y < 8.5; y += 1.1) g.add(caixa(.44, .5, .12, mat(0x8d867a), -86.95, y, -23.35)); // poste de betão
             g.add(tubo(.13, 8.5, mat(0x7a6a58, { roughness: 1 }), -83.6, 3.9, -9.2)); { const o = tubo(.03, 4.2, mat(0xd6b53a), -84.9, 1.8, -9); o.rotation.z = -.42; g.add(o); } // poste de madeira, com a espia
@@ -2947,7 +2961,7 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
             Array.from({ length: Math.round(w / 2.2) + 1 }, (_, k, q = Math.round(w / 2.2)) => -w / 2 + (w - .07) * k / q).forEach(d => g.add(casca(.09, .07, alu9, d)));
             [-w / 2 + .02, w / 2 - .06].forEach(d => { const lado = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape([[-.3, .05], ...curva9, [-.3, 2.2]].map(([z, y]) => new THREE.Vector2(-z, y))), { depth: .04, bevelEnabled: false }).rotateY(Math.PI / 2), vid9); lado.position.x = d; lado.castShadow = false; g.add(lado); p(.06, .55, 1.2, azulE, d + .02, .33, .3); });
             p(w, .12, 1.9, mat(0xb9bec6, { roughness: .9 }), 0, .06, 0); p(w, .6, .06, azulE, 0, .42, .84);
-for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + i * .72, est9 = arb ? cinza9 : azul9; p(.58, .16, .56, est9, X, .52, .3); p(.58, .78, .14, est9, X, .98, .62).rotation.x = .14; p(.36, .26, .15, azulE, X, 1.5, .7).rotation.x = .14; [-1, 1].forEach(k => p(.07, .6, .18, branco9, X + k * .27, .95, .58).rotation.x = .14); p(.08, .34, .3, alu9, X, .28, .3); if (arb) continue; const e9 = new THREE.Mesh(new THREE.PlaneGeometry(.19, .19), brasaoB); e9.rotation.set(.14, Math.PI, 0); e9.position.set(X, 1.511, .62); e9.renderOrder = 2; g.add(e9); } // o brasão do clube no encosto de cabeça de cada lugar
+for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + i * .72, est9 = arb ? cinza9 : azul9; p(.58, .16, .56, est9, X, .52, .3); p(.58, .78, .14, est9, X, .98, .62).rotation.x = .14; p(.36, .26, .15, azulE, X, 1.5, .7).rotation.x = .14; [-1, 1].forEach(k => p(.07, .6, .18, branco9, X + k * .27, .95, .58).rotation.x = .14); p(.08, .34, .3, alu9, X, .28, .3); if (arb) continue; const e9 = new THREE.Mesh(new THREE.PlaneGeometry(.12, .12), brasaoB); e9.rotation.set(.14, Math.PI, 0); e9.position.set(X, 1.511, .62); e9.renderOrder = 2; g.add(e9); } // o brasão do clube no encosto de cabeça de cada lugar
             p(w - .3, .03, .06, luz9, 0, 2.14, -.2); p(w, .26, .1, azulE, 0, 2.3, -1.02);
             const dizer = () => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w - .4, .2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: pintar(Math.round(250 * (w - .4)), 50, (c, a, b) => { c.clearRect(0, 0, a, b); c.fillStyle = '#ffffff'; c.font = '44px Gilroy-Bold, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(nome, a / 2, b / 2 + 2); }) })); o.rotation.y = Math.PI; o.position.set(0, 2.3, -1.08); g.add(o); sujo = true; };
             document.fonts ? document.fonts.load('40px Gilroy-Bold').then(dizer, dizer) : dizer();
@@ -2964,6 +2978,54 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
         }
         VAOS.forEach(([x, f]) => { const a = f - .6, b = x + .6, z = MURO + 1.24; novos.add(taludeF([[a, MURO + .26], [a, z], [b, z], [b, MURO + .26]])); });
         novos.userData.muros = VAOS.map(([x, f]) => { const g = new THREE.Group(), q = (x1, x2, z1, z2) => g.add(caixa(x2 - x1, ALTO, z2 - z1, muroBranco, (x1 + x2) / 2, ALTO / 2, (z1 + z2) / 2)); q(f - .2, x + .2, MURO + .98, MURO + 1.2); q(f - .2, f - .02, MURO + .1, MURO + 1); q(x + .02, x + .2, MURO + .1, MURO + 1); novos.add(g); return g; }); // o muro passa por trás do banco
+    }
+    /* as três bancadas, para a vista 'por dentro': cada uma acende com a sua cor e o seu nome */
+    const DIVISA = 21.32, BANC = { g: new THREE.Group(), partes: [] }; BANC.g.visible = false; cena.add(BANC.g);
+    {
+        const filas = p => FILAS.filter(q => q[2] === p).map(([d, y]) => [y + 1.02, FRENTE - d - .1]);
+        const manto = (xa, xb, p, cor9) => { // um manto de luz pousado nas cadeiras
+            const q = filas(p), pts = [[q[0][0] - .25, q[0][1] + .62], ...q, [q.at(-1)[0] + .1, q.at(-1)[1] - .5]], c = [0]; for (let n = 1; n < pts.length; n++) c.push(c[n - 1] + Math.hypot(pts[n][0] - pts[n - 1][0], pts[n][1] - pts[n - 1][1]));
+            const v = [], uv = [], ind = []; pts.forEach(([y, z], n) => { v.push(xa, y, z, xb, y, z); uv.push(0, c[n] / c.at(-1), 1, c[n] / c.at(-1)); if (n) { const k = n * 2; ind.push(k - 2, k - 1, k, k - 1, k + 1, k); } });
+            const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ind);
+            const W = Math.min(2048, Math.round((xb - xa) * 34)), H = Math.round(c.at(-1) * W / (xb - xa)), m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, opacity: 0, map: pintar(W, H, (k, a, b) => { k.clearRect(0, 0, a, b); const t = k.createLinearGradient(0, b, 0, 0); t.addColorStop(0, cor9 + '66'); t.addColorStop(1, cor9 + 'b8'); k.fillStyle = t; k.fillRect(0, 0, a, b); k.strokeStyle = 'rgba(255,255,255,.2)'; k.lineWidth = 7; for (let x = -b; x < a; x += 46) { k.beginPath(); k.moveTo(x, b); k.lineTo(x + b, 0); k.stroke(); } k.strokeStyle = cor9; k.lineWidth = 22; k.strokeRect(0, 0, a, b); k.strokeStyle = '#ffffff'; k.lineWidth = 6; k.strokeRect(12, 12, a - 24, b - 24); }) });
+            const o = new THREE.Mesh(g, m); o.renderOrder = 5; BANC.g.add(o); return m;
+        };
+        const nome = (t, sub, cor9, x, y, z) => { const o = solto(BANC.g, movel ? 19 : 13, movel ? 5.12 : 3.5, 1040, (k, a, b) => { k.clearRect(0, 0, a, b); k.fillStyle = 'rgba(9,14,36,.9)'; k.beginPath(); k.roundRect(6, 6, a - 12, b - 12, 34); k.fill(); k.strokeStyle = cor9; k.lineWidth = 9; k.stroke(); k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillStyle = '#ffffff'; k.font = '112px Gilroy-Bold, Arial'; k.fillText(t, a / 2, b * .39, a * .9); k.fillStyle = cor9; k.font = '56px Gilroy-Bold, Arial'; k.fillText(sub, a / 2, b * .76, a * .9); }); o.position.set(x, y, z); o.material.depthTest = false; return o; };
+        const fazer = () => {
+            BANC.partes = [['#ffc83d', [[MEIO1 + .3, MEIO2 - .3, 1]], 'TOPO POENTE', 'SÓCIOS · 500 LUGARES', .8, 9.6, -41], ['#ff5a66', [[DIVISA + .3, X2 - .4, 0]], 'TOPO NORTE', 'JUNTO À PEDREIRA', 37, 6.4, -38], ['#4cc3ff', [[X1 + .3, DIVISA - .3, 0]], 'CENTRAL', 'JUNTO AO RELVADO', -10, 4.3, -36]].map(([cor9, zonas, t, sub, ...p]) => ({ mantos: zonas.map(([a, b, n]) => manto(a, b, n, cor9)), nome: nome(t, sub, cor9, ...p), k: 0 })); sujo = true;
+        };
+        document.fonts ? document.fonts.load('40px Gilroy-Bold').then(fazer, fazer) : fazer();
+    }
+    /* próximos anos: o Topo Norte, com entrada pela estrada, por trás da cabine de som */
+    const TN = { g: new THREE.Group(), passos: [] }; TN.g.visible = false; cena.add(TN.g);
+    {
+        const piso9 = mat(0xbdb6a6, { roughness: 1 }), muro9 = mat(0xc9c6bf, { roughness: 1 }), azul9 = mat(0x2f62b5, { roughness: .6 }), chapa9 = mat(0x3a62b0, { roughness: .6 }), XE = CX, XS = 26.3, ZI = -53.3, ZM9 = -54.15, ZF = -55;
+        const passo9 = () => { const g = new THREE.Group(); TN.g.add(g); TN.passos.push(g); return g; }, b9 = (g, x1, x2, y1, y2, z1, z2, m) => { const o = caixa(x2 - x1, y2 - y1, z2 - z1, m, (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); g.add(o); return o; };
+        const corrimao = (g, [x1, y1, z1], [x2, y2, z2]) => { // guarda branca, a direito ou inclinada
+            const A9 = new THREE.Vector3(x1, y1, z1), B9 = new THREE.Vector3(x2, y2, z2), L = A9.distanceTo(B9), n = Math.max(1, Math.round(L / 1.6)); [1.05, .7, .35].forEach(h => { const o = caixa(.05, .05, L, ferro, (x1 + x2) / 2, (y1 + y2) / 2 + h, (z1 + z2) / 2); o.lookAt(x2, y2 + h, z2); g.add(o); }); for (let k = 0; k <= n; k++) g.add(tubo(.032, 1.08, ferro, mistura(x1, x2, k / n), mistura(y1, y2, k / n) + .52, mistura(z1, z2, k / n)));
+        };
+        const berma9 = x => { let m = null; for (let u = x - 3; u < x + 3; u += .05) { const e = BERMA(u); if (!m || Math.abs(e.x - x) < Math.abs(m.x - x)) m = e; } return m; }, e9 = berma9(XE), YR = e9.y + .4, rumo = Math.atan2(berma9(XE - 1).z - berma9(XE + 1).z, 2);
+        { // 1: o portal na estrada e o passadiço até à cabine
+            const g = passo9(), p = new THREE.Group(); p.position.set(XE, YR, e9.z); p.rotation.y = rumo; g.add(p);
+            [-1.5, 1.5].forEach(d => p.add(caixa(.36, 3, .4, muro9, d, 1.25, 0))); p.add(caixa(3.4, .62, .46, azul9, 0, 3.05, 0)); [-.68, .68].forEach(d => { p.add(caixa(1.3, 2.5, .36, chapa9, d, 1.3, 0)); for (let n = -2; n <= 2; n++) p.add(caixa(.03, 2.3, .4, azul9, d + n * .24, 1.3, 0)); p.add(caixa(.05, .5, .5, ferro, d * .18, 1.25, 0)); });
+            const dizer = () => { const m = new THREE.MeshBasicMaterial({ map: pintar(1000, 170, (c, a, b) => { c.fillStyle = '#2f62b5'; c.fillRect(0, 0, a, b); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '92px Gilroy-Bold, Arial'; c.fillText('TOPO NORTE · VISITANTES', a / 2, b * .54, a * .93); }) }); [1, -1].forEach(k => { const o = new THREE.Mesh(new THREE.PlaneGeometry(3.2, .54), m); o.position.set(0, 3.05, k * .236); o.rotation.y = k > 0 ? 0 : Math.PI; p.add(o); }); sujo = true; }; document.fonts ? document.fonts.load('40px Gilroy-Bold').then(dizer, dizer) : dizer();
+            const z1 = e9.z + .3, L = ZF - z1, o = caixa(2.2, .24, Math.hypot(L, TOPO - YR) + .1, piso9, XE, (YR + TOPO) / 2 - .12, (z1 + ZF) / 2); o.rotation.x = -Math.atan2(TOPO - YR, L); g.add(o); [-1.05, 1.05].forEach(d => corrimao(g, [XE + d, YR, z1 + .1], [XE + d, TOPO, ZF]));
+            b9(g, XE - 1.1, XS + .75, TOPO - .24, TOPO, ZF, ZI, piso9); for (let x = XE + 1; x < XS; x += 4.1) b9(g, x - .15, x + .15, 1, TOPO - .24, ZM9 - .15, ZM9 + .15, muro9);
+            corrimao(g, [XE + 1.05, TOPO, ZF + .05], [XS + .7, TOPO, ZF + .05]); corrimao(g, [XE - 1.05, TOPO, ZF], [XE - 1.05, TOPO, ZI]); corrimao(g, [MEIO2 + .3, TOPO, ZI - .05], [XS - .75, TOPO, ZI - .05]); corrimao(g, [XS + .7, TOPO, ZF + .05], [XS + .7, TOPO, ZI]);
+        }
+        { // 2: a escada, que passa por cima do muro e desce até ao Topo Norte
+            const g = passo9(), YM = TOPO2 + 1.5, lanço = (za, ya, zb, yb) => { const n = Math.round((ya - yb) / .18), dz = (zb - za) / n, dy = (ya - yb) / n; for (let k = 0; k < n; k++) b9(g, XS - .7, XS + .7, ya - (k + 1) * dy - .2, ya - (k + 1) * dy, za + k * dz, za + (k + 1) * dz + .03, muro9); [-.68, .68].forEach(d => { const o = caixa(.1, .34, Math.hypot(zb - za, ya - yb), azul9, XS + d, (ya + yb) / 2 - .16, (za + zb) / 2); o.rotation.x = Math.atan2(ya - yb, zb - za); g.add(o); corrimao(g, [XS + d, ya, za], [XS + d, yb, zb]); }); };
+            b9(g, XS - .75, XS + .75, TOPO - .24, TOPO, ZI, -51.9, piso9); [-.7, .7].forEach(d => corrimao(g, [XS + d, TOPO, ZI], [XS + d, TOPO, -51.9]));
+            lanço(-51.9, TOPO, -48.9, YM); b9(g, XS - .75, XS + .75, YM - .2, YM, -48.9, -47.9, muro9); [-.7, .7].forEach(d => corrimao(g, [XS + d, YM, -48.9], [XS + d, YM, -47.9])); lanço(-47.9, YM, -46.05, TOPO2);
+        }
+        { // 3: a vedação, do muro dos sócios até ao relvado, com a passagem no passeio
+            const g = passo9(), X = DIVISA, z1 = FRENTE - medidas.muro + .1, z2 = FRENTE - .1, y1 = medidas.baixo, y2 = .24, H = 1.95, n = 5; g.add(malha([[X, y1 + .1, z1, X, y2 + .1, z2, H]]));
+            for (let k = 0; k <= n; k++) g.add(tubo(.045, H + .35, azul9, X, mistura(y1, y2, k / n) + H / 2, mistura(z1, z2, k / n))); [.1, H + .1].forEach(h => { const o = caixa(.06, .06, Math.hypot(z2 - z1, y1 - y2), azul9, X, (y1 + y2) / 2 + h, (z1 + z2) / 2); o.rotation.x = Math.atan2(y1 - y2, z2 - z1); g.add(o); });
+            const ZP = VARANDIM - 2.05, ZV = VARANDIM; g.add(malha([[X, .22, z2, X, .22, ZP, H + .1]])); b9(g, X - .03, X + .03, .22, .28, z2, ZP, azul9); b9(g, X - .03, X + .03, H + .3, H + .36, z2, ZV, azul9); [ZP, ZV].forEach(z => b9(g, X - .06, X + .06, .1, H + .36, z - .06, z + .06, azul9));
+            const L = ZV - ZP - .16, f9 = new THREE.Group(), q = (y, h, z, l) => f9.add(caixa(.06, h, l, chapa9, 0, y, z)); [.05, .62, H - .05].forEach(y => q(y, .06, L / 2, L)); [.03, L - .03].forEach(z => q(H / 2, H, z, .06)); q(.33, .56, L / 2, L); f9.add(malha([[0, .62, 0, 0, .62, L, H - .67]]), caixa(.14, .05, .14, ferro, 0, 1, L - .16)); f9.position.set(X, .24, ZP + .08); f9.userData.vivo = true; g.add(f9); TN.porta = f9; // a porta, cá em baixo, junto ao relvado
+            const P = new THREE.Group(), zp = FRENTE - medidas.muro - .7; P.position.set(MEIO2 - .08, NIVEL, zp); [-.66, .66].forEach(z => P.add(caixa(.06, 1.9, .06, azul9, 0, .95, z))); [.06, 1.87].forEach(y => P.add(caixa(.06, .06, 1.32, azul9, 0, y, 0))); P.add(malha([[0, .08, -.66, 0, .08, .66, 1.78]])); g.add(P); // fecha a escada entre os sócios e o Topo Norte
+        }
+        TN.nome = null; const dizerN = () => { TN.nome = solto(TN.g, 5.6, 1.51, 1040, (k, a, b) => { k.clearRect(0, 0, a, b); k.fillStyle = 'rgba(9,14,36,.9)'; k.beginPath(); k.roundRect(6, 6, a - 12, b - 12, 34); k.fill(); k.strokeStyle = '#ff5a66'; k.lineWidth = 9; k.stroke(); k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillStyle = '#fff'; k.font = '112px Gilroy-Bold, Arial'; k.fillText('TOPO NORTE', a / 2, b * .39, a * .9); k.fillStyle = '#ff5a66'; k.font = '56px Gilroy-Bold, Arial'; k.fillText('EQUIPA VISITANTE', a / 2, b * .76, a * .9); }); TN.nome.position.set(26.6, 5.9, -41); sujo = true; }; document.fonts ? document.fonts.load('40px Gilroy-Bold').then(dizerN, dizerN) : dizerN();
     }
     // casa do material de campo, ao fundo do passeio, e ao lado, até à lona do Albano Aktiv, um espaço sem cobertura para as balizas da formação
     const zonaM = { g: new THREE.Group(), corpo: new THREE.Group(), tampa: new THREE.Group(), balizas: [], folhas: [], corte: { value: 0 } }; zonaM.g.visible = false; cena.add(zonaM.g); zonaM.g.add(zonaM.corpo); zonaM.corpo.add(zonaM.tampa);
@@ -3042,18 +3104,21 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
     const VP = [[[-110, -2.1, -41], [-95, -5.4, -26]], [[-100.4, -1.6, -34.5], [-89, -7.6, -17.5]], [[-91.2, -4.6, -17.6], [-80, -7.3, -12.6]], [[-87.6, -5.9, -13.6], [-78, -7.1, -12.2]], [[-81.5, -3.2, -13.4], [-70, -7.6, -1]], movel ? [[-86, 10, -23.5], [-69.5, -9.5, -.5]] : [[-81.5, 5.4, -18.5], [-69.5, -8.4, 1.5]]];
     const tempoP = () => reduzido ? 1e5 : performance.now() - trocaEm, VPv = [new THREE.Vector3(), new THREE.Vector3()];
     const CAMINHO = new THREE.CatmullRomCurve3([
-        ...[-146, -136, -126, -117, -110].map(x => { const e = eixoEstrada.reduce((u, q) => Math.abs(q.x - x) < Math.abs(u.x - x) ? q : u), b = eixoEstrada[Math.min(280, eixoEstrada.indexOf(e) + 1)], a = eixoEstrada[Math.max(0, eixoEstrada.indexOf(e) - 1)], k = b.x > a.x ? 1 : -1, L = Math.hypot(b.x - a.x, b.z - a.z); return new THREE.Vector3(e.x - (b.z - a.z) * k / L * 1.9, e.y + 2, e.z + (b.x - a.x) * k / L * 1.9); }), // a subir, pela faixa da direita
-        ...[6, 14, 22, 30, 38, 46, 52, 60].map(n => { const q = PONTOS_A[n]; return new THREE.Vector3(q.x, pisoA(q.x, q.z, q.y) + 1.95, q.z); }) // e pela rampa abaixo
+        ...[-158, -146, -134, -122, -112].map(x => { const e = eixoEstrada.reduce((u, q) => Math.abs(q.x - x) < Math.abs(u.x - x) ? q : u), b = eixoEstrada[Math.min(280, eixoEstrada.indexOf(e) + 1)], a = eixoEstrada[Math.max(0, eixoEstrada.indexOf(e) - 1)], k = b.x > a.x ? 1 : -1, L = Math.hypot(b.x - a.x, b.z - a.z); return new THREE.Vector3(e.x - (b.z - a.z) * k / L * 1.9, e.y + 3.5, e.z + (b.x - a.x) * k / L * 1.9); }), // a subir, pela faixa da direita
+        ...[6, 14, 22, 30, 38, 46, 52, 60].map(n => { const q = PONTOS_A[n]; return new THREE.Vector3(q.x, pisoA(q.x, q.z, q.y) + mistura(3.6, 2.5, limita(n / 40)), q.z); }) // e pela rampa abaixo
     ], false, 'centripetal'); CAMINHO.arcLengthDivisions = 600;
-    const LC = CAMINHO.getLength(), PARA = (() => { let u = 0; while (u < 1 && CAMINHO.getPointAt(u).x < -86.4) u += .002; return u; })(); // pára em frente ao portão
-    const olharC = (u, v) => { CAMINHO.getPointAt(Math.min(1, u + 8.5 / LC), v); v.y -= .75; return v; };
+    const LC = CAMINHO.getLength(), PARA = (() => { let u = 0; while (u < 1 && CAMINHO.getPointAt(u).x < -88.6) u += .002; return u; })(); // pára em frente ao portão
+    const olharC = (u, v) => { CAMINHO.getPointAt(Math.min(1, u + 13 / LC), v); v.y -= 1.5; return v; };
     const FIMde = new THREE.CatmullRomCurve3([CAMINHO.getPointAt(PARA), ...VP.slice(-2).map(q => new THREE.Vector3(...q[0]))], false, 'centripetal'), FIMpara = new THREE.CatmullRomCurve3([olharC(PARA, new THREE.Vector3()), ...VP.slice(-2).map(q => new THREE.Vector3(...q[1]))], false, 'centripetal');
     const voltaP = () => { const t = tempoP(); if (t < 10000) { const k = limita((t - 500) / 8000), u = PARA * mistura(k, suave(k), .75); CAMINHO.getPointAt(u, VPv[0]); olharC(u, VPv[1]); } else { const k = suave(limita((t - 10000) / 4400)); FIMde.getPoint(k, VPv[0]); FIMpara.getPoint(k, VPv[1]); } return VPv; };
     FUTUROS[9] = [CAMINHO.getPointAt(0), olharC(0, new THREE.Vector3())];
     const LV = (movel ? [[-47.2, 7.4, -44], [-55.2, -1.3, -40.9]] : [[-47.8, 5.8, -43.2], [-55.2, 1.3, -41.4]]).map(q => new THREE.Vector3(...q)); // a loja vista do terraço
+    const V3 = (...q) => new THREE.Vector3(...q), VTN = movel ? [[V3(6, 17, -70), V3(4.5, 3.4, -54)], [V3(33, 11, -33), V3(25.4, 2.6, -49.5)], [V3(34, 9.5, -14), V3(22.4, -1.6, -39)]] : [[V3(12, 14, -66), V3(1.6, 6.4, -53)], [V3(33, 9.4, -37), V3(24, 5.4, -50)], [V3(31, 8.4, -20), V3(19.6, 2.6, -40)]]; FUTUROS[10] = VTN[0];
+    const BAN = movel ? [[V3(.8, 25, 34), V3(.8, -11, -49)], [V3(36, 19, 12), V3(36, -8, -45)], [V3(-11, 20, 22), V3(-11, -9, -43)], [V3(6, 48, 74), V3(6, -24, -46)]] : [[V3(6, 15, -10), V3(-5, 6, -50)], [V3(36, 11, -10), V3(28, 3, -44)], [V3(-4, 13, -3), V3(-19, 1.6, -44)], [V3(13, 27, 33), V3(-3, 0, -46)]], BANv = [BAN[0][0].clone(), BAN[0][1].clone()];
+    const faseB = () => { if (reduzido) return 3; const t = performance.now() - salaEm - 700; return t < 0 ? 0 : Math.floor((t % 12400) / 2900) > 3 ? 3 : Math.floor((t % 12400) / 2900); }; // uma a uma e, no fim, as três
     const NADA = new THREE.Matrix4().makeScale(0, 0, 0);
     const MV = FUTUROS[7].map((v, n) => v.clone().add(new THREE.Vector3(-18.5, 0, 0)));
-    const BV = FUTUROS[7].map((v, n) => v.clone().add(new THREE.Vector3(-35.9, 0, 0))), alvoFut = () => vistaFut === 9 ? voltaP() : vistaFut === 2 && tempoP() > 3600 ? LV : vistaFut === 7 && !reduzido && performance.now() - trocaEm > 4900 ? performance.now() - trocaEm > 9700 ? BV : MV : FUTUROS[vistaFut]; // nos bancos, a câmara segue para o dos visitantes
+    const BV = FUTUROS[7].map((v, n) => v.clone().add(new THREE.Vector3(-35.9, 0, 0))), alvoFut = () => vistaFut === 10 ? VTN[tempoP() < 4600 ? 0 : tempoP() < 9000 ? 1 : 2] : vistaFut === 9 ? voltaP() : vistaFut === 2 && tempoP() > 3600 ? LV : vistaFut === 7 && !reduzido && performance.now() - trocaEm > 4900 ? performance.now() - trocaEm > 9700 ? BV : MV : FUTUROS[vistaFut]; // nos bancos, a câmara segue para o dos visitantes
     const FUT = { de: FUTUROS[0][0].clone(), para: FUTUROS[0][1].clone() };
     let abreCab = 0, fut = 0, querFut = 0, vistaFut = 0, trocaEm = 0, abreFut = 0;
     /* Troca dos termoacumuladores: um anel de luz sobe por cada um; por baixo dele já está a bomba de calor, por cima ainda está o antigo. */
@@ -3108,13 +3173,16 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
     const irPara = (v, depressa = .3) => { aMao = v - rolado; pressa = Math.max(pressa, depressa); sujo = true; };
     let desvioEcra = -1;
 
-    let espreita = false;
+    let espreita = false, salaEm = 0, vB = 0;
     function aplicar(agora) {
         const i = Math.min(PASSOS.length - 2, Math.floor(passo)), t = suave(limita(passo - i));
         const a = PASSOS[i], b = PASSOS[i + 1];
         CAMPOS.forEach(k => { estado[k] = mistura(a[k] || 0, b[k] || 0, t); });
         const cru = limita(passo - i), tc = i === 10 ? suave(limita(cru / .72)) : t; // ao sair do átrio a câmara recua e sobe primeiro, e só depois se levanta o piso
         if (i === 10) { const k = suave(limita((cru - .42) / .58)); estado.piso = 15 * k; estado.salas = k; estado.cabines = 1; }
+        { const q = salaAcesa === 11 && estado.salas > .5 ? 1 : 0; vB += (q - vB) * (reduzido ? 1 : .06); if (Math.abs(q - vB) < .002) vB = q; BANC.g.visible = vB > .01;
+            if (vB > .001) { const k = suave(vB), f = faseB(), m = reduzido || vB < .05 ? 1 : .045; BANv[0].lerp(BAN[f][0], m); BANv[1].lerp(BAN[f][1], m); estado.piso *= 1 - suave(limita(vB * 1.5)); estado.dia = mistura(estado.dia, .3, k); estado.led = mistura(estado.led, .55, k);
+                BANC.partes.forEach((p, n) => { const a = f === 3 || f === n ? 1 : .12; p.k += (a - p.k) * (reduzido ? 1 : .09); const pulso = reduzido ? 1 : .88 + .12 * Math.sin(agora / 330 + n); p.mantos.forEach(m9 => { m9.opacity = k * p.k * pulso; }); p.nome.material.opacity = k * limita((p.k - .3) / .5); }); } }
         querDae = salaAcesa === 10 && estado.salas > .5 ? 1 : 0; // o DAE é um dos espaços de 'por dentro': o piso assenta e a câmara entra no átrio
         const vD = suave(limita(dae)); if (vD > .001) { estado.piso *= 1 - suave(limita(dae * 1.5)); estado.cabines = Math.max(estado.cabines, vD); estado.dia = mistura(estado.dia, .6, vD); }
         if (RUAS[salaAcesa]) { const k = rua < .05 || reduzido ? 1 : .07; RUA.de.lerp(RUAS[salaAcesa][0], k); RUA.para.lerp(RUAS[salaAcesa][1], k); }
@@ -3141,7 +3209,7 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
         tampaF.position.set(limita(abreFor / .12) * .28, -suave(limita((abreFor - .1) / .87)) * (PISO + .1), 0);
         tampaF.visible = abreFor < .97; formacao.visible = abreFor > .01 || espreita;
         secretaria.visible = abreSec > .01 || espreita;
-        { const dentro = rua > .3 && salaAcesa > 3 && salaAcesa < 10; PORTASP.forEach(o => { const q = dentro ? o.sala === salaAcesa ? .6 : .1 : .42; o.a = o.a === undefined || reduzido ? q : o.a + (q - o.a) * .08; o.g.rotation.y = o.k * o.a; }); }
+        { const dentro = rua > .3 && salaAcesa > 3 && salaAcesa < 10; PORTASP.forEach(o => { const q = festa.visible && !dentro && [9, 5, -1].includes(o.sala) ? 0 : dentro ? o.sala === salaAcesa ? .6 : .1 : .42; o.a = o.a === undefined || reduzido ? q : o.a + (q - o.a) * .08; o.g.rotation.y = o.k * o.a; }); }
         if (rua < .002) rua = 0;
         const kFut = suave(limita(fut));
         if (kFut) { // o passeio de hoje fica em pausa, de dia e com tudo no sítio
@@ -3172,6 +3240,9 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
                 tronco.rotation.set(Math.sin(T9 * 1.3 + n) * .03, Math.sin(T9 * .8 + n * 2) * .12, 0); cab.rotation.set(mistura(Math.max(0, Math.sin(T9 * 4.2 + n)) * .22, Math.sin(T9 * 6) * .06, fala), Math.sin(T9 * 1.1 + n) * .16, 0);
                 bracos9.forEach(([b, ante], k) => { b.rotation.x = mistura(-.12, -.55 + Math.sin(T9 * 3.1 + k * 1.7) * .22, fala); b.rotation.z = (k ? 1 : -1) * mistura(.06, .16, fala); ante.rotation.x = mistura(-.35, -1.25 + Math.sin(T9 * 4.3 + k * 2.1) * .45, fala); });
             });
+        }
+        { // Topo Norte: primeiro o passadiço, depois a escada e por fim a vedação, que fecha a porta
+            TN.g.visible = vistaFut === 10 && fu > .02; if (TN.g.visible) { const t = reduzido ? 1e5 : agora - trocaEm; [[900, 2100], [4900, 1900], [9300, 1800]].forEach(([a, d], n) => { const k = suave(limita((t - a) / d)), g = TN.passos[n]; g.visible = k > .004; g.position.y = -(n ? 2.4 : 3.2) * (1 - k); }); TN.porta.rotation.y = -1.35 * (1 - suave(limita((t - 11600) / 1500))); if (TN.nome) TN.nome.material.opacity = suave(limita((t - 10800) / 900)); }
         }
         fecho.g.visible = novos.visible = fu > .02; canto.visible = fu < .02; zonaM.g.visible = fu > .02;
         if (zonaM.g.visible) { // ergue-se, abrem-se as duas folhas e levanta-se a cobertura para se ver o que tem dentro
@@ -3207,7 +3278,7 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
             colunas.forEach(({ g, cones }, n) => { const k = salto(limita((estado.cabine - .4 - n * .12) / .34)); g.visible = k > .01; g.scale.setScalar(Math.max(.01, k)); cones.forEach((o, m) => o.scale.setScalar(1 + (m < 2 ? .1 : .04) * Math.pow(Math.abs(Math.sin(b9 / 2)), 6))); });
             if (estado.cabine > .86 && som > .8) chegouCab ||= agora; else if (estado.cabine < .3 || som < .3) chegouCab = 0;
             postos.forEach(({ c }, n) => {
-                const d = !chegouCab ? 0 : reduzido ? 1 : limita((agora - chegouCab - (n === 3 ? 300 : 2100 + (2 - n) * 800)) / 650), k = salto(d);
+                const d = !chegouCab ? 0 : reduzido ? 1 : limita((agora - chegouCab - (n === 3 ? 100 : 950)) / 600), k = salto(d);
                 c.visible = k > .01; c.scale.setScalar(Math.max(.01, k)); c.position.z = (1 - Math.max(.01, k)) * postos.z;
             });
             dj.userData.cab.rotation.x = Math.sin(b9) * .13; dj.userData[1].rotation.y = Math.sin(b9 / 2) * .22; dj.userData[-1].rotation.x = .32 + Math.max(0, Math.sin(b9)) * -.12;
@@ -3233,6 +3304,7 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
             ['de', 'para'].forEach((n, w) => { const v = w ? paraV : deV; ['x', 'y', 'z'].forEach((e, m) => { v[e] += (am[n][m] - p6[n][m]) * k; }); });
         }
         if (vD > .001) { const at = ATRIO(movel); deV.lerp(aux.fromArray(at.de), vD); paraV.lerp(aux.fromArray(at.para), vD); }
+        if (vB > .001) { const k = suave(vB); deV.lerp(BANv[0], k); paraV.lerp(BANv[1], k); }
         avisoDae.visible = dae > .55; if (avisoDae.visible) { const k = suave(limita((dae - .55) / .35)), b10 = reduzido ? 0 : Math.pow(Math.abs(Math.sin(agora / 520)), 8); avisoDae.children.forEach(o => { o.material.opacity = k; }); avisoDae.children[0].scale.setScalar(.6 + b10 * .05); }
         { // Wi-Fi: um de cada lado da cabine, ao centro de cada metade da bancada dos sócios
             const q = Math.max(estado.socios, estado.cabine), longe = estado.cabine * (1 - suave(limita(som))); wifi.g.visible = wifi.g2.visible = q > .05;
@@ -3257,10 +3329,10 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
         if (kFut) { deV.lerp(FUT.de, kFut); paraV.lerp(FUT.para, kFut); deV.y += Math.sin(kFut * Math.PI) * 8; }
         const kBar = suave(limita(desce * estado.salas * 1.02)); cheio.visible = desce > .02 && !kFut;
         if (kBar) { deV.lerp(aux.fromArray(SB.de), kBar); paraV.lerp(aux.fromArray(SB.para), kBar); }
-        poco.visible = salaAcesa < 3 || salaAcesa === 10 || estado.salas < .03 && estado.piso < .05; tapaP.visible = !poco.visible;
+        poco.visible = salaAcesa < 3 || salaAcesa > 9 || estado.salas < .03 && estado.piso < .05; tapaP.visible = !poco.visible;
         const parqueV = vistaFut === 9 && fut > .2; PORTAP.forEach(({ fo, abre }) => { fo.rotation.y = abre * (parqueV ? suave(limita((tempoP() - 7900) / 1900)) : 1); });
         festa.visible = volta < .45 && kBar < .5 && !parqueV;
-        carrinhas.visible = !festa.visible && (salaAcesa < 5 || salaAcesa === 10); carrosP.visible = !festa.visible && volta < .1; bordaP.visible = volta < .35;
+        carrinhas.visible = !festa.visible && (salaAcesa < 5 || salaAcesa > 9); carrosP.visible = !festa.visible && volta < .1; bordaP.visible = volta < .35;
         if (festa.visible && (estado.sul > .04 || !festejou)) { festejou = true; festejar(reduzido ? 4000 : agora); }
         animarVivos(agora);
         chegar();
@@ -3332,6 +3404,7 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
         // o snack-bar está no piso 2: o das cabines levanta-se também
         const querDescer = salaAcesa === 3 ? estado.salas : 0;
         desce += (querDescer - desce) * (reduzido ? 1 : .1);
+        JUNTO_ESC.forEach(o => { o.visible = salaAcesa !== 1; });
         salas.position.y = 13 * desce;
         andar1.visible = desce < .02;
         salasPiso1.visible = !andar1.visible;
@@ -3372,7 +3445,7 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
     }
     // x local da sala acesa, passado para o lado do campo
     const focoSala = () => { const g = SALAS.find(o => salaAcesa > 0 && o.tipo === TIPOS[salaAcesa]); return salaAcesa < 0 ? 0 : g ? -g.g.position.x - (g.g.userData.foco || 0) : salaAcesa === 0 ? 18.4 : 0; };
-    const aux2 = new THREE.Color(), TIPOS = ['cabine', 'rouparia', 'enfermaria', 'snack', 'museu', 'secretaria', 'cozinha', 'bilhar', 'tecnica', 'formacao', 'dae'];
+    const aux2 = new THREE.Color(), TIPOS = ['cabine', 'rouparia', 'enfermaria', 'snack', 'museu', 'secretaria', 'cozinha', 'bilhar', 'tecnica', 'formacao', 'dae', 'bancadas'];
     const peca = new THREE.Object3D();
     const lugar = Array.from({ length: EQUIPA * 2 }, () => null);
     function jogar(agora) {
@@ -3568,7 +3641,7 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
             }
             return null;
         },
-        sala(i) { salaAcesa = i; sujo = true; },
+        sala(i) { if (i !== salaAcesa) salaEm = performance.now(); salaAcesa = i; sujo = true; },
         futuro(i) { querFut = i < 0 ? 0 : 1; if (i > 1 && !(i === 9 && vistaFut === 9 && fut > .03)) trocaEm = performance.now(); if (i >= 0) { if (fut < .03) { FUT.de.copy(FUTUROS[i][0]); FUT.para.copy(FUTUROS[i][1]); } vistaFut = i; } querGiro = 0; sujo = true; }, // -1 volta ao passeio
         led(sim) { querLed = sim ? 1 : 0; },
         rodar(r) { const L = alvo > 3.6 && alvo < 4.4 ? Math.PI : 1.1; querGiro = limita(querGiro + r, -L, L); sujo = true; },

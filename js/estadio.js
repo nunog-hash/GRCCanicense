@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261220x');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261220y');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -102,7 +102,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261220x');
+            const { criarSom } = await import('./estadio-som.js?v=20261220y');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -265,7 +265,7 @@
         const aoMeio = () => { const b = fila.querySelector('[aria-pressed=true]'); if (b) fila.scrollTo({ left: b.offsetLeft - (fila.clientWidth - b.offsetWidth) / 2, behavior: reduzido ? 'instant' : 'smooth' }); };
         { // no telemóvel as escolhas ficam numa barra em baixo: carrega-se, sobem todas, escolhe-se uma e voltam a descer
             const barra = document.createElement('button'); barra.type = 'button'; barra.className = 'est-escolha'; barra.setAttribute('aria-expanded', false); const nome = () => { const b = fila.querySelector('[aria-pressed=true]'); barra.innerHTML = `<span>${b ? b.textContent : fila.getAttribute('aria-label')}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>`; }; nome(); caixa.prepend(barra);
-            const abrirF = sim => { caixa.classList.toggle('aberta', sim); barra.setAttribute('aria-expanded', sim); }; barra.addEventListener('click', () => abrirF(!caixa.classList.contains('aberta'))); fila.addEventListener('click', e => { if (e.target.closest('button')) abrirF(false); });
+            const abrirF = sim => { caixa.classList.toggle('aberta', sim); barra.setAttribute('aria-expanded', sim); }; barra.addEventListener('click', () => abrirF(!caixa.classList.contains('aberta'))); fila.addEventListener('click', e => { if (e.target.closest('button')) abrirF(false); }); addEventListener('pointerdown', e => { if (!caixa.contains(e.target)) abrirF(false); }, { capture: true });
             new MutationObserver(nome).observe(fila, { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] });
         }
         fila.addEventListener('scroll', ver, { passive: true }); new ResizeObserver(ver).observe(fila); new MutationObserver(aoMeio).observe(fila, { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] }); ver();

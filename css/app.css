@@ -15310,16 +15310,58 @@ button.est-botao {
     }
     #est-sala,
     #est-ano {
+        position: relative;
         min-height: 0;
-        max-height: 3.1em;
-        overflow-y: auto;
+        max-height: 3.05em;
+        padding-right: 30px;
+        overflow: hidden;
         cursor: pointer;
         pointer-events: auto;
+        -webkit-mask-image: linear-gradient(#000 45%, transparent);
+        mask-image: linear-gradient(#000 45%, transparent);
         transition: max-height .3s;
+    }
+    #est-sala::after,
+    #est-ano::after {
+        content: '';
+        position: absolute;
+        right: 6px;
+        top: .35em;
+        width: 10px;
+        height: 10px;
+        border-top: 2px solid #fff;
+        border-left: 2px solid #fff;
+        transform: rotate(45deg);
+    }
+    .est-passo[data-passo='11'] .est-texto,
+    .est-anos .est-texto {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .est-passo[data-passo='11'] .est-texto > .est-contactos,
+    .est-anos .est-texto > .est-contactos {
+        order: 2;
+        align-self: flex-start;
+        margin-top: 12px;
+    }
+    #est-sala,
+    #est-ano {
+        order: 3;
+    }
+    #est-voltar {
+        order: 4;
+        align-self: flex-start;
     }
     #est-sala.aberto,
     #est-ano.aberto {
-        max-height: 40vh;
+        max-height: 20em;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+    #est-sala.aberto::after,
+    #est-ano.aberto::after {
+        transform: translateY(-4px) rotate(225deg);
     }
     .est-sub {
         margin-right: -18px;

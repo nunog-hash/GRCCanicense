@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261220w');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261220x');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -102,7 +102,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261220w');
+            const { criarSom } = await import('./estadio-som.js?v=20261220x');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -212,23 +212,32 @@
     /* ---------- salas ---------- */
     const botoes = $$('.est-passo .est-salas button'), frase = $('#est-sala'), subBancadas = $('#est-bancadas'), tresBancadas = $$('#est-bancadas button');
     tresBancadas.forEach(b => b.addEventListener('click', () => { const ja = b.getAttribute('aria-pressed') === 'true'; tresBancadas.forEach(o => o.setAttribute('aria-pressed', o === b && !ja)); estadio?.bancada(ja ? 3 : +b.dataset.bancada); frase.textContent = ja ? botoes.find(o => o.dataset.sala === '11').dataset.texto : b.dataset.texto; })); // carregar outra vez volta às três
-    const subBar = $('#est-bar'), sitiosBar = $$('#est-bar [data-bar]'), subAcessos = $('#est-acessos'), doisAcessos = $$('#est-acessos [data-acesso]');
-    sitiosBar.forEach(b => b.addEventListener('click', () => { estadio?.bar(+b.dataset.bar >= 0, Math.max(0, +b.dataset.bar)); }));
+    const subBar = $('#est-bar'), DENTRO = { // de fora, e os sítios onde se entra para a volta de 360 graus
+        3: [['Entrada', 'A entrada, com as casas de banho e a porta do bar.'], ['Balcão', 'Ao balcão, com a parede em ripas de madeira e o brasão iluminado.'], ['Sala de jogos', 'Ao fundo, os matraquilhos, o bilhar e a televisão grande.']],
+        5: [['Atendimento', 'O balcão onde se recebem sócios, atletas e famílias.'], ['Salas', 'As salas de trabalho da secretaria.']],
+        6: [['Churrasqueira', 'A churrasqueira e o fogão, ao lado da bancada.'], ['Mesas', 'As mesas corridas, para festas e convívios.']],
+        7: [['Entrada', 'As primeiras mesas, junto à porta do patamar.'], ['Ao fundo', 'As mesas do fundo do salão.']],
+        8: [['Lobby', 'O lobby com o emblema e os gabinetes.'], ['Reuniões', 'A sala de reuniões, com os emblemas antigo e atual.']],
+        9: [['Por dentro', 'A sala da Escola do Benfica.']] };
+    let sitiosBar = [];
+    const montarDentro = n => { subBar.innerHTML = ''; const L = DENTRO[n]; subBar.hidden = !L; if (!L) return; [['De fora', '', -1], ...L.map((q, k) => [...q, k])].forEach(([nome, texto, k]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.bar = k; b.textContent = nome; if (texto) b.dataset.texto = texto + ' Arrasta para rodares à tua volta.'; b.setAttribute('aria-pressed', k < 0); b.addEventListener('click', () => estadio?.bar(k >= 0, Math.max(0, k))); subBar.append(b); }); const p = document.createElement('button'); p.type = 'button'; p.className = 'est-parar'; p.dataset.parar = ''; p.hidden = true; p.textContent = 'Parar'; p.setAttribute('aria-pressed', false); p.addEventListener('click', e => estadio?.parar(e.target.getAttribute('aria-pressed') !== 'true')); subBar.append(p); sitiosBar = $$('#est-bar [data-bar]'); };
+ subAcessos = $('#est-acessos'), doisAcessos = $$('#est-acessos [data-acesso]');
     doisAcessos.forEach(b => b.addEventListener('click', () => { const ja = b.getAttribute('aria-pressed') === 'true'; doisAcessos.forEach(o => o.setAttribute('aria-pressed', o === b && !ja)); estadio?.acesso(ja ? -1 : +b.dataset.acesso); $('#est-ano').textContent = ja ? escolhas[9].dataset.texto : b.dataset.texto; porParar(subAcessos, !ja, true); })); // carregar outra vez volta à obra toda
-    const porParar = (sub, ver, roda) => { const b = sub.querySelector('[data-parar]'); b.hidden = !ver || reduzido; b.setAttribute('aria-pressed', !roda); b.textContent = roda ? 'Parar' : 'Rodar'; };
-    [subBar, subAcessos].forEach(s => s.querySelector('[data-parar]').addEventListener('click', e => estadio?.parar(e.target.getAttribute('aria-pressed') !== 'true')));
+    const porParar = (sub, ver, roda) => { const b = sub.querySelector('[data-parar]'); if (!b) return; b.hidden = !ver || reduzido; b.setAttribute('aria-pressed', !roda); b.textContent = roda ? 'Parar' : 'Rodar'; };
+    [subAcessos].forEach(s => s.querySelector('[data-parar]').addEventListener('click', e => estadio?.parar(e.target.getAttribute('aria-pressed') !== 'true')));
     tela.addEventListener('volta', ({ detail: { bar, roda, rodaA } }) => { // também se entra a ampliar e se sai a afastar
-        sitiosBar.forEach(b => { const sim = +b.dataset.bar === bar; if (sim && b.getAttribute('aria-pressed') !== 'true' && !subBar.hidden) frase.textContent = b.dataset.texto || botoes.find(o => o.dataset.sala === '3').dataset.texto; b.setAttribute('aria-pressed', sim); });
+        sitiosBar.forEach(b => { const sim = +b.dataset.bar === bar; if (sim && b.getAttribute('aria-pressed') !== 'true' && !subBar.hidden) frase.textContent = b.dataset.texto || botoes.find(o => o.getAttribute('aria-pressed') === 'true')?.dataset.texto || ''; b.setAttribute('aria-pressed', sim); });
         porParar(subBar, bar >= 0, roda); porParar(subAcessos, doisAcessos.some(b => b.getAttribute('aria-pressed') === 'true'), rodaA);
     });
-    tela.addEventListener('dblclick', () => { if (atual === 11 && !subBar.hidden) estadio?.bar(true, 1); });
+    const q0 = () => botoes.find(o => o.getAttribute('aria-pressed') === 'true')?.dataset.sala;
+    tela.addEventListener('dblclick', () => { if (atual === 11 && !subBar.hidden) estadio?.bar(true, +q0() === 3 ? 1 : 0); });
 
     function sala(i) {
         botoes.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
         frase.textContent = botoes[i].dataset.texto;
         $('#est-contactos').hidden = !('contactos' in botoes[i].dataset); // a Cozinha pode ser alugada
         const L = $('#est-liga'), q = botoes[i].dataset; L.hidden = !q.liga; if (q.liga) { L.href = q.liga; L.querySelector('span').textContent = q.rotulo; }
-        subBar.hidden = +q.sala !== 3; if (+q.sala === 3) estadio?.bar(false);
+        montarDentro(+q.sala); estadio?.bar(false);
         subBancadas.hidden = +q.sala !== 11; tresBancadas.forEach(b => b.setAttribute('aria-pressed', false)); estadio?.bancada(3);
         estadio?.sala(+q.sala);
     }
@@ -254,8 +263,16 @@
         [['antes', 'Ver as anteriores', 'M15 5l-7 7 7 7', -1], ['depois', 'Ver as seguintes', 'M9 5l7 7-7 7', 1]].forEach(([classe, nome, d, k]) => { const b = document.createElement('button'); b.type = 'button'; b.className = `est-seta ${classe}`; b.setAttribute('aria-label', nome); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; b.addEventListener('click', () => fila.scrollBy({ left: k * fila.clientWidth * .7, behavior: reduzido ? 'instant' : 'smooth' })); caixa.append(b); });
         const ver = () => { const resto = fila.scrollWidth - fila.clientWidth; caixa.classList.toggle('ha-antes', fila.scrollLeft > 4); caixa.classList.toggle('ha-depois', fila.scrollLeft < resto - 4); };
         const aoMeio = () => { const b = fila.querySelector('[aria-pressed=true]'); if (b) fila.scrollTo({ left: b.offsetLeft - (fila.clientWidth - b.offsetWidth) / 2, behavior: reduzido ? 'instant' : 'smooth' }); };
+        { // no telemóvel as escolhas ficam numa barra em baixo: carrega-se, sobem todas, escolhe-se uma e voltam a descer
+            const barra = document.createElement('button'); barra.type = 'button'; barra.className = 'est-escolha'; barra.setAttribute('aria-expanded', false); const nome = () => { const b = fila.querySelector('[aria-pressed=true]'); barra.innerHTML = `<span>${b ? b.textContent : fila.getAttribute('aria-label')}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>`; }; nome(); caixa.prepend(barra);
+            const abrirF = sim => { caixa.classList.toggle('aberta', sim); barra.setAttribute('aria-expanded', sim); }; barra.addEventListener('click', () => abrirF(!caixa.classList.contains('aberta'))); fila.addEventListener('click', e => { if (e.target.closest('button')) abrirF(false); });
+            new MutationObserver(nome).observe(fila, { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] });
+        }
         fila.addEventListener('scroll', ver, { passive: true }); new ResizeObserver(ver).observe(fila); new MutationObserver(aoMeio).observe(fila, { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] }); ver();
     });
+
+    // no telemóvel a descrição fica em poucas linhas, a deslizar; carregando, sobe e mostra-se toda
+    ['#est-sala', '#est-ano'].forEach(q => { const t = $(q); t?.addEventListener('click', () => t.classList.toggle('aberto')); new MutationObserver(() => t.classList.remove('aberto')).observe(t, { childList: true, characterData: true, subtree: true }); });
 
     /* ---------- próximos anos: fora do scroll, só quando se carrega ---------- */
     const futuro = $('#est-futuro'), anos = $('#est-anos'), escolhas = $$('#est-anos .est-salas button');

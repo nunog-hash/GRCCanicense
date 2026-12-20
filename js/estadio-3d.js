@@ -3189,8 +3189,19 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
     /* as três bancadas, para a vista 'por dentro': cada uma acende com a sua cor e o seu nome */
     const DIVISA = 33, BANC = { g: new THREE.Group(), partes: [] }; BANC.g.visible = false; cena.add(BANC.g);
     {
-        const nome = (t, sub, x, y, z) => { const o = solto(BANC.g, movel ? 17 : 12.5, movel ? 4.58 : 3.37, 1040, (k, a, b) => { k.clearRect(0, 0, a, b); k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillStyle = '#ffffff'; k.shadowColor = 'rgba(4,8,24,.95)'; [34, 16, 8].forEach(q => { k.shadowBlur = q; k.font = '116px Gilroy-Bold, Arial'; k.fillText(t, a / 2, b * .37, a * .94); k.font = '66px Gilroy-Bold, Arial'; k.fillText(sub, a / 2, b * .76, a * .96); }); }); o.position.set(x, y, z); o.material.depthTest = false; o.renderOrder = 6; return o; }; // só texto branco
-        const fazer = () => { BANC.partes = [['TOPO POENTE', 'Sócios · 500 lugares', .8, 10.1, -44], ['CENTRAL', 'Cerca de 800 lugares', -8, 4.6, -37.6], ['TOPO NORTE', 'Visitantes · cerca de 200 lugares', 42.4, 6.8, -42]].map(q => ({ nome: nome(...q), k: 0 })); sujo = true; };
+        // cartões de cada bancada: nome do sector, para quem é e a lotação a contar, presos à bancada por um fio de luz
+        const cartao = (t, quem, n, cor, x, y, z, base) => {
+            const W = movel ? 9.6 : 7, H = W * .42, PX = 1024, PY = Math.round(PX * .42), cv = document.createElement('canvas'); cv.width = PX; cv.height = PY; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+            const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, opacity: 0 })); o.scale.set(W, H, 1); o.center.set(.5, 0); o.position.set(x, y, z); o.renderOrder = 9; BANC.g.add(o);
+            const desenha = v => { const k = cv.getContext('2d'), a = PX, b = PY, r = 34; k.clearRect(0, 0, a, b); k.save(); k.beginPath(); k.roundRect(8, 8, a - 16, b - 16, r); k.fillStyle = 'rgba(8,13,36,.86)'; k.fill(); k.lineWidth = 4; k.strokeStyle = cor + '88'; k.stroke(); k.clip(); const g = k.createLinearGradient(0, 0, a, 0); g.addColorStop(0, cor + '55'); g.addColorStop(.5, cor + '00'); k.fillStyle = g; k.fillRect(0, 0, a, b); k.fillStyle = cor; k.fillRect(8, 8, 18, b - 16); k.restore();
+                k.textBaseline = 'alphabetic'; k.textAlign = 'left'; k.fillStyle = '#ffffff'; k.font = '76px Gilroy-Bold, Arial'; k.fillText(t, 70, 118, a * .6); k.fillStyle = cor; k.font = '42px Gilroy-Bold, Arial'; k.fillText(quem.toUpperCase(), 72, 180, a * .55);
+                k.fillStyle = 'rgba(255,255,255,.18)'; k.fillRect(70, 214, a * .52, 3); k.fillStyle = 'rgba(255,255,255,.75)'; k.font = '38px Gilroy-Regular, Arial'; k.fillText(n === 500 ? 'Lugares sentados' : 'Lotação aproximada', 72, 290, a * .55);
+                k.textAlign = 'right'; k.fillStyle = '#ffffff'; k.shadowColor = cor; k.shadowBlur = 30; k.font = '190px Gilroy-Bold, Arial'; k.fillText(String(v), a - 60, 262); k.shadowBlur = 0; k.fillStyle = cor; k.font = '40px Gilroy-Bold, Arial'; k.fillText('LUGARES', a - 64, 330); tex.needsUpdate = true; sujo = true; };
+            const fio = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, 1, 6).translate(0, .5, 0), new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })), ponto = new THREE.Mesh(new THREE.SphereGeometry(.22, 14, 10), new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0, toneMapped: false })), aro = new THREE.Mesh(new THREE.RingGeometry(.35, .5, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+            fio.position.set(x, base, z); fio.scale.y = y - base; ponto.position.set(x, base, z); aro.position.set(x, base + .02, z); BANC.g.add(fio, ponto, aro); desenha(0);
+            return { nome: o, k: 0, n, v: -1, desenha, fio, ponto, aro };
+        };
+        const fazer = () => { BANC.partes = [['TOPO POENTE', 'Sócios', 500, '#ffc83d', .8, 13.4, -45.2, 8.3], ['CENTRAL', 'Público', 800, '#4cc3ff', -8, 8.2, -37.4, 3.7], ['TOPO NORTE', 'Visitantes', 200, '#ff5a66', 42.4, 9.6, -41.5, 4.4]].map(q => cartao(...q)); sujo = true; };
         document.fonts ? document.fonts.load('40px Gilroy-Bold').then(fazer, fazer) : fazer();
     }
     /* próximos anos: uma porta na estrada, por trás da cabine de som, serve duas bancadas. De um lado, o Topo Poente dos sócios; do outro, o Topo Norte dos visitantes.
@@ -3388,9 +3399,9 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         DB.k = reduzido ? DB.quer : limita(DB.k + (DB.quer ? 1 : -1) * dt / 3000); const uq = DB.k < .96 ? Math.max(USITIO[DB.sitio], USITIO[1] - .12) : USITIO[DB.sitio]; if (DB.k < .02) DB.u = uq; DB.u += (uq - DB.u) * (reduzido ? 1 : 1 - Math.exp(-dt / 750)); rodar360(DB, DB.k > .98, dt);
         const e = suave(DB.k); BAR_P.getPointAt(limita(DB.u), p); o.set(p.x + Math.sin(DB.a) * 6, p.y - .5, p.z + Math.cos(DB.a) * 6); p.lerpVectors(F, p, e); aux.copy(o); o.lerpVectors(O, aux, suave(limita(DB.k * 1.2))); return BARv; };
     // as outras salas com janela para a estrada: a mesma entrada, de fora para dentro, e a volta de 360 graus em cada sítio
-    const SITIOS = { 5: [[-59.4, BAIXO + 1.6, -13.2, 1.9], [-59.2, BAIXO + 1.6, -5.2, -1.2]], 6: [[-59.2, BAIXO + 1.6, 18.6, 0], [-59.2, BAIXO + 1.6, 25.4, 3.1]], 7: [[-59.1, BIL.y + 1.6, -22.5, 0], [-59.1, BIL.y + 1.6, -9.5, 3.1]], 8: [[-59.3, MUSEU.y + 1.6, 20.4, 0], [-59.3, MUSEU.y + 1.6, 26.6, 3.1]], 9: [[-59.6, BAIXO + 1.6, 9.2, 0]] };
+    const SITIOS = { 5: [[-59.4, BAIXO + 1.6, -13.2, 1.9], [-59.2, BAIXO + 1.6, -5.2, -1.2]], 6: [[-59.2, BAIXO + 1.6, 18.6, 0], [-59.2, BAIXO + 1.6, 25.4, 3.1]], 7: [[-59.1, BIL.y + 1.6, -22.5, 0], [-59.1, BIL.y + 1.6, -9.5, 3.1]], 8: [[-59.3, MUSEU.y + 1.6, 20.4, 0], [-59.3, MUSEU.y + 1.6, 26.6, 3.1]], 9: [[-59.6, BAIXO + 1.6, 9.2, 0]], 11: [[2.6, 6.95, -49.3, 0], [-8, 3.05, -42.4, 0], [43, 3.05, -42.4, 0]] }; // nas bancadas, sentado a meio de cada uma
     const DI = { quer: 0, k: 0, sitio: 0, a: 0, aQ: 0, roda: true, em: 0, zoom: 1, p: new THREE.Vector3() }, DIv = [new THREE.Vector3(), new THREE.Vector3()];
-    const vistaSala = () => { const agora = performance.now(), dt = Math.min(60, Math.max(0, agora - DI.em)); DI.em = agora; const L = SITIOS[salaAcesa], q = L[Math.min(DI.sitio, L.length - 1)], [F, O] = RUAS[salaAcesa], [p, o] = DIv;
+    const vistaSala = () => { const agora = performance.now(), dt = Math.min(60, Math.max(0, agora - DI.em)); DI.em = agora; const L = SITIOS[salaAcesa], q = L[Math.min(DI.sitio, L.length - 1)], [F, O] = RUAS[salaAcesa] || BANv, [p, o] = DIv;
         DI.k = reduzido ? DI.quer : limita(DI.k + (DI.quer ? 1 : -1) * dt / 2800); aux.set(q[0], q[1], q[2]); if (DI.k < .02) DI.p.copy(aux); DI.p.lerp(aux, reduzido ? 1 : 1 - Math.exp(-dt / 700)); rodar360(DI, DI.k > .98, dt);
         const e = suave(DI.k); o.set(DI.p.x + Math.sin(DI.a) * 6, DI.p.y - .45, DI.p.z + Math.cos(DI.a) * 6); p.lerpVectors(F, DI.p, e); aux.copy(o); o.lerpVectors(O, aux, suave(limita(DI.k * 1.2))); return DIv; };
     const entrarSala = (sim, sitio = 0) => { const L = SITIOS[salaAcesa]; if (!L) return; sitio = Math.min(sitio, L.length - 1); const a = L[sitio][3]; if (sim && !DI.quer) { DI.aQ = DI.a = a; DI.roda = true; } else if (sim && sitio !== DI.sitio) { const d = a - DI.aQ; DI.aQ += d - Math.PI * 2 * Math.round(d / (Math.PI * 2)); DI.roda = true; } DI.quer = sim ? 1 : 0; if (sim) DI.sitio = sitio; DI.zoom = 1; lupaAlvo = 1; querGiro = giro = 0; sujo = true; avisar360(); };
@@ -3448,7 +3459,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         if (i === 10) { const k = suave(limita((cru - .42) / .58)); estado.piso = 15 * k; estado.salas = k; estado.cabines = 1; }
         { const q = salaAcesa === 11 && estado.salas > .5 ? 1 : 0; vB += (q - vB) * (reduzido ? 1 : .06); if (Math.abs(q - vB) < .002) vB = q; BANC.g.visible = vB > .01;
             if (vB > .001) { const k = suave(vB), f = faseB(), m = reduzido || vB < .05 ? 1 : .045; BANv[0].lerp(BAN[f][0], m); BANv[1].lerp(BAN[f][1], m); estado.piso *= 1 - suave(limita(vB * 1.5)); estado.dia = mistura(estado.dia, .3, k); estado.led = mistura(estado.led, .55, k);
-                BANC.k9 = k; BANC.partes.forEach((p, n) => { const a = f === 3 || f === n ? 1 : 0; p.k += (a - p.k) * (reduzido ? 1 : .09); p.nome.material.opacity = k * limita(p.k); }); } }
+                BANC.k9 = k; const fora = 1 - suave(limita(DI.k * 2)); BANC.partes.forEach((p, n) => { const a = f === 3 || f === n ? 1 : 0; p.k += (a - p.k) * (reduzido ? 1 : .07); const op = k * limita(p.k) * fora; p.nome.material.opacity = op; p.fio.material.opacity = op * .8; p.ponto.material.opacity = op; p.aro.material.opacity = op * (.5 + .5 * Math.sin(agora / 260)); p.aro.scale.setScalar(1 + .35 * ((agora / 900) % 1)); const v = Math.round(p.n * suave(limita(p.k * 1.15 - .1)) / 5) * 5; if (v !== p.v && op > .01) { p.v = v; p.desenha(v); } }); } }
         { // contornos de luz: os das bancadas e, nos acessos, o da bancada para onde se vai e a rota até lá
             const antesH = relogioH.value; relogioH.value = reduzido ? 3 : agora / 1000 % 3600; const passoH = reduzido ? 1 : limita(relogioH.value - antesH, 0, .08) / 1.3, ac = vistaFut === 10 && fut > .5 ? DA.sel : -2, f = faseB(), noAc = ac === 0 ? 0 : ac === 1 ? 2 : -1;
             BANC.areas.forEach((q, n) => { const sim = ac > -2 ? false : vB > .6 && (f === 3 || f === n || true), forte = ac > -2 ? n === noAc : f === 3 || f === n; const atraso = ac === -2 && n && BANC.areas[n - 1].k < .35 && vB > .6; q.k = sim ? atraso ? q.k : Math.min(1, q.k + passoH) : Math.max(0, q.k - passoH * 2.4); q.f += ((sim ? forte ? f === 3 && ac === -2 ? .55 : 1 : .06 : 0) - q.f) * (reduzido ? 1 : .08); q.a.por(suave(q.k), q.f); });
@@ -3481,7 +3492,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         abreBar += ((salaAcesa === 3 && rua > .6 && DB.k < .97 ? 1 : 0) - abreBar) * (reduzido ? 1 : .07); tampaBar.position.set(limita(abreBar / .12) * .3, -suave(limita((abreBar - .1) / .87)) * (PISO + .02), 0);
         tampaF.visible = abreFor < .97; formacao.visible = abreFor > .01 || espreita;
         secretaria.visible = abreSec > .01 || espreita;
-        if (DI.k > .01) ({ 5: secretaria, 6: cozinha, 7: bilhar, 8: tecnica, 9: formacao })[salaAcesa].visible = true; // lá dentro, com a janela fechada
+        { const g9 = DI.k > .01 && ({ 5: secretaria, 6: cozinha, 7: bilhar, 8: tecnica, 9: formacao })[salaAcesa]; if (g9) g9.visible = true; } // lá dentro, com a janela fechada
         { const dentro = rua > .3 && salaAcesa > 3 && salaAcesa < 10; PORTASP.forEach(o => { const q = festa.visible && !dentro && [9, 5, -1].includes(o.sala) ? 0 : dentro ? o.sala === salaAcesa ? .6 : .1 : .42; o.a = o.a === undefined || reduzido ? q : o.a + (q - o.a) * .08; o.g.rotation.y = o.k * o.a; }); }
         if (rua < .002) rua = 0;
         const kFut = suave(limita(fut));
@@ -3588,7 +3599,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
             ['de', 'para'].forEach((n, w) => { const v = w ? paraV : deV; ['x', 'y', 'z'].forEach((e, m) => { v[e] += (am[n][m] - p6[n][m]) * k; }); });
         }
         if (dae > .001) { const li = LINHA(movel), at = ATRIO(movel), k1 = suave(limita(dae / .48)), k2 = suave(limita((dae - .58) / .42)); deV.lerp(aux.fromArray(li.de), k1).lerp(aux.fromArray(at.de), k2); paraV.lerp(aux.fromArray(li.para), k1).lerp(aux.fromArray(at.para), k2); } // primeiro desce à linha do campo, pára um instante e só depois se aproxima
-        if (vB > .001) { const k = suave(vB); deV.lerp(BANv[0], k); paraV.lerp(BANv[1], k); }
+        if (vB > .001) { const k = suave(vB); deV.lerp(BANv[0], k); paraV.lerp(BANv[1], k); if (salaAcesa === 11 && (DI.k > 0 || DI.quer)) { const V = vistaSala(); deV.copy(V[0]); paraV.copy(V[1]); } } // sentado na bancada, a toda a volta
         avisoDae.visible = dae > .36; if (avisoDae.visible) { const k = suave(limita((dae - .36) / .14)), b10 = reduzido ? 0 : Math.pow(Math.abs(Math.sin(agora / 520)), 8); avisoDae.children.forEach(o => { o.material.opacity = k; }); avisoDae.children[0].scale.setScalar(.6 + b10 * .05); }
         { // Wi-Fi: um de cada lado da cabine, ao centro de cada metade da bancada dos sócios
             const q = Math.max(estado.socios, estado.cabine), longe = estado.cabine * (1 - suave(limita(som))); wifi.g.visible = wifi.g2.visible = q > .05;
@@ -3625,7 +3636,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         animarVivos(agora);
         chegar();
         // junto às lonas roda-se a olhar à volta, sem sair do sítio; no resto, anda-se à volta do que se vê
-        const dentroBar = comDentro() && rua > .6 && (DD().k > .01 || DD().quer > 0), olhar = dentroBar ? 1 : suave(limita(estado.muro));
+        const dentroBar = comDentro() && (rua > .6 || salaAcesa === 11) && (DD().k > .01 || DD().quer > 0), olhar = dentroBar ? 1 : suave(limita(estado.muro));
         let giroV = giro * (1 - .7 * vD); if (rua > .3 && !dentroBar) { const dx9 = deV.x - paraV.x, dz9 = deV.z - paraV.z; for (let n = 0; n < 40 && (paraV.x + dx9 * Math.cos(giroV) + dz9 * Math.sin(giroV) > Math.max(-69, deV.x + .5) || paraV.z - dx9 * Math.sin(giroV) + dz9 * Math.cos(giroV) < Math.min(-16.5, deV.z - .5)); n++) giroV *= .92; } // a ver uma sala pela rua, a rodar nunca se entra no edifício nem se vai para trás das plantas da encosta
         const k9em = x => rua > .3 || kFut ? 0 : i === 9 ? degrau(-69, -64, x) * (1 - suave(limita((t - .72) / .2))) : i === 8 ? degrau(-69, -64, x) * suave(limita((t - .5) / .25)) * suave(limita(Math.abs(giro) * 5)) : 0, alto9 = (x, y) => Math.max(y, mistura(y, 8.5 + 17 * degrau(-63, -46, x), k9em(x))); // a rodar do arraial para o campo, sobe-se por cima do edifício, sempre por fora, a ver a festa
         if ((i === 9 && t > .4 || i === 10) && rua < .3 && !kFut && Math.abs(giro) > .001) { // nas cabines: a rotação pára na parede, nunca se entra no edifício
@@ -3647,9 +3658,9 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         }
         if (salto) { aux.copy(deV); deV.copy(salto.de).lerp(aux, salto.e); aux.copy(paraV); paraV.copy(salto.para).lerp(aux, salto.e); }
         camara.position.set(empurra(deV.x), deV.y, empurraZ(empurra(deV.x), deV.z));
-        { const n = deV.y > 40 ? Math.min(50, (deV.y - 34) * .5) : comDentro() && rua > .5 && DD().k > .3 || vistaFut === 10 && DA.k > .3 ? .12 : perto0; if (Math.abs(camara.near - n) > n * .04) { camara.near = n; camara.updateProjectionMatrix(); } } // vista de muito alto, a profundidade ganha precisão e nada pisca
+        { const n = deV.y > 40 ? Math.min(50, (deV.y - 34) * .5) : comDentro() && (rua > .5 || salaAcesa === 11) && DD().k > .3 || vistaFut === 10 && DA.k > .3 ? .12 : perto0; if (Math.abs(camara.near - n) > n * .04) { camara.near = n; camara.updateProjectionMatrix(); } } // vista de muito alto, a profundidade ganha precisão e nada pisca
         camara.lookAt(empurra(paraV.x), paraV.y, empurraZ(empurra(paraV.x), paraV.z));
-        { const e = camara.position.x < -66 && camara.position.x > -120 && camara.position.y < 14; const noBar = Math.max(comDentro() ? limita((rua - .5) / .4) * suave(DD().k) * (salaAcesa === 3 ? 1 : .8) : 0, vistaFut === 10 ? suave(limita(fut)) * DA.k : 0); if (Math.abs(fovBar - noBar) > .004) { fovBar = noBar; camara.fov = mistura(fov0, movel ? 74 : 60, suave(noBar)); camara.updateProjectionMatrix(); } if (e !== espreita) { espreita = e; museu.visible = e || abreMuseu > .01; bilhar.visible = e || abreBil > .01; tecnica.visible = e || abreTec > .01; secretaria.visible = e || abreSec > .01; formacao.visible = e || abreFor > .01; } if (DI.k > .01 && SITIOS[salaAcesa]) ({ 5: secretaria, 6: cozinha, 7: bilhar, 8: tecnica, 9: formacao })[salaAcesa].visible = true; barVisto.visible = (e || salaAcesa === 3 && rua > .02) && andar1.visible; } // do lado do parque vê-se pelas janelas
+        { const e = camara.position.x < -66 && camara.position.x > -120 && camara.position.y < 14; const noBar = Math.max(comDentro() ? (salaAcesa === 11 ? 1 : limita((rua - .5) / .4)) * suave(DD().k) * (salaAcesa === 3 ? 1 : .8) : 0, vistaFut === 10 ? suave(limita(fut)) * DA.k : 0); if (Math.abs(fovBar - noBar) > .004) { fovBar = noBar; camara.fov = mistura(fov0, movel ? 74 : 60, suave(noBar)); camara.updateProjectionMatrix(); } if (e !== espreita) { espreita = e; museu.visible = e || abreMuseu > .01; bilhar.visible = e || abreBil > .01; tecnica.visible = e || abreTec > .01; secretaria.visible = e || abreSec > .01; formacao.visible = e || abreFor > .01; } { const g9 = DI.k > .01 && ({ 5: secretaria, 6: cozinha, 7: bilhar, 8: tecnica, 9: formacao })[salaAcesa]; if (g9) g9.visible = true; } barVisto.visible = (e || salaAcesa === 3 && rua > .02) && andar1.visible; } // do lado do parque vê-se pelas janelas
 
         const d = estado.dia, meiaLuz = 1 - Math.abs(d * 2 - 1);
         ceu.material.uniforms.cima.value.copy(NOITE.cima).lerp(DIA.cima, d);
@@ -3877,6 +3888,21 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
     [piso, andar1, rede, bancada, festa, verdura].forEach(g => juntar(g, g === piso ? [conversa, beiralS] : g === andar1 ? [tapaP] : []));
     juntar(poco); juntar(beiralS); juntar(carrinhas); postos.forEach(({ c }, n) => n < 3 && juntar(c));
     PORTAO.forEach(({ g }) => juntar(g)); juntar(jardim); zonaM.balizas.forEach(g => juntar(g)); zonaM.folhas.forEach(({ f }) => juntar(f)); juntar(zonaM.corpo, [...zonaM.balizas, zonaM.tampa, ...zonaM.folhas.map(o => o.f)]); juntar(frenteC, portasC.map(o => o.g)); portasC.forEach(({ g }) => juntar(g)); juntar(fecho.caixilho); bancosV.children.forEach(g => juntar(g)); novos.userData.bancos.forEach(g => juntar(g)); juntar(novos, [...novos.userData.bancos, ...novos.userData.muros]); futuro.children.forEach(g => juntar(g));
+    { // rodapés nas salas, a toda a volta: do lado da estrada vão com a parede que abre, nos outros ficam na sala
+        const rod = mat(0x39414d, { roughness: .6 }), R = (onde, x1, x2, z1, z2, y) => { if (x2 - x1 > .01 && z2 - z1 > .01) onde.add(caixa(x2 - x1, .1, z2 - z1, rod, (x1 + x2) / 2, y + .05, (z1 + z2) / 2)); };
+        [[tampaS, secretaria, BAIXO, SEC.z1, SEC.z2, [[-7.4, 2.5]]], [tampaC, cozinha, BAIXO, COZ.z1, COZ.z2, [[COZ.porta, 1.1]]], [tampaF, formacao, BAIXO, FORMA.z1, FORMA.z2, [[FORMA.porta, 1.2]]], [tampaB, bilhar, BIL.y, BIL.z1, BIL.z2, [[BIL.porta, 1]]], [tampaT, tecnica, MUSEU.y, MUSEU.z2 + .1, 29.6, []], [tampa, museu, MUSEU.y, MUSEU.z1, MUSEU.z2, []]].forEach(([rua, sala, y, z1, z2, portas]) => {
+            let z = z1 + .02; [...portas].sort((a, b) => a[0] - b[0]).forEach(([pz, w]) => { R(rua, -62.69, -62.66, z, pz - w / 2, y); z = pz + w / 2; }); R(rua, -62.69, -62.66, z, z2 - .02, y);
+            R(sala, -55.44, -55.41, z1 + .02, z2 - .02, y); R(sala, -62.66, -55.44, z1 + .02, z1 + .05, y); R(sala, -62.66, -55.44, z2 - .05, z2 - .02, y);
+        });
+    }
+    { // área técnica: na parede do lado do estacionamento, as camisolas novas do clube emolduradas
+        const Y = MUSEU.y + 1.55, moldura = mat(0x1b1e24, { roughness: .45 });
+        [['azul-frente', 18.45], ['azul-costas', 19.75], ['laranja-frente', 23.95], ['preta-frente', 25.15]].forEach(([nome, z]) => {
+            const m = new THREE.MeshBasicMaterial({ color: 0xf4f3ef }), q = new THREE.Mesh(new THREE.PlaneGeometry(.92, 1.16).rotateY(Math.PI / 2), m), i = new Image(); m.userData.solto = true;
+            i.onload = () => { m.map = pintar(460, 580, (c, a, b) => { c.fillStyle = '#f4f3ef'; c.fillRect(0, 0, a, b); const g = c.createLinearGradient(0, 0, 0, b); g.addColorStop(0, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(220,222,226,.6)'); c.fillStyle = g; c.fillRect(24, 24, a - 48, b - 48); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 14; c.shadowOffsetY = 6; const h = b - 90, w = h * i.naturalWidth / i.naturalHeight; c.drawImage(i, (a - w) / 2, 45, w, h); }); m.needsUpdate = true; sujo = true; }; i.src = `images/loja/camisola-${nome}.webp`;
+            q.position.set(-62.61, Y, z); tecnica.add(caixa(.05, 1.28, 1.04, moldura, -62.64, Y, z), q);
+        });
+    }
     juntar(museu); juntar(tampa); juntar(cozinha); juntar(tampaC); juntar(bilhar); juntar(tampaB); juntar(secretaria); juntar(tampaS); juntar(formacao); juntar(tampaF); juntar(tampaBar); juntar(tecnica); juntar(tampaT);
     juntar(casa, [lonasB, poco, canto, bancosV, piso, andar1, rede, carrinhas, museu, tampa, cozinha, tampaC, bilhar, tampaB, secretaria, tampaS, tecnica, tampaT, formacao, tampaF, tampaBar]);
     SALAS.forEach(o => juntar(o.g)); juntar(novaCab); juntar(novaCab.userData.moldura);
@@ -3913,7 +3939,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         bar: (sim, sitio) => salaAcesa === 3 ? entrarBar(sim, sitio) : entrarSala(sim, sitio), dentro: () => salaAcesa === 3 ? 3 : SITIOS[salaAcesa] ? SITIOS[salaAcesa].length : 0, // de fora para dentro e de volta: 0 entrada, 1 balcão, 2 fundo da sala
         parar(sim) { const D = vistaFut === 10 && fut > .5 ? DA : DD(); D.roda = !sim; sujo = true; avisar360(); },
         acesso(i) { if (i === DA.sel) return; DA.sel = i; DA.desde = performance.now(); DA.roda = true; if (i >= 0) { DA.a = DA.aQ = AP[i][1]; trocaEm = Math.min(trocaEm, performance.now() - 17000); } querGiro = giro = 0; sujo = true; avisar360(); }, // 0 Topo Poente, 1 Topo Norte, -1 a obra
-        ampliar(f) { if (comDentro() && rua > .5 && vistaFut !== 10) { const D = DD(), ir = (sim, k) => salaAcesa === 3 ? entrarBar(sim, k) : entrarSala(sim, k); if (!D.quer && f > 1) { D.zoom *= f; if (D.zoom > 1.3) return ir(true, salaAcesa === 3 ? 1 : 0); return; } if (D.quer && f < 1 && lupaAlvo < 1.03) { D.zoom *= f; if (D.zoom < .75) return ir(false); return; } } lupaAlvo = limita(lupaAlvo * f, .65, 3.4); sujo = true; },
+        ampliar(f) { if (comDentro() && (rua > .5 || salaAcesa === 11 && bancSel < 3) && vistaFut !== 10) { const D = DD(), ir = (sim, k) => salaAcesa === 3 ? entrarBar(sim, k) : entrarSala(sim, k); if (!D.quer && f > 1) { D.zoom *= f; if (D.zoom > 1.3) return ir(true, salaAcesa === 3 ? 1 : salaAcesa === 11 ? bancSel : 0); return; } if (D.quer && f < 1 && lupaAlvo < 1.03) { D.zoom *= f; if (D.zoom < .75) return ir(false); return; } } lupaAlvo = limita(lupaAlvo * f, .65, 3.4); sujo = true; },
         tocar(x, y) { // toque numa lona: vai a ela e amplia; outro toque volta ao normal
             if (lupaAlvo > 1.15) { lupaAlvo = 1; sujo = true; return; }
             const r = tela.getBoundingClientRect(), P = new THREE.Vector3();
@@ -3935,7 +3961,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
             }
             return null;
         },
-        bancada(i) { bancSel = i; sujo = true; }, // 0 Topo Poente, 1 Central, 2 Topo Norte, 3 todas
+        bancada(i) { bancSel = i; if (salaAcesa === 11 && DI.quer) { if (i < 3) entrarSala(true, i); else entrarSala(false); } sujo = true; }, // 0 Topo Poente, 1 Central, 2 Topo Norte, 3 todas
         sala(i) { if (i !== salaAcesa) { salaEm = performance.now(); DB.quer = DB.k = DI.quer = DI.k = 0; DB.em = DI.em = salaEm; salaAcesa = i; avisar360(); } salaAcesa = i; sujo = true; },
         futuro(i) { querFut = i < 0 ? 0 : 1; if (i > 1 && !(i === 9 && vistaFut === 9 && fut > .03)) trocaEm = performance.now(); DA.sel = -1; avisar360(); if (i >= 0) { if (fut < .03) { FUT.de.copy(FUTUROS[i][0]); FUT.para.copy(FUTUROS[i][1]); } vistaFut = i; } querGiro = 0; sujo = true; }, // -1 volta ao passeio
         led(sim) { querLed = sim ? 1 : 0; },

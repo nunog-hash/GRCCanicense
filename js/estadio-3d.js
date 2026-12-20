@@ -2175,8 +2175,8 @@ const zs = (z1 + ZL) / 2; c(XF - .72, XF - .18, zs - .95, zs + .95, .09, .42, az
     festa.position.y = verdura.position.y = BAIXO;
     cena.add(verdura);
     const f = (a, b, c, m, x, y, z) => { const o = caixa(a, b, c, m, x, y, z); festa.add(o); return o; };
-    const ZP = -18.6; f(9, .9, 5, mat(0x23262e), -71.2, .45, ZP); f(9, 3.6, .2, lona, -71.2, 2.7, ZP - 2.4); f(9.4, .3, 5.4, mat(0xd8dade), -71.2, 4.6, ZP); // palco
-    [-1, 1].forEach(k => { f(.2, 3.8, 5, lona, -71.2 + k * 4.6, 2.7, ZP); f(1.1, 2.6, 1, mat(0x14161b), -71.2 + k * 5.5, 1.3, ZP + 3.4); });
+    const ZP = -18.6; f(9, .9, 5, mat(0x23262e), -71.2, .45, ZP); f(9, 3.55, .2, lona, -71.2, 2.675, ZP - 2.4); f(9.6, .3, 5.4, mat(0xd8dade), -71.2, 4.6, ZP); // palco: as paredes acabam por baixo da cobertura, que tem aba; à face, piscava
+    [-1, 1].forEach(k => { f(.2, 3.65, 5, lona, -71.2 + k * 4.6, 2.625, ZP); f(1.1, 2.6, 1, mat(0x14161b), -71.2 + k * 5.5, 1.3, ZP + 3.4); });
     for (let i = 0; i < 4; i++) f(.16, .16, 4.8, ferro, -74.6 + i * 2.3, 4.3, ZP);
     f(.9, 1.05, 17, mat(0xfafafa), -66, .53, 1); f(1.9, 1.05, .9, mat(0xfafafa), -64.7, .53, -7.05); f(.95, .75, 16.96, mat(0xb8242a), -66.05, .42, 1); // balcão, encostado ao edifício
     { // atrás do balcão, duas máquinas de cerveja; encostadas à parede, duas vitrinas frigoríficas com bebidas
@@ -2724,14 +2724,14 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
     const novos = new THREE.Group(), placar = { s: -1 }; novos.visible = false; cena.add(novos);
     {
         const XP = -2.9, YP = 6.7, W9 = 6.6, H9 = 2.62, ZP9 = MURO + 3.1, CHAO9 = altura(XP, ZP9 + .3), preto9 = mat(0x10141c, { roughness: .5 }), alu9 = mat(0xc3cacf, { metalness: .5, roughness: .4 });
-        const SEG7 = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+        const SEG7 = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg', 'afedc', 'fed']; // do 0 ao 9 e, no fim, o G e o L
         const digito = (c, n, x, y, w, h, cor9) => { const e = w * .2, v = { a: [x + e, y, w - 2 * e, e], d: [x + e, y + h - e, w - 2 * e, e], g: [x + e, y + h / 2 - e / 2, w - 2 * e, e], f: [x, y + e * .6, e, h / 2 - e], b: [x + w - e, y + e * .6, e, h / 2 - e], e: [x, y + h / 2 + e * .4, e, h / 2 - e], c: [x + w - e, y + h / 2 + e * .4, e, h / 2 - e] }; Object.entries(v).forEach(([k, r]) => { c.fillStyle = SEG7[n].includes(k) ? cor9 : '#161c2a'; c.fillRect(...r); }); };
         placar.pintar = (casa9, fora9, seg, golo) => {
             const c = placar.t.image.getContext('2d'), a = 1160, b = 460;
             c.fillStyle = '#070a12'; c.fillRect(0, 0, a, b); c.textAlign = 'center'; c.textBaseline = 'middle';
             c.font = '58px Gilroy-Bold, Arial'; c.fillStyle = '#ffffff'; c.fillText('CANICENSE', 225, 62); c.fillText('VISITANTE', a - 225, 62);
             digito(c, casa9, 150, 120, 150, 270, golo ? '#ffd23f' : '#ff5340'); digito(c, fora9, a - 300, 120, 150, 270, '#ff5340');
-            if (golo) { c.font = '112px Gilroy-Bold, Arial'; c.fillStyle = '#ffd23f'; c.fillText('GOLO!', a / 2, 250, 400); }
+            if (golo) [10, 0, 11, 0].forEach((n, k) => digito(c, n, 388 + k * 102, 175, 78, 150, '#ffd23f')); // GOLO nos mesmos dígitos de segmentos
             else { const m9 = Math.floor(seg / 60), q9 = seg % 60; [[Math.floor(m9 / 10), 410], [m9 % 10, 492], [Math.floor(q9 / 10), 598], [q9 % 10, 680]].forEach(([n, x]) => digito(c, n, x, 190, 66, 130, '#35e08a')); c.fillStyle = '#35e08a'; c.fillRect(572, 225, 14, 14); c.fillRect(572, 272, 14, 14); c.font = '40px Gilroy-Bold, Arial'; c.fillStyle = '#9fd8ff'; c.fillText('2.ª PARTE', a / 2, 382); }
             placar.t.needsUpdate = true;
         };

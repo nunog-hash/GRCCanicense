@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261220b');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261220c');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -101,7 +101,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261220b');
+            const { criarSom } = await import('./estadio-som.js?v=20261220c');
             som ||= criarSom();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
             ouvir();
@@ -130,7 +130,7 @@
     const aberto = () => palco.classList.contains('a-ver');
     let x0 = null, toque = null, abertos = 0;
     tour.addEventListener('pointerdown', e => {
-        if (!estadio || e.target.closest('button, a')) return;
+        if (!estadio || e.target.closest('button, a, .est-salas')) return;
         dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
         x0 = e.clientX;
         toque = dedos.size === 1 ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
@@ -242,6 +242,21 @@
     escolhas.forEach((b, i) => b.addEventListener('click', () => ano(i)));
     addEventListener('keydown', e => { if (e.key === 'Escape') { abrirFuturo(false); abrirParque(false); } });
     addEventListener('scroll', () => { if (yFuturo !== null && Math.abs(scrollY - yFuturo) > 140) { abrirFuturo(false); abrirParque(false); } }, { passive: true }); // quem continua a descer volta ao passeio
+
+    /* ---------- no telemóvel, as escolhas são uma doca: uma fila só, com a escolhida maior e ao centro; ao passar o dedo, crescem as que vão ao meio ---------- */
+    const estreito = matchMedia('(max-width: 767.98px)');
+    $$('.est-salas').forEach(doca => {
+        const bs = $$('button', doca); let pede = 0;
+        const onda = () => {
+            pede = 0;
+            const meio = doca.scrollLeft + doca.clientWidth / 2;
+            bs.forEach(b => b.style.setProperty('--perto', estreito.matches ? limita(1 - Math.abs(b.offsetLeft + b.offsetWidth / 2 - meio) / 130).toFixed(2) : 0));
+        };
+        const centrar = suave => { const b = bs.find(q => q.getAttribute('aria-pressed') === 'true'); if (b && estreito.matches) doca.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - doca.clientWidth / 2, behavior: suave && !reduzido ? 'smooth' : 'instant' }); pede ||= requestAnimationFrame(onda); };
+        doca.addEventListener('scroll', () => { pede ||= requestAnimationFrame(onda); }, { passive: true });
+        new MutationObserver(() => centrar(true)).observe(doca, { subtree: true, attributeFilter: ['aria-pressed'] });
+        new ResizeObserver(() => centrar(false)).observe(doca);
+    });
 
     /* ---------- luz antiga e LED ---------- */
     function porLed(sim) {

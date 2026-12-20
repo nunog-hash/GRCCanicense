@@ -7,6 +7,9 @@
    e põe VOLTA a null: repete do princípio ao fim.
    ========================================================= */
 const FICHEIRO = 'audio/estadio.mp3?v=2';
+// Música do golo: com um ficheiro em audio/ e os segundos a repetir, por exemplo { ficheiro: 'audio/golo.mp3', volta: [0, 12] }.
+// Sem ficheiro, sobe a música do estádio.
+const GOLO = { ficheiro: null, volta: null };
 const VOLTA = [.5, 64.5]; // repete estes segundos: 32 compassos a 120 batidas por minuto
 
 function ruido(ctx, seg) {
@@ -16,6 +19,7 @@ function ruido(ctx, seg) {
 }
 
 export function criarSom() {
+    let festa = null, fala = 0;
     let ctx = null, geral, musica, gente, ligado = false, alvo = { musica: .8, gente: 1 };
     const chega = (p, v, seg) => { p.cancelScheduledValues(ctx.currentTime); p.setTargetAtTime(v, ctx.currentTime, seg); };
 
@@ -48,8 +52,14 @@ export function criarSom() {
         chega(musica.gain, alvo.musica, seg);
         chega(gente.gain, alvo.gente, seg);
     }
+    async function tocarFesta() {
+        const r = await fetch(GOLO.ficheiro); if (!r.ok) throw new Error(GOLO.ficheiro + ': ' + r.status);
+        const s = ctx.createBufferSource(); s.buffer = await ctx.decodeAudioData(await r.arrayBuffer()); s.loop = true; if (GOLO.volta) [s.loopStart, s.loopEnd] = GOLO.volta;
+        festa?.stop(); festa = s; s.connect(geral); s.start(ctx.currentTime + .2, GOLO.volta ? GOLO.volta[0] : 0);
+    }
     return {
         ligar(sim) {
+            if (!sim) this.calar();
             ligado = sim;
             if (sim && !ctx) preparar().catch(err => console.error('estadio-som.js: sem música', err)); // o público ouve-se logo
             if (!ctx) return;
@@ -59,6 +69,21 @@ export function criarSom() {
         },
         // durante o jogo ouve-se o público; nas outras partes fica a música, mais baixa
         ambiente(m, g) { alvo = { musica: m, gente: g }; acertar(); },
-        pausa(sim) { if (ctx && ligado) sim ? ctx.suspend() : ctx.resume(); }
+        // golo no placar: o relato, a bancada a gritar, a corneta e a música
+        golo() {
+            if (!ctx || !ligado) return;
+            const t = ctx.currentTime, s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), g = ctx.createGain();
+            s.buffer = ruido(ctx, 4); s.loop = true; b.type = 'bandpass'; b.frequency.setValueAtTime(600, t); b.frequency.linearRampToValueAtTime(1150, t + .8); b.Q.value = .6;
+            g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.34, t + .5); g.gain.setValueAtTime(.34, t + 4); g.gain.linearRampToValueAtTime(0, t + 9);
+            s.connect(b); b.connect(g); g.connect(geral); s.start(t); s.stop(t + 9.1);
+            [4.6, 5.05, 5.5].forEach((d, n) => [466, 554, 698].forEach(f => { const o = ctx.createOscillator(), v = ctx.createGain(), F = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = f; F.type = 'lowpass'; F.frequency.value = 2200; v.gain.setValueAtTime(0, t + d); v.gain.linearRampToValueAtTime(.05, t + d + .03); v.gain.setValueAtTime(.05, t + d + (n === 2 ? 1.1 : .28)); v.gain.linearRampToValueAtTime(0, t + d + (n === 2 ? 1.3 : .36)); o.connect(F); F.connect(v); v.connect(geral); o.start(t + d); o.stop(t + d + 1.4); }));
+            if (GOLO.ficheiro) tocarFesta().catch(err => console.error('estadio-som.js: sem música do golo', err));
+            chega(musica.gain, .12, .15); fala = setTimeout(() => chega(musica.gain, festa ? 0 : 1, .5), 4600); // a música baixa para se ouvir o relato e depois sobe
+            if (!('speechSynthesis' in window)) return;
+            const vozes = speechSynthesis.getVoices(), voz = vozes.find(v => /^pt[-_]PT/i.test(v.lang)) || vozes.find(v => /^pt/i.test(v.lang));
+            [['Gooooooolo!', .55, 1.15], ['É golo do Canicense!', .95, 1.2]].forEach(([texto, rate, pitch]) => { const u = new SpeechSynthesisUtterance(texto); u.lang = 'pt-PT'; if (voz) u.voice = voz; Object.assign(u, { rate, pitch, volume: 1 }); speechSynthesis.speak(u); });
+        },
+        calar() { clearTimeout(fala); if ('speechSynthesis' in window) speechSynthesis.cancel(); if (festa) { festa.stop(); festa = null; } },
+        pausa(sim) { if (sim) { clearTimeout(fala); if ('speechSynthesis' in window) speechSynthesis.cancel(); } if (ctx && ligado) sim ? ctx.suspend() : ctx.resume(); }
     };
 }

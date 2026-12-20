@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261220n');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261220p');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -95,10 +95,11 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261220n');
+            const { criarSom } = await import('./estadio-som.js?v=20261220p');
             som ||= criarSom();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
             ouvir();
+            if (sim && !anos.hidden && escolhas[6].getAttribute('aria-pressed') === 'true') festejarGolo(600);
         });
         // cala-se fora da visita e quando se muda de separador
         let longe = false;
@@ -114,8 +115,10 @@
         $('#est-mapa').addEventListener('click', e => {
             const b = e.target.closest('[data-ir]');
             if (!b) return;
-            const topo = parseFloat(getComputedStyle(palco).top) || 0;
-            scrollTo({ top: tour.getBoundingClientRect().top + scrollY - topo + passos[0].offsetHeight * (+b.dataset.ir + .06) + [LONAS, SOM, IDENTIDADE].reduce((h, n) => h + (+b.dataset.ir > n ? passos[n].offsetHeight - passos[0].offsetHeight : 0), 0), behavior: reduzido ? 'instant' : 'smooth' });
+            const topo = parseFloat(getComputedStyle(palco).top) || 0, vai = +b.dataset.ir, livres = [0, 1, 2, 3, 4, 12, 13]; // vistas de fora: entre elas a câmara pode ir a direito
+            const direto = estadio && !reduzido && anos.hidden && estaciona.hidden && Math.abs(vai - atual) > 1 && livres.includes(vai) && livres.includes(atual);
+            if (direto) estadio.saltar(vai);
+            scrollTo({ top: tour.getBoundingClientRect().top + scrollY - topo + passos[0].offsetHeight * (+b.dataset.ir + .06) + [LONAS, SOM, IDENTIDADE].reduce((h, n) => h + (+b.dataset.ir > n ? passos[n].offsetHeight - passos[0].offsetHeight : 0), 0), behavior: reduzido || direto ? 'instant' : 'smooth' });
         });
     }
 
@@ -220,10 +223,13 @@
 
     /* ---------- próximos anos: fora do scroll, só quando se carrega ---------- */
     const futuro = $('#est-futuro'), anos = $('#est-anos'), escolhas = $$('#est-anos .est-salas button');
-    let yFuturo = null;
+    let yFuturo = null, horaGolo = 0;
+    function festejarGolo(espera) { clearTimeout(horaGolo); som?.calar(); if (espera) horaGolo = setTimeout(() => som?.golo(), espera); } // no placar, quando há golo, ouve-se o relato
+
     function ano(i) {
         escolhas.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
         $('#est-ano').textContent = escolhas[i].dataset.texto; $('#est-loja').hidden = i !== 2; // na loja e bilheteira, o caminho para a loja do clube
+        festejarGolo(i === 6 ? 4500 : 0); if (i !== 6) ouvir();
         estadio?.futuro(i > 8 ? i + 1 : i); // o 9 é o estacionamento
     }
     function abrirFuturo(sim) {
@@ -233,7 +239,7 @@
         futuro.setAttribute('aria-expanded', sim);
         tour.classList.toggle('no-futuro', sim);
         yFuturo = sim ? scrollY : null;
-        if (sim) { mostrarOpcoes(false); ano(0); } else estadio?.futuro(-1);
+        if (sim) { mostrarOpcoes(false); ano(0); } else { festejarGolo(0); ouvir(); estadio?.futuro(-1); }
     }
     /* estacionamento: da estrada até ao portão, que abre para se ver o parque */
     const parque = $('#est-parque'), estaciona = $('#est-estaciona');

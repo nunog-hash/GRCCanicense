@@ -3165,18 +3165,8 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
     /* as três bancadas, para a vista 'por dentro': cada uma acende com a sua cor e o seu nome */
     const DIVISA = 33, BANC = { g: new THREE.Group(), partes: [] }; BANC.g.visible = false; cena.add(BANC.g);
     {
-        const filas = p => FILAS.filter(q => q[2] === p).map(([d, y]) => [y + 1.02, FRENTE - d - .1]);
-        const manto = (xa, xb, p, cor9) => { // um manto de luz pousado nas cadeiras
-            const q = filas(p), pts = [[q[0][0] - .25, q[0][1] + .62], ...q, [q.at(-1)[0] + .1, q.at(-1)[1] - .5]], c = [0]; for (let n = 1; n < pts.length; n++) c.push(c[n - 1] + Math.hypot(pts[n][0] - pts[n - 1][0], pts[n][1] - pts[n - 1][1]));
-            const v = [], uv = [], ind = []; pts.forEach(([y, z], n) => { v.push(xa, y, z, xb, y, z); uv.push(0, c[n] / c.at(-1), 1, c[n] / c.at(-1)); if (n) { const k = n * 2; ind.push(k - 2, k - 1, k, k - 1, k + 1, k); } });
-            const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ind);
-            const W = Math.min(2048, Math.round((xb - xa) * 34)), H = Math.round(c.at(-1) * W / (xb - xa)), m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, opacity: 0, map: pintar(W, H, (k, a, b) => { k.clearRect(0, 0, a, b); const t = k.createLinearGradient(0, b, 0, 0); t.addColorStop(0, cor9 + '66'); t.addColorStop(1, cor9 + 'b8'); k.fillStyle = t; k.fillRect(0, 0, a, b); k.strokeStyle = 'rgba(255,255,255,.2)'; k.lineWidth = 7; for (let x = -b; x < a; x += 46) { k.beginPath(); k.moveTo(x, b); k.lineTo(x + b, 0); k.stroke(); } k.strokeStyle = cor9; k.lineWidth = 22; k.strokeRect(0, 0, a, b); k.strokeStyle = '#ffffff'; k.lineWidth = 6; k.strokeRect(12, 12, a - 24, b - 24); }) });
-            const o = new THREE.Mesh(g, m); o.renderOrder = 5; BANC.g.add(o); return m;
-        };
-        const nome = (t, sub, cor9, x, y, z) => { const o = solto(BANC.g, movel ? 19 : 13, movel ? 5.12 : 3.5, 1040, (k, a, b) => { k.clearRect(0, 0, a, b); k.fillStyle = 'rgba(9,14,36,.9)'; k.beginPath(); k.roundRect(6, 6, a - 12, b - 12, 34); k.fill(); k.strokeStyle = cor9; k.lineWidth = 9; k.stroke(); k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillStyle = '#ffffff'; k.font = '112px Gilroy-Bold, Arial'; k.fillText(t, a / 2, b * .39, a * .9); k.fillStyle = cor9; k.font = '56px Gilroy-Bold, Arial'; k.fillText(sub, a / 2, b * .76, a * .9); }); o.position.set(x, y, z); o.material.depthTest = false; return o; };
-        const fazer = () => {
-            BANC.partes = [['#ffc83d', [[MEIO1 + .3, MEIO2 - .3, 1]], 'TOPO POENTE', 'SÓCIOS · 500 LUGARES', .8, 9.6, -41], ['#ff5a66', [[DIVISA + .75, X2 - .4, 0]], 'TOPO NORTE', 'JUNTO À PEDREIRA', 42.6, 6.4, -38], ['#4cc3ff', [[X1 + .3, DIVISA - .75, 0]], 'CENTRAL', 'JUNTO AO RELVADO', -10, 4.3, -36]].map(([cor9, zonas, t, sub, ...p]) => ({ mantos: zonas.map(([a, b, n]) => manto(a, b, n, cor9)), nome: nome(t, sub, cor9, ...p), k: 0 })); sujo = true;
-        };
+        const nome = (t, sub, x, y, z) => { const o = solto(BANC.g, movel ? 17 : 12.5, movel ? 4.58 : 3.37, 1040, (k, a, b) => { k.clearRect(0, 0, a, b); k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillStyle = '#ffffff'; k.shadowColor = 'rgba(4,8,24,.95)'; [34, 16, 8].forEach(q => { k.shadowBlur = q; k.font = '116px Gilroy-Bold, Arial'; k.fillText(t, a / 2, b * .37, a * .94); k.font = '66px Gilroy-Bold, Arial'; k.fillText(sub, a / 2, b * .76, a * .96); }); }); o.position.set(x, y, z); o.material.depthTest = false; o.renderOrder = 6; return o; }; // só texto branco
+        const fazer = () => { BANC.partes = [['TOPO POENTE', 'Sócios · 500 lugares', .8, 10.1, -44], ['CENTRAL', 'Cerca de 800 lugares', -8, 4.6, -37.6], ['TOPO NORTE', 'Visitantes · cerca de 200 lugares', 42.4, 6.8, -42]].map(q => ({ nome: nome(...q), k: 0 })); sujo = true; };
         document.fonts ? document.fonts.load('40px Gilroy-Bold').then(fazer, fazer) : fazer();
     }
     /* próximos anos: uma porta na estrada, por trás da cabine de som, serve duas bancadas. De um lado, o Topo Poente dos sócios; do outro, o Topo Norte dos visitantes.
@@ -3316,8 +3306,8 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
     FUTUROS[9] = [CAMINHO.getPointAt(0), olharC(0, new THREE.Vector3())];
     const LV = (movel ? [[-47.2, 7.4, -44], [-55.2, -1.3, -40.9]] : [[-47.8, 5.8, -43.2], [-55.2, 1.3, -41.4]]).map(q => new THREE.Vector3(...q)); // a loja vista do terraço
     const V3 = (...q) => new THREE.Vector3(...q), VTN = movel ? [[V3(9, 17, -74), V3(2, 4.6, -54)], [V3(3.5, 12.5, -66), V3(-2.6, 6, -53)], [V3(32, 19, -58.5), V3(30, 3, -49.6)], [V3(46, 9.5, -14), V3(34.4, -1.6, -39)]] : [[V3(8, 13.5, -69), V3(.6, 5.6, -54)], [V3(4.6, 10.6, -62), V3(-1.4, 6.6, -53)], [V3(33, 14.5, -55.5), V3(29, 3, -49.5)], [V3(44, 8.6, -19), V3(31.4, 2.6, -40.5)]]; FUTUROS[10] = VTN[0];
-    const BAN = movel ? [[V3(.8, 25, 34), V3(.8, -11, -49)], [V3(36, 19, 12), V3(36, -8, -45)], [V3(-11, 20, 22), V3(-11, -9, -43)], [V3(6, 48, 74), V3(6, -24, -46)]] : [[V3(6, 15, -10), V3(-5, 6, -50)], [V3(36, 11, -10), V3(28, 3, -44)], [V3(-4, 13, -3), V3(-19, 1.6, -44)], [V3(13, 27, 33), V3(-3, 0, -46)]], BANv = [BAN[0][0].clone(), BAN[0][1].clone()];
-    const faseB = () => { if (reduzido) return 3; const t = performance.now() - salaEm - 700; return t < 0 ? 0 : Math.floor((t % 12400) / 2900) > 3 ? 3 : Math.floor((t % 12400) / 2900); }; // uma a uma e, no fim, as três
+const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-7, -3.5, -42)], [V3(38, 14, -2), V3(42, -2, -44)], [V3(6, 48, 74), V3(6, -24, -46)]] : [[V3(9, 15.5, -17), V3(-4.5, 5.6, -51)], [V3(9, 8, -19), V3(-13, 1.2, -44)], [V3(43, 9.5, -20), V3(36.5, 2.4, -45)], [V3(13, 27, 33), V3(-3, 0, -46)]], BANv = [BAN[0][0].clone(), BAN[0][1].clone()];
+    let bancSel = 3; const faseB = () => bancSel; // 0 a 2: uma bancada; 3: as três
     const NADA = new THREE.Matrix4().makeScale(0, 0, 0), encolhe = new THREE.Matrix4();
     const MV = FUTUROS[7].map((v, n) => v.clone().add(new THREE.Vector3(-18.5, 0, 0)));
     const BV = FUTUROS[7].map((v, n) => v.clone().add(new THREE.Vector3(-35.9, 0, 0))), alvoFut = () => vistaFut === 10 ? VTN[tempoP() < 4800 ? 0 : tempoP() < 8600 ? 1 : tempoP() < 12600 ? 2 : 3] : vistaFut === 9 ? voltaP() : vistaFut === 2 && tempoP() > 3600 ? LV : vistaFut === 7 && !reduzido && performance.now() - trocaEm > 4900 ? performance.now() - trocaEm > 9700 ? BV : MV : FUTUROS[vistaFut]; // nos bancos, a câmara segue para o dos visitantes
@@ -3390,7 +3380,7 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
         if (i === 10) { const k = suave(limita((cru - .42) / .58)); estado.piso = 15 * k; estado.salas = k; estado.cabines = 1; }
         { const q = salaAcesa === 11 && estado.salas > .5 ? 1 : 0; vB += (q - vB) * (reduzido ? 1 : .06); if (Math.abs(q - vB) < .002) vB = q; BANC.g.visible = vB > .01;
             if (vB > .001) { const k = suave(vB), f = faseB(), m = reduzido || vB < .05 ? 1 : .045; BANv[0].lerp(BAN[f][0], m); BANv[1].lerp(BAN[f][1], m); estado.piso *= 1 - suave(limita(vB * 1.5)); estado.dia = mistura(estado.dia, .3, k); estado.led = mistura(estado.led, .55, k);
-                BANC.partes.forEach((p, n) => { const a = f === 3 || f === n ? 1 : .12; p.k += (a - p.k) * (reduzido ? 1 : .09); const pulso = reduzido ? 1 : .88 + .12 * Math.sin(agora / 330 + n); p.mantos.forEach(m9 => { m9.opacity = k * p.k * pulso; }); p.nome.material.opacity = k * limita((p.k - .3) / .5); }); } }
+                BANC.partes.forEach((p, n) => { const a = f === 3 || f === n ? 1 : 0; p.k += (a - p.k) * (reduzido ? 1 : .09); p.nome.material.opacity = k * limita(p.k); }); } }
         querDae = salaAcesa === 10 && estado.salas > .5 ? 1 : 0; // o DAE é um dos espaços de 'por dentro': o piso assenta e a câmara entra no átrio
         const vD = suave(limita(dae)); if (vD > .001) { estado.piso *= 1 - suave(limita(dae * 2.4)); estado.cabines = Math.max(estado.cabines, vD); estado.dia = mistura(estado.dia, .6, vD); }
         if (RUAS[salaAcesa]) { const k = rua < .05 || reduzido ? 1 : salaAcesa === 3 ? .12 : .07, V = salaAcesa === 3 ? vistaBar() : RUAS[salaAcesa]; RUA.de.lerp(V[0], k); RUA.para.lerp(V[1], k); }
@@ -3858,6 +3848,7 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
             }
             return null;
         },
+        bancada(i) { bancSel = i; sujo = true; }, // 0 Topo Poente, 1 Central, 2 Topo Norte, 3 todas
         sala(i) { if (i !== salaAcesa) salaEm = performance.now(); salaAcesa = i; sujo = true; },
         futuro(i) { querFut = i < 0 ? 0 : 1; if (i > 1 && !(i === 9 && vistaFut === 9 && fut > .03)) trocaEm = performance.now(); if (i >= 0) { if (fut < .03) { FUT.de.copy(FUTUROS[i][0]); FUT.para.copy(FUTUROS[i][1]); } vistaFut = i; } querGiro = 0; sujo = true; }, // -1 volta ao passeio
         led(sim) { querLed = sim ? 1 : 0; },

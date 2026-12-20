@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261220u');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261220v');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -102,7 +102,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261220u');
+            const { criarSom } = await import('./estadio-som.js?v=20261220v');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -210,12 +210,14 @@
     tour.addEventListener('dragstart', e => e.preventDefault());
 
     /* ---------- salas ---------- */
-    const botoes = $$('.est-passo .est-salas button'), frase = $('#est-sala');
+    const botoes = $$('.est-passo .est-salas button'), frase = $('#est-sala'), subBancadas = $('#est-bancadas'), tresBancadas = $$('#est-bancadas button');
+    tresBancadas.forEach(b => b.addEventListener('click', () => { const ja = b.getAttribute('aria-pressed') === 'true'; tresBancadas.forEach(o => o.setAttribute('aria-pressed', o === b && !ja)); estadio?.bancada(ja ? 3 : +b.dataset.bancada); frase.textContent = ja ? botoes.find(o => o.dataset.sala === '11').dataset.texto : b.dataset.texto; })); // carregar outra vez volta às três
     function sala(i) {
         botoes.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
         frase.textContent = botoes[i].dataset.texto;
         $('#est-contactos').hidden = !('contactos' in botoes[i].dataset); // a Cozinha pode ser alugada
         const L = $('#est-liga'), q = botoes[i].dataset; L.hidden = !q.liga; if (q.liga) { L.href = q.liga; L.querySelector('span').textContent = q.rotulo; }
+        subBancadas.hidden = +q.sala !== 11; tresBancadas.forEach(b => b.setAttribute('aria-pressed', false)); estadio?.bancada(3);
         estadio?.sala(+q.sala);
     }
     // no passeio vê-se o piso todo, por cima; só entra num espaço quem o escolhe
@@ -224,6 +226,7 @@
         botoes.forEach(b => b.setAttribute('aria-pressed', false));
         frase.textContent = 'Escolhe um espaço para o ver por dentro.';
         $('#est-contactos').hidden = $('#est-liga').hidden = true;
+        subBancadas.hidden = true;
         estadio?.sala(-1);
     }
     botoes.forEach((b, i) => b.addEventListener('click', () => {

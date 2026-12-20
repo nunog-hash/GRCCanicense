@@ -15118,6 +15118,32 @@ button.est-botao {
         min-height: 420px;
     }
 }
+/* menu das três bancadas, por baixo do das salas */
+.est-sub {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    pointer-events: auto;
+}
+.est-sub[hidden] {
+    display: none;
+}
+.est-sub button {
+    min-height: 38px;
+    padding: 0 12px;
+    border: 0;
+    border-bottom: 2px solid rgba(255, 255, 255, .45);
+    border-radius: 0;
+    background: rgba(8, 14, 38, .45);
+    color: #fff;
+    font: .88rem 'Gilroy-Bold', sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.est-sub [aria-pressed=true] {
+    border-color: var(--ceu);
+    color: var(--ceu);
+}
 /* as escolhas numa só fila, a deslizar para o lado: no telemóvel com o dedo, no computador com as setas */
 .est-fila {
     position: relative;

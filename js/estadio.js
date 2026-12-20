@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261220e');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261220i');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -48,25 +48,19 @@
     }
 
     // cada secção tem um tempo parada e um tempo de viagem até à seguinte
-    const PARADA = .36, LONAS = 4, SOM = 6, IDENTIDADE = 7, EDIFICIO = 9, CABINES = 10;
+    const PARADA = .36, LONAS = 4, SOM = 6, IDENTIDADE = 7;
     function seguir() {
         if (!estadio) return;
         const topo = parseFloat(getComputedStyle(palco).top) || 0, alto = passos[0].offsetHeight;
         // a secção das lonas é mais comprida: enquanto se desce por ela, a câmara dá a volta ao campo
         const andado = topo - tour.getBoundingClientRect().top, extra = n => passos[n].offsetHeight - alto;
-        // cinco secções são mais compridas: a volta às lonas, da bancada à cabine de som, das bandeiras ao brasão, do edifício ao arraial e das cabines ao DAE
+        // três secções são mais compridas: a volta às lonas, da bancada à cabine de som e das bandeiras ao brasão
         const encurta = (a, n) => { const fixo = (n + .18) * alto; return a < fixo ? a : Math.max(fixo, a - extra(n)); };
-        const semLonas = encurta(andado, LONAS), semSom = encurta(semLonas, SOM), semId = encurta(semSom, IDENTIDADE), semEd = encurta(semId, EDIFICIO), q = limita(encurta(semEd, CABINES) / alto, 0, passos.length - 1);
+        const semLonas = encurta(andado, LONAS), semSom = encurta(semLonas, SOM), semId = encurta(semSom, IDENTIDADE), q = limita(semId / alto, 0, passos.length - 1);
         estadio.ronda((andado - (LONAS + .1) * alto) / (extra(LONAS) + .3 * alto));
         estadio.som(limita(((semLonas - (SOM + .1) * alto) / (extra(SOM) + .2 * alto) - .2) / .4)); // a bancada com o Wi-Fi e depois a cabine
         const f = (semSom - (IDENTIDADE + .1) * alto) / (extra(IDENTIDADE) + .2 * alto);
         estadio.porta(limita((f - .3) / .36)); // primeiro as bandeiras, depois o brasão
-        const ar = limita(((semId - (EDIFICIO + .1) * alto) / (extra(EDIFICIO) + .2 * alto) - .2) / .4); // primeiro o edifício, depois o arraial
-        estadio.arraial(ar);
-        passos[EDIFICIO].classList.toggle('no-atrio', ar > .45); passos[EDIFICIO].classList.toggle('a-mudar', ar > .1 && ar < .75); // um texto por vista: o primeiro sai antes de a câmara andar e o segundo só entra quando ela chega
-        const d = limita(((semEd - (CABINES + .1) * alto) / (extra(CABINES) + .2 * alto) - .2) / .4); // primeiro as portas, depois o DAE no átrio
-        estadio.atrio(d);
-        passos[CABINES].classList.toggle('no-atrio', d > .45); passos[CABINES].classList.toggle('a-mudar', d > .1 && d < .75);
         const i = Math.floor(q), p = i + limita((q - i - PARADA) / (1 - PARADA));
         estadio.ir(p);
         passos.forEach((s, n) => {
@@ -101,7 +95,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261220e');
+            const { criarSom } = await import('./estadio-som.js?v=20261220i');
             som ||= criarSom();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
             ouvir();
@@ -121,16 +115,32 @@
             const b = e.target.closest('[data-ir]');
             if (!b) return;
             const topo = parseFloat(getComputedStyle(palco).top) || 0;
-            scrollTo({ top: tour.getBoundingClientRect().top + scrollY - topo + passos[0].offsetHeight * (+b.dataset.ir + .06) + [LONAS, SOM, IDENTIDADE, EDIFICIO, CABINES].reduce((h, n) => h + (+b.dataset.ir > n ? passos[n].offsetHeight - passos[0].offsetHeight : 0), 0), behavior: reduzido ? 'instant' : 'smooth' });
+            scrollTo({ top: tour.getBoundingClientRect().top + scrollY - topo + passos[0].offsetHeight * (+b.dataset.ir + .06) + [LONAS, SOM, IDENTIDADE].reduce((h, n) => h + (+b.dataset.ir > n ? passos[n].offsetHeight - passos[0].offsetHeight : 0), 0), behavior: reduzido ? 'instant' : 'smooth' });
         });
     }
+
+    // placas na parede do parque: ao passar o rato (ou com um toque), aparece quem é e o botão para a página
+    const placa = $('#est-placa'), PLACAS = [['Parceiro na formação até Sub-13', 'Facebook da escola', 'https://www.facebook.com/efbmadeira/'], ['Associação Madeirense de Bilhar', 'Ir para a página da associação', 'https://www.ambilhar.com/']];
+    let largar = 0;
+    function verPlaca(x, y) {
+        const q = estadio.placa(x, y);
+        tour.style.cursor = q ? 'pointer' : '';
+        if (!q) { if (!placa.hidden && !largar) largar = setTimeout(() => { largar = 0; placa.hidden = true; }, 700); return; }
+        clearTimeout(largar); largar = 0;
+        const [t, b, l] = PLACAS[q.n], r = palco.getBoundingClientRect();
+        placa.querySelector('p').textContent = t; placa.querySelector('span').textContent = b; placa.querySelector('a').href = l; placa.hidden = false;
+        const w = placa.offsetWidth / 2 + 10, h = placa.offsetHeight + 12, em = q.y - r.top; placa.style.left = Math.min(r.width - w, Math.max(w, q.x - r.left)) + 'px'; placa.style.top = Math.max(h + 70, em - 8) + 'px';
+    }
+    placa.addEventListener('pointerenter', () => { clearTimeout(largar); largar = 0; });
+    placa.addEventListener('pointerleave', () => { largar = setTimeout(() => { largar = 0; placa.hidden = true; }, 500); });
+    addEventListener('scroll', () => { placa.hidden = true; }, { passive: true });
 
     // arrastar de lado roda; para cima e para baixo continua a ser scroll. Com as opções abertas, dois dedos ampliam e um toque aproxima a lona
     const dedos = new Map(), afastamento = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
     const aberto = () => palco.classList.contains('a-ver');
     let x0 = null, toque = null, abertos = 0;
     tour.addEventListener('pointerdown', e => {
-        if (!estadio || e.target.closest('button, a, .est-salas')) return;
+        if (!estadio || e.target.closest('button, a')) return;
         dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
         x0 = e.clientX;
         toque = dedos.size === 1 ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
@@ -151,10 +161,11 @@
             estadio.rodar((x0 - e.clientX) * (atual === LONAS ? -.003 : .0045));
             x0 = e.clientX;
             palco.classList.add('rodou');
-        } else if (e.pointerType === 'mouse' && !reduzido && palco.getBoundingClientRect().bottom > 0) estadio.rato(e.clientX / innerWidth - .5, .5 - e.clientY / innerHeight);
+        } else if (e.pointerType === 'mouse') { if (!e.target.closest?.('button, a, .est-placa')) verPlaca(e.clientX, e.clientY); if (!reduzido && palco.getBoundingClientRect().bottom > 0) estadio.rato(e.clientX / innerWidth - .5, .5 - e.clientY / innerHeight); }
     });
     ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, e => {
         if (!dedos.delete(e.pointerId)) return;
+        if (t === 'pointerup' && toque && e.pointerType !== 'mouse') verPlaca(e.clientX, e.clientY);
         if (t === 'pointerup' && toque && atual === LONAS && aberto() && e.timeStamp - toque.t < 450) estadio.tocar(e.clientX, e.clientY);
         x0 = toque = null;
     }));
@@ -194,6 +205,7 @@
         botoes.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
         frase.textContent = botoes[i].dataset.texto;
         $('#est-contactos').hidden = !('contactos' in botoes[i].dataset); // a Cozinha pode ser alugada
+        const L = $('#est-liga'), q = botoes[i].dataset; L.hidden = !q.liga; if (q.liga) { L.href = q.liga; L.querySelector('span').textContent = q.rotulo; }
         estadio?.sala(i);
     }
     // mostra-as uma a uma, até a pessoa escolher
@@ -211,7 +223,7 @@
     let yFuturo = null;
     function ano(i) {
         escolhas.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
-        $('#est-ano').textContent = escolhas[i].dataset.texto;
+        $('#est-ano').textContent = escolhas[i].dataset.texto; $('#est-loja').hidden = i !== 2; // na loja e bilheteira, o caminho para a loja do clube
         estadio?.futuro(i);
     }
     function abrirFuturo(sim) {
@@ -242,21 +254,6 @@
     escolhas.forEach((b, i) => b.addEventListener('click', () => ano(i)));
     addEventListener('keydown', e => { if (e.key === 'Escape') { abrirFuturo(false); abrirParque(false); } });
     addEventListener('scroll', () => { if (yFuturo !== null && Math.abs(scrollY - yFuturo) > 140) { abrirFuturo(false); abrirParque(false); } }, { passive: true }); // quem continua a descer volta ao passeio
-
-    /* ---------- no telemóvel, as escolhas são uma doca: uma fila só, com a escolhida maior e ao centro; ao passar o dedo, crescem as que vão ao meio ---------- */
-    const estreito = matchMedia('(max-width: 767.98px)');
-    $$('.est-salas').forEach(doca => {
-        const bs = $$('button', doca); let pede = 0;
-        const onda = () => {
-            pede = 0;
-            const meio = doca.scrollLeft + doca.clientWidth / 2;
-            bs.forEach(b => b.style.setProperty('--perto', estreito.matches ? limita(1 - Math.abs(b.offsetLeft + b.offsetWidth / 2 - meio) / 130).toFixed(2) : 0));
-        };
-        const centrar = suave => { const b = bs.find(q => q.getAttribute('aria-pressed') === 'true'); if (b && estreito.matches) doca.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - doca.clientWidth / 2, behavior: suave && !reduzido ? 'smooth' : 'instant' }); pede ||= requestAnimationFrame(onda); };
-        doca.addEventListener('scroll', () => { pede ||= requestAnimationFrame(onda); }, { passive: true });
-        new MutationObserver(() => centrar(true)).observe(doca, { subtree: true, attributeFilter: ['aria-pressed'] });
-        new ResizeObserver(() => centrar(false)).observe(doca);
-    });
 
     /* ---------- luz antiga e LED ---------- */
     function porLed(sim) {

@@ -120,10 +120,31 @@
 .est-passo[data-passo='7'] { // das bandeiras ao brasão da bancada
     height: calc(var(--palco) + 190vh);
 }
-.est-passo[data-passo='6'], // da bancada dos sócios à cabine de som
-.est-passo[data-passo='9'], // do edifício ao arraial
-.est-passo[data-passo='10'] {
+.est-passo[data-passo='6'] {
     height: calc(var(--palco) + 200vh);
+}
+.est-placa { /* aparece por cima da placa da parede, com o rato ou com um toque */
+    position: absolute;
+    z-index: 5;
+    width: max-content;
+    max-width: min(320px, calc(100vw - 24px));
+    padding: 14px 16px 16px;
+    transform: translate(-50%, -100%);
+    background: rgba(8, 14, 38, .94);
+    border-radius: 8px;
+    text-align: center;
+}
+.est-placa[hidden] {
+    display: none;
+}
+.est-placa p {
+    margin: 0;
+    color: #fff;
+    font-weight: 700;
+}
+.est .est-placa a.est-contactos {
+    margin-top: 10px;
+    justify-content: center;
 }
 .est a.est-contactos {
     gap: 12px;
@@ -143,25 +164,6 @@
     stroke: currentColor;
     stroke-width: 1.8;
     stroke-linejoin: round;
-}
-.est-troca {
-    display: grid;
-    align-items: start;
-}
-.est-troca > div {
-    grid-area: 1 / 1;
-    transition: opacity .35s, transform .35s;
-}
-.est-tour:not(.sem-3d) .est-passo:not(.no-atrio) .est-troca > div:last-child,
-.est-tour:not(.sem-3d) .no-atrio .est-troca > div:first-child {
-    opacity: 0;
-    transform: translateY(14px);
-}
-.est-tour:not(.sem-3d) .a-mudar .est-troca > div {
-    opacity: 0 !important;
-}
-.sem-3d .est-troca > div {
-    grid-area: auto;
 }
 .est-passo:last-of-type {
     height: calc(var(--palco) + 30vh);
@@ -755,168 +757,6 @@ button.est-botao {
     }
     .est-etiquetas em {
         font-size: .72rem;
-    }
-}
-
-/* telemóvel: comandos pequenos, para não taparem o que se está a ver; só cresce o que está em uso */
-@media (max-width: 767.98px) {
-    .est-botoes {
-        left: 10px;
-        top: 14px;
-        gap: 10px;
-        align-items: flex-start;
-    }
-    .est-som,
-    .est-abrir {
-        width: 32px;
-        min-width: 32px;
-        height: 32px;
-        padding: 0;
-        justify-content: center;
-        border-color: rgba(255, 255, 255, .4);
-        background: rgba(29, 39, 86, .5);
-        transition: width .25s, height .25s, background .25s, opacity .35s, visibility .35s, transform .35s;
-    }
-    .est-som {
-        position: relative;
-    }
-    .est-som::after, /* a zona de toque continua grande */
-    .est-abrir::after {
-        content: '';
-        position: absolute;
-        inset: -7px -5px;
-    }
-    .est-som svg,
-    .est-abrir svg {
-        width: 17px;
-        height: 17px;
-        transition: width .25s, height .25s;
-    }
-    .est-som:is([aria-pressed='true'], [aria-expanded='true']),
-    .a-ver .est-abrir {
-        width: 44px;
-        height: 44px;
-    }
-    .est-som:is([aria-pressed='true'], [aria-expanded='true']) svg,
-    .a-ver .est-abrir svg {
-        width: 24px;
-        height: 24px;
-    }
-    .est-som span,
-    .est-som:hover span,
-    .est-som:focus-visible span,
-    .est-futuro[aria-expanded='true'] span {
-        max-width: 0;
-        margin: 0;
-        opacity: 0;
-    }
-    .inicio #est-futuro[aria-expanded='false'] { // à chegada, diz o que é
-        width: auto;
-        padding: 0 8px;
-        font-size: .66rem;
-    }
-    .inicio #est-futuro[aria-expanded='false'] span {
-        max-width: 130px;
-        margin: 0 0 0 7px;
-        opacity: 1;
-    }
-    .est-abrir {
-        right: 10px;
-        top: 14px;
-    }
-    .inicio :is(.est-botoes, .est-abrir) { /* com a página no cimo, o cabeçalho é mais alto */
-        top: 32px;
-    }
-    .inicio .est-rodar {
-        top: 74px;
-    }
-    .est-salas button {
-        position: relative;
-    }
-    .est-salas button::after {
-        content: '';
-        position: absolute;
-        inset: -8px -3px;
-    }
-    .est-opcoes {
-        right: 10px;
-        top: 66px;
-    }
-    .est-opcoes button {
-        width: 40px;
-        height: 40px;
-    }
-    .est-rodar {
-        top: 58px;
-        right: 12px;
-        font-size: .7rem;
-    }
-
-    /* as escolhas numa fila só, em baixo, a correr para o lado */
-    .est-passo[data-passo='11'] .est-texto,
-    .est-anos .est-texto {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    .est-texto .est-salas,
-    .est-anos .est-salas {
-        position: relative;
-        order: 1;
-        align-self: stretch;
-        flex-wrap: nowrap;
-        align-items: center;
-        gap: 6px;
-        height: 48px;
-        margin: 10px -18px 0;
-        padding: 0 18px;
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        scrollbar-width: none;
-        pointer-events: auto;
-        mask-image: linear-gradient(90deg, transparent, #000 14px calc(100% - 14px), transparent);
-    }
-    .est-salas::-webkit-scrollbar {
-        display: none;
-    }
-    .est-texto .est-salas button,
-    .est-anos .est-salas button {
-        flex: none;
-        min-height: calc(28px + 8px * var(--perto, 0));
-        padding: 0 10px;
-        border-color: rgba(255, 255, 255, .35);
-        font-size: calc(.64rem + .08rem * var(--perto, 0));
-        white-space: nowrap;
-        transition: background .25s, color .25s, border-color .25s, min-height .2s, font-size .2s;
-    }
-    .est-texto .est-salas [aria-pressed='true'] {
-        min-height: 44px;
-        padding: 0 16px;
-        font-size: .86rem;
-    }
-    .est-texto .est-contactos,
-    .est-anos .est-texto .est-botao {
-        order: 2;
-        min-height: 40px;
-        margin-top: 10px;
-        padding: 0 16px;
-        font-size: .76rem;
-    }
-    .est-texto .est-contactos {
-        order: 0;
-    }
-    #est-sala,
-    #est-ano {
-        min-height: 0;
-        margin-top: 8px;
-        font-size: .9rem;
-    }
-    .est-anos {
-        background: linear-gradient(0deg, rgba(8, 14, 38, .94) 18%, rgba(8, 14, 38, .5) 36%, transparent 50%);
-    }
-    .est-luz button {
-        min-width: 92px;
-        min-height: 40px;
     }
 }
 

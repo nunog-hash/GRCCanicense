@@ -21,7 +21,7 @@
     <link rel="manifest" href="site.webmanifest" />
 
     <link rel="stylesheet" href="css/foundation.css">
-    <link rel="stylesheet" href="css/app.css?v=20261218css14">
+    <link rel="stylesheet" href="css/app.css?v=20261218css16">
 </head>
 
 <body>
@@ -66,10 +66,11 @@
                             <button type="button" aria-pressed="false" data-texto="Três bombas de calor no lugar dos três termoacumuladores de 300 litros. Água quente com menos gasto de energia.">Água quente</button>
                             <button type="button" aria-pressed="false" data-texto="Em breve, a entrada do bar vai ser fechada em vidro e alumínio, com duas portas, por causa do inverno e para maior conforto.">Entrada do bar</button>
                             <button type="button" aria-pressed="false" data-texto="Um placar eletrónico a meio campo, bem alto, no terreno por trás do muro, com os golos e o tempo de jogo.">Placar</button>
-                            <button type="button" aria-pressed="false" data-texto="Os bancos dos suplentes, o da casa e o dos visitantes, vão dar lugar a outros, mais modernos e com mais lugares.">Bancos</button>
-                            <button type="button" aria-pressed="false" data-texto="Ao fundo do passeio das cabines, uma casa para o material de campo, com balcão de entrega. Ao lado, um espaço ao ar livre para arrumar as balizas da formação.">Material</button>
+                            <button type="button" aria-pressed="false" data-texto="Os bancos dos suplentes, o da casa e o dos visitantes, vão dar lugar a outros, mais modernos e com mais lugares. A meio-campo, um terceiro banco para os árbitros, com dois lugares e a placa das substituições.">Bancos</button>
+                            <button type="button" aria-pressed="false" data-texto="Ao fundo do passeio das cabines, um armazém para o material de campo, com balcão de entrega. Ao lado, um espaço ao ar livre para arrumar as balizas da formação.">Armazém</button>
                         </div>
                         <p id="est-ano" aria-live="polite"></p>
+                        <a class="est-botao est-contactos" id="est-loja" href="loja.html" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Ir para a loja do clube</a>
                         <button class="est-botao" id="est-voltar" type="button">Voltar ao passeio</button>
                     </div>
                 </div>
@@ -89,6 +90,7 @@
                     <button type="button" data-roda="1" aria-label="Rodar para a direita" title="Rodar para a direita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M17.4 2.6v4.2h-4.2"/></svg></button>
                     <button type="button" data-lado="1" aria-label="Lona seguinte" title="Lona seguinte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
                 </div>
+                <div class="est-placa" id="est-placa" hidden><p></p><a class="est-botao est-contactos" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 14v5H5V7h5"/></svg><span></span></a></div>
                 <nav class="est-mapa" id="est-mapa" aria-label="Partes da visita"></nav>
             </div>
             <section class="est-passo" data-passo="0" data-nome="Entrada">
@@ -108,6 +110,7 @@
                 <div class="est-fixo"><div class="est-texto">
                     <h2>Entre a serra e o mar</h2>
                     <p>Encosta de um lado, Atlântico do outro. Caminho da Abegoaria, Caniço.</p>
+                    <a class="est-botao est-contactos" href="contact.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V7M15.5 3.5V7M9 15.2l2.2 2.2 4-4.2"/></svg>Reservar o campo</a>
                 </div></div>
             </section>
             <section class="est-passo" data-passo="3" data-nome="Bancada">
@@ -150,50 +153,37 @@
                     <p>Entra-se pela estrada, ao lado da bancada. Uma rampa leva ao bar e à esplanada.</p>
                 </div></div>
             </section>
-            <section class="est-passo" data-passo="9" data-nome="Edifício">
+            <section class="est-passo" data-passo="9" data-nome="Arraial">
                 <div class="est-fixo"><div class="est-texto">
-                    <div class="est-troca">
-                        <div>
-                            <h2>Quatro pisos</h2>
-                            <p>Do estacionamento, no piso 0, até às cabines, no piso 3, ao nível do relvado. Por fora, uma escada sobe até ao bar.</p>
-                        </div>
-                        <div>
-                            <h2>Arraial do Cruzado</h2>
-                            <p>Assinala o aniversário do clube, com atividades em todo o complexo. No estacionamento, há animação musical, comes e bebes.</p>
-                        </div>
-                    </div>
+                    <h2>Arraial do Cruzado</h2>
+                    <p>Assinala o aniversário do clube, com atividades em todo o complexo. No estacionamento, há animação musical, comes e bebes.</p>
                 </div></div>
             </section>
             <section class="est-passo" data-passo="10" data-nome="Cabines">
                 <div class="est-fixo"><div class="est-texto">
-                    <div class="est-troca">
-                        <div>
-                            <h2>Cinco cabines</h2>
-                            <p>Atrás da baliza sul, ao nível do relvado, uma delas exclusiva para os árbitros. Ao lado, a enfermaria e a rouparia. Ao meio, o átrio, com a escadaria que desce até ao estacionamento.</p>
-                        </div>
-                        <div>
-                            <h2>DAE</h2>
-                            <p>Estamos preparados para socorrer quem precisar. O desfibrilhador está no átrio, pronto a usar.</p>
-                        </div>
-                    </div>
+                    <h2>Cinco cabines</h2>
+                    <p>Atrás da baliza sul, ao nível do relvado, uma delas exclusiva para os árbitros. Ao lado, a enfermaria e a rouparia. Ao meio, o átrio, com a escadaria que desce até ao estacionamento.</p>
                 </div></div>
             </section>
             <section class="est-passo" data-passo="11" data-nome="Por dentro">
                 <div class="est-fixo"><div class="est-texto">
                     <h2>Por dentro</h2>
                     <div class="est-salas" role="group" aria-label="Espaços do estádio">
-                        <button type="button" aria-pressed="false" data-texto="Cinco cabines no piso 3, ao nível do campo, uma delas exclusiva para os árbitros. Ao meio, o átrio atrás da baliza, com a escadaria que desce até ao estacionamento.">Balneários</button>
+                        <button type="button" aria-pressed="false" data-texto="Cinco cabines no último piso, ao nível do campo, uma delas exclusiva para os árbitros. Ao meio, o átrio atrás da baliza, com a escadaria que desce até ao estacionamento.">Balneários</button>
                         <button type="button" aria-pressed="false" data-texto="Vai até por trás das escadas. De costas para elas, três máquinas de lavar e três de secar. À frente, as prateleiras com os equipamentos.">Rouparia</button>
                         <button type="button" aria-pressed="false" data-texto="Três marquesas para tratar os atletas, zona de lavagem e casa de banho, a poucos passos do campo.">Enfermaria</button>
                         <button type="button" aria-pressed="false" data-texto="O Bar do Campo, no piso 2, com esplanada. À entrada ficam as casas de banho e a cozinha do bar. Depois do balcão, os matraquilhos e, ao fundo, o bilhar.">Snack-bar</button>
                         <button type="button" aria-pressed="false" data-texto="No piso 1, ao lado do salão de bilhar. Uma parede inteira de troféus de futebol, padel, bilhar e atletismo e, num expositor de vidro, a Taça da Madeira de 2015/16.">Museu</button>
                         <button type="button" aria-pressed="false" data-texto="No piso 0, com entrada pelo estacionamento. Um balcão para receber sócios, atletas e famílias, e três salas de trabalho.">Secretaria</button>
                         <button type="button" aria-pressed="false" data-contactos data-texto="Espaço de convívio do clube, com churrasqueira, fogão e mesas corridas. Disponível para aluguer em festas e eventos, mediante reserva.">Cozinha</button>
-                        <button type="button" aria-pressed="false" data-texto="No piso 1, com seis mesas. Entra-se pela porta do patamar da escada de ferro que sobe do estacionamento.">Bilhar</button>
+                        <button type="button" aria-pressed="false" data-liga="https://www.ambilhar.com/" data-rotulo="Associação Madeirense de Bilhar" data-texto="No piso 1, com seis mesas. Entra-se pela porta do patamar da escada de ferro que sobe do estacionamento.">Bilhar</button>
                         <button type="button" aria-pressed="false" data-texto="No piso 1, por baixo dos balneários 6 e 7. Entra-se pela porta da direita, ao cimo da escada de ferro. Um lobby com o emblema, gabinetes da presidência, da direção e da coordenação, e uma sala de reuniões com os emblemas antigo e atual do clube.">Área técnica</button>
+                        <button type="button" aria-pressed="false" data-liga="https://www.facebook.com/efbmadeira/" data-rotulo="Facebook da escola" data-texto="No piso 0, por baixo do museu. A Escola do Benfica é parceira do clube na formação até Sub-13.">Formação Benfica</button>
+                        <button type="button" aria-pressed="false" data-texto="Estamos preparados para socorrer quem precisar. O desfibrilhador está no átrio, pronto a usar.">DAE</button>
                     </div>
                     <p id="est-sala" aria-live="polite">Escolhe um espaço.</p>
                     <a class="est-botao est-contactos" id="est-contactos" href="contact.html" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V7M15.5 3.5V7M9 15.2l2.2 2.2 4-4.2"/></svg>Reservar a Cozinha</a>
+                    <a class="est-botao est-contactos" id="est-liga" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 14v5H5V7h5"/></svg><span></span></a>
                 </div></div>
             </section>
             <section class="est-passo" data-passo="12" data-nome="Relvado">
@@ -262,7 +252,7 @@
     <script src="js/app.js"></script>
     <script src="js/header.js"></script>
     <script src="js/footer.js"></script>
-    <script src="js/estadio.js?v=20261220e"></script>
+    <script src="js/estadio.js?v=20261220i"></script>
 </body>
 
 </html>

@@ -1719,7 +1719,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
             p(VAO.x1 + .02, VAO.x1 + .06, -3.35, -3.25, MEIOH + k * 1.2 - .35, MEIOH + k * 1.2 + .35, luzP); p(VAO.x1 + .02, VAO.x1 + .06, -6.2, -6.1, MEIOH + k * 1.2 - .35, MEIOH + k * 1.2 + .35, luzP);
         });
     }
-    const SEC = { z1: -18.6, z2: -1.55 }, secretaria = new THREE.Group(), tampaS = new THREE.Group(); // piso 0, por baixo do bilhar
+    const SEC = { z1: -17.1, z2: -1.55 }, secretaria = new THREE.Group(), tampaS = new THREE.Group(); // piso 0, por baixo do bilhar
     const COZ = { z1: 14.7, z2: 29.5, porta: 25.05 }; // piso 0, por baixo das cabines 6 e 7
     const MUSEU = { z1: 5.3, z2: 17.45, recanto: 15.9, y: BAIXO + PISO }, museu = new THREE.Group(), tampa = new THREE.Group(); // piso 1, da cabine 6 até debaixo da rouparia
     const BIL = { z1: -29.65, z2: -1.55, y: BAIXO + PISO, porta: -23.15 }; // piso 1: salão de bilhar, de debaixo das casas de banho até debaixo da lavandaria
@@ -1753,7 +1753,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
     casa.add(secretaria, tampaS);
     const folhaG = mat(0x7d848b, { roughness: .5, metalness: .15 }), friso = mat(0x565c63, { roughness: .6 }), aroG = mat(0xd3d7da, { roughness: .45, metalness: .2 }), inoxG = mat(0xe3e6e8, { roughness: .25, metalness: .6 });
     [-18.6, -7.4].forEach(z => { // armazém (junto à escada do bar) e secretaria: iguais, cinzentas, de duas folhas em chapa canelada na vertical, com aro de alumínio
-        const p = (w, h, d, m, dx, y, dz) => tampaS.add(caixa(w, h, d, m, -62.95 - dx, BAIXO + y, z + dz));
+        const p = (w, h, d, m, dx, y, dz) => (z < SEC.z1 ? casa : tampaS).add(caixa(w, h, d, m, -62.95 - dx, BAIXO + y, z + dz)); // a do armazém fica fora da secretaria: vê-se sempre
         p(.1, 2.2, 2.5, friso, 0, 1.1, 0); [-1.21, 1.21].forEach(d => p(.22, 2.28, .08, aroG, 0, 1.14, d)); p(.22, .08, 2.5, aroG, 0, 2.24, 0);
         [-1, 1].forEach(k => {
             for (let n = 0; n < 5; n++) p(.13, 1.74, .205, folhaG, 0, 1.28, k * (.13 + n * .228)); // réguas largas, com um friso fino entre elas

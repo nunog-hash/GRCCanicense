@@ -62,7 +62,7 @@ const PASSOS = [
 const BRASAO = movel => movel ? { de: [-54.2, 8.3, -39.7], para: [-41, .9, -43.9] } : { de: [-54, 8, -39.8], para: [-41.3, 2.1, -45.6] };
 // segunda vista das cabines: o átrio, de frente para o DAE, ao nível dos olhos
 const SOM = movel => movel ? { de: [7.5, 15, 0], para: [.8, 5.5, -47] } : { de: [8.5, 13, -10], para: [1, 7.6, -47] }; // a bancada dos sócios inteira, com a cabine ao centro
-const ARRAIAL = movel => movel ? { de: [-70.2, 1, 28], para: [-68.2, -7.6, 4] } : { de: [-70.6, 1.3, 29.5], para: [-69.2, -7.8, 5] };
+const ARRAIAL = movel => movel ? { de: [-68, 10, 42], para: [-64.8, -8.5, 8] } : { de: [-69, 8.5, 41], para: [-66.6, -8.6, 11] }; // de longe, para caber tudo: palco, mesas, balcões e churrascos
 const ATRIO = movel => movel ? { de: [-52.2, 1.95, 4.2], para: [-57.7, 1.2, 4.2] } : { de: [-53.1, 1.95, 4.15], para: [-57.7, 1.82, 4.22] };
 const CAMPOS = ['dia', 'led', 'socios', 'cabine', 'piso', 'salas', 'camadas', 'jogo', 'muro', 'sul', 'cabines', 'vento'];
 
@@ -2187,29 +2187,37 @@ const zs = (z1 + ZL) / 2; c(XF - .72, XF - .18, zs - .95, zs + .95, .09, .42, az
         festa.add(repetir(new THREE.CylinderGeometry(.04, .045, .27, 8), mat(0xffffff, { roughness: .3 }), garrafas));
         boneco(festa, [-64.25, .03, 4.2], 0x1d2430, 'cozinha', { ry: -Math.PI / 2, ate: [-64.25, 7.4], pausa: 4 }); boneco(festa, [-64.25, .03, -.6], 0x1d2430, 'cozinha', { ry: -Math.PI / 2 });
     }
-    { // zona das comidas: balcão igual ao das bebidas, mas atravessado no fim do parque, junto à escada da área técnica; do lado do edifício fica a abertura para a cozinha
-        const xA = -66.65, xB = -64, ZC = 15.6, inoxC = mat(0xc9d0d6, { metalness: .5, roughness: .35 }), negroC = mat(0x1d1f22, { roughness: .7 }), brasaC = new THREE.MeshBasicMaterial({ color: 0xff6a1f }), comida = [], espetos = [], carnes = [];
-        f(xB - xA, 1.05, .9, mat(0xfafafa), (xA + xB) / 2, .53, ZC); f(xB - xA - .04, .75, .95, mat(0xb8242a), (xA + xB) / 2, .42, ZC - .05);
-        [-66.2, -65.5, -64.8].forEach((x, n) => { // travessas: bolo do caco, espetadas e milho frito
-            f(.62, .05, .56, inoxC, x, 1.08, ZC); for (let k = 0; k < 8; k++) comida.push([x - .21 + Math.floor(k / 2) * .14, 1.14, ZC - .13 + (k % 2) * .26, [.115, n % 2 ? .07 : .1, .2], [0xd9a860, 0x7c3b1e, 0xe8c24a][n]]);
+    { // no balcão das bebidas, alguns copos e garrafas
+        const copos = [], cerveja = [], garrafasB = [];
+        [-6.1, -4.6, -3.1, -1.3, .6, 2, 3.4, 5.3, 6.9, 8.4].forEach((z, n) => {
+            for (let k = 0; k < 2 + n % 2; k++) { const x = -66.2 + ((n + k) % 3) * .13, w = z + k * .17; copos.push([x, 1.14, w]); cerveja.push([x, 1.13, w]); cerveja.push([x, 1.195, w, [1, .18, 1], 0xffffff]); }
+            for (let k = 0; k < 1 + n % 3; k++) garrafasB.push([-65.85 + (k % 2) * .1, 1.2, z + .62 + k * .11, 1, [0x8a4a20, 0x2f6b3c, 0xc21d27][(n + k) % 3]]);
         });
-        f(.26, .3, .26, mat(0xf7f8fa), -64.2, 1.21, ZC + .1); festa.add(tubo(.045, .22, mat(0xc21d27), -64.3, 1.17, ZC - .2), tubo(.045, .22, mat(0xe9b23a), -64.15, 1.17, ZC - .2)); // guardanapos e molhos
+        festa.add(repetir(new THREE.CylinderGeometry(.05, .04, .16, 10, 1, true), new THREE.MeshStandardMaterial({ color: 0xeaf4fb, transparent: true, opacity: .4, roughness: .1, side: THREE.DoubleSide, depthWrite: false }), copos), repetir(new THREE.CylinderGeometry(.044, .037, .12, 10), mat(0xffffff, { roughness: .4 }), cerveja.map(q => q.length > 3 ? q : [...q, 1, 0xf0b429])), repetir(new THREE.CylinderGeometry(.036, .042, .26, 8), mat(0xffffff, { roughness: .3 }), garrafasB), repetir(new THREE.CylinderGeometry(.015, .02, .1, 6).translate(0, .17, 0), mat(0xffffff, { roughness: .3 }), garrafasB));
+    }
+    { // zona das comidas: balcão igual ao das bebidas, mas atravessado no fim do parque, junto à escada da área técnica; do lado do edifício fica a abertura para a cozinha
+        const xA = -66.65, xB = -62.9, ZC = 15.6, inoxC = mat(0xc9d0d6, { metalness: .5, roughness: .35 }), negroC = mat(0x1d1f22, { roughness: .7 }), brasaC = new THREE.MeshBasicMaterial({ color: 0xff6a1f }), comida = [];
+        f(xB - xA, 1.05, .9, mat(0xfafafa), (xA + xB) / 2, .53, ZC); f(xB - xA - .04, .75, .95, mat(0xb8242a), (xA + xB) / 2, .42, ZC - .05);
+        [-65.8, -64.3].forEach((x, n) => { // só duas travessas: bolo do caco e espetadas
+            f(.62, .05, .5, inoxC, x, 1.08, ZC); for (let k = 0; k < 4; k++) comida.push([x - .2 + k * .135, 1.13, ZC, [.1, .07, n ? .3 : .16], n ? 0x7c3b1e : 0xd9a860]);
+        });
+        f(.2, .16, .2, mat(0xf7f8fa), -63.4, 1.14, ZC + .1); festa.add(tubo(.045, .22, mat(0xc21d27), -63.5, 1.17, ZC - .2), tubo(.045, .22, mat(0xe9b23a), -63.35, 1.17, ZC - .2)); // guardanapos e molhos
         festa.add(repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff, { roughness: .9 }), comida));
-        [[-65.1, 26.9], [-65.1, 28.5]].forEach(([x, z], n) => { // dois churrascos portáteis, à frente da cozinha
-            const cuba = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, 1.1, 14, 1, false, Math.PI / 2, Math.PI).rotateX(Math.PI / 2).rotateZ(-Math.PI / 2 * 2), negroC); cuba.position.set(x, .92, z); cuba.castShadow = true; festa.add(cuba);
-            [[-.24, -.45], [.24, -.45], [-.24, .45], [.24, .45]].forEach(([a, b]) => festa.add(tubo(.025, .72, inoxC, x + a, .36, z + b))); f(.56, .02, 1, inoxC, x, .22, z); f(.6, .03, 1.04, brasaC, x, .86, z);
+        [[-65.3, 22.7], [-65.3, 25.6]].forEach(([X9, Z9], n) => { // dois churrascos grandes, à frente da cozinha
+            const gr = new THREE.Group(), x = 0, z = 0, espetos = [], carnes = [], f = (a, b, c, m, u, y, w) => { const o = caixa(a, b, c, m, u, y, w); gr.add(o); return o; }; gr.position.set(X9, 0, Z9); gr.scale.set(1.55, 1.14, 1.75); festa.add(gr);
+            const cuba = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, 1.1, 14, 1, false, Math.PI / 2, Math.PI).rotateX(Math.PI / 2).rotateZ(-Math.PI / 2 * 2), negroC); cuba.position.set(x, .92, z); cuba.castShadow = true; gr.add(cuba);
+            [[-.24, -.45], [.24, -.45], [-.24, .45], [.24, .45]].forEach(([a, b]) => gr.add(tubo(.025, .72, inoxC, x + a, .36, z + b))); f(.56, .02, 1, inoxC, x, .22, z); f(.6, .03, 1.04, brasaC, x, .86, z);
             for (let k = 0; k < 9; k++) f(.66, .012, .014, inoxC, x, .95, z - .48 + k * .12); [-.33, .33].forEach(d => f(.03, .05, 1.12, inoxC, x + d, .94, z)); [-.62, .62].forEach(d => f(.4, .04, .12, mat(0x8a5a35), x, .92, z + d));
             for (let k = 0; k < 5; k++) { espetos.push([x, .985, z - .4 + k * .2, [.62, .012, .012], 0x6b4a2c]); for (let q = 0; q < 4; q++) carnes.push([x - .18 + q * .12, 1, z - .4 + k * .2, [.085, .06, .08], (k + q + n) % 4 ? 0x7c3b1e : 0x9c2f22]); }
-            boneco(festa, [x + .85, .03, z], n ? 0x1d4fb0 : 0xf4f5f7, 'grelha', { ry: -Math.PI / 2 });
+            gr.add(repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff, { roughness: .8 }), [...espetos, ...carnes])); boneco(festa, [X9 + 1.05, .03, Z9], n ? 0x1d4fb0 : 0xf4f5f7, 'grelha', { ry: -Math.PI / 2 });
         });
-        festa.add(repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff, { roughness: .8 }), [...espetos, ...carnes]));
 boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); boneco(festa, [-64.8, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); // quem serve
         [[-66.3, 0x2a6fc4], [-65.2, 0xd8452f]].forEach(([x, cor]) => boneco(festa, [x, .03, ZC - .95], cor, 'conversa')); // quem pede
     }
     const tenda = (x, z, w, h, m) => { const t = new THREE.Mesh(new THREE.ConeGeometry(w * .72, 1.3, 4, 1, true).rotateY(Math.PI / 4), m); t.position.set(x, h + .65, z); t.castShadow = true; festa.add(t); return t; };
     tenda(-72.9, -.6, 5, 2.5, lona); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => festa.add(tubo(.05, 2.5, ferro, -72.9 + a * 2.3, 1.25, -.6 + b * 2.3)));
     tenda(-73.6, 9.6, 3.9, 2.4, alva); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => festa.add(tubo(.05, 2.45, ferro, -73.6 + a * 1.85, 1.22, 9.6 + b * 1.85))); // só duas tendas; o resto são mesões corridos
-    const MESOES = [[-73.6, 4.5], [-73.6, 9.6], [-70.9, 5.4], [-70.7, 10.4]], MESAO = 3.6;
+    const MESOES = [[-73.6, 4.5], [-73.6, 9.6], [-70.9, 5.4], [-70.7, 10.4], [-74, -.75], [-71.9, -.75], [-74.4, -5.2], [-72.2, -5.2]], MESAO = 3.6;
     { // mesões com bancos, iguais aos da cozinha, com pratos e garrafas
         const pinhoF = mat(0xc08a4e), pinhoE = mat(0x9c6a38), pratos = [], garrafasM = [];
         MESOES.forEach(([x, z], m) => {
@@ -2246,12 +2254,13 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
         const L = Math.hypot(c - a, d - b), anda = L / .7, ciclo = 2 * (anda + 2.6), u = ((s7 % ciclo) + ciclo) % ciclo, volta = u > ciclo / 2, e = u % (ciclo / 2), k = limita((e - 2.6) / anda), r = Math.atan2(c - a, d - b), q = volta ? 1 - k : k;
         return [a + (c - a) * q, b + (d - b) * q, r + Math.PI * (volta ? 1 : 0) - Math.PI * (1 - suave(limita((e - 1.9) / .7))), e > 2.6];
     };
-    for (let i = 0; i < 95; i++) {
-        acaso(); acaso(); const [x, z] = LUGAR[i], h = .92 + acaso() * .16;
+    const QUANTOS = LUGAR.length; let semente = 4711; const acasoF = i => i < 95 || i >= QUANTOS ? acaso() : (semente = (semente * 16807) % 2147483647) / 2147483647; // os das mesas a mais têm sorteio próprio, para o resto da paisagem não mudar
+    for (let i = 0; i < QUANTOS; i++) {
+        const acaso = () => acasoF(i); acaso(); acaso(); const [x, z] = LUGAR[i], h = .92 + acaso() * .16;
         povo.push([x, 1.12 * h, z, h, ROUPA[Math.floor(acaso() * 9)]]); pernasP.push([x, .4 * h, z, h, [0x23314f, 0x8d8a7d, 0x15181f][i % 3]]); caras.push([x, 1.68 * h, z, h, [0xc99a78, 0x9a6a4c, 0xd9ad8c][i % 3]]);
     }
     for (let i = 0; i < 5; i++) { povo.push([-73.8 + i * 1.3, 2.02, ZP + .6, 1, ROUPA[[2, 0, 7, 2, 1][i]]]); pernasP.push([-73.8 + i * 1.3, 1.3, ZP + .6, 1, 0x23314f]); caras.push([-73.8 + i * 1.3, 2.58, ZP + .6, 1, 0xc99a78]); }
-    const GENTE = povo.map(([x, , z, h], i) => ({ x, z, h, chao: i > 94 ? .9 : 0, tipo: i > 94 ? 'banda' : i < 19 ? 'bar' : i < 61 ? 'danca' : i < 67 ? 'passeia' : i < 75 ? 'mesa' : 'sentado', vira: (LUGAR[i] || [])[2] || 0, f: acaso() * 6.3, v: .7 + acaso() * .6 }));
+    const GENTE = povo.map(([x, , z, h], i) => ({ x, z, h, chao: i >= QUANTOS ? .9 : 0, tipo: i >= QUANTOS ? 'banda' : i < 19 ? 'bar' : i < 61 ? 'danca' : i < 67 ? 'passeia' : i < 75 ? 'mesa' : 'sentado', vira: (LUGAR[i] || [])[2] || 0, f: acasoF(i) * 6.3, v: .7 + acasoF(i) * .6 }));
     const DANCA = GENTE, bracosP = DANCA.flatMap((g, i) => [0, 1].map(() => [g.x, 1.5, g.z, 1, caras[GENTE.indexOf(g)][4]]));
     const MASSA = [repetir(new THREE.CapsuleGeometry(.26, .34, 3, 10), mat(0xffffff), povo), repetir(G9.pernas, mat(0xffffff), pernasP), repetir(new THREE.SphereGeometry(.19, 10, 8), mat(0xffffff), caras)];
     const bracos = repetir(new THREE.CapsuleGeometry(.054, .4, 3, 8).translate(0, .25, 0), mat(0xffffff), bracosP), mangas = repetir(new THREE.CapsuleGeometry(.07, .14, 3, 8).translate(0, .08, 0), mat(0xffffff), DANCA.flatMap((g, i) => [0, 1].map(() => [g.x, 1.5, g.z, 1, povo[i][4]])));
@@ -3043,8 +3052,9 @@ for (let i = 0; i < lug; i++) { const X = -w / 2 + .48 + i * .72; p(.58, .16, .5
         if (kBar) { deV.lerp(aux.fromArray(SB.de), kBar); paraV.lerp(aux.fromArray(SB.para), kBar); }
         poco.visible = salaAcesa < 3 || estado.salas < .03 && estado.piso < .05; tapaP.visible = !poco.visible;
         const parqueV = vistaFut === 9 && fut > .2; PORTAP.forEach(({ fo, abre }) => { fo.rotation.y = abre * (parqueV ? suave(limita((tempoP() - 5200) / 1900)) : 1); });
-        festa.visible = volta < .45 && kBar < .5 && !parqueV;
-        carrinhas.visible = !festa.visible && salaAcesa < 5; carrosP.visible = !festa.visible && volta < .1; bordaP.visible = volta < .35;
+        const kFesta = passo <= 8.2 || passo >= 10 ? 1 : Math.max(1 - suave(limita((passo - 8.2) / .3)), suave(limita((arr - .15) / .35))); festa.scale.y = Math.max(.001, kFesta); // nos quatro pisos vê-se só o edifício; a festa aparece quando a vista muda para ela
+        festa.visible = volta < .45 && kBar < .5 && !parqueV && kFesta > .01;
+        carrinhas.visible = !festa.visible && salaAcesa < 5; carrosP.visible = !festa.visible && volta < .1 && kFesta > .99; bordaP.visible = volta < .35;
         if (festa.visible && (estado.sul > .04 || !festejou)) { festejou = true; festejar(reduzido ? 4000 : agora); }
         animarVivos(agora);
         chegar();

@@ -28,7 +28,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261220c');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261220d');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -63,10 +63,10 @@
         estadio.porta(limita((f - .3) / .36)); // primeiro as bandeiras, depois o brasão
         const ar = limita(((semId - (EDIFICIO + .1) * alto) / (extra(EDIFICIO) + .2 * alto) - .2) / .4); // primeiro o edifício, depois o arraial
         estadio.arraial(ar);
-        passos[EDIFICIO].classList.toggle('no-atrio', ar > .45);
+        passos[EDIFICIO].classList.toggle('no-atrio', ar > .45); passos[EDIFICIO].classList.toggle('a-mudar', ar > .1 && ar < .75); // um texto por vista: o primeiro sai antes de a câmara andar e o segundo só entra quando ela chega
         const d = limita(((semEd - (CABINES + .1) * alto) / (extra(CABINES) + .2 * alto) - .2) / .4); // primeiro as portas, depois o DAE no átrio
         estadio.atrio(d);
-        passos[CABINES].classList.toggle('no-atrio', d > .45);
+        passos[CABINES].classList.toggle('no-atrio', d > .45); passos[CABINES].classList.toggle('a-mudar', d > .1 && d < .75);
         const i = Math.floor(q), p = i + limita((q - i - PARADA) / (1 - PARADA));
         estadio.ir(p);
         passos.forEach((s, n) => {
@@ -101,7 +101,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261220c');
+            const { criarSom } = await import('./estadio-som.js?v=20261220d');
             som ||= criarSom();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
             ouvir();

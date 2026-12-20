@@ -157,6 +157,9 @@
     opacity: 0;
     transform: translateY(14px);
 }
+.est-tour:not(.sem-3d) .a-mudar .est-troca > div {
+    opacity: 0 !important;
+}
 .sem-3d .est-troca > div {
     grid-area: auto;
 }

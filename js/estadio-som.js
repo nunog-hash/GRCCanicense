@@ -12,6 +12,8 @@ const FICHEIRO = 'audio/estadio.mp3?v=2';
 // Música do golo: com um ficheiro em audio/ e os segundos a repetir, por exemplo { ficheiro: 'audio/golo.mp3', volta: [0, 12] }.
 // Sem ficheiro, sobe a música do estádio.
 const GOLO = { ficheiro: null, volta: null };
+const RELATO = 'audio/golo-estadio.mp3'; // "Gooooolo! É golo do Canicense!" com som de estádio
+let relato = null;
 const DETALHE = 'audio/detalhe.mp3?v=1', VOLTA_D = [.5, 77.3]; // 32 compassos a 100 batidas por minuto
 const VOLTA = [.5, 64.5]; // repete estes segundos: 32 compassos a 120 batidas por minuto
 
@@ -90,6 +92,13 @@ export function criarSom() {
         // golo no placar: o relato, a bancada a gritar, a corneta e a música
         golo() {
             if (!ctx || !ligado) return;
+            if (relato !== false) { // o relato de estádio, gravado: voz no altifalante com eco, a bancada, a corneta e o cântico
+                (relato ||= fetch(RELATO).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => ctx.decodeAudioData(b))).then(buf => {
+                    if (!ligado) return; const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 1.1; s.buffer = buf; s.connect(g); g.connect(geral); s.start(); festa?.stop(); festa = s;
+                    chega(musica.gain, .1, .2); fala = setTimeout(() => chega(musica.gain, 1, .8), buf.duration * 1000 - 600);
+                }, err => { relato = false; console.error('estadio-som.js: sem o relato', err); });
+                return;
+            }
             const t = ctx.currentTime, s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), g = ctx.createGain();
             s.buffer = ruido(ctx, 4); s.loop = true; b.type = 'bandpass'; b.frequency.setValueAtTime(600, t); b.frequency.linearRampToValueAtTime(1150, t + .8); b.Q.value = .6;
             g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.34, t + .5); g.gain.setValueAtTime(.34, t + 4); g.gain.linearRampToValueAtTime(0, t + 9);

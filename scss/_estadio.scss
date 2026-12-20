@@ -19,6 +19,11 @@
         --barra: calc(100lvh - 100svh); /* a barra do navegador do telemóvel, quando se esconde */
     }
 }
+@supports (height: 100dvh) {
+    .est .est-fixo {
+        height: calc(100dvh - var(--topo) - var(--fundo)); /* o texto acompanha a barra do navegador: sem espaço por cima do rodapé */
+    }
+}
 @media (max-width: 767.98px) {
     .est {
         --fundo: 140px;
@@ -698,7 +703,7 @@ button.est-botao {
     }
     .est-fixo {
         align-items: flex-end;
-        padding: 0 18px 22px;
+        padding: 0 18px 12px;
     }
     .est-texto h1 {
         font-size: clamp(2rem, 10vw, 2.9rem);

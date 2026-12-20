@@ -1308,7 +1308,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
         const p = (a, b, c, m, px, py, pz) => g.add(caixa(a, b, c, m, px, py, pz));
         // a 6 e a 5 vão até à parede do parque; a 7 passa por trás dos seus chuveiros, que ficam à frente, no retângulo entre ela e a 6; a 2 é igual à 5, e a 1 fica com o resto, até à ponta da estrada
         const emL = nova, sete = !nova && i === 0, meia = false, um = !nova && i === 7, ARM = 3.025, F0 = FUNDURA / 2;
-        tipo === 'atrio' ? p(w, .2, 2.75, piso, 0, .1, FUNDURA / 2 - 1.375) : meia ? p(w, .2, F0, piso, 0, .1, F0 / 2) : p(w, .2, FUNDURA, piso, 0, .1, 0);
+        tipo === 'atrio' ? (() => { const z0 = F0 - 2.75, za = z0 + .15, zb = F0 - .22, q = (x1, x2, z1, z2) => p(x2 - x1, .2, z2 - z1, piso, (x1 + x2) / 2, .1, (z1 + z2) / 2); q(-1.05, 1.05, z0, F0); [-1, 1].forEach(k => { const c = (a, b, z1, z2) => q(Math.min(k * a, k * b), Math.max(k * a, k * b), z1, z2); c(2.9, w / 2, z0, F0); c(1.05, 2.9, z0, za); c(1.05, 2.9, zb, F0); }); })() /* chão com os dois vãos abertos: vê-se a escada verdadeira a descer */ : meia ? p(w, .2, F0, piso, 0, .1, F0 / 2) : p(w, .2, FUNDURA, piso, 0, .1, 0);
         const ESC = FUNDURA / 2 - 2.75, curta = k => { p(.18, 2.7, 2.75, parede, k * w / 2, 1.35, FUNDURA / 2 - 1.375); }; // só até às costas das escadas
         if (meia || (emL && !nova)) p(.18, 2.7, F0, parede, -w / 2, 1.35, F0 / 2); else tipo === 'rouparia' || nova ? curta(-1) : tipo === 'atrio' ? curta(-1) : p(.18, 2.7, FUNDURA, parede, -w / 2, 1.35, 0);
         tipo === 'atrio' ? curta(1) : meia || sete ? p(.18, 2.7, F0, parede, w / 2, 1.35, F0 / 2) : p(.18, 2.7, FUNDURA, parede, w / 2, 1.35, 0);
@@ -1369,11 +1369,6 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
         } else if (tipo === 'atrio') {
             // uma escada de cada lado do patamar do meio, a descer para o piso de baixo
             p(w, .95, .12, parede, 0, .475, ESC + .07); // costas das escadas, cortadas para se ver a lavandaria
-            [-1, 1].forEach(k => {
-                p(2, .04, 2.35, vao1, k * 1.75, .215, F - 1.45);
-                for (let n = 0; n < 7; n++) p(.2, .05, 2.2, degrau1, k * (2.6 - n * .27), .25 - n * .012, F - 1.45);
-                p(2, .9, .06, mat(0x3a62b0), k * 1.75, .65, F - .2); p(.06, .9, 2.35, mat(0x3a62b0), k * .8, .65, F - 1.45);
-            });
         } else if (tipo === 'rouparia') {
             const X0 = -LARGO - L, fz = ESC + F, inox2 = mat(0xc3cad0, { metalness: .4, roughness: .35 }), maquina = mat(0xf7f8fa, { roughness: .35 }), tambor = mat(0x2a3446, { roughness: .2 });
             g.userData.foco = -LARGO * .5;
@@ -3046,7 +3041,7 @@ for (let i = 0; i < lug; i++) { const X = -w / 2 + .48 + i * .72; p(.58, .16, .5
         if (kFut) { deV.lerp(FUT.de, kFut); paraV.lerp(FUT.para, kFut); deV.y += Math.sin(kFut * Math.PI) * 8; }
         const kBar = suave(limita(desce * estado.salas * 1.02)); cheio.visible = desce > .02 && !kFut;
         if (kBar) { deV.lerp(aux.fromArray(SB.de), kBar); paraV.lerp(aux.fromArray(SB.para), kBar); }
-        poco.visible = estado.salas < .03 && estado.piso < .05; tapaP.visible = !poco.visible;
+        poco.visible = salaAcesa < 3 || estado.salas < .03 && estado.piso < .05; tapaP.visible = !poco.visible;
         const parqueV = vistaFut === 9 && fut > .2; PORTAP.forEach(({ fo, abre }) => { fo.rotation.y = abre * (parqueV ? suave(limita((tempoP() - 5200) / 1900)) : 1); });
         festa.visible = volta < .45 && kBar < .5 && !parqueV;
         carrinhas.visible = !festa.visible && salaAcesa < 5; carrosP.visible = !festa.visible && volta < .1; bordaP.visible = volta < .35;

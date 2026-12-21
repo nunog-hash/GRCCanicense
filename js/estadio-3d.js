@@ -1049,7 +1049,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const chaoBar = mat(0xb3aea5, { roughness: 1 }), NB = -PISO, BZ = -37.6;
         // do terraço até à porta do bar é rampa seguida, com a inclinação da estrada; a soleira, entre os postes, acompanha-a
         const naBeira = X => { let m = null; for (let x = X - 4; x < X + .5; x += .04) { const e = BERMA(x); if (!m || Math.abs(e.x - X) < Math.abs(m.x - X)) m = e; } return m; };
-        const XT = DEGRAU, XG = naBeira(-60.1), yRampa = x => x > -60.1 ? mistura(.205 - CAI, XG.y + .64, (XT - x) / (XT + 60.1)) : naBeira(x).y + .64;
+        const XT = DEGRAU, XG = naBeira(-60.1), yRampa = x => x > -60.1 ? mistura(.205 - CAI - .17, XG.y + .64, Math.pow(limita((XT - x) / (XT + 60.1)), .7)) : naBeira(x).y + .64;
         {
             const v = [], n = 24, XF = -61.95, dentro = x => x > -58.6 ? mistura(-42, -40.6, (XT - x) / (XT + 58.6)) : -40.64, pt = k => { const x = mistura(XT, XF, k / n), e = naBeira(x), y = yRampa(x); return [[x, y, e.z + .02], [x, y, dentro(x)], [x, y - 1.4, e.z + .02]]; };
             for (let k = 0; k < n; k++) { const [a, b, c] = pt(k), [d, e, f] = pt(k + 1); v.push(...a, ...d, ...b, ...b, ...d, ...e, ...a, ...c, ...d, ...d, ...c, ...f); }
@@ -1148,7 +1148,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
         }
         { // rede entre o terraço e o bar, como a da estrada
             const XV = DEGRAU - .1, ZV = -41.9, p0 = [];
-            for (let z = ZV; z < -29.8; z += 2.38) p0.push([XV, 1.25, z]);
+            for (let z = ZV + 2.38; z < -29.8; z += 2.38) p0.push([XV, 1.25, z]); // o primeiro poste é o verde da porta
             const MV = .4, pV = [], panV = []; [...Array.from({ length: 24 }, (_, n) => ZV + n * .5), -30].forEach(z => pV.push([XV, z, -.4, pisoT(XV + .3, z) + MV]));
             jardim.add(prisma(pV, .2, mat(0xc3beb3, { roughness: 1 }))); pV.slice(1).forEach((b, n) => { const a = pV[n]; panV.push([XV, a[3], a[1], XV, b[3], b[1], 2.34 - (a[3] + b[3]) / 2]); }); // murete sempre da mesma altura, com a rede por cima
             jardim.add(malha(panV), repetir(new THREE.CylinderGeometry(.045, .045, 2.35, 5), mat(0x8f9a9c), p0), caixa(.06, .06, 11.9, mat(0x8f9a9c), XV, 2.38, -35.95));
@@ -1161,7 +1161,9 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
             folha.add(malha([[0, .03, 0, V, .03, 0, H - .06]])); folha.position.set(XF, .26 - CAI, Z1 - .08); folha.rotation.y = Math.PI / 2 + 1.1;
             const MT = pisoT(XV + .3, Z1) + .4, betaoV = mat(0xc3beb3, { roughness: 1 });
             ent.add(folha, tubo(.06, 2.95, verde, XF, 1.05, Z1), tubo(.06, 2.95, verde, XF, 1.05, Z2), malha([[XF, MT, Z2, X9, MT, Z9, Y9 - MT - .03]]));
-            ent.add(caixa(.36, .5, Z1 - Z2 + .06, betaoV, XF, -.15, (Z1 + Z2) / 2)); // soleira de betão na porta: o degrau para a rampa
+            ent.add(caixa(.36, .5, Z1 - Z2 + .06, betaoV, XF, -.17, (Z1 + Z2) / 2)); // soleira de betão na porta: o degrau para a rampa
+            { const gr9 = mat(0x3c4146, { metalness: .4, roughness: .6 }), ra9 = mat(0x1a1d20), yG = pisoT(XV + .45, (Z1 + Z2) / 2) + .006; ent.add(caixa(.32, .02, Z1 - Z2, gr9, XF + .36, yG, (Z1 + Z2) / 2)); for (let x = XF + .23; x < XF + .5; x += .05) ent.add(caixa(.012, .025, Z1 - Z2 - .06, ra9, x, yG + .004, (Z1 + Z2) / 2)); } // grelha antes da soleira, do lado do terraço
+            { const gr9 = mat(0x5d6166, { metalness: .3, roughness: .7 }), ra9 = mat(0x25282b), L9 = VARANDIM - Z1, zm9 = (Z1 + VARANDIM) / 2, xv9 = XV + .26, yV = pisoT(xv9, zm9); jardim.add(prisma([[xv9, Z1, yV - .12, pisoT(xv9, Z1) - .015], [xv9, VARANDIM, yV - .12, pisoT(xv9, VARANDIM) - .015]], .14, ra9)); for (let z = Z1 + .04; z < VARANDIM; z += .07) jardim.add(caixa(.15, .015, .02, gr9, xv9, pisoT(xv9, z) - .005, z)); } // valeta junto ao murete, da porta até à porta dos balneários
             { const L9 = Math.hypot(X9 - XF, Z9 - Z2) + .1, o = caixa(L9, MT + .4, .2, betaoV, (XF + X9) / 2, (MT - .4) / 2, (Z2 + Z9) / 2); o.rotation.y = Math.atan2(Z2 - Z9, X9 - XF); ent.add(o); } // o mesmo murete até ao da estrada { const L9 = Math.hypot(X9 - XF, Z9 - Z2), o = caixa(L9, .06, .06, verde, (XF + X9) / 2, Y9 - .05, (Z2 + Z9) / 2); o.rotation.y = Math.atan2(Z2 - Z9, X9 - XF); ent.add(o); }
             cena.add(rigido(ent));
         }
@@ -3354,9 +3356,9 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
             const g = passo9(), n = Math.round((YP - YB) / .17), x2 = XC2 + n * .3; b9(g, XC1, XC2, YP - 2.6, YP, ZF, ZN + .02, piso9); degraus9(g, XC2, x2, ZE + .02, ZN + .02, YP, YB, true); b9(g, x2, X2 + .05, YB - .8, YB, ZE, ZN + .3, piso9); g.add(prisma([[XC2, ZN + .12, YB - .6, YP + 1.3], [DIVISA, ZN + .12, YB - .6, YP + 1.3]], .24, barro), caixa(XC2 - MEIO2 + .1, YP + 1.3 - (YB - .6), .24, barro, (MEIO2 + XC2) / 2, (YP + 1.3 + YB - .6) / 2, ZN + .12)); // o bocado que faltava, até à bancada, em castanho // por trás da Central, da escada até à divisória: um muro só, cinzento e um pouco mais alto // do lado da bancada, a escada leva parede até ao passeio do Sector Norte: o chão segue direito até ao fim da bancada
             // muro novo, alto e direito, ao comprido da bancada até encontrar a parede do fim, que já existe
             const TOPO_M = YB + 3.2, PD1 = 999, PD2 = 999, DZ1 = (ZE + ZN) / 2 - .58, DZ2 = DZ1 + 1.16, XF9 = X2 + .15, YV = YB + 2.2, ALT0 = YP + 1; // a porta para a pedreira: ao fundo do passeio, de frente, ao nível do chão
-            g.add(prisma([[XC2 + .1, ZE - .1, 2.2, ALT0], [XC2 + 2.6, ZE - .1, 2.2, TOPO_M], [XF9, ZE - .1, 2.2, TOPO_M], [XF9, DZ1, 2.2, TOPO_M]], .24, muro9), prisma([[XF9, DZ2, 2.2, TOPO_M], [XF9, ZN, 2.2, TOPO_M]], .24, muro9), prisma([[XF9, DZ1, YV, TOPO_M], [XF9, DZ2, YV, TOPO_M]], .24, muro9)); // do muro antigo, mais baixo, sobe em rampa até à altura do novo
+            g.add(prisma([[XC2 + .1, ZE - .1, 2.2, ALT0], [XC2 + 2.6, ZE - .1, 2.2, TOPO_M], [XF9, ZE - .1, 2.2, TOPO_M], [XF9 + .12, ZE - .1, 2.2, TOPO_M]], .24, muro9)); // ao fundo já não há parede: a escada fica à vista // do muro antigo, mais baixo, sobe em rampa até à altura do novo
             g.add(caixa(.5, ALT0 - 1.2, .5, muro9, XC2 + .05, (ALT0 + 2.4) / 2 - .6, ZE - .1)); // fecha a frincha no canto, onde se via a terra
-            g.add(prisma([[XC2 + .1, ZE - .1, ALT0, ALT0 + .07], [XC2 + 2.6, ZE - .1, TOPO_M, TOPO_M + .07], [X2 + .15, ZE - .1, TOPO_M, TOPO_M + .07], [X2 + .15, ZN, TOPO_M, TOPO_M + .07]], .32, piso9));
+            g.add(prisma([[XC2 + .1, ZE - .1, ALT0, ALT0 + .07], [XC2 + 2.6, ZE - .1, TOPO_M, TOPO_M + .07], [X2 + .27, ZE - .1, TOPO_M, TOPO_M + .07]], .32, piso9));
             { // luz embutida nas paredes do acesso, baixa, de dois em dois metros
                 const luzE = new THREE.MeshBasicMaterial({ color: 0xffe9c2 }), aro = mat(0x2b2f33, { metalness: .4, roughness: .5 });
                 for (let x = XC2 + 1.2; x < X2 - .3; x += 3.5) { if (x > PD1 - .4 && x < PD2 + .4) continue; g.add(caixa(.3, .1, .012, aro, x, YB + .45, ZE + .026), caixa(.24, .05, .01, luzE, x, YB + .45, ZE + .036)); }
@@ -3366,9 +3368,10 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
             { // atrás da porta: patamar com grelha no chão e escada encostada ao muro, a subir até à pedreira
                 const zA = DZ1 - .25, zB = DZ2 + .25, n = Math.round((TOPO_M - .05 - YB) / .17), x0 = XF9 + .12, xP = x0 + 1.1, xT = xP + n * .3; // passa-se a porta e a escada sobe a direito, de frente, até à pedreira
                 b9(g, x0, xP, YB - .6, YB, zA, zB, piso9); degraus9(g, xP, xT, zA, zB, YB, YB + n * .17, true); b9(g, xT, xT + 1.4, YB + n * .17 - .6, YB + n * .17, zA, zB, piso9);
-                [zA - .12, zB + .12].forEach(z => g.add(prisma([[x0, z, YB - .6, YB + 1.1], [xP, z, YB - .6, YB + 1.1], [xT, z, YB - .6, YB + n * .17 + 1.1], [xT + 1.4, z, YB - .6, YB + n * .17 + 1.1]], .24, muro9))); // muros de contenção dos dois lados
+                [zA - .12, zB + .12].forEach(z => g.add(prisma([[x0, z, YB - .6, YB + 1.1], [xP, z, YB - .6, YB + 1.1], [xT, z, YB - .6, YB + n * .17 + 1.1], [xT + 1.4, z, YB - .6, YB + n * .17 + 1.1], [xT + 7.5, z, YB + n * .17 - 1, YB + n * .17 + 1.1]], .24, muro9))); // muros de contenção dos dois lados, a entrar pela pedreira até onde dá
+                b9(g, xT + 1.4, xT + 7.5, YB + n * .17 - .6, YB + n * .17, zA, zB, piso9);
                 const gr = mat(0x3c4146, { metalness: .4, roughness: .6 }); g.add(caixa(.55, .03, 1.05, gr, x0 + .35, YB + .016, (DZ1 + DZ2) / 2)); for (let z = DZ1 + .1; z < DZ2 - .08; z += .06) g.add(caixa(.5, .035, .012, mat(0x1a1d20), x0 + .35, YB + .02, z)); // grelha no chão, logo a seguir à porta
-                const pf = new THREE.Group(), Lp = DZ2 - DZ1 - .04; pf.add(caixa(Lp, YV - YB - .06, .05, mat(0x8a939a, { metalness: .3, roughness: .5 }), Lp / 2, (YV - YB) / 2, 0), caixa(.04, .14, .07, mat(0x2a3342), Lp - .1, 1.05, .05)); pf.position.set(XF9, YB + .02, DZ1 + .02); pf.rotation.y = -Math.PI / 2 + .5; g.add(pf); // porta de chapa, entreaberta
+                { const pb = new THREE.Group(), Lb = zB - zA - .1, Hb = 1.05, ferroB = mat(0x1d4f9c, { roughness: .55 }), q = (a, b, c, x, y, z) => pb.add(caixa(a, b, c, ferroB, x, y, z)); [.03, .5, Hb].forEach(y => q(.05, .05, Lb, 0, y, Lb / 2)); [.025, Lb - .025].forEach(z => q(.05, Hb, .05, 0, Hb / 2 + .02, z)); for (let z = .14; z < Lb - .08; z += .12) q(.02, Hb - .06, .02, 0, Hb / 2 + .02, z); q(.05, .14, .07, -.04, .9, Lb - .12); pb.position.set(XF9 + .05, YB + .02, zA + .05); g.add(pb, tubo(.04, Hb + .1, ferroB, XF9 + .05, YB + Hb / 2 + .05, zA + .02), tubo(.04, Hb + .1, ferroB, XF9 + .05, YB + Hb / 2 + .05, zB - .02)); } // porta baixa, de grades, entre os dois muros, à entrada da escada
             }
         }
         { TN.vista = [40.5, YB + 1.7, (ZE + ZN) / 2]; TN.aPorta = 0; // a vista final: em cima, no passeio por trás do Sector Norte, virada para a bancada e o campo

@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261222g');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261222h');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -110,7 +110,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261222g');
+            const { criarSom } = await import('./estadio-som.js?v=20261222h');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -229,7 +229,7 @@
         6: [['Churrasqueira', 'A churrasqueira e o fogão, ao lado da bancada.'], ['Mesas', 'As mesas corridas, para festas e convívios.']],
         7: [['Entrada', 'As primeiras mesas, junto à porta do patamar.'], ['Ao fundo', 'As mesas do fundo do salão.']],
         8: [['Lobby', 'O lobby com o emblema e os gabinetes.'], ['Reuniões', 'A sala de reuniões, com os emblemas antigo e atual.']],
-        9: [['Por dentro', 'A sala da Escola do Benfica.']] };
+        9: [['Por dentro', 'À frente do balcão da Escola do Benfica.']] };
     let sitiosBar = [];
     const montarDentro = n => { subBar.innerHTML = ''; const L = DENTRO[n]; subBar.hidden = !L; if (!L) return; [['De fora', '', -1], ...L.map((q, k) => [...q, k])].forEach(([nome, texto, k]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.bar = k; b.textContent = nome; if (texto) b.dataset.texto = texto + ' Arrasta para rodares à tua volta.'; b.setAttribute('aria-pressed', k < 0); b.addEventListener('click', () => estadio?.bar(k >= 0, Math.max(0, k))); subBar.append(b); }); const p = document.createElement('button'); p.type = 'button'; p.className = 'est-parar'; p.dataset.parar = ''; p.hidden = true; p.textContent = 'Parar'; p.setAttribute('aria-pressed', false); p.addEventListener('click', e => estadio?.parar(e.target.getAttribute('aria-pressed') !== 'true')); subBar.append(p); sitiosBar = $$('#est-bar [data-bar]'); };
  subAcessos = $('#est-acessos'), doisAcessos = $$('#est-acessos [data-acesso]');

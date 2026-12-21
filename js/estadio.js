@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261221u');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261221w');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -103,7 +103,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261221u');
+            const { criarSom } = await import('./estadio-som.js?v=20261221w');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -163,7 +163,7 @@
         if (dedos.has(e.pointerId)) dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (dedos.size === 2) {
             const d = afastamento();
-            if ((aberto() || !subBar.hidden || !subBancadas.hidden || !subAcessos.hidden || document.querySelector('#est-campo [data-campo]')?.getAttribute('aria-pressed') === 'true') && abertos) estadio.ampliar(d / abertos);
+            if ((aberto() || !subBar.hidden || !subBancadas.hidden || !subAcessos.hidden || document.querySelector('#est-dentro')?.getAttribute('aria-pressed') === 'true' || document.querySelector('#est-campo [data-campo]')?.getAttribute('aria-pressed') === 'true') && abertos) estadio.ampliar(d / abertos);
             abertos = d;
             return;
         }
@@ -182,7 +182,7 @@
         x0 = toque = null;
     }));
     // beliscar no trackpad, ou Ctrl e roda do rato
-    tour.addEventListener('wheel', e => { if (!e.ctrlKey || !(aberto() || !subBar.hidden || !subBancadas.hidden || !subAcessos.hidden || document.querySelector('#est-campo [data-campo]')?.getAttribute('aria-pressed') === 'true') || !estadio) return; e.preventDefault(); estadio.ampliar(Math.exp(-e.deltaY * .01)); }, { passive: false });
+    tour.addEventListener('wheel', e => { if (!e.ctrlKey || !(aberto() || !subBar.hidden || !subBancadas.hidden || !subAcessos.hidden || document.querySelector('#est-dentro')?.getAttribute('aria-pressed') === 'true' || document.querySelector('#est-campo [data-campo]')?.getAttribute('aria-pressed') === 'true') || !estadio) return; e.preventDefault(); estadio.ampliar(Math.exp(-e.deltaY * .01)); }, { passive: false });
 
     /* ---------- ícone que aparece quando se para, e abre as opções ---------- */
     const abrir = $('#est-abrir'), opcoes = $('#est-opcoes');
@@ -285,16 +285,18 @@
     ['#est-sala', '#est-ano'].forEach(q => { const t = $(q); t?.addEventListener('click', () => t.classList.toggle('aberto')); new MutationObserver(() => t.classList.remove('aberto')).observe(t, { childList: true, characterData: true, subtree: true }); });
 
     /* ---------- próximos anos: fora do scroll, só quando se carrega ---------- */
-    $('#est-dentro')?.addEventListener('click', () => { if (!anos.hidden) futuro.click(); $('#est-mapa [data-ir="11"]')?.click(); setTimeout(() => { const m = $('.est-passo [data-sala="4"]'); if (m && m.getAttribute('aria-pressed') !== 'true') m.click(); setTimeout(() => estadio?.bar(true, 1), 900); }, 1400); }); // atalho: vai ao museu, à entrada principal, e roda a 360 junto do logo do clube
+    $('#est-dentro')?.addEventListener('click', () => { if (!anos.hidden) futuro.click(); const b = $('#est-dentro'), sim = b.getAttribute('aria-pressed') !== 'true'; estadio?.entrada(sim); }); // por dentro: sem andar pela página, a câmara vai à entrada principal, ao brasão junto à Central, e depois roda a 360 graus à porta do átrio
+    tela.addEventListener('entrada', ({ detail: { sim } }) => { const b = $('#est-dentro'); b.setAttribute('aria-pressed', sim); });
     const futuro = $('#est-futuro'), anos = $('#est-anos'), escolhas = $$('#est-anos .est-salas button');
     let yFuturo = null, horaGolo = 0;
+    tela.addEventListener('golo', () => { if (!anos.hidden && escolhas[6]?.getAttribute('aria-pressed') === 'true') festejarGolo(1); }); // o placar avisa quando o golo aparece
     function festejarGolo(espera) { clearTimeout(horaGolo); som?.calar(); if (espera) horaGolo = setTimeout(() => som?.golo(), espera); } // no placar, quando há golo, ouve-se o relato
 
     function ano(i) {
         escolhas.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
         $('#est-ano').textContent = escolhas[i].dataset.texto; $('#est-loja').hidden = i !== 2; // na loja e bilheteira, o caminho para a loja do clube
         subAcessos.hidden = i !== 9; doisAcessos.forEach(b => b.setAttribute('aria-pressed', false));
-        festejarGolo(i === 6 ? 10100 : 0); if (i !== 6) ouvir();
+        festejarGolo(0); if (i !== 6) ouvir();
         estadio?.futuro(i > 8 ? i + 1 : i); // o 9 é o estacionamento
     }
     function abrirFuturo(sim) {
@@ -334,7 +336,7 @@
     let mexeu = performance.now(), auto = false, yAuto = 0, embalo = 0, tAuto = 0, premido = false, yVisto = scrollY;
     let ratoEm = 0; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') ratoEm = performance.now(); }, { passive: true });
     const temRato = matchMedia('(hover: hover)').matches, comando = () => { mexeu = performance.now(); auto = false; };
-    const ocupado = () => premido || document.hidden || !estadio || !anos.hidden || !estaciona.hidden || aberto() || passear.escolheu || document.body.style.overflow === 'hidden' || !!document.querySelector('.modal.show, .offcanvas.show, .navbar-collapse.show') || (temRato && performance.now() - ratoEm < 4000 && !!document.querySelector('#est-palco button:hover, #est-palco a:hover, .est-passo button:hover, .est-passo a:hover, header:hover'));
+    const ocupado = () => premido || document.querySelector('#est-dentro')?.getAttribute('aria-pressed') === 'true' || document.hidden || !estadio || !anos.hidden || !estaciona.hidden || aberto() || passear.escolheu || document.body.style.overflow === 'hidden' || !!document.querySelector('.modal.show, .offcanvas.show, .navbar-collapse.show') || (temRato && performance.now() - ratoEm < 4000 && !!document.querySelector('#est-palco button:hover, #est-palco a:hover, .est-passo button:hover, .est-passo a:hover, header:hover'));
     ['wheel', 'touchstart', 'touchmove', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, () => { if (t === 'pointerdown' || t === 'touchstart') premido = true; comando(); }, { passive: true, capture: true }));
     ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(t => addEventListener(t, e => { premido = !!e.touches?.length; comando(); }, { passive: true, capture: true }));
     function passeio(agora) {

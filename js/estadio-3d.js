@@ -3334,10 +3334,6 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
                 for (let x = x2 + 1.5; x < DIVISA - .5; x += 3.5) g.add(caixa(.3, .1, .012, aro, x, YB + .45, ZN - .006), caixa(.24, .05, .01, luzE, x, YB + .45, ZN - .016));
                 for (let k = 2; k < Math.round((YP - YB) / .17); k += 6) { const x = XC2 + k * .3, y = YP - k * .17 + .45; g.add(caixa(.3, .1, .012, aro, x, y, ZN - .006), caixa(.24, .05, .01, luzE, x, y, ZN - .016)); }
             }
-            if (TN.caminhos) { // luz embutida no chão, ao longo do caminho, desde a porta da estrada até às duas bancadas
-                const luzC = new THREE.MeshBasicMaterial({ color: 0xffe9c2 }), aroC = mat(0x2b2f33, { metalness: .4, roughness: .5 });
-                TN.caminhos.forEach(C => { let resto = 1.5; for (let i = 1; i < C.length; i++) { const [ax, ay, az] = C[i - 1], [bx, by, bz] = C[i], L = Math.hypot(bx - ax, bz - az); if (L < .3 || Math.abs(by - ay) > .3) { resto = Math.max(resto - L, .5); continue; } for (let d = resto; d < L; d += 4) { const t = d / L, nx = -(bz - az) / L, nz = (bx - ax) / L, x = mistura(ax, bx, t) + nx * .75, z = mistura(az, bz, t) + nz * .75, y = mistura(ay, by, t); g.add(caixa(.22, .012, .22, aroC, x, y + .006, z), caixa(.14, .014, .14, luzC, x, y + .008, z)); resto = d + 4 - L; } } });
-            }
             { // atrás da porta: patamar com grelha no chão e escada encostada ao muro, a subir até à pedreira
                 const zA = ZE - 1.5, zB = ZE - .22, n = Math.round((TOPO_M - .05 - YB) / .17), xT = PD2 + .05 + n * .3; // de frente para a escada que desce ao Topo Norte, na parede da pedreira
                 b9(g, PD1 - .3, PD2 + .05, YB - .6, YB, zA, zB, piso9); degraus9(g, PD2 + .05, xT, zA, zB, YB, YB + n * .17, true); b9(g, xT, xT + 1.4, YB + n * .17 - .6, YB + n * .17, zA, zB, piso9);

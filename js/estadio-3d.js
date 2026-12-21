@@ -1958,6 +1958,28 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
             [-.8, -.55, -.3, .3, .55, .8].forEach(u => { const x = a / 2 + u * a / 2, y = beira(x) - 3, g = k.createRadialGradient(x, y, 0, x, y, 80); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.15, 'rgba(255,250,230,.5)'); g.addColorStop(1, 'rgba(255,250,230,0)'); k.fillStyle = g; k.fillRect(x - 80, y - 80, 160, 160); });
             k.fillStyle = 'rgba(16,8,12,.82)'; k.fillRect(0, b * .9, a, b * .1); k.fillStyle = '#d3141c'; k.fillRect(0, b * .9, a, 6); k.fillStyle = '#ffffff'; k.textAlign = 'right'; k.textBaseline = 'middle'; k.font = '52px Gilroy-Bold, Arial'; k.fillText('ESTÁDIO DA LUZ', a * .965, b * .955); k.textBaseline = 'alphabetic';
         }, [-60.45, 1.42, z1 + .17], 0);
+        // parede do lado do estacionamento: o resto do Estádio da Luz por dentro, a bancada lateral, para quem está na sala ver o estádio à volta
+        tela9(5.4, 2.5, 2000, (k, a, b) => {
+            k.translate(a, 0); k.scale(-1, 1); // o canto da outra parede fica à direita de quem olha
+            let sem = 23; const R = () => (sem = (sem * 16807) % 2147483647) / 2147483647, U = x => x / a, faixa = (f1, f2, cor9) => { k.fillStyle = cor9; k.beginPath(); for (let x = 0; x <= a; x += 8) k.lineTo(x, f1(x)); for (let x = a; x >= 0; x -= 8) k.lineTo(x, f2(x)); k.closePath(); k.fill(); }, traco = (f, w, cor9) => { k.strokeStyle = cor9; k.lineWidth = w; k.beginPath(); for (let x = 0; x <= a; x += 6) k.lineTo(x, f(x)); k.stroke(); };
+            const ceu9 = k.createLinearGradient(0, 0, 0, b * .45); ceu9.addColorStop(0, '#12070c'); ceu9.addColorStop(.6, '#4a0d16'); ceu9.addColorStop(1, '#a3222a'); k.fillStyle = ceu9; k.fillRect(0, 0, a, b);
+            // a cobertura continua do canto (à esquerda, onde acaba a outra parede) e corre a direito ao longo da bancada
+            const fundo = x => b * (.2 + .1 * (1 - U(x)) ** 2), beira = x => fundo(x) + b * (.09 - .02 * U(x)), arco = x => b * (.07 + .13 * (1 - U(x)) ** 2);
+            faixa(fundo, beira, '#d9dde2'); k.strokeStyle = 'rgba(70,78,90,.55)'; k.lineWidth = 2; for (let n = 0; n <= 60; n++) { const x = n / 60 * a; k.beginPath(); k.moveTo(x, fundo(x)); k.lineTo(x, beira(x)); k.stroke(); }
+            traco(arco, 12, '#ffffff'); traco(x => arco(x) + b * .026, 5, '#ffffff'); k.lineWidth = 2.5; for (let x = 0; x < a; x += 26) { k.beginPath(); k.moveTo(x, arco(x)); k.lineTo(x + 13, arco(x + 13) + b * .026); k.lineTo(x + 26, arco(x + 26)); k.stroke(); } k.lineWidth = 2; for (let x = 40; x < a; x += 90) { k.beginPath(); k.moveTo(x, arco(x) + b * .026); k.lineTo(x, fundo(x)); k.stroke(); }
+            // três anéis de bancada vermelha, cheios de gente
+            const n1 = x => beira(x) + b * .135, n2 = x => n1(x) + b * .035, n3 = x => n2(x) + b * .11, n4 = x => n3(x) + b * .025, n5 = x => b * (.76 - .03 * U(x));
+            [[beira, n1], [n2, n3], [n4, n5]].forEach(([f1, f2], i) => { faixa(f1, f2, ['#9c1219', '#c3161e', '#dc1f27'][i]); for (let n = 1; n < 7; n++) traco(x => f1(x) + (f2(x) - f1(x)) * n / 7, 1.6, 'rgba(60,0,4,.5)'); for (let n = 0; n < 2600; n++) { const x = R() * a, y = f1(x) + (f2(x) - f1(x)) * R(); k.fillStyle = ['#ffffff', '#ff6a5e', '#ffd9c9', '#7c0c12', '#e8343b'][n % 5]; k.fillRect(x, y, 3, 3); } });
+            faixa(n1, n2, '#1a1014'); faixa(n3, n4, '#f3f3f3'); for (let x = 10; x < a; x += 34) { k.fillStyle = '#ffe9b0'; k.fillRect(x, (n1(x) + n2(x)) / 2 - 4, 20, 7); }
+            // escadas a separar os setores
+            for (let x = a * .08; x < a; x += a * .16) { k.fillStyle = 'rgba(240,230,225,.75)'; k.beginPath(); k.moveTo(x - 3, beira(x)); k.lineTo(x + 3, beira(x)); k.lineTo(x + 7, n5(x)); k.lineTo(x - 7, n5(x)); k.fill(); }
+            // relvado ao longo, com a linha lateral e o meio-campo à esquerda, a seguir ao que se vê na outra parede
+            faixa(n5, () => b, '#1f7a35'); for (let n = 0; n < 9; n += 2) { k.fillStyle = '#2b9245'; k.fillRect(a * n / 9, n5(a) + 4, a / 9, b); } faixa(n5, x => n5(x) + 6, '#d8d8d8');
+            k.strokeStyle = '#ffffff'; k.lineWidth = 4; k.beginPath(); k.moveTo(0, b * .84); k.lineTo(a, b * .82); k.stroke(); k.beginPath(); k.moveTo(a * .12, b * .84); k.lineTo(a * .07, b); k.stroke(); k.beginPath(); k.ellipse(a * .1, b * .95, a * .09, b * .06, 0, Math.PI, 0); k.stroke();
+            // os projetores da cobertura e os painéis de publicidade em LED, junto ao relvado
+            for (let x = a * .06; x < a; x += a * .13) { const y = beira(x) - 3, g = k.createRadialGradient(x, y, 0, x, y, 90); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.15, 'rgba(255,250,230,.5)'); g.addColorStop(1, 'rgba(255,250,230,0)'); k.fillStyle = g; k.fillRect(x - 90, y - 90, 180, 180); }
+            faixa(n5, x => n5(x) + b * .028, '#0d0e14'); k.fillStyle = '#d3141c'; for (let x = 0; x < a; x += a / 6) k.fillRect(x + 6, n5(x) + 6, a / 6 - 12, b * .016);
+        }, [W + .03, 1.42, 7.35], Math.PI / 2);
         // coletes, bolas e cones ao canto
         c(-62.5, -61, z1 + .2, z1 + .55, .09, .42, mad); for (let n = 0; n < 5; n++) { const o = new THREE.Mesh(new THREE.IcosahedronGeometry(.13, 2), n % 2 ? br : verm); o.position.set(-62.3 + n * .29, BAIXO + .62, z1 + .38); formacao.add(o); }
         // vidro do chão ao teto entre a sala e a entrada, com a porta; só um perfil fino de madeira em cima, em baixo e nas pontas

@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261221p');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261221t');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -103,7 +103,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261221p');
+            const { criarSom } = await import('./estadio-som.js?v=20261221t');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -217,6 +217,7 @@
     $('#est-bancadas [data-parar]').addEventListener('click', e => estadio?.parar(e.target.getAttribute('aria-pressed') !== 'true')); // carregar outra vez volta às três
     const subBar = $('#est-bar'), DENTRO = { // de fora, e os sítios onde se entra para a volta de 360 graus
         3: [['Entrada', 'A entrada, com as casas de banho e a porta do bar.'], ['Balcão', 'Ao balcão, com a parede em ripas de madeira e o brasão iluminado.'], ['Sala de jogos', 'Ao fundo, os matraquilhos, o bilhar e a televisão grande.']],
+        4: [['Entrada', 'A entrada do museu, com as taças e as camisolas de outros tempos.'], ['Ao fundo', 'O recanto do fundo, com a história do clube.']],
         5: [['Atendimento', 'O balcão onde se recebem sócios, atletas e famílias.'], ['Salas', 'As salas de trabalho da secretaria.']],
         6: [['Churrasqueira', 'A churrasqueira e o fogão, ao lado da bancada.'], ['Mesas', 'As mesas corridas, para festas e convívios.']],
         7: [['Entrada', 'As primeiras mesas, junto à porta do patamar.'], ['Ao fundo', 'As mesas do fundo do salão.']],
@@ -284,7 +285,7 @@
     ['#est-sala', '#est-ano'].forEach(q => { const t = $(q); t?.addEventListener('click', () => t.classList.toggle('aberto')); new MutationObserver(() => t.classList.remove('aberto')).observe(t, { childList: true, characterData: true, subtree: true }); });
 
     /* ---------- próximos anos: fora do scroll, só quando se carrega ---------- */
-    $('#est-dentro')?.addEventListener('click', () => { if (!anos.hidden) futuro.click(); $('#est-mapa [data-ir="11"]')?.click(); }); // atalho para os espaços por dentro
+    $('#est-dentro')?.addEventListener('click', () => { if (!anos.hidden) futuro.click(); $('#est-mapa [data-ir="11"]')?.click(); setTimeout(() => { const m = $('.est-passo [data-sala="4"]'); if (m && m.getAttribute('aria-pressed') !== 'true') m.click(); setTimeout(() => estadio?.bar(true, 1), 900); }, 1400); }); // atalho: vai ao museu, à entrada principal, e roda a 360 junto do logo do clube
     const futuro = $('#est-futuro'), anos = $('#est-anos'), escolhas = $$('#est-anos .est-salas button');
     let yFuturo = null, horaGolo = 0;
     function festejarGolo(espera) { clearTimeout(horaGolo); som?.calar(); if (espera) horaGolo = setTimeout(() => som?.golo(), espera); } // no placar, quando há golo, ouve-se o relato

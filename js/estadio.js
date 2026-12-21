@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261221x');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261221y');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -103,7 +103,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261221x');
+            const { criarSom } = await import('./estadio-som.js?v=20261221y');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -285,7 +285,13 @@
     ['#est-sala', '#est-ano'].forEach(q => { const t = $(q); t?.addEventListener('click', () => t.classList.toggle('aberto')); new MutationObserver(() => t.classList.remove('aberto')).observe(t, { childList: true, characterData: true, subtree: true }); });
 
     /* ---------- próximos anos: fora do scroll, só quando se carrega ---------- */
-    $('#est-dentro')?.addEventListener('click', () => { if (!anos.hidden) futuro.click(); const b = $('#est-dentro'), sim = b.getAttribute('aria-pressed') !== 'true'; estadio?.entrada(sim); }); // por dentro: sem andar pela página, a câmara vai à entrada principal, ao brasão junto à Central, e depois roda a 360 graus à porta do átrio
+    $('#est-dentro')?.addEventListener('click', () => { // por dentro: a página passa logo para a secção, sem andar por ela; a câmara vai ao brasão junto à Central e depois roda a 360 graus à porta do átrio, virada para o campo; o menu dos espaços fica à mão
+        if (!anos.hidden) futuro.click(); if (!estaciona.hidden) $('#est-parque')?.click();
+        const b = $('#est-dentro'); if (b.getAttribute('aria-pressed') === 'true') { estadio?.entrada(false); return; }
+        const topo = parseFloat(getComputedStyle(palco).top) || 0; estadio?.saltar(11); estadio?.entrada(true, 11);
+        scrollTo({ top: tour.getBoundingClientRect().top + scrollY - topo + passos[0].offsetHeight * 11.06 + [LONAS, SOM, IDENTIDADE, CABINES].reduce((h, n) => h + (11 > n ? passos[n].offsetHeight - passos[0].offsetHeight : 0), 0), behavior: 'instant' });
+    });
+    document.addEventListener('click', e => { if (e.target.closest('.est-passo [data-sala]')) estadio?.entrada(false); }); // ao escolher um espaço, deixa a entrada e vai a esse espaço
     tela.addEventListener('entrada', ({ detail: { sim } }) => { const b = $('#est-dentro'); b.setAttribute('aria-pressed', sim); });
     const futuro = $('#est-futuro'), anos = $('#est-anos'), escolhas = $$('#est-anos .est-salas button');
     let yFuturo = null, horaGolo = 0;

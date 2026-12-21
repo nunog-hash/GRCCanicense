@@ -1212,9 +1212,12 @@ button.est-botao {
     .est-texto > .est-sub {
         grid-row: 3;
     }
+    .est-texto > #est-andar {
+        grid-row: 4;
+    }
     #est-sala,
     #est-ano {
-        grid-row: 4;
+        grid-row: 5;
     }
     /* voltar ao tour: pequeno, ao lado do título */
     .est-anos .est-texto {

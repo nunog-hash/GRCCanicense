@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261221f');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261221g');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -84,7 +84,7 @@
         $$('#est-mapa button').forEach((b, i) => i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
         palco.classList.toggle('com-etiquetas', n === 12);
         palco.classList.toggle('inicio', n === 0);
-        palco.classList.toggle('nas-lonas', n === LONAS);
+        palco.classList.toggle('nas-lonas', n === LONAS); if (n !== LONAS) estadio?.campo?.(false);
         contar(passos[n].querySelector('[data-conta]'));
         if (n !== 11) passear.escolheu = false;
         if (n === 11 || Math.abs(n - 11) === 1) passear();
@@ -103,7 +103,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261221f');
+            const { criarSom } = await import('./estadio-som.js?v=20261221g');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -235,6 +235,12 @@
     const q0 = () => botoes.find(o => o.getAttribute('aria-pressed') === 'true')?.dataset.sala;
     tela.addEventListener('dblclick', () => { if (atual === 11 && !subBar.hidden) estadio?.bar(true, +q0() === 3 ? 1 : 0); else if (atual === 11 && !subBancadas.hidden && !sentar.hidden) sentar.click(); });
 
+    { // parceiros: ver todas as lonas do meio do relvado, a rodar
+        const b = $('#est-campo [data-campo]'), p = $('#est-campo [data-parar]');
+        b.addEventListener('click', () => estadio?.campo(b.getAttribute('aria-pressed') !== 'true'));
+        p.addEventListener('click', () => estadio?.parar(p.getAttribute('aria-pressed') !== 'true'));
+        tela.addEventListener('campo', ({ detail: { sim, roda } }) => { b.setAttribute('aria-pressed', sim); b.textContent = sim ? 'Voltar às lonas' : 'Ver 360° no campo'; p.hidden = !sim || reduzido; p.setAttribute('aria-pressed', !roda); p.textContent = roda ? 'Parar' : 'Rodar'; });
+    }
     function sala(i) {
         botoes.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
         frase.textContent = botoes[i].dataset.texto;
@@ -258,7 +264,7 @@
         const topo = parseFloat(getComputedStyle(palco).top) || 0, d = passos[11].getBoundingClientRect().top - topo, alto = passos[0].offsetHeight; // a ver um espaço, a página assenta nesta secção
         if (d > 0 || d < -.34 * alto) scrollTo({ top: scrollY + d + .06 * alto, behavior: reduzido ? 'instant' : 'smooth' });
     }));
-    const tema = () => som?.tema(passear.escolheu || !anos.hidden); // música própria para quem escolhe ver ao detalhe
+    const tema = () => som?.tema(passear.escolheu || $('#est-campo [data-campo]').getAttribute('aria-pressed') === 'true' || !anos.hidden); // música própria para quem escolhe ver ao detalhe
 
     // as escolhas numa só fila que desliza para o lado; a escolhida fica sempre ao meio
     $$('.est-salas').forEach(fila => {

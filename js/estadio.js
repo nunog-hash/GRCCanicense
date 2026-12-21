@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261221zq');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261221zr');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -110,7 +110,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261221zq');
+            const { criarSom } = await import('./estadio-som.js?v=20261221zr');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -338,6 +338,7 @@
         if (sim) mostrarOpcoes(false);
         estadio?.futuro(sim ? 9 : -1);
     }
+    [parque, futuro].forEach(b => b.addEventListener('click', () => { if ($('#est-dentro')?.getAttribute('aria-pressed') === 'true') estadio?.entrada(false); }, true)); // ao abrir o parque ou os próximos anos, sai da entrada principal
     parque.addEventListener('click', () => abrirParque(estaciona.hidden));
     $('#est-sair').addEventListener('click', () => { abrirParque(false); parque.focus({ preventScroll: true }); });
     futuro.addEventListener('click', () => abrirFuturo(anos.hidden));

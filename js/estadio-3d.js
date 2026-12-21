@@ -682,6 +682,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             });
             const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v7, 3)); g.computeVertexNormals(); const o = new THREE.Mesh(g, mat(0xaaa294, { roughness: 1, side: THREE.DoubleSide })), r = new THREE.Group(); o.castShadow = o.receiveShadow = true; r.add(o); destino.add(rigido(r));
         };
+        { const pts = []; for (let x = 26; x <= 74; x += .6) { const e = beira(x); pts.push([e.x + e.dz * .2, e.z - e.dx * .2, e.y - 6, e.y - .04]); } cena.add(prisma(pts, .4, mat(0xa59d8f, { roughness: 1 }))); } // por trás do Sector Norte, a estrada assenta num muro de suporte: não se vê por baixo dela
         fazMurete(muretes, cena); ruaPorta = new THREE.Group(); ruaPorta.userData.vivo = true; cena.add(ruaPorta); fazMurete(muretesG, ruaPorta); // o bocado do murete e da rede onde, nos próximos anos, abre a porta dos acessos
         cena.add(repetir(new THREE.CylinderGeometry(.055, .055, 1.86, 8), mat(0x6f7b7e, { roughness: .6 }), esteios));
         cena.add(malha(arameE)); if (arameG.length) ruaPorta.add(malha(arameG));

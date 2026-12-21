@@ -15510,3 +15510,6 @@ button.est-botao {
         transition: none !important;
     }
 }
+
+.est .est-lado{display:flex;flex-wrap:wrap;align-items:stretch;gap:.6rem}.est .est-lado .est-botao,.est .est-lado .est-sub{margin:0}.est .est-lado .est-sub button{height:100%}
+@media (max-width:600px){.est .est-lado{flex-wrap:nowrap;gap:.5rem}.est .est-lado .est-botao{padding-left:.9rem;padding-right:.9rem;font-size:.8rem;white-space:nowrap}.est .est-lado .est-sub button{font-size:.8rem;padding-left:.7rem;padding-right:.7rem;white-space:nowrap}}

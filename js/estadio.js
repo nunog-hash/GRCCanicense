@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261221g');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261221h');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -103,7 +103,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261221g');
+            const { criarSom } = await import('./estadio-som.js?v=20261221h');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -163,7 +163,7 @@
         if (dedos.has(e.pointerId)) dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (dedos.size === 2) {
             const d = afastamento();
-            if ((aberto() || !subBar.hidden || !subBancadas.hidden) && abertos) estadio.ampliar(d / abertos);
+            if ((aberto() || !subBar.hidden || !subBancadas.hidden || document.querySelector('#est-campo [data-campo]')?.getAttribute('aria-pressed') === 'true') && abertos) estadio.ampliar(d / abertos);
             abertos = d;
             return;
         }
@@ -182,7 +182,7 @@
         x0 = toque = null;
     }));
     // beliscar no trackpad, ou Ctrl e roda do rato
-    tour.addEventListener('wheel', e => { if (!e.ctrlKey || !(aberto() || !subBar.hidden || !subBancadas.hidden) || !estadio) return; e.preventDefault(); estadio.ampliar(Math.exp(-e.deltaY * .01)); }, { passive: false });
+    tour.addEventListener('wheel', e => { if (!e.ctrlKey || !(aberto() || !subBar.hidden || !subBancadas.hidden || document.querySelector('#est-campo [data-campo]')?.getAttribute('aria-pressed') === 'true') || !estadio) return; e.preventDefault(); estadio.ampliar(Math.exp(-e.deltaY * .01)); }, { passive: false });
 
     /* ---------- ícone que aparece quando se para, e abre as opções ---------- */
     const abrir = $('#est-abrir'), opcoes = $('#est-opcoes');

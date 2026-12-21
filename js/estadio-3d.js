@@ -1191,7 +1191,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
         bancada.add(caixa(CL, .46, .5, mat(0xc9c6bf, { roughness: 1 }), CX, y + .23, z), caixa(CL + .04, .05, .54, mat(0xdcd9d1, { roughness: 1 }), CX, y + .48, z));
     }
     const degraus = [];
-    FILAS.forEach(([d, y, p]) => (p ? ESCADAS_CIMA : ESCADAS).forEach(x => degraus.push([x, y + .11, FRENTE - d - .2, [p ? .78 : 1.35, .22, .42], 0xc9c6bf])));
+    FILAS.forEach(([d, y, p, fila]) => fila !== (p ? 3 : 8) && (p ? ESCADAS_CIMA : ESCADAS).forEach(x => degraus.push([x, y + .11, FRENTE - d - .2, [p ? .78 : 1.35, .22, .42], 0xc9c6bf])));
     bancada.add(repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff), degraus));
     // varandim de três tubos, na beira da passagem de cima
     const varas = [], beira2 = FRENTE - medidas.muro - .12;

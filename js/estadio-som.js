@@ -11,7 +11,7 @@
 const FICHEIRO = 'audio/estadio.mp3?v=2';
 // Música do golo: com um ficheiro em audio/ e os segundos a repetir, por exemplo { ficheiro: 'audio/golo.mp3', volta: [0, 12] }.
 // Sem ficheiro, sobe a música do estádio.
-const GOLO = { ficheiro: 'audio/golo.mp3', volta: [2.6, 24.6] }; // o Hey Baby, em volta, depois do relato
+const GOLO = { ficheiro: 'audio/golo.mp3', volta: null }; // o Hey Baby, uma vez, quando o placar marca o golo
 const RELATO = 'audio/golo-estadio.mp3'; // "Gooooolo! É golo do Canicense!" com som de estádio
 let relato = false, voz = null, depois = 0;
 const DETALHE = 'audio/detalhe.mp3?v=1', VOLTA_D = [.5, 77.3]; // 32 compassos a 100 batidas por minuto
@@ -71,7 +71,7 @@ export function criarSom() {
     }
     async function tocarFesta() {
         const r = await fetch(GOLO.ficheiro); if (!r.ok) throw new Error(GOLO.ficheiro + ': ' + r.status);
-        const s = ctx.createBufferSource(); s.buffer = await ctx.decodeAudioData(await r.arrayBuffer()); s.loop = true; if (GOLO.volta) [s.loopStart, s.loopEnd] = GOLO.volta;
+        const s = ctx.createBufferSource(); s.buffer = await ctx.decodeAudioData(await r.arrayBuffer()); s.loop = !!GOLO.volta; s.onended = () => { if (festa === s) { festa = null; chega(musica.gain, alvo.musica, 1.2); } }; if (GOLO.volta) [s.loopStart, s.loopEnd] = GOLO.volta;
         festa?.stop(); festa = s; s.connect(geral); s.start(ctx.currentTime + .2, GOLO.volta ? GOLO.volta[0] : 0);
     }
     return {

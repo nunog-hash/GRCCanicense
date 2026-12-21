@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261223t');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261223u');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -110,7 +110,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261223t');
+            const { criarSom } = await import('./estadio-som.js?v=20261223u');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -236,7 +236,7 @@
     const subAndar = $('#est-andar'), botAndar = $$('#est-andar [data-andar]'), marcaAndar = v => botAndar.forEach(o => o.setAttribute('aria-pressed', Math.abs(+o.dataset.andar - v) < .17));
     botAndar.forEach(b => b.addEventListener('click', () => { estadio?.andarTN(+b.dataset.andar); marcaAndar(+b.dataset.andar); })); // no Sector Norte, anda-se: ao fundo do passeio e pela bancada abaixo; no telemóvel, também com os dedos
     tela.addEventListener('andar', e => marcaAndar(e.detail));
-    doisAcessos.forEach(b => b.addEventListener('click', () => { if (subAndar) { subAndar.hidden = !(b.dataset.acesso === '1' && b.getAttribute('aria-pressed') !== 'true'); marcaAndar(0); } const ja = b.getAttribute('aria-pressed') === 'true'; doisAcessos.forEach(o => o.setAttribute('aria-pressed', o === b && !ja)); estadio?.acesso(ja ? -1 : +b.dataset.acesso); $('#est-ano').textContent = ja ? escolhas[9].dataset.texto : b.dataset.texto; porParar(subAcessos, !ja, true); })); // carregar outra vez volta à obra toda
+    doisAcessos.forEach(b => b.addEventListener('click', () => { if (subAndar) { subAndar.hidden = !(b.dataset.acesso === '1' && b.getAttribute('aria-pressed') !== 'true'); marcaAndar(0); } const ja = b.getAttribute('aria-pressed') === 'true'; doisAcessos.forEach(o => { o.setAttribute('aria-pressed', o === b && !ja); o.hidden = !ja && o !== b; }); /* só se mostra o acesso escolhido */ estadio?.acesso(ja ? -1 : +b.dataset.acesso); $('#est-ano').textContent = ja ? escolhas[9].dataset.texto : b.dataset.texto; porParar(subAcessos, !ja, true); })); // carregar outra vez volta à obra toda
     const porParar = (sub, ver, roda) => { const b = sub.querySelector('[data-parar]'); if (!b) return; b.hidden = !ver || reduzido; b.setAttribute('aria-pressed', !roda); b.textContent = roda ? 'Parar' : 'Rodar'; };
     [subAcessos].forEach(s => s.querySelector('[data-parar]').addEventListener('click', e => estadio?.parar(e.target.getAttribute('aria-pressed') !== 'true')));
     tela.addEventListener('volta', ({ detail: { bar, roda, rodaA } }) => { // também se entra a ampliar e se sai a afastar
@@ -315,7 +315,7 @@
     function ano(i) {
         escolhas.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
         $('#est-ano').textContent = escolhas[i].dataset.texto; $('#est-loja').hidden = i !== 2; // na loja e bilheteira, o caminho para a loja do clube
-        subAcessos.hidden = i !== 9; if (subAndar) subAndar.hidden = true; doisAcessos.forEach(b => b.setAttribute('aria-pressed', false));
+        subAcessos.hidden = i !== 9; if (subAndar) subAndar.hidden = true; doisAcessos.forEach(b => { b.setAttribute('aria-pressed', false); b.hidden = false; });
         festejarGolo(0); if (i !== 6) ouvir();
         estadio?.futuro(i > 8 ? i + 1 : i); // o 9 é o estacionamento
         { const t9 = anos.querySelector('.est-texto'), h9 = $('#est-anos-titulo'), larga = matchMedia('(min-width: 768px)').matches; t9.classList.remove('troca'); void t9.offsetWidth; t9.classList.add('troca'); t9.classList.toggle('escolhida', i > 0); h9.textContent = i > 0 && larga ? escolhas[i].textContent : 'Próximos anos'; } // no computador, como no telefone: só o que se está a ver e o botão para voltar
@@ -347,7 +347,7 @@
     parque.addEventListener('click', () => abrirParque(estaciona.hidden));
     $('#est-sair').addEventListener('click', () => { abrirParque(false); parque.focus({ preventScroll: true }); });
     futuro.addEventListener('click', () => abrirFuturo(anos.hidden));
-    $('#est-voltar').addEventListener('click', () => { abrirFuturo(false); futuro.focus({ preventScroll: true }); });
+    $('#est-voltar').addEventListener('click', () => { const aceso = doisAcessos.find(o => o.getAttribute('aria-pressed') === 'true'); if (aceso && !subAcessos.hidden) { aceso.click(); return; } /* dentro de um acesso, volta aos dois */ abrirFuturo(false); futuro.focus({ preventScroll: true }); });
     escolhas.forEach((b, i) => b.addEventListener('click', () => ano(i)));
     addEventListener('keydown', e => { if (e.key === 'Escape') { abrirFuturo(false); abrirParque(false); } });
     addEventListener('scroll', () => { if (yFuturo !== null && Math.abs(scrollY - yFuturo) > 140) { abrirFuturo(false); abrirParque(false); } }, { passive: true }); // quem continua a descer volta ao passeio

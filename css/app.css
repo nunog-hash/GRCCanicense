@@ -15527,6 +15527,11 @@ button.est-botao {
 /* Por dentro, no computador: escolhido um espaço, só as opções dele e o botão para voltar */
 .est-voltar-salas { display: none; }
 @media (min-width: 768px) {
+    .est-anos .est-texto.escolhida .est-fila, .est-anos .est-texto.escolhida .est-salas { display: none; }
+    .est-anos .est-texto.escolhida > .est-voltar-salas { display: inline-flex; align-items: center; gap: .5rem; margin: 1rem 0 .4rem; padding: .7rem 1.1rem .7rem .8rem; background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .45); font: inherit; font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+    .est-anos .est-texto.troca > * { animation: est-entra .45s ease both; }
+}
+@media (min-width: 768px) {
     .est-passo.escolhida .est-salas { display: none; }
     .est-passo.escolhida .est-voltar-salas { display: inline-flex; align-items: center; gap: .5rem; margin: 1rem 0 .4rem; padding: .7rem 1.1rem .7rem .8rem; background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .45); font: inherit; font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
     .est-passo.escolhida .est-voltar-salas:hover { background: rgba(255, 255, 255, .1); }

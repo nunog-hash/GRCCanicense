@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261223c');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261223e');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -110,7 +110,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261223c');
+            const { criarSom } = await import('./estadio-som.js?v=20261223e');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -318,7 +318,9 @@
         subAcessos.hidden = i !== 9; if (subAndar) subAndar.hidden = true; doisAcessos.forEach(b => b.setAttribute('aria-pressed', false));
         festejarGolo(0); if (i !== 6) ouvir();
         estadio?.futuro(i > 8 ? i + 1 : i); // o 9 é o estacionamento
+        { const t9 = anos.querySelector('.est-texto'), h9 = $('#est-anos-titulo'), larga = matchMedia('(min-width: 768px)').matches; t9.classList.remove('troca'); void t9.offsetWidth; t9.classList.add('troca'); t9.classList.toggle('escolhida', i > 0); h9.textContent = i > 0 && larga ? escolhas[i].textContent : 'Próximos anos'; } // no computador, como no telefone: só o que se está a ver e o botão para voltar
     }
+    $('#est-voltar-anos')?.addEventListener('click', () => ano(0));
     function abrirFuturo(sim) {
         if (sim === !anos.hidden) return;
         if (sim) abrirParque(false);

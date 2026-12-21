@@ -315,7 +315,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             const nasce = Math.max(0, z - PLANO.z2), norte = Math.max(0, x - PLANO.x2), sul = Math.max(0, PLANO.x1 - x);
             v = Math.min(34, nasce * .34) * (.3 + .7 * degrau(-110, 20, x)) + Math.min(24, norte * .24) - desceMar(x) * 1.02 - 6 * degrau(-90, -120, x) + ruido(x, z) * 2 * limita(fora / 16);
             // a norte, duas barreiras de rocha com um socalco; a nascente, talude logo atrás do muro
-            const rocha = degrau(0, 3.5, norte) * 5.5 + degrau(9, 12, norte) * 4.5, talude = degrau(0, 6, nasce) * mistura(2.8, 7.5, degrau(-32, 34, x));
+            const rocha = degrau(0, 1.6, norte) * 5.5 + degrau(9, 10.5, norte) * 4.5, talude = degrau(0, 6, nasce) * mistura(2.8, 7.5, degrau(-32, 34, x));
             v += Math.max(rocha, talude * degrau(-62, -44, x));
             v = mistura(v, q.y, degrau(8.5, 12, norte) * degrau(-14, -36, z)); // o de cima fica à altura da estrada
             const s = suporte(q.x);
@@ -3292,7 +3292,7 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
         };
         const berma9 = x => { let m = null; for (let u = x - 3; u < x + 3; u += .05) { const e = BERMA(u); if (!m || Math.abs(e.x - x) < Math.abs(m.x - x)) m = e; } return m; };
         const YP = 5.45, YB = TOPO2, ZF = -54.95, ZW = FRENTE - FUNDO + .02, ZN = FRENTE - FUNDO2, ZE = ZN - 2.15, XA = CX - 1.1, XB = CX + 1.1, XL = -5.85, XC1 = 22.5, XC2 = 24.5, XD = 35.3, eA = berma9(XA), eB = berma9(XB), YR = Math.min(eA.y, eB.y) + .42, zr = Math.max(eA.z, eB.z);
-        TN.caixas = [[XA - .02, XB + .02, zr - .7, ZF], [XL, XC2, ZF - .02, ZW], [XC1, XC2, ZF, ZN], [XC1, X2 + .1, ZE, ZN], [XC2 + 4, XC2 + 20, ZE - 1.65, ZE]]; // o que se escava
+        TN.caixas = [[XA - .02, XB + .02, zr - .7, ZF], [XL, XC2, ZF - .02, ZW], [XC1, XC2, ZF, ZN], [XC1, X2 + .1, ZE, ZN], [X2, X2 + 9.5, (ZE + ZN) / 2 - 1.2, (ZE + ZN) / 2 + 1.2]]; // o que se escava
         const chaoT = (x, z) => aterro(x, z) + .16, cimoT = (x, z) => Math.max(chaoT(x, z), chaoT(x, z - .5)), contencao = (g, pts, fundo, piso, sempre) => { // muro de contenção, meio metro acima da terra e sem varanda
             const q = []; pts.forEach((p, n) => { const m = pts[n + 1]; const N = m ? Math.max(1, Math.ceil(Math.hypot(m[0] - p[0], m[1] - p[1]) / 1.2)) : 1; for (let k = 0; k < (m ? N : 1); k++) q.push(m ? [mistura(p[0], m[0], k / N), mistura(p[1], m[1], k / N)] : p); });
             let y = q.map(([x, z]) => cimoT(x, Math.min(z, ZE - 1.2))); for (let v = 0; v < 5; v++) y = y.map((a, n) => (y[Math.max(0, n - 1)] + a * 2 + y[Math.min(y.length - 1, n + 1)]) / 4 + .012); const topo = q.map(([x, z], n) => [x, z, Math.max(y[n], piso + .12) + .5]);
@@ -3325,8 +3325,9 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
         { // 3: para os visitantes, o chão segue de nível até ao fim da bancada, vira e desce encostado à parede do Topo Norte
             const g = passo9(), n = Math.round((YP - YB) / .17), x2 = XC2 + n * .3; b9(g, XC1, XC2, YP - 2.6, YP, ZF, ZN + .02, piso9); degraus9(g, XC2, x2, ZE + .02, ZN + .02, YP, YB, true); b9(g, x2, X2 + .05, YB - .8, YB, ZE, ZN + .3, piso9); g.add(prisma([[XC2, ZN + .12, YB - .6, YP + 1.3], [DIVISA, ZN + .12, YB - .6, YP + 1.3]], .24, barro), caixa(XC2 - MEIO2 + .1, YP + 1.3 - (YB - .6), .24, barro, (MEIO2 + XC2) / 2, (YP + 1.3 + YB - .6) / 2, ZN + .12)); // o bocado que faltava, até à bancada, em castanho // por trás da Central, da escada até à divisória: um muro só, cinzento e um pouco mais alto // do lado da bancada, a escada leva parede até ao passeio do Topo Norte: o chão segue direito até ao fim da bancada
             // muro novo, alto e direito, ao comprido da bancada até encontrar a parede do fim, que já existe
-            const TOPO_M = YB + 3.2, PD1 = x2 + .5, PD2 = x2 + 1.65, YV = YB + 2.2, ALT0 = YP + 1; // a porta para a pedreira: no muro, ao nível do passeio
-            g.add(prisma([[XC2 + .1, ZE - .1, 2.2, ALT0], [XC2 + 2.6, ZE - .1, 2.2, TOPO_M], [PD1, ZE - .1, 2.2, TOPO_M]], .24, muro9), prisma([[PD2, ZE - .1, 2.2, TOPO_M], [X2 + .15, ZE - .1, 2.2, TOPO_M], [X2 + .15, ZN, 2.2, TOPO_M]], .24, muro9), prisma([[PD1, ZE - .1, YV, TOPO_M], [PD2, ZE - .1, YV, TOPO_M]], .24, muro9)); // do muro antigo, mais baixo, sobe em rampa até à altura do novo
+            const TOPO_M = YB + 3.2, PD1 = 999, PD2 = 999, DZ1 = (ZE + ZN) / 2 - .58, DZ2 = DZ1 + 1.16, XF9 = X2 + .15, YV = YB + 2.2, ALT0 = YP + 1; // a porta para a pedreira: ao fundo do passeio, de frente, ao nível do chão
+            g.add(prisma([[XC2 + .1, ZE - .1, 2.2, ALT0], [XC2 + 2.6, ZE - .1, 2.2, TOPO_M], [XF9, ZE - .1, 2.2, TOPO_M], [XF9, DZ1, 2.2, TOPO_M]], .24, muro9), prisma([[XF9, DZ2, 2.2, TOPO_M], [XF9, ZN, 2.2, TOPO_M]], .24, muro9), prisma([[XF9, DZ1, YV, TOPO_M], [XF9, DZ2, YV, TOPO_M]], .24, muro9)); // do muro antigo, mais baixo, sobe em rampa até à altura do novo
+            g.add(caixa(.5, ALT0 - 1.2, .5, muro9, XC2 + .05, (ALT0 + 2.4) / 2 - .6, ZE - .1)); // fecha a frincha no canto, onde se via a terra
             g.add(prisma([[XC2 + .1, ZE - .1, ALT0, ALT0 + .07], [XC2 + 2.6, ZE - .1, TOPO_M, TOPO_M + .07], [X2 + .15, ZE - .1, TOPO_M, TOPO_M + .07], [X2 + .15, ZN, TOPO_M, TOPO_M + .07]], .32, piso9));
             { // luz embutida nas paredes do acesso, baixa, de dois em dois metros
                 const luzE = new THREE.MeshBasicMaterial({ color: 0xffe9c2 }), aro = mat(0x2b2f33, { metalness: .4, roughness: .5 });
@@ -3335,11 +3336,11 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
                 for (let k = 2; k < Math.round((YP - YB) / .17); k += 6) { const x = XC2 + k * .3, y = YP - k * .17 + .45; g.add(caixa(.3, .1, .012, aro, x, y, ZN - .006), caixa(.24, .05, .01, luzE, x, y, ZN - .016)); }
             }
             { // atrás da porta: patamar com grelha no chão e escada encostada ao muro, a subir até à pedreira
-                const zA = ZE - 1.5, zB = ZE - .22, n = Math.round((TOPO_M - .05 - YB) / .17), xT = PD2 + .05 + n * .3; // de frente para a escada que desce ao Topo Norte, na parede da pedreira
-                b9(g, PD1 - .3, PD2 + .05, YB - .6, YB, zA, zB, piso9); degraus9(g, PD2 + .05, xT, zA, zB, YB, YB + n * .17, true); b9(g, xT, xT + 1.4, YB + n * .17 - .6, YB + n * .17, zA, zB, piso9);
-                g.add(prisma([[PD1 - .3, zA - .12, YB - .6, YB + 1.1], [PD2 + .05, zA - .12, YB - .6, YB + 1.1], [xT, zA - .12, YB - .6, YB + n * .17 + 1.1], [xT + 1.4, zA - .12, YB - .6, YB + n * .17 + 1.1]], .24, muro9)); // muro de contenção do lado da terra
-                const gr = mat(0x3c4146, { metalness: .4, roughness: .6 }); g.add(caixa(1.05, .03, .55, gr, (PD1 + PD2) / 2, YB + .016, ZE - .5)); for (let x = PD1 + .05; x < PD2 - .02; x += .06) g.add(caixa(.012, .035, .5, mat(0x1a1d20), x, YB + .02, ZE - .5)); // grelha no chão, à entrada
-                const pf = new THREE.Group(), Lp = PD2 - PD1 - .04; pf.add(caixa(Lp, YV - YB - .06, .05, mat(0x8a939a, { metalness: .3, roughness: .5 }), Lp / 2, (YV - YB) / 2, 0), caixa(.04, .14, .07, mat(0x2a3342), Lp - .1, 1.05, .05)); pf.position.set(PD1 + .02, YB + .02, ZE - .1); pf.rotation.y = .5; g.add(pf); // porta de chapa, entreaberta
+                const zA = DZ1 - .25, zB = DZ2 + .25, n = Math.round((TOPO_M - .05 - YB) / .17), x0 = XF9 + .12, xP = x0 + 1.1, xT = xP + n * .3; // passa-se a porta e a escada sobe a direito, de frente, até à pedreira
+                b9(g, x0, xP, YB - .6, YB, zA, zB, piso9); degraus9(g, xP, xT, zA, zB, YB, YB + n * .17, true); b9(g, xT, xT + 1.4, YB + n * .17 - .6, YB + n * .17, zA, zB, piso9);
+                [zA - .12, zB + .12].forEach(z => g.add(prisma([[x0, z, YB - .6, YB + 1.1], [xP, z, YB - .6, YB + 1.1], [xT, z, YB - .6, YB + n * .17 + 1.1], [xT + 1.4, z, YB - .6, YB + n * .17 + 1.1]], .24, muro9))); // muros de contenção dos dois lados
+                const gr = mat(0x3c4146, { metalness: .4, roughness: .6 }); g.add(caixa(.55, .03, 1.05, gr, x0 + .35, YB + .016, (DZ1 + DZ2) / 2)); for (let z = DZ1 + .1; z < DZ2 - .08; z += .06) g.add(caixa(.5, .035, .012, mat(0x1a1d20), x0 + .35, YB + .02, z)); // grelha no chão, logo a seguir à porta
+                const pf = new THREE.Group(), Lp = DZ2 - DZ1 - .04; pf.add(caixa(Lp, YV - YB - .06, .05, mat(0x8a939a, { metalness: .3, roughness: .5 }), Lp / 2, (YV - YB) / 2, 0), caixa(.04, .14, .07, mat(0x2a3342), Lp - .1, 1.05, .05)); pf.position.set(XF9, YB + .02, DZ1 + .02); pf.rotation.y = -Math.PI / 2 + .5; g.add(pf); // porta de chapa, entreaberta
             }
         }
         { TN.vista = [40.5, YB + 1.7, (ZE + ZN) / 2]; TN.aPorta = 0; // a vista final: em cima, no passeio por trás do Topo Norte, virada para a bancada e o campo
@@ -3449,15 +3450,18 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
     const MV = FUTUROS[7].map((v, n) => v.clone().add(new THREE.Vector3(-18.5, 0, 0)));
     const BV = FUTUROS[7].map((v, n) => v.clone().add(new THREE.Vector3(-35.9, 0, 0))), alvoFut = () => vistaFut === 10 && DA.sel >= 0 ? vistaAcesso() : vistaFut === 10 ? VTN[tempoP() < 4800 ? 0 : tempoP() < 8600 ? 1 : tempoP() < 12600 ? 2 : 3] : vistaFut === 9 ? voltaP() : vistaFut === 2 && tempoP() > 3600 ? LV : vistaFut === 7 && !reduzido && performance.now() - trocaEm > 4900 ? performance.now() - trocaEm > 9700 ? BV : MV : FUTUROS[vistaFut]; // nos bancos, a câmara segue para o dos visitantes
     const AP = [[V3(-3.2, TOPO + 1.75, -50.6), .15], [V3(...TN.vista), TN.aPorta]], AV = movel ? [[V3(-10, 18, -72), V3(-1.5, 4.4, -54)], [V3(34, 27, -74), V3(40, 1.5, -46)]] : [[V3(6.5, 13, -65), V3(-1.2, 5.2, -54)], [V3(33, 22, -70), V3(40, 2, -46)]], Av = [new THREE.Vector3(), new THREE.Vector3()];
-    const ANDA = [new THREE.Vector3(), new THREE.Vector3()], ANDA_T = 2200; // o caminho a pé, como o carro até ao parque: da porta da estrada à bancada, ao nível dos olhos
+    const ANDA = [new THREE.Vector3(), new THREE.Vector3()], ANDA_T = 2200;
+    const PASSEIO_TN = [[...TN.vista], [X2 - 1.3, TN.vista[1], TN.vista[2]], [X2 - 3.5, TN.vista[1] - .35, -47], [X2 - 3.5, 2.3, -35.5]], PT9 = new THREE.Vector3(); // no Topo Norte, a pé: o passeio, o fundo, o cimo da bancada e lá em baixo, junto ao relvado // o caminho a pé, como o carro até ao parque: da porta da estrada à bancada, ao nível dos olhos
     const noCaminho = (C, d, v) => { let r = d; for (let n = 1; n < C.length; n++) { const a = C[n - 1], b = C[n], l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (r <= l || n === C.length - 1) { const k = l ? limita(r / l) : 1; return v.set(mistura(a[0], b[0], k), mistura(a[1], b[1], k), mistura(a[2], b[2], k)); } r -= l; } return v.set(...C.at(-1)); };
     const vistaAcesso = () => { const agora = performance.now(), dt = Math.min(60, Math.max(0, agora - DA.em)); DA.em = agora; const [P] = AP[DA.sel], V = AV[DA.sel], C = TN.caminhos?.[DA.sel], L = C ? C.reduce((s9, q, n) => n ? s9 + Math.hypot(q[0] - C[n - 1][0], q[1] - C[n - 1][1], q[2] - C[n - 1][2]) : 0, 0) : 0, W = Math.min(13000, Math.max(6000, L / 1.8 * 1000)), t = agora - DA.desde;
         const e = reduzido || !C ? suave(limita((t - 5200) / 2600)) : suave(limita((t - ANDA_T - W) / 2200)); DA.k = e; rodar360(DA, e > .98, dt);
-        aux.set(P.x + Math.sin(DA.a) * 6, P.y - (DA.sel ? .7 : .9), P.z + Math.cos(DA.a) * 6);
-        if (!C || reduzido) { Av[0].lerpVectors(V[0], P, e); Av[1].lerpVectors(V[1], aux, e); return Av; }
+        DA.anda = (DA.anda || 0) + ((DA.andaQ || 0) - (DA.anda || 0)) * (1 - Math.exp(-dt / 420)); let P9 = P;
+        if (DA.sel === 1 && DA.anda > .002) { const q = DA.anda * (PASSEIO_TN.length - 1), i9 = Math.min(PASSEIO_TN.length - 2, Math.floor(q)), f9 = q - i9, A9 = PASSEIO_TN[i9], B9 = PASSEIO_TN[i9 + 1]; P9 = PT9.set(mistura(A9[0], B9[0], f9), mistura(A9[1], B9[1], f9), mistura(A9[2], B9[2], f9)); sujo = true; }
+        aux.set(P9.x + Math.sin(DA.a) * 6, P9.y - (DA.sel ? .7 : .9), P9.z + Math.cos(DA.a) * 6);
+        if (!C || reduzido) { Av[0].lerpVectors(V[0], P9, e); Av[1].lerpVectors(V[1], aux, e); return Av; }
         const u = limita((t - ANDA_T) / W), d = u * L; noCaminho(C, d, ANDA[0]).y += 1.62; noCaminho(C, Math.min(L, d + 4.5), ANDA[1]).y += 1.35; if (L - d < 4.5) ANDA[1].lerp(aux, 1 - (L - d) / 4.5);
         const k0 = suave(limita(t / ANDA_T)); // primeiro o caminho visto de cima, depois a pé, e no fim a vista de quem lá está, a toda a volta
-        Av[0].lerpVectors(V[0], ANDA[0], k0).lerp(P, e); Av[1].lerpVectors(V[1], ANDA[1], k0).lerp(aux, e); return Av; };
+        Av[0].lerpVectors(V[0], ANDA[0], k0).lerp(P9, e); Av[1].lerpVectors(V[1], ANDA[1], k0).lerp(aux, e); return Av; };
     const FUT = { de: FUTUROS[0][0].clone(), para: FUTUROS[0][1].clone() };
     let abreCab = 0, fut = 0, querFut = 0, vistaFut = 0, trocaEm = 0, abreFut = 0;
     /* Troca dos termoacumuladores: um anel de luz sobe por cada um; por baixo dele já está a bomba de calor, por cima ainda está o antigo. */
@@ -4048,8 +4052,10 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         campo(sim) { sim = sim ? 1 : 0; if (sim === DP.quer) return; if (sim && DP.k < .02) { DP.a = DP.aQ = Math.PI / 2; DP.em = performance.now(); } DP.quer = sim; DP.roda = true; DP.em = DP.em || performance.now(); lupaAlvo = 1; sujo = true; avisarCampo(); },
         bar: (sim, sitio) => salaAcesa === 3 ? entrarBar(sim, sitio) : entrarSala(sim, sitio), dentro: () => salaAcesa === 3 ? 3 : SITIOS[salaAcesa] ? SITIOS[salaAcesa].length : 0, // de fora para dentro e de volta: 0 entrada, 1 balcão, 2 fundo da sala
         parar(sim) { if (DP.quer) { DP.roda = !sim; sujo = true; avisarCampo(); return; } const D = vistaFut === 10 && fut > .5 ? DA : DD(); D.roda = !sim; sujo = true; avisar360(); },
-        acesso(i) { if (i === DA.sel) return; DA.sel = i; DA.desde = performance.now(); DA.roda = true; if (i >= 0) { DA.a = DA.aQ = AP[i][1]; trocaEm = Math.min(trocaEm, performance.now() - 17000); } querGiro = giro = 0; sujo = true; avisar360(); }, // 0 Topo Poente, 1 Topo Norte, -1 a obra
-        ampliar(f) { if (comDentro() && (rua > .5 || salaAcesa === 11 && bancSel < 3) && vistaFut !== 10) { const D = DD(), ir = (sim, k) => salaAcesa === 3 ? entrarBar(sim, k) : entrarSala(sim, k); if (!D.quer && f > 1) { D.zoom *= f; if (D.zoom > 1.3) return ir(true, salaAcesa === 3 ? 1 : salaAcesa === 11 ? bancSel : 0); return; } if (D.quer && f < 1 && lupaAlvo < 1.03) { D.zoom *= f; if (D.zoom < .75) return ir(false); return; } } lupaAlvo = limita(lupaAlvo * f, .65, 3.4); sujo = true; },
+        andarTN(v) { DA.andaQ = limita(v, 0, 1); sujo = true; },
+        acesso(i) { if (i === DA.sel) return; DA.sel = i; DA.andaQ = 0; DA.desde = performance.now(); DA.roda = true; if (i >= 0) { DA.a = DA.aQ = AP[i][1]; trocaEm = Math.min(trocaEm, performance.now() - 17000); } querGiro = giro = 0; sujo = true; avisar360(); }, // 0 Topo Poente, 1 Topo Norte, -1 a obra
+        ampliar(f) { if (vistaFut === 10 && DA.sel === 1 && DA.k > .9) { DA.andaQ = limita((DA.andaQ || 0) + (f - 1) * .9, 0, 1); sujo = true; tela.dispatchEvent(new CustomEvent('andar', { detail: DA.andaQ })); return; }
+            if (comDentro() && (rua > .5 || salaAcesa === 11 && bancSel < 3) && vistaFut !== 10) { const D = DD(), ir = (sim, k) => salaAcesa === 3 ? entrarBar(sim, k) : entrarSala(sim, k); if (!D.quer && f > 1) { D.zoom *= f; if (D.zoom > 1.3) return ir(true, salaAcesa === 3 ? 1 : salaAcesa === 11 ? bancSel : 0); return; } if (D.quer && f < 1 && lupaAlvo < 1.03) { D.zoom *= f; if (D.zoom < .75) return ir(false); return; } } lupaAlvo = limita(lupaAlvo * f, .65, 3.4); sujo = true; },
         tocar(x, y) { // toque numa lona: vai a ela e amplia; outro toque volta ao normal
             if (lupaAlvo > 1.15) { lupaAlvo = 1; sujo = true; return; }
             const r = tela.getBoundingClientRect(), P = new THREE.Vector3();

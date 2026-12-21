@@ -3031,7 +3031,7 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
         const cabeca = new THREE.Group(), led = new THREE.MeshBasicMaterial({ color: 0x222831, toneMapped: false });
         cabeca.add(caixa(4.2, 1.5, .25, escuro, 0, 0, -s * .16));
         for (let a = 0; a < 5; a++) for (let b = 0; b < 2; b++) { const q = new THREE.Mesh(new THREE.BoxGeometry(.66, .56, .12), led); q.position.set(-1.6 + a * .8, -.35 + b * .7, s * .04); cabeca.add(q); }
-        cabeca.position.y = alto;
+        cabeca.position.set(0, alto, s * .5); g.add(caixa(.3, .3, .55, escuro, 0, alto - .1, s * .25)); // os projetores à frente do poste, presos por um braço: o poste fica por trás
         cabeca.rotation.x = s * .5;
         // antes do LED: quatro holofotes quadrados por poste, dois em cima e dois em baixo, com 25 anos de uso
         const velhos = new THREE.Group(), vidroV = new THREE.MeshBasicMaterial({ color: 0x3a3126, toneMapped: false }), vidroMorto = mat(0x4a4236), ferrugemV = mat(0x7d6a58, { roughness: 1 }), chapaV = mat(0x8f8c85, { roughness: .95 });
@@ -3044,11 +3044,11 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
             velhos.add(h);
         });
         velhos.add(caixa(2.9, .12, .12, ferrugemV, 0, .05, -s * .42), caixa(.14, 1.7, .14, ferrugemV, 0, 0, -s * .42));
-        velhos.position.y = alto; velhos.rotation.x = s * .5;
+        velhos.position.set(0, alto, s * .55); velhos.rotation.x = s * .5;
         g.add(velhos);
         const brilho = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false }));
         brilho.scale.setScalar(15);
-        brilho.position.set(0, alto, s * .6);
+        brilho.position.set(0, alto, s * 1.1);
         // feixe de luz: cone que se desfaz
         const alvo = new THREE.Vector3(0, 0, s * 24), dir = alvo.clone().sub(new THREE.Vector3(0, alto, 0)), comp = dir.length();
         const feixe = new THREE.Mesh(new THREE.CylinderGeometry(.9, 11, comp, 28, 1, true).translate(0, -comp / 2, 0), new THREE.ShaderMaterial({

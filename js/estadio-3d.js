@@ -60,6 +60,7 @@ const PASSOS = [
     { de: [92, 38, 66], para: [4, 8, -4], dia: .72, led: .1, camadas: 1 },                             // debaixo do relvado
     { de: [-38, 7, 29], para: [8, 9.5, -22], dia: 0, led: 1, jogo: 1 }                                 // luzes
 ];
+const PASSO11 = PASSOS[11]; // «Por dentro»: só entra no tour quando se carrega no botão
 // segunda vista da identidade: o brasão na parede da bancada
 const BRASAO = movel => movel ? { de: [-54.2, 8.3, -39.7], para: [-41, .9, -43.9] } : { de: [-54, 8, -39.8], para: [-41.3, 2.1, -45.6] };
 // segunda vista das cabines: o átrio, de frente para o DAE, ao nível dos olhos
@@ -3527,7 +3528,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         if (salto) { const u = limita((agora - salto.t0) / salto.dura); salto.e = u * u * u * (u * (u * 6 - 15) + 10); if (u >= 1) salto = null; }
         CAMPOS.forEach(k => { estado[k] = mistura(a[k] || 0, b[k] || 0, t); if (salto) estado[k] = mistura(salto.estado[k], estado[k], salto.e); });
         const cru = limita(passo - i), tc = i === 10 ? suave(limita(cru / .72)) : t; // ao sair do átrio a câmara recua e sobe primeiro, e só depois se levanta o piso
-        if (i === 10) { const k = suave(limita((cru - .42) / .58)); estado.piso = 15 * k; estado.salas = k; estado.cabines = 1; }
+        if (i === 10) { const k = suave(limita((cru - .42) / .58)) * suave(limita((cabV - .9) / .1)); estado.piso = 15 * k; estado.salas = k; estado.cabines = 1; }
         { const q = salaAcesa === 11 && estado.salas > .5 ? 1 : 0; vB += (q - vB) * (reduzido ? 1 : .06); if (Math.abs(q - vB) < .002) vB = q; BANC.g.visible = vB > .01;
             if (vB > .001) { const k = suave(vB), f = faseB(), m = reduzido || vB < .05 ? 1 : .045; BANv[0].lerp(BAN[f][0], m); BANv[1].lerp(BAN[f][1], m); estado.piso *= 1 - suave(limita(vB * 1.5)); estado.dia = mistura(estado.dia, .3, k); estado.led = mistura(estado.led, .55, k);
                 BANC.k9 = k; const fora = 1 - suave(limita(DI.k * 2)); BANC.partes.forEach((p, n) => { const a = f === 3 || f === n ? 1 : 0; p.k += (a - p.k) * (reduzido ? 1 : .07); const op = k * limita(p.k) * fora; p.nome.material.opacity = op; p.fio.material.opacity = op * .8; p.ponto.material.opacity = op; p.aro.material.opacity = op * (.5 + .5 * Math.sin(agora / 260)); p.aro.scale.setScalar(1 + .35 * ((agora / 900) % 1)); const v = Math.round(p.n * suave(limita(p.k * 1.15 - .1)) / 5) * 5; if (v !== p.v && op > .01) { p.v = v; p.desenha(v); } }); } }
@@ -4052,6 +4053,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         sala(i) { if (i !== salaAcesa) { salaEm = performance.now(); DB.quer = DB.k = DI.quer = DI.k = 0; DB.em = DI.em = salaEm; salaAcesa = i; avisar360(); } salaAcesa = i; sujo = true; },
         futuro(i) { querFut = i < 0 ? 0 : 1; if (i > 1 && !(i === 9 && vistaFut === 9 && fut > .03)) trocaEm = performance.now(); DA.sel = -1; avisar360(); if (i >= 0) { if (fut < .03) { FUT.de.copy(FUTUROS[i][0]); FUT.para.copy(FUTUROS[i][1]); } vistaFut = i; } querGiro = 0; sujo = true; }, // -1 volta ao passeio
         led(sim) { querLed = sim ? 1 : 0; },
+        dentroNoTour(sim) { PASSOS[11] = sim ? PASSO11 : { ...PASSOS[12] }; sujo = true; }, // sem o botão, das cabines vai-se direto ao relvado
         entrada(sim, p0) { sim = sim ? 1 : 0; if (sim === ENT.quer) return; if (sim) { ENT.desde = performance.now(); ENT.t = 0; ENT.p0 = p0 ?? alvo; ENT.a = ENT.aQ = Math.PI / 2; ENT.roda = true; } ENT.quer = sim; lupaAlvo = 1; sujo = true; tela.dispatchEvent(new CustomEvent('entrada', { detail: { sim: !!sim } })); },
         rodar(r) { if (ENT.quer) { ENT.aQ -= r; ENT.roda = false; sujo = true; return; } if (DP.quer && estado.muro > .5) { DP.aQ += r; if (DP.roda) { DP.roda = false; avisarCampo(); } sujo = true; return; } const D = comDentro() && DD().quer && estado.salas > .5 && fut < .5 ? DD() : vistaFut === 10 && DA.sel >= 0 && fut > .5 ? DA : null; if (D) { D.aQ -= r; if (D.roda) { D.roda = false; if (D === DA) D.desde = Math.min(D.desde, performance.now() - 5200); avisar360(); } sujo = true; return; } const L = alvo > 3.6 && alvo < 4.4 ? Math.PI : alvo > 8.6 && alvo < 9.4 ? Math.PI / 2 : 1.1; querGiro = limita(querGiro + r, -L, L); sujo = true; },
         rato(x, y) { ratoX = x; ratoY = y; sujo = true; },

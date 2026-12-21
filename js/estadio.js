@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261221y');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261221za');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -41,7 +41,7 @@
             return pronto();
         }
         tour.classList.remove('sem-3d');
-        pintarMapa();
+        pintarMapa(); mostrarDentro(false);
         seguir();
         new IntersectionObserver(([e]) => estadio.andar(e.isIntersecting && !document.hidden)).observe(palco);
         document.addEventListener('visibilitychange', () => estadio.andar(!document.hidden && palco.getBoundingClientRect().bottom > 0));
@@ -53,6 +53,7 @@
     }
 
     // cada secção tem um tempo parada e um tempo de viagem até à seguinte
+    let dentroVisivel = false; // a secção «Por dentro» só existe quando se carrega no botão
     const PARADA = .36, LONAS = 4, SOM = 6, IDENTIDADE = 7, CABINES = 10;
     function seguir() {
         if (!estadio) return;
@@ -61,7 +62,8 @@
         const andado = topo - tour.getBoundingClientRect().top, extra = n => passos[n].offsetHeight - alto;
         // três secções são mais compridas: a volta às lonas, da bancada à cabine de som e das bandeiras ao brasão
         const encurta = (a, n) => { const fixo = (n + .18) * alto; return a < fixo ? a : Math.max(fixo, a - extra(n)); };
-        const semLonas = encurta(andado, LONAS), semSom = encurta(semLonas, SOM), semId = encurta(semSom, IDENTIDADE), q = limita(encurta(semId, CABINES) / alto, 0, passos.length - 1);
+        const semLonas = encurta(andado, LONAS), semSom = encurta(semLonas, SOM), semId = encurta(semSom, IDENTIDADE), q0 = limita(encurta(semId, CABINES) / alto, 0, passos.length - 1), q = !dentroVisivel && q0 >= 11 ? q0 + 1 : q0; // sem o botão, «Por dentro» não está no tour: das cabines passa-se logo ao relvado
+        if (dentroVisivel && (q0 >= 12 || q0 <= 10) && !dentroAberto()) { const h = passos[11].offsetHeight; esconderDentro(); if (q0 >= 12) scrollBy({ top: -h, behavior: 'instant' }); return; }
         estadio.cabines?.(limita((semId - (CABINES + .12) * alto) / (extra(CABINES) + .06 * alto))); // nas cinco cabines, a câmara passa da 7 à 1
         estadio.ronda((andado - (LONAS + .1) * alto) / (extra(LONAS) + .3 * alto));
         estadio.som(limita(((semLonas - (SOM + .1) * alto) / (extra(SOM) + .2 * alto) - .2) / .4)); // a bancada com o Wi-Fi e depois a cabine
@@ -79,6 +81,9 @@
         const perto = Math.round(p);
         if (perto !== atual) entrar(perto);
     }
+    const dentroAberto = () => $('#est-dentro')?.getAttribute('aria-pressed') === 'true';
+    function mostrarDentro(sim) { dentroVisivel = sim; passos[11].hidden = !sim; const m = $('#est-mapa [data-ir="11"]'); if (m) m.hidden = !sim; estadio?.dentroNoTour?.(sim); }
+    function esconderDentro() { mostrarDentro(false); }
     function entrar(n) {
         atual = n;
         $$('#est-mapa button').forEach((b, i) => i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
@@ -87,7 +92,7 @@
         palco.classList.toggle('nas-lonas', n === LONAS); if (n !== LONAS) estadio?.campo?.(false);
         contar(passos[n].querySelector('[data-conta]'));
         if (n !== 11) passear.escolheu = false;
-        if (n === 11 || Math.abs(n - 11) === 1) passear();
+        if (dentroVisivel && (n === 11 || Math.abs(n - 11) === 1)) passear();
         tema();
         if (n !== 13) porLed(true);
         ouvir();
@@ -103,7 +108,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261221y');
+            const { criarSom } = await import('./estadio-som.js?v=20261221za');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -127,7 +132,7 @@
             const topo = parseFloat(getComputedStyle(palco).top) || 0, vai = +b.dataset.ir, livres = [0, 1, 2, 3, 4, 12, 13]; // vistas de fora: entre elas a câmara pode ir a direito
             const direto = estadio && !reduzido && anos.hidden && estaciona.hidden && Math.abs(vai - atual) > 1 && livres.includes(vai) && livres.includes(atual);
             if (direto) estadio.saltar(vai);
-            scrollTo({ top: tour.getBoundingClientRect().top + scrollY - topo + passos[0].offsetHeight * (+b.dataset.ir + .06) + [LONAS, SOM, IDENTIDADE, CABINES].reduce((h, n) => h + (+b.dataset.ir > n ? passos[n].offsetHeight - passos[0].offsetHeight : 0), 0), behavior: reduzido || direto ? 'instant' : 'smooth' });
+            scrollTo({ top: tour.getBoundingClientRect().top + scrollY - topo + passos[0].offsetHeight * (+b.dataset.ir - (!dentroVisivel && +b.dataset.ir > 11 ? 1 : 0) + .06) + [LONAS, SOM, IDENTIDADE, CABINES].reduce((h, n) => h + (+b.dataset.ir > n ? passos[n].offsetHeight - passos[0].offsetHeight : 0), 0), behavior: reduzido || direto ? 'instant' : 'smooth' });
         });
     }
 
@@ -288,7 +293,7 @@
     $('#est-dentro')?.addEventListener('click', () => { // por dentro: a página passa logo para a secção, sem andar por ela; a câmara vai ao brasão junto à Central e depois roda a 360 graus à porta do átrio, virada para o campo; o menu dos espaços fica à mão
         if (!anos.hidden) futuro.click(); if (!estaciona.hidden) $('#est-parque')?.click();
         const b = $('#est-dentro'); if (b.getAttribute('aria-pressed') === 'true') { estadio?.entrada(false); return; }
-        const topo = parseFloat(getComputedStyle(palco).top) || 0; estadio?.saltar(11); estadio?.entrada(true, 11);
+        mostrarDentro(true); const topo = parseFloat(getComputedStyle(palco).top) || 0; estadio?.saltar(11); estadio?.entrada(true, 11);
         scrollTo({ top: tour.getBoundingClientRect().top + scrollY - topo + passos[0].offsetHeight * 11.06 + [LONAS, SOM, IDENTIDADE, CABINES].reduce((h, n) => h + (11 > n ? passos[n].offsetHeight - passos[0].offsetHeight : 0), 0), behavior: 'instant' });
     });
     document.addEventListener('click', e => { if (e.target.closest('.est-passo [data-sala]')) estadio?.entrada(false); }); // ao escolher um espaço, deixa a entrada e vai a esse espaço

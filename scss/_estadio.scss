@@ -1351,3 +1351,9 @@ button.est-botao {
 
 .inicio:has(.est-futuro[aria-expanded='true']) #est-som span,
 .inicio:has(#est-dentro[aria-pressed='true']) #est-som span { max-width: 0; margin: 0; opacity: 0; }
+
+/* no telemóvel o toque deixa o botão em hover: fechado, volta ao normal */
+@media (hover: none) {
+    .est-som:not([aria-pressed='true']):not([aria-expanded='true']):not(#est-som):hover { background: rgba(29, 39, 86, .6); }
+    .est-som:not([aria-expanded='true']):not(#est-som):hover span { max-width: 0; margin: 0; opacity: 0; }
+}

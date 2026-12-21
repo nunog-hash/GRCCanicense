@@ -250,6 +250,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const suporte = x => 2.3 * degrau(50.5, 54.5, x) * (1 - degrau(63, 76, x)); // por trás da bancada a terra e as plantas sobem até à estrada; só na terra a norte é que o chão fica mais baixo e se vê o muro
     const ruido = (x, z) => Math.sin(x * .071 + z * .037) * .5 + Math.sin(x * .023 - z * .081 + 2) * .5;
     const PLANO = { x1: -84, x2: 53, z1: -54, z2: 37.5 }; // recinto: campo, bancada, edifício e estacionamento
+    let ruaPorta = null; // a rede da estrada em frente à porta dos acessos
     const PISO = 2.85, BAIXO = -3 * PISO; // quatro pisos: estacionamento (0), 1, 2 e o das cabines (3), ao nível do campo
     /* nas costas da bancada o terreno encosta à parede, à altura da base da cabine, e segue até à estrada.
        COSTAS: [x, z da parede, altura junto à parede] */
@@ -642,7 +643,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     };
     { // ao longo da estrada: murete, rede, portão azul junto à bancada e entrada do Bar do Campo
         const MUR = X => .32 * (1 - degrau(-46.5, -45, X)); // sempre à mesma altura, da entrada do bar até ao pilar do portão
-        const fino = curva.getSpacedPoints(1200), muretes = [], esteios = [], arameE = [], postes = [], betaoVelho = mat(0xffffff, { roughness: 1 });
+        const fino = curva.getSpacedPoints(1200), muretes = [], esteios = [], arameE = [], muretesG = [], arameG = [], naPorta = x => x > -.65 && x < 2.25, postes = [], betaoVelho = mat(0xffffff, { roughness: 1 });
         const beira = x => { // ponto na berma do lado do campo, e direção da estrada
             const i = fino.findIndex((e, k) => k && e.x <= x), n = fino[i], c5 = fino[i - 1], e = c5.clone().lerp(n, limita((c5.x - x) / (c5.x - n.x || 1), 0, .999));
             const ax = empurra(fino[Math.max(0, i - 3)].x), bx = empurra(fino[Math.min(fino.length - 1, i + 2)].x), az5 = fino[Math.max(0, i - 3)].z, bz = fino[Math.min(fino.length - 1, i + 2)].z, L = Math.hypot(bx - ax, bz - az5), dx = (bx - ax) / L, dz = (bz - az5) / L, X = empurra(e.x) + dz * 4.5, x0 = puxa0(X); // a distância à estrada mede-se nas posições finais
@@ -656,24 +657,25 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         for (let x = 168, a = beira(x), i = 0, dx5 = .8; x > MURO_R[0].x; x -= dx5, i += dx5 / .8) { // vedação desde as primeiras árvores, com o portão principal junto à bancada
             dx5 = x < G2 + 3 && x > G1 - 2 ? .1 : .8; const n = x - dx5 <= CANTO.x + .15 ? noCanto : beira(x - dx5), topo = (a.y + n.y) / 2 + .5, baixo = x < -44 || x > -22 ? Math.min(a.y, n.y) - 1.1 : -.2- suporte(x) * 1.15;
             if (!livre(x - dx5 / 2)) {
-                muretes.push([a, n, topo, baixo]);
-                arameE.push([a.x, a.y + .48 + MUR(a.X) + sobeM(a), a.z, n.x, n.y + .48 + MUR(n.X) + sobeM(n), n.z, 1.74]);
+                (naPorta(x - dx5 / 2) ? muretesG : muretes).push([a, n, topo, baixo]);
+                (naPorta(x - dx5 / 2) ? arameG : arameE).push([a.x, a.y + .48 + MUR(a.X) + sobeM(a), a.z, n.x, n.y + .48 + MUR(n.X) + sobeM(n), n.z, 1.74]);
                 if (desde9 > 2.35 && a.x > CANTO.x + 1.3) { desde9 = 0; esteios.push([a.x - a.dz * .07, a.y + 1.35 + MUR(a.X) + sobeM(a), a.z + a.dx * .07]); } desde9 += dx5;
             } else if (desde9 < 90) { desde9 = 99; esteios.push([a.x - a.dz * .07, a.y + 1.35 + MUR(a.X), a.z + a.dx * .07]);
             }
             a = n; if (n === noCanto) break;
         }
-        { // o murete numa peça só, à curva, já nas posições finais
+        const fazMurete = (muretes, destino) => { // o murete numa peça só, à curva, já nas posições finais
             const v7 = [], q7 = (A, B, C, D) => v7.push(...A, ...B, ...C, ...C, ...B, ...D), lado7 = (e, d, y) => [e.X + e.dz * d, y, e.z - e.dx * d];
             muretes.forEach(([a, n, , bx], k) => {
                 const ant = muretes[k - 1], dep = muretes[k + 1], solto1 = !ant || ant[1] !== a, solto2 = !dep || dep[0] !== n, ya = a.y + .5 + MUR(a.X) + sobeM(a), yn = n.y + .5 + MUR(n.X) + sobeM(n);
                 q7(lado7(a, -.14, ya), lado7(a, .14, ya), lado7(n, -.14, yn), lado7(n, .14, yn)); q7(lado7(a, -.14, bx), lado7(a, -.14, ya), lado7(n, -.14, bx), lado7(n, -.14, yn)); q7(lado7(a, .14, ya), lado7(a, .14, bx), lado7(n, .14, yn), lado7(n, .14, bx));
                 if (solto1) q7(lado7(a, .14, bx), lado7(a, .14, ya), lado7(a, -.14, bx), lado7(a, -.14, ya)); if (solto2) q7(lado7(n, -.14, bx), lado7(n, -.14, yn), lado7(n, .14, bx), lado7(n, .14, yn));
             });
-            const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v7, 3)); g.computeVertexNormals(); const o = new THREE.Mesh(g, mat(0xaaa294, { roughness: 1, side: THREE.DoubleSide })), r = new THREE.Group(); o.castShadow = o.receiveShadow = true; r.add(o); cena.add(rigido(r));
-        }
+            const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v7, 3)); g.computeVertexNormals(); const o = new THREE.Mesh(g, mat(0xaaa294, { roughness: 1, side: THREE.DoubleSide })), r = new THREE.Group(); o.castShadow = o.receiveShadow = true; r.add(o); destino.add(rigido(r));
+        };
+        fazMurete(muretes, cena); ruaPorta = new THREE.Group(); ruaPorta.userData.vivo = true; cena.add(ruaPorta); fazMurete(muretesG, ruaPorta); // o bocado do murete e da rede onde, nos próximos anos, abre a porta dos acessos
         cena.add(repetir(new THREE.CylinderGeometry(.055, .055, 1.86, 8), mat(0x6f7b7e, { roughness: .6 }), esteios));
-        cena.add(malha(arameE));
+        cena.add(malha(arameE)); if (arameG.length) ruaPorta.add(malha(arameG));
         const az = mat(0x4f86cc), pilar = mat(0xaaa294, { roughness: 1 }); // pilares e degrau da cor do murete da estrada
         const entrada = (x1, x2, alto, m, folhas) => {
             const a = m === az ? naFinal(x1) : beira(x1), b = m === az ? naFinal(x2) : beira(x2), g = new THREE.Group(), LT = Math.hypot(b.x - a.x, b.z - a.z), L = m === az ? LT : LT - .62;
@@ -1194,8 +1196,8 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
     const barro = mat(BARRO, { roughness: 1 }), lateral = mat(0x8c8088);
     const atras = [[MEIO1, MEIO2, FRENTE - FUNDO + .12, TOPO], [X1, MEIO1 - 3.3, FRENTE - FUNDO2 + .1, TOPO2], [MEIO2 + 3.3, X2, FRENTE - FUNDO2 + .1, TOPO2]];
     bancada.add(caixa(MEIO2 - MEIO1, NIVEL - medidas.baixo, .12, barro, .8, (NIVEL + medidas.baixo) / 2 - .06, FRENTE - medidas.muro + .05));
-    const VAOS_TN = [[-5.6, -4.4], [33.75, 34.95]], tampasTN = []; // por onde se entra, nos próximos anos: sócios, ao lado da cabine de som, e visitantes, no Topo Norte
-    atras.forEach(([a, b, z, y]) => { const muro9 = (p, q, solto) => { const o = caixa(q - p, 1.35, .22, barro, (p + q) / 2, y + .67, z); if (solto) { o.userData.vivo = true; tampasTN.push(o); } bancada.add(o); }, v = VAOS_TN.find(([p]) => p > a && p < b && (a < 0) === (p < 0) && (a === MEIO1 || a > 0)); if (!v) return muro9(a, b); muro9(a, v[0]); muro9(v[0], v[1], true); muro9(v[1], b); });
+    const VAOS_TN = [[-5.6, -4.4], [33.75, 34.95]], tampasTN = [], paredesTN = []; // por onde se entra, nos próximos anos: sócios, ao lado da cabine de som, e visitantes, no Topo Norte
+    atras.forEach(([a, b, z, y]) => { const muro9 = (p, q, solto) => { const o = caixa(q - p, 1.35, .22, barro, (p + q) / 2, y + .67, z); if (solto) { o.userData.vivo = true; tampasTN.push(o); } else if (a > 0) { o.userData.vivo = true; paredesTN.push(o); } bancada.add(o); }, v = VAOS_TN.find(([p]) => p > a && p < b && (a < 0) === (p < 0) && (a === MEIO1 || a > 0)); if (!v) return muro9(a, b); muro9(a, v[0]); muro9(v[0], v[1], true); muro9(v[1], b); });
     [[MEIO1, -1], [MEIO2, 1]].forEach(([x0, k]) => { // escadas nas pontas do segundo patamar, com guarda
         const u0 = medidas.muro, meio = FRENTE - u0 - .7, alto = NIVEL - TOPO2;
         for (let i = 0; i < 6; i++) { const y = NIVEL - (i + 1) * alto / 6; bancada.add(caixa(.36, y, 1.4, betao, x0 + k * (.18 + i * .34), y / 2, meio)); }
@@ -3250,7 +3252,7 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
         };
         const berma9 = x => { let m = null; for (let u = x - 3; u < x + 3; u += .05) { const e = BERMA(u); if (!m || Math.abs(e.x - x) < Math.abs(m.x - x)) m = e; } return m; };
         const YP = 5.45, YB = TOPO2, ZF = -54.95, ZW = FRENTE - FUNDO + .02, ZN = FRENTE - FUNDO2, ZE = ZN - 2.15, XA = CX - 1.1, XB = CX + 1.1, XL = -5.85, XC1 = 22.5, XC2 = 24.5, XD = 35.3, eA = berma9(XA), eB = berma9(XB), YR = Math.min(eA.y, eB.y) + .42, zr = Math.max(eA.z, eB.z);
-        TN.caixas = [[XA - .02, XB + .02, zr - .7, ZF], [XL, XC2, ZF - .02, ZW], [XC1, XC2, ZF, ZN], [XC1, X2 + 7, ZE, ZN]]; // o que se escava
+        TN.caixas = [[XA - .02, XB + .02, zr - .7, ZF], [XL, XC2, ZF - .02, ZW], [XC1, XC2, ZF, ZN], [XC1, X2 + .1, ZE, ZN]]; // o que se escava
         const chaoT = (x, z) => aterro(x, z) + .16, cimoT = (x, z) => Math.max(chaoT(x, z), chaoT(x, z - .5)), contencao = (g, pts, fundo, piso, sempre) => { // muro de contenção, meio metro acima da terra e sem varanda
             const q = []; pts.forEach((p, n) => { const m = pts[n + 1]; const N = m ? Math.max(1, Math.ceil(Math.hypot(m[0] - p[0], m[1] - p[1]) / 1.2)) : 1; for (let k = 0; k < (m ? N : 1); k++) q.push(m ? [mistura(p[0], m[0], k / N), mistura(p[1], m[1], k / N)] : p); });
             let y = q.map(([x, z]) => cimoT(x, Math.min(z, ZE - 1.2))); for (let v = 0; v < 5; v++) y = y.map((a, n) => (y[Math.max(0, n - 1)] + a * 2 + y[Math.min(y.length - 1, n + 1)]) / 4 + .012); const topo = q.map(([x, z], n) => [x, z, Math.max(y[n], piso + .12) + .5]);
@@ -3277,12 +3279,9 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
             varanda(g, [[x1, zA + .06, YP], [XL + 1.6, zA + .06, TOPO], [XL + .08, zA + .06, TOPO], [XL + .08, ZW - .2, TOPO]]);
         }
         { // 3: para os visitantes, o chão segue de nível até ao fim da bancada, vira e desce encostado à parede do Topo Norte
-            const g = passo9(), n = Math.round((YP - YB) / .17), x2 = XC2 + n * .3; b9(g, XC1, XC2, YP - 2.6, YP, ZF, ZN + .02, piso9); degraus9(g, XC2, x2, ZE + .02, ZN + .02, YP, YB, true); b9(g, x2, X2 + .3, YB - .8, YB, ZE, ZN + .3, piso9); // sem varanda: o chão segue direito até ao fim da bancada
-            // no fim da bancada, na esquina do muro novo com a parede da bancada, escada a subir até ao primeiro patamar da pedreira, com grelha no cimo
-            const XE9 = X2 + .3, nS = 15, XT = XE9 + nS * .3, YT9 = YB + nS * .17, XF = XT + 1.6;
-            degraus9(g, XE9, XT, ZE + .02, ZN - .02, YB, YT9, true); b9(g, XT, XF, YT9 - 1, YT9, ZE + .02, ZN - .02, piso9);
-            contencao(g, [[XC2 + .1, ZE - .1], [XF + .1, ZE - .1], [XF + .1, ZN]], 2.2, YB); contencao(g, [[XE9, ZN + .1], [XF, ZN + .1]], 2.2, YB);
-            { const xg = XT + .3, a = ZE + .05, b = ZN - .05, ferroG = mat(0x8b9196, { metalness: .4, roughness: .5 }); g.add(caixa(.34, .03, b - a, mat(0x1d2024), xg, YT9 + .005, (a + b) / 2)); [-.16, .16].forEach(d => g.add(caixa(.04, .03, b - a, ferroG, xg + d, YT9 + .015, (a + b) / 2))); const bar = []; for (let z = a + .04; z < b - .02; z += .075) bar.push([xg, YT9 + .018, z, [.3, .02, .026], 0x8b9196]); g.add(repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff, { metalness: .4, roughness: .5 }), bar)); } // grelha da chuva, entre a escada e a terra
+            const g = passo9(), n = Math.round((YP - YB) / .17), x2 = XC2 + n * .3; b9(g, XC1, XC2, YP - 2.6, YP, ZF, ZN + .02, piso9); degraus9(g, XC2, x2, ZE + .02, ZN + .02, YP, YB, true); b9(g, x2, X2 + .05, YB - .8, YB, ZE, ZN + .3, piso9); // sem varanda: o chão segue direito até ao fim da bancada
+            // muro novo, alto e direito, ao comprido da bancada até encontrar a parede do fim, que já existe
+            const TOPO_M = YB + 3.2; g.add(prisma([[XC2 + .1, ZE - .1, 2.2, TOPO_M], [X2 + .15, ZE - .1, 2.2, TOPO_M], [X2 + .15, ZN, 2.2, TOPO_M]], .24, muro9), prisma([[XC2 + .1, ZE - .1, TOPO_M, TOPO_M + .07], [X2 + .15, ZE - .1, TOPO_M, TOPO_M + .07], [X2 + .15, ZN, TOPO_M, TOPO_M + .07]], .32, piso9));
         }
         { // 4: divisória baixa e simples, a meio das escadas: cada lado fica com os seus degraus; em baixo, a porta junto ao relvado
             const g = passo9(), X = DIVISA, H = 1.05, barra = (z1, y1, z2, y2, h, e = .04) => { const o = caixa(e, e, Math.hypot(z2 - z1, y1 - y2), galvaN, X, (y1 + y2) / 2 + h, (z1 + z2) / 2); o.rotation.x = Math.atan2(y1 - y2, z2 - z1); g.add(o); }, poste = (z, y, h = H) => g.add(tubo(.03, h + .1, galvaN, X, y + h / 2, z));
@@ -3542,7 +3541,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         }
         { // Topo Norte: primeiro o passadiço, depois a escada e por fim a vedação, que fecha a porta
             const sim = vistaFut === 10 && fu > .02, t = !sim ? -1 : reduzido ? 1e5 : agora - trocaEm, p9 = (a, b) => suave(limita((t - a) / (b - a))), kP = p9(700, 2100);
-            TN.corte.value = p9(1600, 3200); TN.g.visible = TN.corte.value > .001; tampasTN.forEach((o, n) => { o.visible = !(sim && t > (n ? 8600 : 4600)); });
+            TN.corte.value = p9(1600, 3200); TN.g.visible = TN.corte.value > .001; tampasTN.forEach((o, n) => { o.visible = !(sim && t > (n ? 8600 : 4600)); }); if (ruaPorta) ruaPorta.visible = !(sim && t > 2000); paredesTN.forEach(o => { o.visible = !(sim && t > 8600); }); // entre os pilares, por trás do Topo Norte, as paredes saem e a bancada fica aberta para o caminho
             if (TN.kP !== kP) { TN.kP = kP; TN.pedras.forEach(({ o, n, m }, i) => { const e = suave(limita(kP * 1.6 - (i % 7) * .1)); o.setMatrixAt(n, e >= 1 ? NADA : e <= 0 ? m : encolhe.makeScale(1 - e, 1 - e, 1 - e).premultiply(m)); o.instanceMatrix.needsUpdate = true; }); }
             if (TN.g.visible) { [[2100, 2200], [4700, 1900], [8300, 2200], [12600, 1700]].forEach(([a, d], n) => { const k = suave(limita((t - a) / d)), g = TN.passos[n]; g.visible = k > .004; g.position.y = -3.6 * (1 - k); }); TN.portao.rotation.y = -1.25 * p9(4300, 5600); TN.porta.rotation.y = -1.35 * (1 - p9(14400, 15800)); if (TN.nome) TN.nome.material.opacity = p9(13900, 14700); }
         }

@@ -1360,3 +1360,12 @@ button.est-botao {
 
 #est-som.curto span { max-width: 0; margin: 0; opacity: 0; }
 #est-som.mostra.mostra span { max-width: 170px; margin: 0 4px 0 10px; opacity: 1; }
+
+/* Por dentro, no computador: escolhido um espaço, só as opções dele e o botão para voltar */
+.est-voltar-salas { display: none; }
+@media (min-width: 768px) {
+    .est-passo.escolhida .est-salas { display: none; }
+    .est-passo.escolhida .est-voltar-salas { display: inline-flex; align-items: center; gap: .5rem; margin: 1rem 0 .4rem; padding: .7rem 1.1rem .7rem .8rem; background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .45); font: inherit; font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+    .est-passo.escolhida .est-voltar-salas:hover { background: rgba(255, 255, 255, .1); }
+    .est-voltar-salas svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+}

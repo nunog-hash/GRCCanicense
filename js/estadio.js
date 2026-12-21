@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261221zm');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261221zn');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -110,7 +110,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261221zm');
+            const { criarSom } = await import('./estadio-som.js?v=20261221zn');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -254,7 +254,7 @@
         frase.textContent = botoes[i].dataset.texto;
         $('#est-contactos').hidden = !('contactos' in botoes[i].dataset); // a Cozinha pode ser alugada
         const L = $('#est-liga'), q = botoes[i].dataset; L.hidden = !q.liga; if (q.liga) { L.href = q.liga; L.querySelector('span').textContent = q.rotulo; }
-        montarDentro(+q.sala); estadio?.bar(false);
+        montarDentro(+q.sala); estadio?.bar(false); escolhida(botoes[i].textContent);
         subBancadas.hidden = +q.sala !== 11; tresBancadas.forEach(b => b.setAttribute('aria-pressed', false)); sentar.hidden = true; sentar.textContent = 'Sentar'; sentar.setAttribute('aria-pressed', false); estadio?.bancada(3);
         estadio?.sala(+q.sala);
     }
@@ -265,8 +265,11 @@
         frase.textContent = 'Escolhe um espaço para o ver por dentro.';
         $('#est-contactos').hidden = $('#est-liga').hidden = true;
         subBancadas.hidden = subBar.hidden = true;
-        estadio?.sala(-1);
+        estadio?.sala(-1); escolhida(null);
     }
+    // no computador: escolhido um espaço, as outras opções saem, o título passa a ser o espaço e há um botão para voltar à escolha
+    function escolhida(nome) { const s9 = passos[11], h = s9.querySelector('h2'); s9.classList.toggle('escolhida', !!nome); h.textContent = nome && matchMedia('(min-width: 768px)').matches ? nome : 'Por dentro'; }
+    $('#est-voltar-salas')?.addEventListener('click', () => { passear.escolheu = false; tresBancadas.forEach(b => b.setAttribute('aria-pressed', false)); estadio?.bancada(3); estadio?.bar(false); passear(); tema(); });
     botoes.forEach((b, i) => b.addEventListener('click', () => {
         passear.escolheu = true; sala(i); tema();
         const topo = parseFloat(getComputedStyle(palco).top) || 0, d = passos[11].getBoundingClientRect().top - topo, alto = passos[0].offsetHeight; // a ver um espaço, a página assenta nesta secção

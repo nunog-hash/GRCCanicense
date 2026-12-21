@@ -3264,7 +3264,7 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
             fio.position.set(x, base, z); fio.scale.y = y - base; ponto.position.set(x, base, z); aro.position.set(x, base + .02, z); BANC.g.add(fio, ponto, aro); desenha(0);
             return { nome: o, k: 0, n, v: -1, desenha, fio, ponto, aro };
         };
-        const fazer = () => { BANC.partes = [['TOPO POENTE', 'Sócios', 500, '#ffc83d', .8, 13.4, -45.2, 8.3], ['CENTRAL', 'Público', 800, '#4cc3ff', -8, 8.2, -37.4, 3.7], ['TOPO NORTE', 'Visitantes', 200, '#ff5a66', 42.4, 9.6, -41.5, 4.4]].map(q => cartao(...q)); sujo = true; };
+        const fazer = () => { BANC.partes = [['TOPO POENTE', 'Sócios', 500, '#ffc83d', .8, 9.6, -45.2, 8.3], ['CENTRAL', 'Público', 800, '#4cc3ff', -8, 5.4, -37.4, 3.7], ['TOPO NORTE', 'Visitantes', 200, '#ff5a66', 42.4, 5.3, -41.5, 4.4]].map(q => cartao(...q)); sujo = true; };
         document.fonts ? document.fonts.load('40px Gilroy-Bold').then(fazer, fazer) : fazer();
     }
     /* próximos anos: uma porta na estrada, por trás da cabine de som, serve duas bancadas. De um lado, o Topo Poente dos sócios; do outro, o Topo Norte dos visitantes.

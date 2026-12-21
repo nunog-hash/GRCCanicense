@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261221l');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261221m');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -103,7 +103,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261221l');
+            const { criarSom } = await import('./estadio-som.js?v=20261221m');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -239,7 +239,7 @@
         const b = $('#est-campo [data-campo]'), p = $('#est-campo [data-parar]');
         b.addEventListener('click', () => estadio?.campo(b.getAttribute('aria-pressed') !== 'true'));
         p.addEventListener('click', () => estadio?.parar(p.getAttribute('aria-pressed') !== 'true'));
-        tela.addEventListener('campo', ({ detail: { sim, roda } }) => { b.setAttribute('aria-pressed', sim); b.textContent = sim ? 'Voltar às lonas' : 'Ver 360° no campo'; p.hidden = !sim || reduzido; p.setAttribute('aria-pressed', !roda); p.textContent = roda ? 'Parar' : 'Rodar'; });
+        tela.addEventListener('campo', ({ detail: { sim, roda } }) => { b.setAttribute('aria-pressed', sim); b.textContent = sim ? 'Tour' : 'Ver 360° no campo'; p.hidden = !sim || reduzido; p.setAttribute('aria-pressed', !roda); p.textContent = roda ? 'Parar' : 'Rodar'; });
     }
     function sala(i) {
         botoes.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
@@ -284,6 +284,7 @@
     ['#est-sala', '#est-ano'].forEach(q => { const t = $(q); t?.addEventListener('click', () => t.classList.toggle('aberto')); new MutationObserver(() => t.classList.remove('aberto')).observe(t, { childList: true, characterData: true, subtree: true }); });
 
     /* ---------- próximos anos: fora do scroll, só quando se carrega ---------- */
+    $('#est-dentro')?.addEventListener('click', () => { if (!anos.hidden) futuro.click(); $('#est-mapa [data-ir="11"]')?.click(); }); // atalho para os espaços por dentro
     const futuro = $('#est-futuro'), anos = $('#est-anos'), escolhas = $$('#est-anos .est-salas button');
     let yFuturo = null, horaGolo = 0;
     function festejarGolo(espera) { clearTimeout(horaGolo); som?.calar(); if (espera) horaGolo = setTimeout(() => som?.golo(), espera); } // no placar, quando há golo, ouve-se o relato

@@ -660,13 +660,15 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const naFinal = X => { const x0 = puxa0(X); let m = null; for (let x = x0 - 3.2; x < x0 + .5; x += .02) { const e = beira(x); if (!m || Math.abs(e.x - x0) < Math.abs(m.x - x0)) { m = e; m.p = x; } } const k = X < PX[0] && X > PX[0] - PX[1] - PX[2] ? 1 + PX[2] / PX[1] : 1; return { ...m, x: X, r: Math.atan2(Math.sin(m.r), Math.cos(m.r) * k) }; }; // ponto da vedação já com o passeio alargado
         const G1 = naFinal(-48.1).p, G2 = naFinal(-43.95).p, livre = x => (x > G1 && x < G2) || (x > -63.2 && x < -61.5);
         const CANTO = MURO_R[0], salto = CANTO.y - beira(CANTO.x).y - .82, sobeM = e => salto * (1 - limita((e.x - CANTO.x) / 7)), noCanto = { ...beira(CANTO.x), x: CANTO.x, X: empurra(CANTO.x), z: CANTO.z }; // na esquina da rampa o murete chega à altura do muro que lá começa
+        const yRp = (() => { let m = null; for (let x = -64.1; x < -59.6; x += .04) { const e = beira(x); if (!m || Math.abs(e.x + 60.1) < Math.abs(m.x + 60.1)) m = e; } const y9 = m.y + .34; return x => mistura(.205 - CAI - .17, y9, Math.pow(limita((-53.75 - x) / 6.35), .8)); })(); // a rampa do bar, como em baixo
+        const naRampa = e => limita((e.x + 60.6) / .5) * limita((-53.1 - e.x) / .5), altoM = e => { const y0 = e.y + .5 + MUR(e.X) + sobeM(e), k = naRampa(e); return k ? mistura(y0, yRp(Math.min(-53.75, e.x)) + .42, k) : y0; }; // ao lado da rampa, o murete fica à altura do da porta
         let desde9 = 99; // um poste a cada 2,4 m, do lado de fora da rede
         for (let x = 168, a = beira(x), i = 0, dx5 = .8; x > MURO_R[0].x; x -= dx5, i += dx5 / .8) { // vedação desde as primeiras árvores, com o portão principal junto à bancada
             dx5 = x < G2 + 3 && x > G1 - 2 ? .1 : .8; const n = x - dx5 <= CANTO.x + .15 ? noCanto : beira(x - dx5), topo = (a.y + n.y) / 2 + .5, baixo = x < -44 || x > -22 ? Math.min(a.y, n.y) - 1.1 : -.2- suporte(x) * 1.15;
             if (!livre(x - dx5 / 2)) {
                 (naPorta(x - dx5 / 2) ? muretesG : muretes).push([a, n, topo, baixo]);
-                (naPorta(x - dx5 / 2) ? arameG : arameE).push([a.x, a.y + .48 + MUR(a.X) + sobeM(a), a.z, n.x, n.y + .48 + MUR(n.X) + sobeM(n), n.z, 1.74]);
-                if (desde9 > 2.35 && a.x > CANTO.x + 1.3) { desde9 = 0; esteios.push([a.x - a.dz * .07, a.y + 1.35 + MUR(a.X) + sobeM(a), a.z + a.dx * .07]); } desde9 += dx5;
+                (naPorta(x - dx5 / 2) ? arameG : arameE).push([a.x, altoM(a) - .02, a.z, n.x, altoM(n) - .02, n.z, 1.74 + (a.y + .5 + MUR(a.X) + sobeM(a) - altoM(a))]);
+                if (desde9 > 2.35 && a.x > CANTO.x + 1.3) { desde9 = 0; esteios.push([a.x - a.dz * .07, a.y + 1.35 + MUR(a.X) + sobeM(a), a.z + a.dx * .07]); } desde9 += dx5; // os postes ficam: a rede desce até ao murete
             } else if (desde9 < 90) { desde9 = 99; esteios.push([a.x - a.dz * .07, a.y + 1.35 + MUR(a.X), a.z + a.dx * .07]);
             }
             a = n; if (n === noCanto) break;
@@ -674,7 +676,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const fazMurete = (muretes, destino) => { // o murete numa peça só, à curva, já nas posições finais
             const v7 = [], q7 = (A, B, C, D) => v7.push(...A, ...B, ...C, ...C, ...B, ...D), lado7 = (e, d, y) => [e.X + e.dz * d, y, e.z - e.dx * d];
             muretes.forEach(([a, n, , bx], k) => {
-                const ant = muretes[k - 1], dep = muretes[k + 1], solto1 = !ant || ant[1] !== a, solto2 = !dep || dep[0] !== n, ya = a.y + .5 + MUR(a.X) + sobeM(a), yn = n.y + .5 + MUR(n.X) + sobeM(n);
+                const ant = muretes[k - 1], dep = muretes[k + 1], solto1 = !ant || ant[1] !== a, solto2 = !dep || dep[0] !== n, ya = altoM(a), yn = altoM(n);
                 q7(lado7(a, -.14, ya), lado7(a, .14, ya), lado7(n, -.14, yn), lado7(n, .14, yn)); q7(lado7(a, -.14, bx), lado7(a, -.14, ya), lado7(n, -.14, bx), lado7(n, -.14, yn)); q7(lado7(a, .14, ya), lado7(a, .14, bx), lado7(n, .14, yn), lado7(n, .14, bx));
                 if (solto1) q7(lado7(a, .14, bx), lado7(a, .14, ya), lado7(a, -.14, bx), lado7(a, -.14, ya)); if (solto2) q7(lado7(n, -.14, bx), lado7(n, -.14, yn), lado7(n, .14, bx), lado7(n, .14, yn));
             });
@@ -1049,7 +1051,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const chaoBar = mat(0xb3aea5, { roughness: 1 }), NB = -PISO, BZ = -37.6;
         // do terraço até à porta do bar é rampa seguida, com a inclinação da estrada; a soleira, entre os postes, acompanha-a
         const naBeira = X => { let m = null; for (let x = X - 4; x < X + .5; x += .04) { const e = BERMA(x); if (!m || Math.abs(e.x - X) < Math.abs(m.x - X)) m = e; } return m; };
-        const XT = DEGRAU, XG = naBeira(-60.1), yRampa = x => x > -60.1 ? mistura(.205 - CAI - .17, XG.y + .64, Math.pow(limita((XT - x) / (XT + 60.1)), .7)) : naBeira(x).y + .64;
+        const XT = DEGRAU, XG = naBeira(-60.1), yRampa = x => x > -60.1 ? mistura(.205 - CAI - .17, XG.y + .34, Math.pow(limita((XT - x) / (XT + 60.1)), .8)) : naBeira(x).y + .64;
         {
             const v = [], n = 24, XF = -61.95, dentro = x => x > -58.6 ? mistura(-42, -40.6, (XT - x) / (XT + 58.6)) : -40.64, pt = k => { const x = mistura(XT, XF, k / n), e = naBeira(x), y = yRampa(x); return [[x, y, e.z + .02], [x, y, dentro(x)], [x, y - 1.4, e.z + .02]]; };
             for (let k = 0; k < n; k++) { const [a, b, c] = pt(k), [d, e, f] = pt(k + 1); v.push(...a, ...d, ...b, ...b, ...d, ...e, ...a, ...c, ...d, ...d, ...c, ...f); }
@@ -1162,8 +1164,8 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
             const MT = pisoT(XV + .3, Z1) + .4, betaoV = mat(0xc3beb3, { roughness: 1 });
             ent.add(folha, tubo(.06, 2.95, verde, XF, 1.05, Z1), tubo(.06, 2.95, verde, XF, 1.05, Z2), malha([[XF, MT, Z2, X9, MT, Z9, Y9 - MT - .03]]));
             ent.add(caixa(.36, .5, Z1 - Z2 + .06, betaoV, XF, -.17, (Z1 + Z2) / 2)); // soleira de betão na porta: o degrau para a rampa
-            { const gr9 = mat(0x3c4146, { metalness: .4, roughness: .6 }), ra9 = mat(0x1a1d20), yG = pisoT(XV + .45, (Z1 + Z2) / 2) + .006; ent.add(caixa(.32, .02, Z1 - Z2, gr9, XF + .36, yG, (Z1 + Z2) / 2)); for (let x = XF + .23; x < XF + .5; x += .05) ent.add(caixa(.012, .025, Z1 - Z2 - .06, ra9, x, yG + .004, (Z1 + Z2) / 2)); } // grelha antes da soleira, do lado do terraço
-            { const gr9 = mat(0x5d6166, { metalness: .3, roughness: .7 }), ra9 = mat(0x25282b), L9 = VARANDIM - Z1, zm9 = (Z1 + VARANDIM) / 2, xv9 = XV + .26, yV = pisoT(xv9, zm9); jardim.add(prisma([[xv9, Z1, yV - .12, pisoT(xv9, Z1) - .015], [xv9, VARANDIM, yV - .12, pisoT(xv9, VARANDIM) - .015]], .14, ra9)); for (let z = Z1 + .04; z < VARANDIM; z += .07) jardim.add(caixa(.15, .015, .02, gr9, xv9, pisoT(xv9, z) - .005, z)); } // valeta junto ao murete, da porta até à porta dos balneários
+            { const gr9 = mat(0x3c4146, { metalness: .4, roughness: .6 }), ra9 = mat(0x1a1d20), zG1 = Z1, zG2 = Z9 + .2, xG = XF + .36, yG = Math.max(pisoT(XV + .25, zG1), pisoT(XV + .25, zG2), pisoT(XV + .5, zG2)) + .012; ent.add(caixa(.34, .05, zG1 - zG2, gr9, xG, yG - .02, (zG1 + zG2) / 2)); for (let x = xG - .14; x < xG + .15; x += .04) ent.add(caixa(.014, .02, zG1 - zG2 - .04, ra9, x, yG + .006, (zG1 + zG2) / 2)); } // grelha antes da soleira, do lado do terraço
+            { const gr9 = mat(0x5d6166, { metalness: .3, roughness: .7 }), ra9 = mat(0x25282b), L9 = VARANDIM - Z1, zm9 = (Z1 + VARANDIM) / 2, xv9 = XV + .26, yV = pisoT(xv9, zm9); const zz9 = Array.from({ length: 30 }, (_, n) => mistura(Z1, VARANDIM, n / 29)); jardim.add(prisma(zz9.map(z => [xv9, z, yV - .15, pisoT(xv9, z) + .006]), .16, ra9)); for (let z = Z1 + .03; z < VARANDIM; z += .05) jardim.add(caixa(.17, .012, .022, gr9, xv9, pisoT(xv9, z) + .014, z)); } // valeta junto ao murete, da porta até à porta dos balneários
             { const L9 = Math.hypot(X9 - XF, Z9 - Z2) + .1, o = caixa(L9, MT + .4, .2, betaoV, (XF + X9) / 2, (MT - .4) / 2, (Z2 + Z9) / 2); o.rotation.y = Math.atan2(Z2 - Z9, X9 - XF); ent.add(o); } // o mesmo murete até ao da estrada { const L9 = Math.hypot(X9 - XF, Z9 - Z2), o = caixa(L9, .06, .06, verde, (XF + X9) / 2, Y9 - .05, (Z2 + Z9) / 2); o.rotation.y = Math.atan2(Z2 - Z9, X9 - XF); ent.add(o); }
             cena.add(rigido(ent));
         }

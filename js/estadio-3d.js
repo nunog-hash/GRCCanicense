@@ -41,7 +41,7 @@ const puxa0 = X => { let a = X, b = X + PX[2] + PX[4]; for (let i = 0; i < 40; i
 }
 
 // o terraço, a seguir ao passeio: de nível até ao portão e, daí para a porta da rampa do bar, com caimento, sempre mais baixo do que o murete da estrada
-const CAI = .74, pisoT = (x, z) => .2 - CAI * Math.pow(limita((-48.5 - x) / 5.25), 1.15) * suave(limita((-37.2 - z) / 4.3));
+const CAI = .14, pisoT = (x, z) => .2 - CAI * Math.pow(limita((-48.5 - x) / 5.25), 1.15) * suave(limita((-37.2 - z) / 4.3));
 /* cada passo do scroll: câmara e estado do estádio.
    dia 0 = noite, 1 = dia | piso = metros que sobe o piso de cima do edifício sul | camadas = relvado aberto */
 const PASSOS = [
@@ -218,7 +218,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const desceMar = x => 34.3 * limita((-80 - x) / 165); // daqui para baixo, sempre inclinada até ao mar
     // a estrada sobe sempre, de sul para norte, sem patamares: [x, altura], ligados por uma curva que nunca desce
     // medida nas posições finais: do fundo da rampa do parque até ao cimo da bancada a inclinação é sempre a mesma, sem patamares
-    const SUBIDA = [[-250, -36], [-200, -21.5], [-165, -13.08], [-150, -11.4], [-120, -8.04], [-90, -4.68], [-68, -2.21], [-46, .25], [-24, 3.04], [0, 6.09], [20, 8.63], [40, 11.17], [70, 14.95], [130, 18.6], [200, 20.1]];
+    const SUBIDA = [[-250, -36], [-200, -21.5], [-165, -13.08], [-150, -11.4], [-120, -8.04], [-90, -4.68], [-68, -1.55], [-56, -.25], [-46, .3], [-24, 3.04], [0, 6.09], [20, 8.63], [40, 11.17], [70, 14.95], [130, 18.6], [200, 20.1]];
     const inclina8 = SUBIDA.slice(1).map((b, i) => (b[1] - SUBIDA[i][1]) / (b[0] - SUBIDA[i][0])), tang8 = SUBIDA.map((_, i) => !i || i === SUBIDA.length - 1 ? 0 : 2 * inclina8[i - 1] * inclina8[i] / (inclina8[i - 1] + inclina8[i]));
     const sobe8 = x => {
         if (x <= SUBIDA[0][0]) return SUBIDA[0][1];
@@ -1055,7 +1055,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             const o = new THREE.Mesh(g, mat(0xb3aea5, { roughness: 1, side: THREE.DoubleSide })); o.receiveShadow = true; bancada.add(o);
         }
         bancada.add(caixa(.24, 3.4, .4, mat(0xaaa294, { roughness: 1 }), -61.7, -1.3, -40.82));
-        bancada.add(caixa(.2, 1.2, 12, chaoBar, DEGRAU - .1, -.19, -35.9)); // rego de terra entre o terraço e o patamar
+        bancada.add(caixa(.2, 1.2, 12, chaoBar, DEGRAU - .1, -.41, -35.9)); // rego de terra, rente ao terraço entre o terraço e o patamar
         { // rampa: [x e z do lado do edifício, x e z do lado do murete]: a direito, a alargar para baixo, e só no fim faz a curva
 const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], [-58.75, -36.4, -62.5, -36.7], [-58.75, -34.2, -62.9, -34.7], [-58.9, -33.4, -63.1, -33.7], [-58.9, -31.4, -63.5, -32.8], [-58.9, -29.85, -64.2, -32.2], [-61.6, -29.85, -65.1, -31.95]];
             const meios = CORTES.map(([x1, z1, x2, z2]) => [(x1 + x2) / 2, (z1 + z2) / 2]), longos = [0];

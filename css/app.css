@@ -15508,3 +15508,6 @@ button.est-botao {
 @media (max-width:600px){.est .est-lado{flex-wrap:nowrap;gap:.5rem}.est .est-lado .est-botao{padding-left:.9rem;padding-right:.9rem;font-size:.8rem;white-space:nowrap}.est .est-lado .est-sub button{font-size:.8rem;padding-left:.7rem;padding-right:.7rem;white-space:nowrap}}
 
 .est .est-passo[hidden]{display:none}
+
+.inicio:has(.est-futuro[aria-expanded='true']) #est-som span,
+.inicio:has(#est-dentro[aria-pressed='true']) #est-som span { max-width: 0; margin: 0; opacity: 0; }

@@ -1369,3 +1369,10 @@ button.est-botao {
     .est-passo.escolhida .est-voltar-salas:hover { background: rgba(255, 255, 255, .1); }
     .est-voltar-salas svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
 }
+
+/* Por dentro: ao trocar de espaço ou voltar à lista, o menu entra devagar */
+@keyframes est-entra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.est-passo.troca h2, .est-passo.troca .est-salas, .est-passo.troca .est-sub, .est-passo.troca .est-voltar-salas, .est-passo.troca #est-sala { animation: est-entra .45s ease both; }
+.est-passo.troca .est-sub { animation-delay: .06s; }
+.est-passo.troca .est-voltar-salas { animation-delay: .12s; }
+@media (prefers-reduced-motion: reduce) { .est-passo.troca * { animation: none !important; } }

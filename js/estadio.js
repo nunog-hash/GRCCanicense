@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261221zr');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261221zv');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -110,7 +110,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261221zr');
+            const { criarSom } = await import('./estadio-som.js?v=20261221zv');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -268,7 +268,7 @@
         estadio?.sala(-1); escolhida(null);
     }
     // no computador: escolhido um espaço, as outras opções saem, o título passa a ser o espaço e há um botão para voltar à escolha
-    function escolhida(nome) { const s9 = passos[11], h = s9.querySelector('h2'); s9.classList.toggle('escolhida', !!nome); h.textContent = nome && matchMedia('(min-width: 768px)').matches ? nome : 'Por dentro'; }
+    function escolhida(nome) { const s9 = passos[11], h = s9.querySelector('h2'); s9.classList.remove('troca'); void s9.offsetWidth; s9.classList.add('troca'); s9.classList.toggle('escolhida', !!nome); h.textContent = nome && matchMedia('(min-width: 768px)').matches ? nome : 'Por dentro'; }
     $('#est-voltar-salas')?.addEventListener('click', () => { passear.escolheu = false; tresBancadas.forEach(b => b.setAttribute('aria-pressed', false)); estadio?.bancada(3); estadio?.bar(false); passear(); tema(); });
     botoes.forEach((b, i) => b.addEventListener('click', () => {
         passear.escolheu = true; sala(i); tema();
@@ -338,7 +338,7 @@
         if (sim) mostrarOpcoes(false);
         estadio?.futuro(sim ? 9 : -1);
     }
-    [parque, futuro].forEach(b => b.addEventListener('click', () => { if ($('#est-dentro')?.getAttribute('aria-pressed') === 'true') estadio?.entrada(false); }, true)); // ao abrir o parque ou os próximos anos, sai da entrada principal
+    [parque, futuro].forEach(b => b.addEventListener('click', () => { if ($('#est-dentro')?.getAttribute('aria-pressed') === 'true') estadio?.entrada(false); estadio?.bar(false); estadio?.bancada(3); estadio?.campo?.(false); }, true)); // ao abrir o parque ou os próximos anos, sai da entrada principal
     parque.addEventListener('click', () => abrirParque(estaciona.hidden));
     $('#est-sair').addEventListener('click', () => { abrirParque(false); parque.focus({ preventScroll: true }); });
     futuro.addEventListener('click', () => abrirFuturo(anos.hidden));

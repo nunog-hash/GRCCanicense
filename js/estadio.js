@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261221k');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261221l');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -103,7 +103,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261221k');
+            const { criarSom } = await import('./estadio-som.js?v=20261221l');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -216,7 +216,7 @@
     sentar.addEventListener('click', () => { const sim = sentar.getAttribute('aria-pressed') !== 'true', b = tresBancadas.find(o => o.getAttribute('aria-pressed') === 'true'); if (b) estadio?.bar(sim, +b.dataset.bancada); }); // sentado na bancada escolhida, a ver tudo à volta
     $('#est-bancadas [data-parar]').addEventListener('click', e => estadio?.parar(e.target.getAttribute('aria-pressed') !== 'true')); // carregar outra vez volta às três
     const subBar = $('#est-bar'), DENTRO = { // de fora, e os sítios onde se entra para a volta de 360 graus
-        3: [['Entrada', 'A entrada, com as casas de banho e a porta do bar.'], ['Balcão', 'Ao balcão, com a parede em ripas de madeira e o logo do bar iluminado.'], ['Sala de jogos', 'Ao fundo, os matraquilhos, o bilhar e a televisão grande.']],
+        3: [['Entrada', 'A entrada, com as casas de banho e a porta do bar.'], ['Balcão', 'Ao balcão, com a parede em ripas de madeira e o brasão iluminado.'], ['Sala de jogos', 'Ao fundo, os matraquilhos, o bilhar e a televisão grande.']],
         5: [['Atendimento', 'O balcão onde se recebem sócios, atletas e famílias.'], ['Salas', 'As salas de trabalho da secretaria.']],
         6: [['Churrasqueira', 'A churrasqueira e o fogão, ao lado da bancada.'], ['Mesas', 'As mesas corridas, para festas e convívios.']],
         7: [['Entrada', 'As primeiras mesas, junto à porta do patamar.'], ['Ao fundo', 'As mesas do fundo do salão.']],

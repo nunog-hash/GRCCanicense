@@ -2328,14 +2328,14 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
             const c = new THREE.Mesh(new THREE.ShapeGeometry(camisola), aceso([0x1f4fb0, 0xf28a1d, 0x1d2756][n], .35)); c.position.set(x, y + 1.55, z1 + .17); museu.add(c);
         });
         // mais para trás, junto ao recanto: a Taça da Madeira de 2015/16, num expositor de vidro com a base branca e o brasão à volta
-        const vidroM = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, transparent: true, opacity: .16, roughness: .1, depthWrite: false }), XF = -58.35, ZF = z2 - .78, baseM = aceso(0xffffff, .42); // as duas taças lado a lado, à frente do recanto
+        const vidroM = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, transparent: true, opacity: .16, roughness: .1, depthWrite: false }), XF = -57.6, ZF = z2 - .78, baseM = aceso(0xffffff, .42); // as duas taças lado a lado, à frente do recanto
         q(.86, .86, .86, baseM, XF, .52, ZF); { const v = new THREE.Mesh(new THREE.BoxGeometry(.84, 1.02, .84), vidroM); v.position.set(XF, y + 1.46, ZF); museu.add(v); } // base lisa, sem molduras
         taca('A', XF, y + .95, ZF, .74, 1, true); // a Taça da Madeira é de prata
-        { const X2b = XF + 1.5; q(.96, .9, .96, baseM, X2b, .54, ZF); const v = new THREE.Mesh(new THREE.BoxGeometry(.94, 1.14, .94), vidroM); v.position.set(X2b, y + 1.56, ZF); museu.add(v); taca('B', X2b, y + .99, ZF, .8, 0, false); } // ao lado, um expositor um pouco maior, com uma taça dourada de outra forma
+        /* só a taça de prata, ao meio */
         { // só o brasão, nos quatro lados da base
             const mB = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 }), im = new Image();
             im.onload = () => { mB.map = pintar(512, 512, (c, a, b) => { c.clearRect(0, 0, a, b); const k = Math.min(a / im.naturalWidth, b / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; c.drawImage(im, (a - w) / 2, (b - h) / 2, w, h); }); mB.opacity = 1; mB.needsUpdate = true; sujo = true; }; im.src = 'images/loja/brasao.webp';
-            [[XF, .436, .58, .53], [XF + 1.5, .486, .62, .55]].forEach(([X9, e9, w9, y9]) => [[-1, 0], [0, -1], [0, 1], [1, 0]].forEach(([dx, dz]) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w9, w9).rotateY(Math.atan2(dx, dz)), mB); o.position.set(X9 + dx * e9, y + y9, ZF + dz * e9); museu.add(o); }));
+            [[XF, .436, .58, .53]].forEach(([X9, e9, w9, y9]) => [[-1, 0], [0, -1], [0, 1], [1, 0]].forEach(([dx, dz]) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w9, w9).rotateY(Math.atan2(dx, dz)), mB); o.position.set(X9 + dx * e9, y + y9, ZF + dz * e9); museu.add(o); }));
         }
         { // só para quem está lá dentro: a parede das janelas em lâminas de madeira sobre azul escuro, e uma planta entre as janelas
             const gD = new THREE.Group(); gD.userData.vivo = true; gD.visible = false; museu.add(gD); dentroMus = gD;

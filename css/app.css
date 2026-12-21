@@ -15517,3 +15517,6 @@ button.est-botao {
     .est-som:not([aria-pressed='true']):not([aria-expanded='true']):not(#est-som):hover { background: rgba(29, 39, 86, .6); }
     .est-som:not([aria-expanded='true']):not(#est-som):hover span { max-width: 0; margin: 0; opacity: 0; }
 }
+
+#est-som.curto span { max-width: 0; margin: 0; opacity: 0; }
+#est-som.mostra.mostra span { max-width: 170px; margin: 0 4px 0 10px; opacity: 1; }

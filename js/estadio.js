@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261221zg');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261221zh');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -103,12 +103,14 @@
     const AMBIENTE = { 0: [.8, 1], 1: [.65, .6], 2: [.6, .4], 5: [.7, .5], 6: [1, .5], 7: [.8, .4], 9: [.9, .9], 13: [.8, 1] };
     const ouvir = () => som?.ambiente(...(AMBIENTE[atual] || [.5, .12]));
     function ligarSom() {
-        const b = $('#est-som');
+        const b = $('#est-som'); let fecha = 0;
+        // com o som ligado, o botão fica só no ícone: um toque mostra «Desligar o som», outro desliga; sem toque, volta a recolher
+        b.addEventListener('click', e => { clearTimeout(fecha); if (b.getAttribute('aria-pressed') === 'true' && !b.classList.contains('mostra')) { e.stopImmediatePropagation(); b.classList.add('mostra'); fecha = setTimeout(() => b.classList.remove('mostra'), 2600); return; } b.classList.remove('mostra'); b.classList.add('curto'); }, true);
         b.addEventListener('click', async () => {
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261221zg');
+            const { criarSom } = await import('./estadio-som.js?v=20261221zh');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');

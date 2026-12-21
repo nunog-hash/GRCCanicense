@@ -409,7 +409,7 @@
     opacity: 0;
     transition: max-width .35s, opacity .25s, margin .35s;
 }
-.inicio .est-som span,
+.inicio #est-som span,
 .est-som:hover span,
 .est-som:focus-visible span,
 .est-futuro[aria-expanded='true'] span {
@@ -445,13 +445,6 @@
     }
     .est-som {
         font-size: .74rem;
-    }
-    /* à chegada, no telemóvel, só os próximos anos têm o nome: os três botões não cabiam */
-    .inicio #est-som span,
-    .inicio #est-parque span {
-        max-width: 0;
-        margin: 0;
-        opacity: 0;
     }
 }
 .est-rodar {

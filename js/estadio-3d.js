@@ -250,6 +250,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const suporte = x => 2.3 * degrau(50.5, 54.5, x) * (1 - degrau(63, 76, x)); // por trás da bancada a terra e as plantas sobem até à estrada; só na terra a norte é que o chão fica mais baixo e se vê o muro
     const ruido = (x, z) => Math.sin(x * .071 + z * .037) * .5 + Math.sin(x * .023 - z * .081 + 2) * .5;
     const PLANO = { x1: -84, x2: 53, z1: -54, z2: 37.5 }; // recinto: campo, bancada, edifício e estacionamento
+    let camTec = null; // as camisolas emolduradas da área técnica: só se veem lá dentro
     let tvBar = null; // a televisão do bar, desenhada a mexer
     let ruaPorta = null; // a rede da estrada em frente à porta dos acessos
     const PISO = 2.85, BAIXO = -3 * PISO; // quatro pisos: estacionamento (0), 1, 2 e o das cabines (3), ao nível do campo
@@ -3588,6 +3589,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         }
         arame.opacity = vistaFut === 2 && tempoP() < 4600 ? 1 - .72 * suave(limita(fu)) : 1; // a bilheteira vê-se através da rede
         if (novos.visible && vistaFut !== 6 && (placar.clip.constant < 98 || !placar.quadro.visible || placar.cortina.visible || placar.mods.some(m => m.g.visible))) { placar.clip.constant = placar.clipL.constant = 99; placar.luzL.opacity = 0; placar.feixe.visible = placar.brilho.visible = false; placar.ecra.material.color.setScalar(1); placar.mods.forEach(m => { m.g.visible = false; }); placar.cortina.visible = false; [...placar.sapatas, ...placar.postes].forEach(o => { o.scale.y = 1; o.visible = true; }); placar.quadro.visible = placar.faixa.visible = true; placar.faixa.position.y = placar.y + 2.62 / 2 + .28; } // nas outras vistas já está feito
+        if (camTec) { const v = salaAcesa === 8 && (DI.quer || DI.k > .05); if (camTec.visible !== v) { camTec.visible = v; sujo = true; } }
         if (tvBar && DB.k > .02 && barVisto) tvBar(performance.now()); // o jogo na televisão do bar só corre com quem lá está
         if (novos.visible && vistaFut === 10 && DA.sel === 0) { const sg = Math.floor(Date.now() / 1000); if (placar.s !== -9 - sg) { placar.s = -9 - sg; placar.hora(new Date()); sujo = true; } } // no acesso ao Topo Poente o placar está desligado: só o relógio
         else if (novos.visible && vistaFut !== 6 && placar.s < -8) { placar.s = -1; placar.pintar(1, 1, 4471, false); }
@@ -3945,11 +3947,11 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         });
     }
     { // área técnica: na parede do lado do estacionamento, as camisolas novas do clube emolduradas
-        const Y = MUSEU.y + 1.55, moldura = mat(0x1b1e24, { roughness: .45 });
+        const Y = MUSEU.y + 1.55, moldura = mat(0x1b1e24, { roughness: .45 }); camTec = new THREE.Group(); camTec.userData.vivo = true; camTec.visible = false; tecnica.add(camTec);
         [['azul-frente', 18.45], ['azul-costas', 19.75], ['laranja-frente', 23.95], ['preta-frente', 25.15]].forEach(([nome, z]) => {
             const m = new THREE.MeshBasicMaterial({ color: 0xf4f3ef }), q = new THREE.Mesh(new THREE.PlaneGeometry(.92, 1.16).rotateY(Math.PI / 2), m), i = new Image(); m.userData.solto = true;
             i.onload = () => { m.map = pintar(460, 580, (c, a, b) => { c.fillStyle = '#f4f3ef'; c.fillRect(0, 0, a, b); const g = c.createLinearGradient(0, 0, 0, b); g.addColorStop(0, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(220,222,226,.6)'); c.fillStyle = g; c.fillRect(24, 24, a - 48, b - 48); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 14; c.shadowOffsetY = 6; const h = b - 90, w = h * i.naturalWidth / i.naturalHeight; c.drawImage(i, (a - w) / 2, 45, w, h); }); m.needsUpdate = true; sujo = true; }; i.src = `images/loja/camisola-${nome}.webp`;
-            q.position.set(-62.61, Y, z); tecnica.add(caixa(.05, 1.28, 1.04, moldura, -62.64, Y, z), q);
+            q.position.set(-62.61, Y, z); camTec.add(caixa(.05, 1.28, 1.04, moldura, -62.64, Y, z), q);
         });
     }
     juntar(museu); juntar(tampa); juntar(cozinha); juntar(tampaC); juntar(bilhar); juntar(tampaB); juntar(secretaria); juntar(tampaS); juntar(formacao); juntar(tampaF); juntar(tampaBar); juntar(tecnica); juntar(tampaT);

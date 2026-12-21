@@ -3145,6 +3145,12 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
             else { const m9 = Math.floor(seg / 60), q9 = seg % 60; [[Math.floor(m9 / 10), 410], [m9 % 10, 492], [Math.floor(q9 / 10), 598], [q9 % 10, 680]].forEach(([n, x]) => digito(c, n, x, 190, 66, 130, '#35e08a')); c.fillStyle = '#35e08a'; c.fillRect(572, 225, 14, 14); c.fillRect(572, 272, 14, 14); digito(c, 2, 396, 352, 40, 70, '#9fd8ff'); digito(c, 17, 446, 350, 22, 34, '#9fd8ff'); [12, 13, 14, 15, 16].forEach((n, k) => digito(c, n, 510 + k * 53, 352, 40, 70, '#9fd8ff')); }
             placar.t.needsUpdate = true;
         };
+        placar.hora = d => { // o placar desligado: só as horas certas, com os segundos a passar
+            const c = placar.t.image.getContext('2d'), a = 1160, b = 460; c.fillStyle = '#05070c'; c.fillRect(0, 0, a, b);
+            const n = [d.getHours(), d.getMinutes(), d.getSeconds()].map(v => String(v).padStart(2, '0')).join(''), W = 120, G = 26, xs = [70, 70 + W + G, 400, 400 + W + G, 730, 730 + W + G];
+            [...n].forEach((q, k) => digito(c, +q, xs[k], 110, W, 240, '#35e08a')); c.fillStyle = d.getSeconds() % 2 ? '#1a4a33' : '#35e08a'; [366, 696].forEach(x => { c.fillRect(x - 9, 180, 18, 18); c.fillRect(x - 9, 262, 18, 18); });
+            placar.t.needsUpdate = true;
+        };
         placar.t = pintar(1160, 460, () => {}); placar.pintar(1, 1, 4471, false);
         const ecra = new THREE.Mesh(new THREE.PlaneGeometry(W9, H9), new THREE.MeshBasicMaterial({ map: placar.t, toneMapped: false })); ecra.rotation.y = Math.PI; ecra.position.set(XP, YP, ZP9); const pg9 = new THREE.Group(); pg9.userData.vivo = true; novos.add(pg9); placar.ecra = ecra; placar.chao = CHAO9; placar.y = YP;
         // constrói-se à vista: primeiro as sapatas, depois sobem os postes, a seguir o painel e por fim a faixa e o ecrã a acender
@@ -3554,6 +3560,8 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         }
         arame.opacity = vistaFut === 2 && tempoP() < 4600 ? 1 - .72 * suave(limita(fu)) : 1; // a bilheteira vê-se através da rede
         if (novos.visible && vistaFut !== 6 && (placar.clip.constant < 98 || !placar.quadro.visible || placar.cortina.visible || placar.mods.some(m => m.g.visible))) { placar.clip.constant = placar.clipL.constant = 99; placar.luzL.opacity = 0; placar.feixe.visible = placar.brilho.visible = false; placar.ecra.material.color.setScalar(1); placar.mods.forEach(m => { m.g.visible = false; }); placar.cortina.visible = false; [...placar.sapatas, ...placar.postes].forEach(o => { o.scale.y = 1; o.visible = true; }); placar.quadro.visible = placar.faixa.visible = true; placar.faixa.position.y = placar.y + 2.62 / 2 + .28; } // nas outras vistas já está feito
+        if (novos.visible && vistaFut === 10 && DA.sel === 0) { const sg = Math.floor(Date.now() / 1000); if (placar.s !== -9 - sg) { placar.s = -9 - sg; placar.hora(new Date()); sujo = true; } } // no acesso ao Topo Poente o placar está desligado: só o relógio
+        else if (novos.visible && vistaFut !== 6 && placar.s < -8) { placar.s = -1; placar.pintar(1, 1, 4471, false); }
         if (novos.visible && vistaFut === 6) { // o relógio anda e, a certa altura, há golo
             const t9 = reduzido ? 1e5 : agora - trocaEm, f9 = (a, b) => suave(limita((t9 - a) / (b - a))), P = placar, sob = f9(200, 900), pos = f9(700, 2000), fim = t9 > 4300, fx = f9(4300, 4900), liga = f9(4900, 5600);
             P.clip.constant = P.clipL.constant = 99; P.luzL.opacity = 0; P.feixe.visible = P.brilho.visible = false;

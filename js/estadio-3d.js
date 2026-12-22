@@ -218,7 +218,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const desceMar = x => 34.3 * limita((-80 - x) / 165); // daqui para baixo, sempre inclinada até ao mar
     // a estrada sobe sempre, de sul para norte, sem patamares: [x, altura], ligados por uma curva que nunca desce
     // medida nas posições finais: do fundo da rampa do parque até ao cimo da bancada a inclinação é sempre a mesma, sem patamares
-    const SUBIDA = [[-250, -36], [-200, -21.5], [-165, -13.08], [-150, -11.4], [-120, -8.04], [-80, -3.24], [-40, 1.57], [0, 6.37], [40, 11.17] /* sempre a mesma inclinação, sem patamar no portão */, [70, 14.95], [130, 18.6], [200, 20.1]];
+    const SUBIDA = [[-250, -36], [-200, -21.5], [-165, -13.08], [-124, -8.23], [-83, -3.38], [-42, 1.47], [-1, 6.32], [40, 11.17] /* sempre a mesma inclinação, sem patamar no portão */, [70, 14.95], [130, 18.6], [200, 20.1]];
     const inclina8 = SUBIDA.slice(1).map((b, i) => (b[1] - SUBIDA[i][1]) / (b[0] - SUBIDA[i][0])), tang8 = SUBIDA.map((_, i) => !i || i === SUBIDA.length - 1 ? 0 : 2 * inclina8[i - 1] * inclina8[i] / (inclina8[i - 1] + inclina8[i]));
     const sobe8 = x => {
         if (x <= SUBIDA[0][0]) return SUBIDA[0][1];

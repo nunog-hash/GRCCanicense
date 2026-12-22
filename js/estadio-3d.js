@@ -749,7 +749,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             q(1.34, 1.05, 1.04, verdeL, 0, .74, 0); // direitos, de lados a prumo e tampa de nível
             q(1.44, .08, 1.14, verdeL, 0, 1.28, 0); q(1.4, .1, 1.12, tampaL, 0, 1.37, 0); q(1.2, .05, .5, tampaL, 0, 1.44, 0);
             [-1, 1].forEach(k => { q(.08, .06, .7, rodaL, k * .76, 1.16, 0); q(.05, .7, .03, verdeL, k * .3, .8, -.53); [-1, 1].forEach(z => { const r = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .07, 12).rotateZ(Math.PI / 2), rodaL); r.position.set(k * .48, .11, z * .34); g.add(r); }); });
-            const xL = empurra(-53.85) + .9; /* um pouco afastados da vedação, fora da grelha */ g.position.set(xL, pisoT(-53.3, z5) + .01, empurraZ(xL, z5)); g.rotation.y = -Math.PI / 2; g.scale.setScalar(.92); cena.add(direito(g)); lixo.push({ g, x: xL });
+            const xL = empurra(-53.85) + 1.25; /* um pouco afastados da vedação, fora da grelha */ g.position.set(xL, pisoT(-53.3, z5) + .01, empurraZ(xL, z5)); g.rotation.y = -Math.PI / 2; g.scale.setScalar(.92); cena.add(direito(g)); lixo.push({ g, x: xL });
         });
         cena.add(rigido(repetir(new THREE.CylinderGeometry(.06, .1, 10.4, 8), mat(0xc3cacf, { metalness: .4, roughness: .4 }), postes)));
         // árvores só a seguir à entrada do bar, por cima da esplanada
@@ -1166,9 +1166,9 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
             ent.add(folha, tubo(.06, 2.95, verde, XF, 1.05, Z1), tubo(.06, 2.95, verde, XF, 1.05, Z2), malha([[XF, MT, Z2, X9, MT, Z9, Y9 - MT - .03]]));
             ent.add(caixa(.36, .5, Z1 - Z2 + .06, betaoV, XF, -.17, (Z1 + Z2) / 2)); // soleira de betão na porta: o degrau para a rampa
             { zRua9 = Z9 - .05; /* uma só grelha, igual de ponta a ponta: alinhada com o edifício, encostada a ele, até ao murete da rua */
-                const gr9 = mat(0x5d6166, { metalness: .3, roughness: .7 }), ra9 = mat(0x25282b), LA = .26, zAte = x0 => { const xA = empurra(x0); let eA = null; for (let x = xA - 4; x < xA + 4; x += .03) { const e = BERMA(x); if (!eA || Math.abs(e.X - xA) < Math.abs(eA.X - xA)) eA = e; } return eA.z - .05; };
+                const gr9 = mat(0x5d6166, { metalness: .3, roughness: .7 }), ra9 = mat(0x25282b), LA = .36, zAte = x0 => { const xA = empurra(x0); let eA = null; for (let x = xA - 4; x < xA + 4; x += .03) { const e = BERMA(x); if (!eA || Math.abs(e.X - xA) < Math.abs(eA.X - xA)) eA = e; } return eA.z - .05; };
                 grelhaA = (onde, xA, za, zb) => { const n = Math.max(2, Math.ceil((zb - za) / .25)), zz = Array.from({ length: n + 1 }, (_, k) => mistura(za, zb, k / n)); onde.add(prisma(zz.map(z => [xA, z, pisoT(xA, z) - .15, pisoT(xA, z) + .006]), LA, ra9)); for (let z = za + .03; z < zb - .01; z += .05) onde.add(caixa(LA + .01, .012, .022, gr9, xA, pisoT(xA, z) + .014, z)); };
-                const xV = XV + .2; grelhaA(jardim, xV, zAte(xV), VARANDIM); grelhaA.zAte = zAte; } /* hoje: ao longo da vedação, desde o início dela por trás das caldeiras até ao murete da rua */
+                const xV = XV + .34; grelhaA(jardim, xV, zAte(xV), VARANDIM); grelhaA.zAte = zAte; } /* hoje: ao longo da vedação, desde o início dela por trás das caldeiras até ao murete da rua */
             /* a valeta junto ao murete é a mesma grelha, feita acima */
             { const L9 = Math.hypot(X9 - XF, Z9 - Z2) + .1, o = caixa(L9, MT + .4, .2, betaoV, (XF + X9) / 2, (MT - .4) / 2, (Z2 + Z9) / 2); o.rotation.y = Math.atan2(Z2 - Z9, X9 - XF); ent.add(o); } // o mesmo murete até ao da estrada { const L9 = Math.hypot(X9 - XF, Z9 - Z2), o = caixa(L9, .06, .06, verde, (XF + X9) / 2, Y9 - .05, (Z2 + Z9) / 2); o.rotation.y = Math.atan2(Z2 - Z9, X9 - XF); ent.add(o); }
             cena.add(rigido(ent));

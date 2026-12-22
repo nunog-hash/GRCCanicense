@@ -739,8 +739,8 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
                 const g = new THREE.Group(), q = (l, h, e, x, y) => g.add(caixa(l, h, e, az, k * x, y, 0));
                 q(w, HP, .04, w / 2, HP / 2 + .05); q(.05, HP, .07, w / 2, HP / 2 + .05); [.07, HP + .05, H].forEach(y => q(w, .07, .07, w / 2, y)); [.04, w - .04].forEach(x => q(.08, H, .08, x, H / 2 + .03));
                 const a = [.08, H - .06], b = [w - .08, HP + .12], d = caixa(Math.hypot(b[0] - a[0], b[1] - a[1]), .055, .05, az, k * w / 2, (a[1] + b[1]) / 2, 0); d.rotation.z = k * Math.atan2(b[1] - a[1], b[0] - a[0]); g.add(d);
-                g.add(malha([[0, HP + .05, 0, k * w, HP + .05, 0, H - HP - .05]]), caixa(.06, .16, .1, mat(0x2a3342), k * (w - .04), 1.05, 0));
-                g.position.set(p.x + Math.cos(ang) * k * .27 - Math.sin(ang) * .2, SOL, p.z - Math.sin(ang) * k * .27 - Math.cos(ang) * .2); g.rotation.y = ang; /* por dentro dos pilares, do lado do campo */
+                g.add(malha([[0, HP + .05, 0, k * w, HP + .05, 0, H - HP - .05]]), caixa(.06, .16, .1, az, k * (w - .04), 1.05, 0)); // o fecho da cor do portão, sem preto a meio
+                g.position.set(p.x + Math.cos(ang) * k * .27 + Math.sin(ang) * .2, SOL, p.z - Math.sin(ang) * k * .27 + Math.cos(ang) * .2); g.rotation.y = ang; /* por dentro dos pilares, do lado do campo */
                 cena.add(rigido(g)); PORTAO.push({ g, r0: g.rotation.y, abre });
             });
             // rampa de cimento do lado da estrada: nada à esquerda, mais alta à direita
@@ -752,10 +752,10 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             const Y = .215, XP = -40.92, e2 = (() => { let m = null; for (let x = XP - 5; x < XP + 1; x += .04) { const e = beira(x); if (!m || Math.abs(e.x - XP) < Math.abs(m.x - XP)) m = e; } return m; })(), alt = y => Math.max(Y + .012, y + .03);
             const cima = [[puxa0(pa.x) + .1, SOL - .01, pa.z], [pb.x, SOL - .01, pb.z], [XP, alt(pb.y + .12), e2.z]], baixo = [[puxa0(pa.x) + .7, Y + .004, pa.z + 1.9], [pb.x + .95, Y + .004, pb.z + 3.3], [XP, Y + .004, e2.z + 4.5]];
             const v = [], tri = (...k) => k.forEach(q2 => v.push(...q2)), no = p2 => [p2[0], -.1, p2[2]];
-            for (let n = 0; n < 2; n++) { tri(cima[n], baixo[n], cima[n + 1]); tri(cima[n + 1], baixo[n], baixo[n + 1]); } { /* do primeiro pilar para a esquerda, ao longo do murete, a rampa morre devagar até ao chão do terraço */ const L9 = Math.hypot(pa.x - pb.x, pa.z - pb.z), ux = (pa.x - pb.x) / L9, uz = (pa.z - pb.z) / L9, fim9 = [puxa0(pa.x + ux * 2.2) + .1, Y + .004, pa.z + uz * 2.2 + .05]; tri(cima[0], fim9, baixo[0]); }
+            for (let n = 0; n < 2; n++) { tri(cima[n], baixo[n], cima[n + 1]); tri(cima[n + 1], baixo[n], baixo[n + 1]); } const fim9 = (() => { /* do primeiro pilar para a esquerda, curto, a rampa morre até ao chão do terraço, longe do mastro */ const L9 = Math.hypot(pa.x - pb.x, pa.z - pb.z), ux = (pa.x - pb.x) / L9, uz = (pa.z - pb.z) / L9; return [puxa0(pa.x + ux * .9) + .1, Y + .004, pa.z + uz * .9 + .05]; })(); tri(cima[0], fim9, baixo[0]);
             const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals();
             const o = new THREE.Mesh(g, mat(0xb4ac9d, { roughness: 1, side: THREE.DoubleSide })); o.receiveShadow = true; cena.add(o);
-            const r = []; for (let k = 1; k < 12; k++) for (let n = 0; n < 2; n++) [n, n + 1].forEach(w => r.push(...cima[w].map((u, d) => mistura(u, baixo[w][d], k / 12) + (d === 1 ? .012 : 0))));
+            const r = []; for (let k = 1; k < 12; k++) r.push(...cima[0].map((u, d) => mistura(u, fim9[d], k / 12) + (d === 1 ? .012 : 0)), ...baixo[0].map((u, d) => mistura(u, fim9[d], k / 12) + (d === 1 ? .012 : 0))); /* as linhas continuam no acabamento */ for (let k = 1; k < 12; k++) for (let n = 0; n < 2; n++) [n, n + 1].forEach(w => r.push(...cima[w].map((u, d) => mistura(u, baixo[w][d], k / 12) + (d === 1 ? .012 : 0))));
             cena.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(r, 3)), new THREE.LineBasicMaterial({ color: 0x8f8979 })));
         }
         const [q1, q] = entrada(-63.2, -61.5, 2.2, mat(0x7fa195), 1), topoP = Math.max(q1.y, q.y) + 4.6;

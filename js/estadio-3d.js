@@ -214,7 +214,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
 
     /* ---------- estrada, encosta e mar ---------- */
     // eixo da ER205, medido na fotografia aérea: [x, z], já nas posições finais, para a curva sair seguida, sem bicos
-    const ESTRADA = [[230, -2], [160, -16], [101, -41], [79, -50], [64, -56], [41, -63], [26, -65.6], [0, -64.6], [-18, -60.4], [-37, -54.3], [-57, -49.1], [-79, -41], [-98, -39], [-120, -41.5], [-145, -46], [-170, -53], [-196, -64], [-214, -79], [-225, -100], [-231, -127], [-234, -154], [-232, -196], [-224, -258]]; // a sul, o traçado do mapa: desce sempre, vira à direita para o Caniço e deixa de se ver, atrás da encosta
+    const ESTRADA = [[230, -2], [160, -16], [101, -41], [79, -50], [64, -56], [41, -63], [26, -65.6], [0, -64.6], [-18, -60.4], [-37, -55.4], [-57, -49.6], [-79, -41], [-98, -39], [-120, -41.5], [-145, -46], [-170, -53], [-196, -64], [-214, -79], [-225, -100], [-231, -127], [-234, -154], [-232, -196], [-224, -258]]; // a sul, o traçado do mapa: desce sempre, vira à direita para o Caniço e deixa de se ver, atrás da encosta
     const desceMar = x => 34.3 * limita((-80 - x) / 165); // daqui para baixo, sempre inclinada até ao mar
     // a estrada sobe sempre, de sul para norte, sem patamares: [x, altura], ligados por uma curva que nunca desce
     // medida nas posições finais: do fundo da rampa do parque até ao cimo da bancada a inclinação é sempre a mesma, sem patamares
@@ -721,9 +721,9 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
                 cena.add(rigido(g)); PORTAO.push({ g, r0: g.rotation.y, abre });
             });
             // rampa de cimento do lado da estrada: nada à esquerda, mais alta à direita
-            const n = [-Math.sin(ang), -Math.cos(ang)], P5 = (p, d, y) => [p.x + n[0] * d, y, p.z + n[1] * d], v = [], tri = (...t) => t.forEach(e => v.push(...e)), A1 = P5(pa, -.2, SOL), B1 = P5(pb, -.2, SOL), A2 = P5(pa, .2, SOL), B2 = P5(pb, .2, SOL), A3 = P5(pa, 1.25, pa.y + .015), B3 = P5(pb, .5, pb.y + .015), A4 = P5(pa, .2, pa.y - .3), A0 = P5(pa, -.2, -.1), B0 = P5(pb, -.2, -.1);
+            const n = [-Math.sin(ang), -Math.cos(ang)], P5 = (p, d, y) => [p.x + n[0] * d, y, p.z + n[1] * d], v = [], tri = (...t) => t.forEach(e => v.push(...e)), A1 = P5(pa, -.2, SOL), B1 = P5(pb, -.2, SOL), A2 = P5(pa, .2, SOL), B2 = P5(pb, .2, SOL), A3 = P5(pa, 1.3, pa.y + .015), B3 = P5(pb, 1.3, pb.y + .015), A4 = P5(pa, .2, pa.y - .3), A0 = P5(pa, -.2, -.1), B0 = P5(pb, -.2, -.1);
             tri(A1, B1, A2); tri(A2, B1, B2); tri(A2, B2, A3); tri(A3, B2, B3); tri(A2, A3, A4); tri(A1, A0, B1); tri(B1, A0, B0);
-            const gr = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); gr.computeVertexNormals(); const o = new THREE.Mesh(gr, mat(0xb4ac9d, { roughness: 1, side: THREE.DoubleSide })); o.receiveShadow = true; const g = new THREE.Group(); g.add(o); cena.add(rigido(g));
+            const gr = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); gr.computeVertexNormals(); const o = new THREE.Mesh(gr, mat(0x46484f, { roughness: 1, side: THREE.DoubleSide })); o.receiveShadow = true; const g = new THREE.Group(); g.add(o); cena.add(rigido(g)); /* em alcatrão, a subir da estrada aos dois pilares, para os carros entrarem */
         }
         { // rampa de cimento, suave: desce da estrada para o terraço, do primeiro pilar do portão até encostar à parede do emblema
             const Y = .215, XP = -40.92, e2 = (() => { let m = null; for (let x = XP - 5; x < XP + 1; x += .04) { const e = beira(x); if (!m || Math.abs(e.x - XP) < Math.abs(m.x - XP)) m = e; } return m; })(), alt = y => Math.max(Y + .012, y + .03);

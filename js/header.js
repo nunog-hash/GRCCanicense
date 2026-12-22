@@ -9,7 +9,7 @@ const menuItems = [
         submenu: [
             { title: "História", url: "historia.html" },
             { title: "Palmarés", url: "palmares.html" },
-            { title: "Estádio GRCC", url: "estadio-88.html" },
+            { title: "Estádio GRCC", url: "estadio-89.html" },
             { title: "Presidente", url: "presidente.html" },
             { title: "Institucional", url: "institucional.html" }
         ]

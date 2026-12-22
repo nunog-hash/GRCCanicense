@@ -231,7 +231,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const P = new THREE.CatmullRomCurve3(ESTRADA.map(([x, z]) => new THREE.Vector3(x, 0, z))).getSpacedPoints(420).map(q => { const x = puxa0(q.x); return new THREE.Vector3(x, alturaEstrada(x), q.z); });
         const zEm = X => { let m = P[0]; P.forEach(q => { if (Math.abs(q.x - X) < Math.abs(m.x - X)) m = q; }); return m.z; }, xa = -6, xj = -100, xk = -170, za = zEm(xa), zj = zEm(xj), zk = zEm(xk);
         const linhaA = x => za + (zj - za) * (x - xa) / (xj - xa), linhaB = x => zj + (zk - zj) * (x - xj) / (xk - xj); /* duas retas, como no satélite: ao longo do estádio até à rampa do parque, e daí para sul; a esquina arredondada */
-        P.forEach(q => { const w = suave(limita((30 - q.x) / 36)) * suave(limita((q.x - xk + 15) / 15)), s9 = suave(limita((q.x - xj + 9) / 18)); q.z = mistura(q.z, mistura(linhaB(q.x), linhaA(q.x), s9), w); });
+        P.forEach(q => { const w = suave(limita((30 - q.x) / 36)) * suave(limita((q.x - xk + 15) / 15)), s9 = suave(limita((q.x - xj + 32) / 64)) /* curva larga, como no vídeo: começa junto ao bar e acaba depois da rampa */; q.z = mistura(q.z, mistura(linhaB(q.x), linhaA(q.x), s9), w); });
         return new THREE.CatmullRomCurve3(P); })();
     curva.arcLengthDivisions = 2400;
     const LARGA0 = X => 3.4 * degrau(-185, -105, X) * (1 - degrau(70, 125, X)), ALARGA = [], LARGA = X => { const i = limita((X + 260) * 2, 0, 860), n = Math.floor(i), a = ALARGA[n], b = ALARGA[n + 1]; return a === undefined || b === undefined ? LARGA0(X) : mistura(a, b, i - n); }; // junto ao estádio a estrada é mais larga, sempre por igual, para o lado de lá

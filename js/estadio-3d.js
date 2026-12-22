@@ -3536,13 +3536,13 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
     const VP = [[[-110, -2.1, -41], [-95, -5.4, -26]], [[-100.4, -1.6, -34.5], [-89, -7.6, -17.5]], [[-91.2, -4.6, -17.6], [-80, -7.3, -12.6]], [[-87.6, -5.9, -13.6], [-78, -7.1, -12.2]], [[-81.5, -3.2, -13.4], [-70, -7.6, -1]], movel ? [[-86, 10, -23.5], [-69.5, -9.5, -.5]] : [[-83.4, 7.4, -22.5], [-71.2, -8.8, -2.6]]];
     let pausaP = null; const tempoP = () => reduzido ? 1e5 : (pausaP ?? performance.now()) - trocaEm, VPv = [new THREE.Vector3(), new THREE.Vector3()];
     const CAMINHO = new THREE.CatmullRomCurve3([
-        ...[-214, -200, -186, -172, -158, -146, -134, -122, -112].map(x => /* desde o início da estrada */ { const e = eixoEstrada.reduce((u, q) => Math.abs(q.x - x) < Math.abs(u.x - x) ? q : u), b = eixoEstrada[Math.min(280, eixoEstrada.indexOf(e) + 1)], a = eixoEstrada[Math.max(0, eixoEstrada.indexOf(e) - 1)], k = b.x > a.x ? 1 : -1, L = Math.hypot(b.x - a.x, b.z - a.z); return new THREE.Vector3(e.x - (b.z - a.z) * k / L * 1.9, e.y + 3.5, e.z + (b.x - a.x) * k / L * 1.9); }), // a subir, pela faixa da direita
+        ...[-176, -164, -152, -140, -128, -119, -112].map(x => /* desde o início da estrada */ { const e = eixoEstrada.reduce((u, q) => Math.abs(q.x - x) < Math.abs(u.x - x) ? q : u), b = eixoEstrada[Math.min(280, eixoEstrada.indexOf(e) + 1)], a = eixoEstrada[Math.max(0, eixoEstrada.indexOf(e) - 1)], k = b.x > a.x ? 1 : -1, L = Math.hypot(b.x - a.x, b.z - a.z); return new THREE.Vector3(e.x - (b.z - a.z) * k / L * 1.9, e.y + 3.5, e.z + (b.x - a.x) * k / L * 1.9); }), // a subir, pela faixa da direita
         ...[6, 14, 22, 30, 38, 46, 52, 60].map(n => { const q = PONTOS_A[n]; return new THREE.Vector3(q.x, pisoA(q.x, q.z, q.y) + mistura(3.6, 2.5, limita(n / 40)), q.z); }) // e pela rampa abaixo
     ], false, 'centripetal'); CAMINHO.arcLengthDivisions = 600;
     const LC = CAMINHO.getLength(), PARA = (() => { let u = 0; while (u < 1 && CAMINHO.getPointAt(u).x < -88.6) u += .002; return u; })(); // pára em frente ao portão
     const olharC = (u, v) => { CAMINHO.getPointAt(Math.min(1, u + 13 / LC), v); v.y -= 1.5; return v; };
     const FIMde = new THREE.CatmullRomCurve3([CAMINHO.getPointAt(PARA), ...VP.slice(-2).map(q => new THREE.Vector3(...q[0]))], false, 'centripetal'), FIMpara = new THREE.CatmullRomCurve3([olharC(PARA, new THREE.Vector3()), ...VP.slice(-2).map(q => new THREE.Vector3(...q[1]))], false, 'centripetal');
-    const voltaP = () => { if (pausaP !== null) { VPv[0].copy(FUT.de); VPv[1].copy(FUT.para); return VPv; } /* parado: a câmara fica onde está */ const t = tempoP(); if (t < 14000) { const k = limita((t - 500) / 12000), u = PARA * mistura(k, suave(k), .75); CAMINHO.getPointAt(u, VPv[0]); olharC(u, VPv[1]); } else { const k = suave(limita((t - 14000) / 4400)); FIMde.getPoint(k, VPv[0]); FIMpara.getPoint(k, VPv[1]); } return VPv; };
+    const voltaP = () => { if (pausaP !== null) { VPv[0].copy(FUT.de); VPv[1].copy(FUT.para); return VPv; } /* parado: a câmara fica onde está */ const t = tempoP(); if (t < 11500) { const k = limita((t - 500) / 9500), u = PARA * mistura(k, suave(k), .75); CAMINHO.getPointAt(u, VPv[0]); olharC(u, VPv[1]); } else { const k = suave(limita((t - 11500) / 4400)); FIMde.getPoint(k, VPv[0]); FIMpara.getPoint(k, VPv[1]); } return VPv; };
     FUTUROS[9] = [CAMINHO.getPointAt(0), olharC(0, new THREE.Vector3())];
     const LV = (movel ? [[-47.2, 7.4, -44], [-55.2, -1.3, -40.9]] : [[-47.8, 5.8, -43.2], [-55.2, 1.3, -41.4]]).map(q => new THREE.Vector3(...q)); // a loja vista do terraço
     const V3 = (...q) => new THREE.Vector3(...q), VTN = movel ? [[V3(9, 17, -74), V3(2, 4.6, -54)], [V3(3.5, 12.5, -66), V3(-2.6, 6, -53)], [V3(32, 19, -58.5), V3(30, 3, -49.6)], [V3(45, 10.5, -20), V3(36.5, 4.6, -44.5)]] : [[V3(8, 13.5, -69), V3(.6, 5.6, -54)], [V3(4.6, 10.6, -62), V3(-1.4, 6.6, -53)], [V3(33, 14.5, -55.5), V3(29, 3, -49.5)], [V3(44, 8.6, -19), V3(31.4, 2.6, -40.5)]]; FUTUROS[10] = VTN[0]; { const b9 = BRASAO(movel); FUTUROS[11] = [V3(...b9.de), V3(...b9.para)]; } // ao abrir os próximos anos, antes de se escolher: o emblema junto à entrada
@@ -3570,7 +3570,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
     { /* na vista do parque: um clique ou um toque no ecrã pára o movimento; outro, e continua */ let p0 = null;
         tela.addEventListener('pointerdown', e => { p0 = { x: e.clientX, y: e.clientY, t: performance.now() }; });
         tela.addEventListener('pointerup', e => { if (!p0 || vistaFut !== 9 || fut < .5 || reduzido) return; const toque = Math.hypot(e.clientX - p0.x, e.clientY - p0.y) < 8 && performance.now() - p0.t < 450; p0 = null; if (!toque) return;
-            const agora9 = performance.now(); if (pausaP !== null) { trocaEm += agora9 - pausaP; pausaP = null; } else if (agora9 - trocaEm < 18400) pausaP = agora9; sujo = true; }); }
+            const agora9 = performance.now(); if (pausaP !== null) { trocaEm += agora9 - pausaP; pausaP = null; } else if (agora9 - trocaEm < 15900) pausaP = agora9; sujo = true; }); }
     /* Troca dos termoacumuladores: um anel de luz sobe por cada um; por baixo dele já está a bomba de calor, por cima ainda está o antigo. */
     const ANEL = termos.map((T, n) => {
         const antigo = new THREE.Plane(new THREE.Vector3(0, 1, 0), 99), novo = new THREE.Plane(new THREE.Vector3(0, -1, 0), 99), B = bombas[n];
@@ -3850,7 +3850,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         const kBar = suave(limita(desce * estado.salas * 1.02)); cheio.visible = desce > .02 && !kFut;
         if (kBar) { deV.lerp(aux.fromArray(SB.de), kBar); paraV.lerp(aux.fromArray(SB.para), kBar); }
         poco.visible = salaAcesa < 3 || salaAcesa > 9 || estado.salas < .03 && estado.piso < .05; tapaP.visible = !poco.visible;
-        const parqueV = vistaFut === 9 && fut > .2; PORTAP.forEach(({ fo, abre }) => { fo.rotation.y = abre * (parqueV ? suave(limita((tempoP() - 11900) / 1900)) : 1); });
+        const parqueV = vistaFut === 9 && fut > .2; PORTAP.forEach(({ fo, abre }) => { fo.rotation.y = abre * (parqueV ? suave(limita((tempoP() - 9400) / 1900)) : 1); });
         festa.visible = volta < .45 && kBar < .5 && !parqueV;
         carrinhas.visible = !festa.visible && (salaAcesa < 5 || salaAcesa > 9); const em360 = comDentro() && DD().k > .5; carrosP.visible = !festa.visible && (volta < .1 || em360); bordaP.visible = volta < .35 || em360; // de dentro, a toda a volta, o parque vê-se como é
         if (festa.visible && (estado.sul > .04 || !festejou)) { festejou = true; festejar(reduzido ? 4000 : agora); }

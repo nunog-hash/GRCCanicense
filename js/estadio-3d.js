@@ -284,7 +284,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const limiteP = z => { for (let i = 1; i < VEDA_P.length - 1; i++) { const [a, b] = VEDA_P[i - 1], [c, e] = VEDA_P[i]; if (z >= b && z <= e) return mistura(a, c, (z - b) / (e - b)); } return z < 0 ? -79.75 : z > 14.9 ? -67 : -75.1; }; // onde está a vedação a esta altura do parque
     const RAMPA_A = new THREE.CatmullRomCurve3([[-103, -39.6], [-100.2, -35.2], [-95.6, -28.4], [-92.6, -23], [-89.6, -17.4], [-86.7, -13.9], [-83.2, -12.7], [-79.7, -12.85], [-74, -13]].map(([x, z]) => new THREE.Vector3(x, 0, z))), PONTOS_A = RAMPA_A.getSpacedPoints(64);
     { // a estrada passa em cima: a rampa sai à altura dela e desce a pique, sempre com a mesma inclinação, até ao parque
-        const passoA = RAMPA_A.getLength() / 64, fim = PONTOS_A.findIndex(q => q.x > -91.5) * passoA /* chega ao nível do parque antes das portas do posto */, y0 = alturaEstrada(-100.5); PONTOS_A.forEach((q, n) => { const u = n * passoA, k = limita((u - 4.6) / (fim - 4.6)); q.y = mistura(y0, BAIXO, mistura(k, suave(k), .3)); q.esq = 2.3 + .5 * (1 - degrau(4, 10, u)); q.dir = 2.3 + 3 * (1 - degrau(4, 14, u)); });
+        const passoA = RAMPA_A.getLength() / 64, fim = PONTOS_A.findIndex(q => q.x > -91.5) * passoA /* chega ao nível do parque antes das portas do posto */, y0 = alturaEstrada(-100.5); PONTOS_A.forEach((q, n) => { const u = n * passoA, k = limita((u - 4.6) / (fim - 4.6)); q.y = mistura(Math.min(y0, alturaEstrada(q.x)), BAIXO, mistura(k, suave(k), .3)); /* à saída da estrada acompanha-lhe a inclinação: não faz lomba */ q.esq = 2.3 + .5 * (1 - degrau(4, 10, u)); q.dir = 2.3 + 3 * (1 - degrau(4, 14, u)); });
         PONTOS_A.forEach((q, n) => { const a = PONTOS_A[Math.max(0, n - 1)], b = PONTOS_A[Math.min(64, n + 1)], L = Math.hypot(b.x - a.x, b.z - a.z); q.nx = -(b.z - a.z) / L; q.nz = (b.x - a.x) / L; }); // a normal aponta para a direita de quem entra
     }
     const pisoA = (x, z, y) => { const [d, q] = ate(x, z), i = eixoEstrada.indexOf(q), a = eixoEstrada[Math.max(0, i - 1)], b = eixoEstrada[Math.min(280, i + 1)], L = Math.hypot(b.x - a.x, b.z - a.z), u = ((x - q.x) * (b.x - a.x) + (z - q.z) * (b.z - a.z)) / L; return mistura(alturaEstrada(q.x + u * (b.x - a.x) / L), y, degrau(4.4, 7.8, d)); }; // junto à estrada, a rampa acompanha-lhe o piso, sem degrau
@@ -615,7 +615,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     for (let i = 0; i < 260; i++) { const x = -26 + acaso() * 20, z = 43 + acaso() * 4, h = 1.6 + acaso() * 2.2; canas.push([x, altura(x, z) + h / 2, z, [1, h, 1], [0xb7a578, 0x9c8f5c, 0x7f8850][i % 3], 0, (acaso() - .5) * .3, (acaso() - .5) * .3]); }
     for (let i = 0; i < 90; i++) { const x = 59 + acaso() * 3, z = -30 + acaso() * 70, s = .5 + acaso() * .9; copas.push([x, altura(x, z) + .2, z, s, 0x58733a, acaso() * 6]); }
     cena.add(repetir(new THREE.CylinderGeometry(.05, .07, 1, 4), mat(0xffffff), canas));
-    const MASTROS = [], PORTAO = [], jardim = new THREE.Group(), frenteC = new THREE.Group(), termos = [], bombas = [], lixo = [], helices = [], portasC = [];
+    const PORTAS_E = [], MASTROS = [], PORTAO = [], jardim = new THREE.Group(), frenteC = new THREE.Group(), termos = [], bombas = [], lixo = [], helices = [], portasC = [];
     cena.add(jardim, frenteC);
     const prisma = (pts, w, m) => { // peça corrida, com as esquinas cortadas em meia-esquadria: pts = [x, z, base, topo]
         const v = [], lados = pts.map(([x, z], i) => {
@@ -659,9 +659,9 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         BERMA = beira;
         const naFinal = X => { const x0 = puxa0(X); let m = null; for (let x = x0 - 3.2; x < x0 + .5; x += .02) { const e = beira(x); if (!m || Math.abs(e.x - x0) < Math.abs(m.x - x0)) { m = e; m.p = x; } } const k = X < PX[0] && X > PX[0] - PX[1] - PX[2] ? 1 + PX[2] / PX[1] : 1; return { ...m, x: X, r: Math.atan2(Math.sin(m.r), Math.cos(m.r) * k) }; }; // ponto da vedação já com o passeio alargado
         const G1 = naFinal(-48.1).p, G2 = naFinal(-43.95).p, livre = x => (x > G1 && x < G2) || (x > -63.2 && x < -61.5);
-        const CANTO = MURO_R[0], salto = CANTO.y - beira(CANTO.x).y - .82, sobeM = e => salto * (1 - limita((e.x - CANTO.x) / 7)), noCanto = { ...beira(CANTO.x), x: CANTO.x, X: empurra(CANTO.x), z: CANTO.z }; // na esquina da rampa o murete chega à altura do muro que lá começa
+        const CANTO = MURO_R[0], salto = CANTO.y - beira(CANTO.x).y - .82, sobeM = e => 0 * salto * (1 - limita((e.x - CANTO.x) / 7)), /* do pilar do portão azul ao pilar da entrada do bar: sempre à mesma altura acima da estrada */ noCanto = { ...beira(CANTO.x), x: CANTO.x, X: empurra(CANTO.x), z: CANTO.z }; // na esquina da rampa o murete chega à altura do muro que lá começa
         const yRp = (() => { let m = null; for (let x = -64.1; x < -59.6; x += .04) { const e = beira(x); if (!m || Math.abs(e.x + 60.1) < Math.abs(m.x + 60.1)) m = e; } const y9 = m.y + .34; return x => mistura(.205 - CAI - .17, y9, Math.pow(limita((-53.75 - x) / 6.35), .8)); })(); // a rampa do bar, como em baixo
-        const naRampaM = e => limita((e.x + 60.6) / .5) * limita((-53.1 - e.x) / .5), altoM = e => { const y0 = e.y + .5 + MUR(e.X) + sobeM(e), k = naRampaM(e); return k ? mistura(y0, yRp(Math.min(-53.75, e.x)) + .42, k) : y0; }; // ao lado da rampa, o murete fica à altura do da porta
+        const naRampaM = e => 0 * limita((e.x + 60.6) / .5) * limita((-53.1 - e.x) / .5), /* o murete da rua fica uniforme, sem degrau junto à rampa */ altoM = e => { const y0 = e.y + .5 + MUR(e.X) + sobeM(e), k = naRampaM(e); return k ? mistura(y0, yRp(Math.min(-53.75, e.x)) + .42, k) : y0; }; // ao lado da rampa, o murete fica à altura do da porta
         let desde9 = 99; // um poste a cada 2,4 m, do lado de fora da rede
         for (let x = 168, a = beira(x), i = 0, dx5 = .8; x > MURO_R[0].x; x -= dx5, i += dx5 / .8) { // vedação desde as primeiras árvores, com o portão principal junto à bancada
             dx5 = x < G2 + 3 && x > G1 - 2 ? .1 : .8; const n = x - dx5 <= CANTO.x + .15 ? noCanto : beira(x - dx5), topo = (a.y + n.y) / 2 + .5, baixo = x < -44 || x > -22 ? Math.min(a.y, n.y) - 1.1 : -.2- suporte(x) * 1.15;
@@ -1236,6 +1236,12 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
             bancada.add(g);
         });
         [.05, 1.05, 2.1].forEach(d => bancada.add(tubo(.035, 1.1, ferro, x0 + k * d, NIVEL - alto * d / 2.1 + .52, meio + .72)));
+        { /* porta simples, branca, entre a parede e a guarda: do lado do Topo Poente no cimo da escada, do lado do Sector Norte no início */
+            const branco = mat(0xf4f5f7, { roughness: .45 }), f = new THREE.Group(), L = 1.36, H = 1.02, q = (a, b, c, y, z) => f.add(caixa(a, b, c, branco, 0, y, z));
+            [.08, .5, H - .02].forEach(y => q(.04, .04, L, y, L / 2)); [.02, L - .02].forEach(z => q(.045, H, .045, H / 2, z)); for (let z = .13; z < L - .08; z += .11) q(.018, H - .1, .018, H / 2 + .02, z); q(.06, .12, .05, .9, L - .1); /* fecho */
+            const cimo = k < 0, xg = cimo ? x0 + k * .02 : x0 + k * 2.1, yg = cimo ? NIVEL : TOPO2; f.position.set(xg, yg, meio - .69); f.userData.vivo = true; bancada.add(f, tubo(.025, H + .06, branco, xg, yg + H / 2, meio - .69), tubo(.025, H + .06, branco, xg, yg + H / 2, meio + .69));
+            PORTAS_E.push({ g: f, lado: cimo ? 0 : 1, k });
+        }
     });
     { // barreira de terra vermelha por trás da bancada norte
         const g = new THREE.PlaneGeometry(28.6, 7, 28, 7), v = g.attributes.position, tufos = [];
@@ -3533,7 +3539,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         aux.set(P9.x + Math.sin(DA.a) * 6, P9.y - (DA.sel ? .7 : .9), P9.z + Math.cos(DA.a) * 6);
         if (!C || reduzido) { Av[0].lerpVectors(V[0], P9, e); Av[1].lerpVectors(V[1], aux, e); return Av; }
         const dS = -4.5 + C.slice(1, 6).reduce((s9, q, n) => s9 + Math.hypot(q[0] - C[n][0], q[1] - C[n][1], q[2] - C[n][2]), 0), tS = dS / L * W, t9 = t - ANDA_T, para = t9 > tS && t9 < tS + PARA_P, d = (t9 < tS ? limita(t9 / W) : t9 < tS + PARA_P ? tS / W : limita((t9 - PARA_P) / W)) * L; // pára dois segundos à frente da placa que diz para onde ir
-        TN.abreR = t9 > -600 && e < .99 ? suave(limita((t9 + 600) / 900)) : 0; if (TN.portaTP) { const ab = DA.sel === 0 ? suave(limita((d - (L - 5)) / 1.6)) : 0; if (Math.abs(TN.portaTP.rotation.y - 1.45 * ab) > 1e-4) { TN.portaTP.rotation.y = 1.45 * ab; sujo = true; } } noCaminho(C, d, ANDA[0]).y += 1.62; noCaminho(C, Math.min(L, d + 4.5), ANDA[1]).y += 1.35; if (TN.placaP) { const kP = t9 < tS ? suave(limita((t9 - tS + 900) / 900)) : para ? 1 : 1 - suave(limita((t9 - tS - PARA_P) / 900)); if (kP > 0) ANDA[1].lerp(TN.placaP, kP); } if (L - d < 4.5) ANDA[1].lerp(aux, 1 - (L - d) / 4.5);
+        TN.abreR = t9 > -600 && e < .99 ? suave(limita((t9 + 600) / 900)) : 0; PORTAS_E.forEach(o => { o.quer = o.lado === DA.sel ? suave(limita((t9 + 300) / 1400)) : 0; }); if (TN.portaTP) { const ab = DA.sel === 0 ? suave(limita((d - (L - 5)) / 1.6)) : 0; if (Math.abs(TN.portaTP.rotation.y - 1.45 * ab) > 1e-4) { TN.portaTP.rotation.y = 1.45 * ab; sujo = true; } } noCaminho(C, d, ANDA[0]).y += 1.62; noCaminho(C, Math.min(L, d + 4.5), ANDA[1]).y += 1.35; if (TN.placaP) { const kP = t9 < tS ? suave(limita((t9 - tS + 900) / 900)) : para ? 1 : 1 - suave(limita((t9 - tS - PARA_P) / 900)); if (kP > 0) ANDA[1].lerp(TN.placaP, kP); } if (L - d < 4.5) ANDA[1].lerp(aux, 1 - (L - d) / 4.5);
         const k0 = suave(limita(t / ANDA_T)); // primeiro o caminho visto de cima, depois a pé, e no fim a vista de quem lá está, a toda a volta
         Av[0].lerpVectors(V[0], ANDA[0], k0).lerp(P9, e); Av[1].lerpVectors(V[1], ANDA[1], k0).lerp(aux, e); return Av; };
     const FUT = { de: FUTUROS[0][0].clone(), para: FUTUROS[0][1].clone() };
@@ -3797,6 +3803,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
                 aux.set(mistura(movel ? -50.6 : -51.2, -38, u * u), mistura(1.9, 8, u), z + mistura(movel ? 4.5 : 3.6, 6, u)); deV.x += (aux.x - P.de[0]) * w; deV.y += (aux.y - P.de[1]) * w; deV.z += (aux.z - P.de[2]) * w;
                 aux.set(-56, mistura(1.35, 1.5, u), z - mistura(3.2, 14, u)); paraV.x += (aux.x - P.para[0]) * w; paraV.y += (aux.y - P.para[1]) * w; paraV.z += (aux.z - P.para[2]) * w; }
         }
+        { const naAc = vistaFut === 10 && fut > .5; PORTAS_E.forEach(o => { const alvo = naAc ? (o.quer || 0) * 1.05 : 0, r = o.g.rotation.y; if (Math.abs(alvo - r) > 1e-3) { o.g.rotation.y = r + (alvo - r) * (reduzido ? 1 : .08); sujo = true; } }); } // as portas das escadas do patamar: entreabertas no acesso de cada lado
         const focoX = focoSala();
         desvio += (focoX - desvio) * (reduzido ? 1 : .09);
         deV.z += desvio * estado.salas;

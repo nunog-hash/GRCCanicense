@@ -693,7 +693,6 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
                 if (desde9 > 2.35 && a.x > CANTO.x + 1.3) { desde9 = 0; esteios.push([a.x - a.dz * .07, a.y + 1.35 + MUR(a.X) + sobeM(a), a.z + a.dx * .07]); } desde9 += dx5; // os postes ficam: a rede desce até ao murete
             } else if (desde9 < 90) { desde9 = 99; esteios.push([a.x - a.dz * .07, a.y + 1.35 + MUR(a.X), a.z + a.dx * .07]);
             }
-            if (n === noCanto) esteios.push([n.x - n.dz * .07, n.y + 1.35 + MUR(n.X), n.z + n.dx * .07]); /* poste onde a rede da estrada dobra para a rampa */
             a = n; if (n === noCanto) break;
         }
         const fazMurete = (muretes, destino) => { // o murete numa peça só, à curva, já nas posições finais

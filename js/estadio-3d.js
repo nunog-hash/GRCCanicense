@@ -299,7 +299,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         if (x > -80 || x < -112 || z > -6 || z < -38) return v;
         v = mistura(BAIXO - .05, v, degrau(.5, 3.5, Math.hypot(Math.max(-86.8 - x, 0, x + 79.4), Math.max(-23.4 - z, 0, z + 16.4)))); // plataforma do posto de transformação
         let d = 1e9, p = null; for (const q of PONTOS_A) { const k = (q.x - x) ** 2 + (q.z - z) ** 2; if (k < d) { d = k; p = q; } }
-        const dir9 = (x - p.x) * p.nx + (z - p.z) * p.nz > 0, lado = dir9 ? p.dir : p.esq, sobe9 = dir9 ? .44 * suave(limita((ate(x, z)[0] - 4.3) / 1.3)) : 0; return mistura(pisoA(x, z, p.y) - .05 + sobe9, v, degrau(lado + .5, lado + 4.5, Math.sqrt(d))); /* do lado direito, a terra fica à altura do lancil, desde a estrada */
+        const dir9 = (x - p.x) * p.nx + (z - p.z) * p.nz > 0, lado = dir9 ? p.dir : p.esq, dd9 = Math.sqrt(d), sobe9 = dir9 ? .44 * suave(limita((ate(x, z)[0] - 4.3) / 1.3)) * degrau(lado + .1, lado + .4, dd9) : 0; return mistura(pisoA(x, z, p.y) - (dd9 < lado + .1 ? .5 : .05) + sobe9, /* debaixo da rampa a terra fica bem por baixo: a rampa limpa */ v, degrau(lado + .5, lado + 4.5, Math.sqrt(d))); /* do lado direito, a terra fica à altura do lancil, desde a estrada */
     };
     function altura(x, z) {
         if (x > 52.7 && x < 58 && z < -36.9 && z > -78) { const [d, , oeste] = ate(x, z); if (!oeste && d > 4.4) return socalco(x, z); }
@@ -569,7 +569,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const bus = i === 4, g = bus ? fazAutocarro() : fazCarro(CORES_CARRO[i], i % 2);
         g.traverse(o => { o.castShadow = false; });
         cena.add(rigido(g));
-        return bus ? { g, t: .1, v: .0000085, cada: 2.6 } : { g, t: i * .27, v: (i % 2 ? -1 : 1) * (.0000115 + i * .000001) }; // de vez em quando passa o autocarro, a subir
+        return bus ? { g, t: .25, v: .0000115, cada: 3 } : { g, t: [0, .1, .5, .6][i], v: (i % 2 ? -1 : 1) * .0000115 }; // cada sentido à mesma velocidade e espaçados: ninguém passa por dentro de ninguém // de vez em quando passa o autocarro, a subir
     });
 
     const copas = [], troncos = [], pinheiros = [];
@@ -3965,6 +3965,8 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         jogo.visible = estado.jogo > .02;
         if (estado.vento > .02 || estado.jogo > .02 || estado.muro > .02 || !jogou) ondular(reduzido ? 900 : agora);
         if (jogo.visible || !jogou) { jogou = true; jogar(reduzido ? 4000 : agora); }
+        andarCarros(reduzido ? 4000 : agora); // os carros na estrada andam sempre, mesmo sem jogo
+
 
         sol.position.set(mistura(mistura(70, -50, estado.muro), -90, estado.sul), mistura(90, 62, estado.sul), mistura(mistura(78, -70, estado.muro), 60, estado.sul)); // o sol da tarde dá no muro nascente
         const forma = estado.piso + desce * 9 + c * 20 + estado.muro * 40 + estado.sul * 60;
@@ -3975,6 +3977,9 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
     const aux2 = new THREE.Color(), TIPOS = ['cabine', 'rouparia', 'enfermaria', 'snack', 'museu', 'secretaria', 'cozinha', 'bilhar', 'tecnica', 'formacao', 'dae', 'bancadas'];
     const peca = new THREE.Object3D();
     const lugar = Array.from({ length: EQUIPA * 2 }, () => null);
+    function andarCarros(agora) {
+        CARROS.forEach(o => { const vo = o.t + agora * o.v, k = (vo % 1 + 1) % 1; if (o.cada) { o.g.visible = Math.floor(vo) % o.cada === 0; if (!o.g.visible) return; } const e = noEixo(k), s = Math.sign(o.v), lado = e.w / 2 + s * (2 + e.w / 4), a9 = noEixo(limita(k - .003)), b9 = noEixo(limita(k + .003)), inc = Math.atan2((b9.y - a9.y) * s, Math.hypot(b9.x - a9.x, b9.z - a9.z)); o.g.position.set(e.x - e.dz * lado, e.y + .36, e.z + e.dx * lado); /* o alcatrão está .35 acima do eixo: as rodas assentam nele */ o.g.rotation.set(0, -Math.atan2(e.dz * s, e.dx * s), inc, 'YXZ'); }); // assentes na estrada, inclinados como ela
+    }
     function jogar(agora) {
         const t = agora / 2100, [bx, by, bz] = bolaEm(t);
         bola.position.set(bx, .35 + by, bz);
@@ -3992,7 +3997,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         alvos.forEach((a, i) => { const l = lugar[i] || (lugar[i] = [...a]); l[0] += (a[0] - l[0]) * .07; l[1] += (a[1] - l[1]) * .07; l[0] = limita(l[0], -48, 48); l[1] = limita(l[1], -31.5, 31.5); anda(i); });
         peca.scale.setScalar(1);
         [corpos, pernas, cabecas, manchas].forEach(o => { o.instanceMatrix.needsUpdate = true; });
-        CARROS.forEach(o => { let k = ((o.t + agora * o.v) % 1 + 1) % 1; if (o.cada) { k = ((o.t + agora * o.v) % o.cada + o.cada) % o.cada; o.g.visible = k < 1; if (k >= 1) return; } const e = noEixo(k), s = Math.sign(o.v), lado = e.w / 2 + s * (2 + e.w / 4), a9 = noEixo(limita(k - .003)), b9 = noEixo(limita(k + .003)), inc = Math.atan2((b9.y - a9.y) * s, Math.hypot(b9.x - a9.x, b9.z - a9.z)); o.g.position.set(e.x - e.dz * lado, e.y + .36, e.z + e.dx * lado); /* o alcatrão está .35 acima do eixo: as rodas assentam nele */ o.g.rotation.set(0, -Math.atan2(e.dz * s, e.dx * s), inc, 'YXZ'); }); // assentes na estrada, inclinados como ela
+        /* os carros andam à parte: ver andarCarros */
     }
     function correrAguas(agora) {
         let n = 0;

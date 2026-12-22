@@ -1261,9 +1261,9 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
         [.05, 1.05, 2.1].forEach(d => bancada.add(tubo(.035, 1.1, ferro, x0 + k * d, NIVEL - alto * d / 2.1 + .52, meio + .72)));
         { /* porta simples, branca, entre a parede e a guarda: do lado do Topo Poente no cimo da escada, do lado do Sector Norte no início */
             const branco = mat(0xf4f5f7, { roughness: .45 }), f = new THREE.Group(), L = 1.36, H = 1.02, q = (a, b, c, y, z) => f.add(caixa(a, b, c, branco, 0, y, z));
-            [.08, .5, H - .02].forEach(y => q(.04, .04, L, y, L / 2)); [.02, L - .02].forEach(z => q(.045, H, .045, H / 2, z)); for (let z = .13; z < L - .08; z += .11) q(.018, H - .1, .018, H / 2 + .02, z); q(.06, .12, .05, .9, L - .1); /* fecho */
-            const cimo = k < 0, xg = cimo ? x0 + k * .02 : x0 + k * 2.1, yg = cimo ? NIVEL : TOPO2; f.position.set(xg, yg, meio - .69); f.userData.vivo = true; bancada.add(f, tubo(.025, H + .06, branco, xg, yg + H / 2, meio - .69), tubo(.025, H + .06, branco, xg, yg + H / 2, meio + .69));
-            PORTAS_E.push({ g: f, lado: cimo ? 0 : 1, k });
+            [.35, .7, H - .02].forEach(y => q(.045, .045, L, y, L / 2)); [.02, L - .02].forEach(z => q(.045, H, .045, H / 2, z)); /* como a guarda: só o corrimão e dois tubos a meio, a atravessar */
+            const cimo = k > 0, /* Topo Poente: no início da escada; Sector Norte: no cimo */ xg = cimo ? x0 + k * .02 : x0 + k * 2.1, yg = cimo ? NIVEL : TOPO2; f.position.set(xg, yg, meio - .69); f.userData.vivo = true; bancada.add(f, tubo(.025, H + .06, branco, xg, yg + H / 2, meio - .69), tubo(.025, H + .06, branco, xg, yg + H / 2, meio + .69));
+            PORTAS_E.push({ g: f, lado: k < 0 ? 0 : 1, k }); // abre no acesso do seu lado
         }
     });
     { // barreira de terra vermelha por trás da bancada norte

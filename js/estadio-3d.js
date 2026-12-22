@@ -218,7 +218,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const desceMar = x => 34.3 * limita((-80 - x) / 165); // daqui para baixo, sempre inclinada até ao mar
     // a estrada sobe sempre, de sul para norte, sem patamares: [x, altura], ligados por uma curva que nunca desce
     // medida nas posições finais: do fundo da rampa do parque até ao cimo da bancada a inclinação é sempre a mesma, sem patamares
-    const SUBIDA = [[-250, -36], [-200, -21.5], [-165, -13.08], [-150, -11.4], [-120, -8.04], [-90, -4.68], [-68, -1.55], [-56, -.25], [-46, .3], [-24, 3.04], [0, 6.09], [20, 8.63], [40, 11.17], [70, 14.95], [130, 18.6], [200, 20.1]];
+    const SUBIDA = [[-250, -36], [-200, -21.5], [-165, -13.08], [-150, -11.4], [-120, -8.04], [-80, -3.24], [-40, 1.57], [0, 6.37], [40, 11.17] /* sempre a mesma inclinação, sem patamar no portão */, [70, 14.95], [130, 18.6], [200, 20.1]];
     const inclina8 = SUBIDA.slice(1).map((b, i) => (b[1] - SUBIDA[i][1]) / (b[0] - SUBIDA[i][0])), tang8 = SUBIDA.map((_, i) => !i || i === SUBIDA.length - 1 ? 0 : 2 * inclina8[i - 1] * inclina8[i] / (inclina8[i - 1] + inclina8[i]));
     const sobe8 = x => {
         if (x <= SUBIDA[0][0]) return SUBIDA[0][1];
@@ -234,7 +234,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         P.forEach(q => { const X = F(q), w = suave(limita((30 - X) / 36)) * suave(limita((X - xk + 15) / 15)), s9 = suave(limita((X - xj + 32) / 64)); q.z = mistura(q.z, mistura(linhaB(X), linhaA(X), s9), w); });
         return new THREE.CatmullRomCurve3(P); })();
     curva.arcLengthDivisions = 2400;
-    const LARGA0 = X => 3.4 * degrau(-185, -105, X) * (1 - degrau(70, 125, X)), ALARGA = [], LARGA = X => { const i = limita((X + 260) * 2, 0, 860), n = Math.floor(i), a = ALARGA[n], b = ALARGA[n + 1]; return a === undefined || b === undefined ? LARGA0(X) : mistura(a, b, i - n); }; // junto ao estádio a estrada é mais larga, sempre por igual, para o lado de lá
+    const LARGA0 = X => 3.4 * degrau(-250, -200, X) /* largura igual em toda a subida, sem esses no muro */ * (1 - degrau(70, 125, X)), ALARGA = [], LARGA = X => { const i = limita((X + 260) * 2, 0, 860), n = Math.floor(i), a = ALARGA[n], b = ALARGA[n + 1]; return a === undefined || b === undefined ? LARGA0(X) : mistura(a, b, i - n); }; // junto ao estádio a estrada é mais larga, sempre por igual, para o lado de lá
     const noEixo = k => { // ponto e rumo da estrada, nas posições finais
         const q = curva.getPointAt(limita(k)), a = curva.getPointAt(limita(k - .002)), b = curva.getPointAt(limita(k + .002)), dx = empurra(b.x) - empurra(a.x), dz = b.z - a.z, L = Math.hypot(dx, dz), x = empurra(q.x); return { x, y: q.y, z: q.z, dx: dx / L, dz: dz / L, w: LARGA(x) };
     };

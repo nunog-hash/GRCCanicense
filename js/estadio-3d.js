@@ -229,9 +229,9 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const alturaEstrada = x => sobe8(empurra(x)); // já com a descida até ao mar, sem mudar de inclinação de repente
     const curva = (() => { /* por trás da Central e até ao portão, a estrada vai a direito nas posições finais: o passeio alargado não lhe faz curva */
         const P = new THREE.CatmullRomCurve3(ESTRADA.map(([x, z]) => new THREE.Vector3(x, 0, z))).getSpacedPoints(420).map(q => { const x = puxa0(q.x); return new THREE.Vector3(x, alturaEstrada(x), q.z); });
-        const zEm = X => { let m = P[0]; P.forEach(q => { if (Math.abs(q.x - X) < Math.abs(m.x - X)) m = q; }); return m.z; }, xa = -6, xj = -100, xk = -170, za = zEm(xa), zj = zEm(xj), zk = zEm(xk);
-        const linhaA = x => za + (zj - za) * (x - xa) / (xj - xa), linhaB = x => zj + (zk - zj) * (x - xj) / (xk - xj); /* duas retas, como no satélite: ao longo do estádio até à rampa do parque, e daí para sul; a esquina arredondada */
-        P.forEach(q => { const w = suave(limita((30 - q.x) / 36)) * suave(limita((q.x - xk + 15) / 15)), s9 = suave(limita((q.x - xj + 32) / 64)) /* curva larga, como no vídeo: começa junto ao bar e acaba depois da rampa */; q.z = mistura(q.z, mistura(linhaB(q.x), linhaA(q.x), s9), w); });
+        const F = q => empurra(q.x), zEm = X => { let m = P[0]; P.forEach(q => { if (Math.abs(F(q) - X) < Math.abs(F(m) - X)) m = q; }); return m.z; }, xa = -6, xj = -100, xk = -170, za = zEm(xa), zj = zEm(xj), zk = zEm(xk);
+        const linhaA = x => za + (zj - za) * (x - xa) / (xj - xa), linhaB = x => zj + (zk - zj) * (x - xj) / (xk - xj); /* duas retas nas posições finais (já com o passeio alargado), para não fazer esses; a esquina numa curva larga */
+        P.forEach(q => { const X = F(q), w = suave(limita((30 - X) / 36)) * suave(limita((X - xk + 15) / 15)), s9 = suave(limita((X - xj + 32) / 64)); q.z = mistura(q.z, mistura(linhaB(X), linhaA(X), s9), w); });
         return new THREE.CatmullRomCurve3(P); })();
     curva.arcLengthDivisions = 2400;
     const LARGA0 = X => 3.4 * degrau(-185, -105, X) * (1 - degrau(70, 125, X)), ALARGA = [], LARGA = X => { const i = limita((X + 260) * 2, 0, 860), n = Math.floor(i), a = ALARGA[n], b = ALARGA[n + 1]; return a === undefined || b === undefined ? LARGA0(X) : mistura(a, b, i - n); }; // junto ao estádio a estrada é mais larga, sempre por igual, para o lado de lá
@@ -241,10 +241,10 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     { // em frente ao estádio o muro do lado de lá vai a direito; a estrada, que faz curva, fica mais larga junto ao portão
         const F = []; for (let k = 0; k <= 1; k += .0008) { const e = noEixo(k); if (e.z < 0 && e.x > -262 && e.x < 14) { const o = 4 + LARGA0(e.x); F.push([e, e.x - e.dz * o, e.z + e.dx * o]); } }
         F.sort((a, b) => a[0].x - b[0].x); const A = F.find(q => q[0].x > -88), B = F.findLast(q => q[0].x < 0), m = (B[2] - A[2]) / (B[1] - A[1]), c = Math.min(...F.filter(q => q[0].x > -88 && q[0].x < 0).map(q => q[2] - m * q[1])) - .9;
-        const cru9 = []; for (let n = 0; n <= 860; n++) { const X = -260 + n / 2; let mais = 0; if (X > -135 && X < 12) { const [e] = F.reduce((u, q) => Math.abs(q[0].x - X) < Math.abs(u[0].x - X) ? q : u), L = (m * e.x + c - e.z) / (e.dx + m * e.dz); mais = limita(L - 4 - LARGA0(X), 0, 2.4) * degrau(-135, -72, X) * (1 - degrau(-38, 12, X)); } cru9.push(LARGA0(X) + mais); }
+        const cru9 = []; for (let n = 0; n <= 860; n++) { const X = -260 + n / 2; let mais = 0; if (X > -135 && X < 12) { const [e] = F.reduce((u, q) => Math.abs(q[0].x - X) < Math.abs(u[0].x - X) ? q : u), L = (m * e.x + c - e.z) / (e.dx + m * e.dz); mais = 0 * L; /* a estrada já é direita: o muro do lado de lá acompanha-a, sem barrigas */ } cru9.push(LARGA0(X) + mais); }
         cru9.forEach((_, n) => { let t9 = 0, p9 = 0; for (let k = -48; k <= 48; k++) { const w = Math.exp(-k * k / 512), v = cru9[limita(n + k, 0, 860)]; t9 += v * w; p9 += w; } ALARGA.push(t9 / p9); }); // alisado: o muro acompanha a estrada sem desvios
     }
-    const ALTO_E = 3.2, MURO_E = X => degrau(-222, -196, X) * (1 - degrau(92, 124, X)), FORA_E = X => 4.95 + LARGA(X); // muro alto do lado oposto ao estádio: altura, onde existe e distância ao eixo, depois da levada
+    const ALTO_E = 3.2, MURO_E = X => degrau(-222, -196, X) * (1 - degrau(92, 124, X)), ALTO_EX = X => mistura(.18, 1, degrau(-112, -96, X)) /* como no vídeo: a subir, antes do estádio, só um murete baixo; o muro alto começa à entrada do parque */, FORA_E = X => 4.95 + LARGA(X); // muro alto do lado oposto ao estádio: altura, onde existe e distância ao eixo, depois da levada
     const eixoEstrada = curva.getSpacedPoints(280);
     const ate = (x, z) => { // distância à estrada, e de que lado
         let d = 1e9, q = null;
@@ -483,7 +483,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const N = 460, levada = [], muro = [], uvM = [], capa = [], terra = [], corT = [], indT = [], NT = 13, q = (o, A, B, C, D) => o.push(...A, ...B, ...C, ...C, ...B, ...D); let antes = null, corrido = 0, filas = 0;
         for (let i = 0; i <= N; i++) {
             const e = noEixo(i / N), m = MURO_E(e.x); if (m < .02) { antes = null; filas = 0; continue; }
-            const t1 = 4 + e.w, P = (d, y) => [e.x - e.dz * d, e.y + y, e.z + e.dx * d], h = .35 + ALTO_E * m, a = { b0: P(t1, .36), b1: P(t1 + .13, .36), f0: P(t1 + .13, .02), f1: P(t1 + .62, .02), m0: P(t1 + .62, 0), m1: P(t1 + .7, h), c0: P(t1 + .62, h), c1: P(t1 + .62, h + .12), c2: P(t1 + 1.12, h + .12), c3: P(t1 + 1.12, h - .4), h };
+            const t1 = 4 + e.w, P = (d, y) => [e.x - e.dz * d, e.y + y, e.z + e.dx * d], h = .35 + ALTO_E * m * ALTO_EX(e.x), a = { b0: P(t1, .36), b1: P(t1 + .13, .36), f0: P(t1 + .13, .02), f1: P(t1 + .62, .02), m0: P(t1 + .62, 0), m1: P(t1 + .7, h), c0: P(t1 + .62, h), c1: P(t1 + .62, h + .12), c2: P(t1 + 1.12, h + .12), c3: P(t1 + 1.12, h - .4), h };
             if (antes) {
                 const b = antes, L = Math.hypot(a.m0[0] - b.m0[0], a.m0[2] - b.m0[2]); q(levada, b.b0, b.b1, a.b0, a.b1); q(levada, b.b1, b.f0, a.b1, a.f0); q(levada, b.f0, b.f1, a.f0, a.f1);
                 q(muro, b.m0, b.m1, a.m0, a.m1); const u0 = corrido / 3.2, u1 = (corrido + L) / 3.2; uvM.push(u0, 0, u0, b.h / 3.2, u1, 0, u1, 0, u0, b.h / 3.2, u1, a.h / 3.2); corrido += L;
@@ -778,7 +778,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([u, w]) => { for (let k = 0; k < 4; k++) cena.add(tubo(.09, h / 4, mat(k % 2 ? 0xe9e6e2 : 0xc0392f), x + u * L, y0 + (k + .5) * h / 4, z + w * L)); });
         [0, 1, 2].forEach(k => cena.add(caixa(.4, 2, .25, mat(0xe9edf0), x + Math.cos(k * 2.1) * 1.5, y0 + h - 1.4, z + Math.sin(k * 2.1) * 1.5)));
     });
-    for (let i = 0; i < 6; i++) { const e = noEixo((.28 + i * .07) * .8), l = 5.9 + e.w, r = new THREE.Group(); r.add(tubo(.13, 9, mat(0x8b8f96), e.x - e.dz * l, e.y + 3.6 + ALTO_E * MURO_E(e.x), e.z + e.dx * l)); cena.add(rigido(r)); } // postes por cima do muro
+    for (let i = 0; i < 6; i++) { const e = noEixo((.28 + i * .07) * .8), l = 5.9 + e.w, r = new THREE.Group(); r.add(tubo(.13, 9, mat(0x8b8f96), e.x - e.dz * l, e.y + 3.6 + ALTO_E * MURO_E(e.x) * ALTO_EX(e.x), e.z + e.dx * l)); cena.add(rigido(r)); } // postes por cima do muro
 
     function ondular(agora) {
         BANDEIRAS.forEach(({ o, base, f }) => {

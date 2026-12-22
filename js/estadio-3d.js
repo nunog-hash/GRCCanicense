@@ -3061,9 +3061,9 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
     [[-30.6, -34.7], [1.5, -34.7], [35.3, -34.7], [-31, 37], [1.5, 37], [31.5, 37]].forEach(([x, z]) => {
         const g = new THREE.Group(), s = Math.sign(-z), alto = 23;
         g.add(tubo(.2, alto + .9, mat(0xd7dce4, { metalness: .4, roughness: .4 }), 0, (alto + .9) / 2, 0)); // o poste sobe por trás dos projetores até ao cimo
-        if (z < 0) { // as da bancada têm escada com guarda-costas e plataforma, nas costas dos projetores
+        { // todas têm escada com guarda-costas e plataforma, nas costas dos projetores (as do nascente também)
             const zinco = mat(0x9aa3ab, { metalness: .4, roughness: .5 }), deg = [], tras = new THREE.Group();
-            tras.rotation.y = Math.PI;
+            tras.rotation.y = z < 0 ? Math.PI : 0;
             g.add(tras);
             [-.28, .28].forEach(d => tras.add(tubo(.025, 18, zinco, d, 12.5, .42)));
             for (let y = 3.6; y < 21.4; y += .42) deg.push([0, y, .42, [.56, .035, .035]]);

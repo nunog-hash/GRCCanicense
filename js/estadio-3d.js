@@ -230,7 +230,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const curva = (() => { /* por trás da Central e até ao portão, a estrada vai a direito nas posições finais: o passeio alargado não lhe faz curva */
         const P = new THREE.CatmullRomCurve3(ESTRADA.map(([x, z]) => new THREE.Vector3(x, 0, z))).getSpacedPoints(420).map(q => { const x = puxa0(q.x); return new THREE.Vector3(x, alturaEstrada(x), q.z); });
         const zEm = X => { let m = P[0]; P.forEach(q => { if (Math.abs(q.x - X) < Math.abs(m.x - X)) m = q; }); return m.z; }, xa = -6, xb = -44, za = zEm(xa), zb = zEm(xb);
-        P.forEach(q => { const w = suave(limita((q.x + 66) / 9)) * suave(limita((-1 - q.x) / 6)); q.z = mistura(q.z, za + (zb - za) * (q.x - xa) / (xb - xa), w); });
+        P.forEach(q => { const w = suave(limita((q.x + 80) / 12)) * suave(limita((-1 - q.x) / 6)); q.z = mistura(q.z, za + (zb - za) * (q.x - xa) / (xb - xa), w); });
         return new THREE.CatmullRomCurve3(P); })();
     curva.arcLengthDivisions = 2400;
     const LARGA0 = X => 3.4 * degrau(-185, -105, X) * (1 - degrau(70, 125, X)), ALARGA = [], LARGA = X => { const i = limita((X + 260) * 2, 0, 860), n = Math.floor(i), a = ALARGA[n], b = ALARGA[n + 1]; return a === undefined || b === undefined ? LARGA0(X) : mistura(a, b, i - n); }; // junto ao estádio a estrada é mais larga, sempre por igual, para o lado de lá

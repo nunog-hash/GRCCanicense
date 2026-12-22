@@ -3596,13 +3596,13 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
     const DI = { quer: 0, k: 0, sitio: 0, a: 0, aQ: 0, roda: true, em: 0, zoom: 1, p: new THREE.Vector3() }, DIv = [new THREE.Vector3(), new THREE.Vector3()];
     const vistaSala = () => { const agora = performance.now(), dt = Math.min(60, Math.max(0, agora - DI.em)); DI.em = agora; const L = SITIOS[salaAcesa], q = L[Math.min(DI.sitio, L.length - 1)], [F, O] = RUAS[salaAcesa] || BANv, [p, o] = DIv;
         DI.k = reduzido ? DI.quer : limita(DI.k + (DI.quer ? 1 : -1) * dt / 2800); aux.set(q[0], q[1], q[2]); if (DI.k < .02) DI.p.copy(aux); DI.p.lerp(aux, reduzido ? 1 : 1 - Math.exp(-dt / 700)); rodar360(DI, DI.k > .98, dt);
-        const e = suave(DI.k); o.set(DI.p.x + Math.sin(DI.a) * 6, DI.p.y - .45, DI.p.z + Math.cos(DI.a) * 6);
+        const e = suave(DI.k); DI.inc = DI.inc || 0; o.set(DI.p.x + Math.sin(DI.a) * 6, DI.p.y - .45 + DI.inc * 6, DI.p.z + Math.cos(DI.a) * 6);
         const PT = PORTAS_S[salaAcesa]; if (!PT) { p.lerpVectors(F, DI.p, e); aux.copy(o); o.lerpVectors(O, aux, suave(limita(DI.k * 1.2))); return DIv; }
         // entra-se sempre pela porta: de fora até à porta, passa-se a porta e só depois se vai ao sítio
         const [zd, yd] = PT, D0 = aux.set(-66.2, yd + 1.6, zd), D1 = new THREE.Vector3(-61.6, yd + 1.6, zd), dentro9 = new THREE.Vector3(-56, yd + 1.3, zd), k = DI.k;
         if (k < .45) { const t = suave(k / .45); p.lerpVectors(F, D0, t); o.lerpVectors(O, D1, t); }
         else if (k < .72) { const t = suave((k - .45) / .27); p.lerpVectors(D0, D1, t); o.lerpVectors(D1, dentro9, t); }
-        else { const t = suave((k - .72) / .28); p.lerpVectors(D1, DI.p, t); const oo = new THREE.Vector3(DI.p.x + Math.sin(DI.a) * 6, DI.p.y - .45, DI.p.z + Math.cos(DI.a) * 6); o.lerpVectors(dentro9, oo, t); }
+        else { const t = suave((k - .72) / .28); p.lerpVectors(D1, DI.p, t); const oo = new THREE.Vector3(DI.p.x + Math.sin(DI.a) * 6, DI.p.y - .45 + (DI.inc || 0) * 6, DI.p.z + Math.cos(DI.a) * 6); o.lerpVectors(dentro9, oo, t); }
         return DIv; };
     const PORTAS_S = { 4: [7.2, MUSEU.y], 5: [-7.4, BAIXO], 6: [COZ.porta, BAIXO], 7: [BIL.porta, BIL.y], 8: [20.4, MUSEU.y], 9: [FORMA.porta, BAIXO] }; // a porta de cada espaço, na parede do estacionamento
     // nos parceiros: no meio do relvado, a câmara dá a volta inteira e vêem-se todas as lonas
@@ -4217,6 +4217,8 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         entrada(sim, p0) { sim = sim ? 1 : 0; if (sim === ENT.quer) return; if (sim) { ENT.desde = performance.now(); ENT.t = 0; ENT.p0 = p0 ?? alvo; ENT.a = ENT.aQ = .86; ENT.roda = false; } ENT.quer = sim; lupaAlvo = 1; sujo = true; tela.dispatchEvent(new CustomEvent('entrada', { detail: { sim: !!sim } })); },
         rodar(r) { if (ENT.quer) { ENT.aQ -= r; ENT.roda = false; sujo = true; return; } if (DP.quer && estado.muro > .5) { DP.aQ += r; if (DP.roda) { DP.roda = false; avisarCampo(); } sujo = true; return; } const D = comDentro() && DD().quer && estado.salas > .5 && fut < .5 ? DD() : vistaFut === 10 && DA.sel >= 0 && fut > .5 ? DA : null; if (D) { D.aQ -= r; if (D.roda) { D.roda = false; if (D === DA) D.desde = Math.min(D.desde, performance.now() - 5200); avisar360(); } sujo = true; return; } const L = alvo > 3.6 && alvo < 4.4 ? Math.PI : alvo > 8.6 && alvo < 9.4 ? Math.PI / 2 : 1.1; querGiro = limita(querGiro + r, -L, L); sujo = true; },
         rato(x, y) { ratoX = x; ratoY = y; sujo = true; },
+        imersivo: () => !!(comDentro() && DD().quer), // dentro de uma divisão: a página não anda
+        inclinar(d) { if (!(comDentro() && DI.quer)) return false; DI.inc = limita((DI.inc || 0) + d, -.9, .9); sujo = true; return true; }, // olhar para cima e para baixo
         andar(sim) { if (sim && !vivo) { vivo = true; ultimo = performance.now(); requestAnimationFrame(ciclo); } else if (!sim) vivo = false; },
         fotografar(p, extra = {}) { passo = alvo = p; if ('porta' in extra) porta = querPorta = extra.porta; if ('ronda' in extra) { ronda = extra.ronda; aMao = ronda - rolado; lupa = lupaAlvo = extra.lupa || 1; } abertura = 1; if ('led' in extra) modoLed = querLed = extra.led; if ('sala' in extra) { salaAcesa = extra.sala; for (let i = 0; i < 40; i++) aplicar(1200); } medir(); desenhar(1200); } // para testes
     };

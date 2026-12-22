@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261225d');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261225e');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -110,7 +110,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261225d');
+            const { criarSom } = await import('./estadio-som.js?v=20261225e');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -158,10 +158,12 @@
     const dedos = new Map(), afastamento = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
     const aberto = () => palco.classList.contains('a-ver');
     let x0 = null, toque = null, abertos = 0;
+    let y0 = null;
+    { /* dentro de uma divisão não se passa para outra: a roda, os dedos e as teclas não mexem a página */ const prende = e => { if (estadio?.imersivo?.() && !e.ctrlKey && !(e.touches && e.touches.length > 1)) e.preventDefault(); }; addEventListener('wheel', prende, { passive: false }); addEventListener('touchmove', prende, { passive: false }); addEventListener('keydown', e => { if (estadio?.imersivo?.() && ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' ', 'Home', 'End'].includes(e.key)) e.preventDefault(); }); }
     tour.addEventListener('pointerdown', e => {
         if (!estadio || e.target.closest('button, a')) return;
         dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        x0 = e.clientX;
+        x0 = e.clientX; y0 = e.clientY;
         toque = dedos.size === 1 ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
         if (dedos.size === 2) abertos = afastamento();
     });
@@ -178,6 +180,7 @@
             if (toque && Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 7) toque = null;
             if (toque) return;
             estadio.rodar((x0 - e.clientX) * (atual === LONAS ? -.003 : .0045));
+            if (y0 !== null) estadio.inclinar?.((y0 - e.clientY) * .004); y0 = e.clientY;
             x0 = e.clientX;
             palco.classList.add('rodou');
         } else if (e.pointerType === 'mouse') { if (!e.target.closest?.('button, a, .est-placa')) verPlaca(e.clientX, e.clientY); if (!reduzido && palco.getBoundingClientRect().bottom > 0) estadio.rato(e.clientX / innerWidth - .5, .5 - e.clientY / innerHeight); }
@@ -186,7 +189,7 @@
         if (!dedos.delete(e.pointerId)) return;
         if (t === 'pointerup' && toque && e.pointerType !== 'mouse') verPlaca(e.clientX, e.clientY);
         if (t === 'pointerup' && toque && atual === LONAS && aberto() && e.timeStamp - toque.t < 450) estadio.tocar(e.clientX, e.clientY);
-        x0 = toque = null;
+        x0 = y0 = toque = null;
     }));
     // beliscar no trackpad, ou Ctrl e roda do rato
     tour.addEventListener('wheel', e => { if (!e.ctrlKey || !(aberto() || !subBar.hidden || !subBancadas.hidden || !subAcessos.hidden || document.querySelector('#est-dentro')?.getAttribute('aria-pressed') === 'true' || document.querySelector('#est-campo [data-campo]')?.getAttribute('aria-pressed') === 'true') || !estadio) return; e.preventDefault(); estadio.ampliar(Math.exp(-e.deltaY * .01)); }, { passive: false });

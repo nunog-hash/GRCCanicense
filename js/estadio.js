@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261224a');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261224b');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -110,7 +110,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261224a');
+            const { criarSom } = await import('./estadio-som.js?v=20261224b');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -347,7 +347,7 @@
     parque.addEventListener('click', () => abrirParque(estaciona.hidden));
     $('#est-sair').addEventListener('click', () => { abrirParque(false); parque.focus({ preventScroll: true }); });
     futuro.addEventListener('click', () => abrirFuturo(anos.hidden));
-    $('#est-voltar').addEventListener('click', () => { const aceso = doisAcessos.find(o => o.getAttribute('aria-pressed') === 'true'); if (aceso && !subAcessos.hidden) { aceso.click(); return; } /* dentro de um acesso, volta aos dois */ abrirFuturo(false); futuro.focus({ preventScroll: true }); });
+    $('#est-voltar').addEventListener('click', () => { const aceso = doisAcessos.find(o => o.getAttribute('aria-pressed') === 'true'); if (aceso && !subAcessos.hidden) { aceso.click(); return; } /* dentro de um acesso, volta aos dois */ if (matchMedia('(min-width: 768px)').matches && $('#est-anos .est-texto.escolhida')) { ano(0); return; } /* no computador, primeiro volta à lista das obras */ abrirFuturo(false); futuro.focus({ preventScroll: true }); });
     escolhas.forEach((b, i) => b.addEventListener('click', () => ano(i)));
     addEventListener('keydown', e => { if (e.key === 'Escape') { abrirFuturo(false); abrirParque(false); } });
     addEventListener('scroll', () => { if (yFuturo !== null && Math.abs(scrollY - yFuturo) > 140) { abrirFuturo(false); abrirParque(false); } }, { passive: true }); // quem continua a descer volta ao passeio

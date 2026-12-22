@@ -688,7 +688,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         cena.add(malha(arameE)); if (arameG.length) ruaPorta.add(malha(arameG));
         const az = mat(0x4f86cc), pilar = mat(0xaaa294, { roughness: 1 }); // pilares e degrau da cor do murete da estrada
         const entrada = (x1, x2, alto, m, folhas) => {
-            const a = m === az ? naFinal(x1) : beira(x1), b = m === az ? naFinal(x2) : beira(x2), g = new THREE.Group(), LT = Math.hypot(b.x - a.x, b.z - a.z), L = m === az ? LT : LT - .62;
+            const a = m === az ? naFinal(x1) : beira(x1), b0 = m === az ? naFinal(x2) : beira(x2), b = m === az ? (() => { const L9 = Math.hypot(b0.x - a.x, b0.z - a.z); return { ...b0, x: a.x - a.dx * L9, z: a.z - a.dz * L9 }; })() : b0 /* o segundo pilar na linha do primeiro, ao longo da estrada: a subir, fica tudo direito */, g = new THREE.Group(), LT = Math.hypot(b.x - a.x, b.z - a.z), L = m === az ? LT : LT - .62;
             [a, b].forEach(q => { const o = caixa(.5, alto + .9, .5, pilar, q.x, Math.max(a.y, b.y) + alto / 2 - .2, q.z); o.rotation.y = q.r; g.add(o); }); // alinhados com a estrada
             const folha = new THREE.Group();
             for (let k = 0; k < folhas; k++) {

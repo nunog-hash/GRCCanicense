@@ -401,18 +401,17 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         cena.add(faixa, a, b); terreno.userData.faixa = faixa;
     }
     { // vegetação ligeira e média na encosta e à volta da curva
-        const moitas = [], ramos = [], capim = []; let q8 = 11; const sorte = () => (q8 = (q8 * 16807) % 2147483647) / 2147483647; // à parte, para não mudar o resto da paisagem
+        const moitas = [], ramos = [], capim = [], pinhosE = []; let q8 = 11; const sorte = () => (q8 = (q8 * 16807) % 2147483647) / 2147483647; // à parte, para não mudar o resto da paisagem
         for (let n = 0, N = movel ? 620 : 1150; n < N; n++) {
             const x = -108 - sorte() * 156, z = 25 - sorte() * 275, d = ate(x, z)[0], r = sorte(), manchas = ruido(x * 1.7, z * 1.7);
             if (d < 7 || r > .62 + manchas * .5) continue;
             const y = altura(x, z); if (y < -39.5) continue;
             const t = sorte();
-            if (t < .5) { const e = .5 + sorte() * .9; moitas.push([x, y + e * .25, z, [e * 1.3, e * .75, e * 1.2], [0x6f8f3e, 0x86a04a, 0x5f7f38, 0x9aa457][n % 4], sorte() * 6]); }
-            else if (t < .74) { const e = 1.2 + sorte() * 1.3; moitas.push([x, y + e * .5, z, [e * 1.1, e, e * 1.1], [0x44692f, 0x557a38, 0x3c5f2c][n % 3], sorte() * 6]); }
+            if (t < .74) { /* sem bolas: tufos de capim e pinheirinhos, como no resto da subida */ if (t < .5) for (let k = 0; k < 3; k++) capim.push([x + (sorte() - .5), y + .3, z + (sorte() - .5), [1, .7 + sorte() * .8, 1], [0xb9a860, 0x93a04c, 0xcab56c][(n + k) % 3], sorte() * 6]); else { const h = 1.6 + sorte() * 1.6; ramos.push([x, y + .3, z, [1, .6, 1], 0x5d4a3c]); pinhosE.push([x, y + .6 + h / 2, z, [h * .45, h, h * .45], [0x2f5a2c, 0x3c6a34, 0x27502a][n % 3], sorte() * 6]); } }
             else if (t < .83) { const h = 1.8 + sorte() * 1.5, e = 1.3 + sorte() * .9; ramos.push([x, y + h / 2, z, [1, h, 1], 0x5d4a3c]); for (let k = 0; k < 2; k++) moitas.push([x + (sorte() - .5) * e, y + h + e * .5 * k, z + (sorte() - .5) * e, [e, e * .8, e], [0x3c6430, 0x4d7638][k], sorte() * 6]); }
             else capim.push([x, y + .3, z, [1, .6 + sorte() * .7, 1], [0xb9a860, 0x93a04c, 0xcab56c][n % 3], sorte() * 6]);
         }
-        const mancha8 = repetir(new THREE.IcosahedronGeometry(1, movel ? 0 : 1), mat(0xffffff, { flatShading: true, roughness: 1 }), moitas); cena.add(mancha8, repetir(new THREE.CylinderGeometry(.1, .16, 1, 5), mat(0xffffff), ramos), repetir(new THREE.ConeGeometry(.45, 1, 5), mat(0xffffff, { flatShading: true, roughness: 1 }), capim));
+        const mancha8 = repetir(new THREE.IcosahedronGeometry(1, movel ? 0 : 1), mat(0xffffff, { flatShading: true, roughness: 1 }), moitas); cena.add(repetir(new THREE.ConeGeometry(.75, 1.9, 7), mat(0xffffff, { flatShading: true }), pinhosE)); cena.add(mancha8, repetir(new THREE.CylinderGeometry(.1, .16, 1, 5), mat(0xffffff), ramos), repetir(new THREE.ConeGeometry(.45, 1, 5), mat(0xffffff, { flatShading: true, roughness: 1 }), capim));
     }
     { // socalco de terra a norte da bancada, com erva por cima
         const v = [], cs = [], ind = [], NX = 9, NZ = 26, moitas = [];

@@ -51,7 +51,7 @@ const PASSOS = [
     { de: [31, 7, -14], para: [-9, 5, -42], dia: 1, led: 0 },                                          // bancada
     { de: [20, 2.9, 19], para: [20, 1.8, 35], dia: 1, led: 0, muro: 1 },                               // à volta do campo: a câmara corre o muro
     { de: [-18, 11.2, -37.4], para: [12, 6.4, -47.9], dia: .62, led: .25, socios: 1 },                     // sócios
-    { de: [2.9, 9.5, -40.5], para: [.1, 8.75, -49.9], dia: .4, led: .6, cabine: 1 },                       // som e média
+    { de: [4, 9.8, -37], para: [.5, 8.7, -49.9], dia: .4, led: .6, cabine: 1 },                       // som e média
     { de: [-31.5, 15.5, -9], para: [-53.2, 5, -41.5], dia: 1, led: 0, vento: 1 },                      // a nossa identidade: as bandeiras e, com o scroll, o brasão da bancada
     { de: [-63.6, 5.4, -51.2], para: [-58.3, .5, -36.5], dia: 1, led: 0, vento: 1, arco: 6 },          // a entrada do Bar do Campo, do lado da estrada
     { de: [-74, 17, 55], para: [-66, -8.6, 8], dia: 1, led: 0, muro: 0, sul: 1, arco: 9 },           // o arraial no estacionamento, de longe, para caber tudo: palco, mesas, balcões e churrascos
@@ -73,7 +73,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     let sujo = true;
     const movel = matchMedia('(max-width: 767.98px)').matches;
     if (movel) Object.assign(PASSOS[9], { de: [-75, 21, 60], para: [-65, -8.5, 6] }); // o arraial de longe e alto: o parque todo, de um lado ao outro
-    if (movel) Object.assign(PASSOS[6], { de: [5.2, 10.6, -34.3], para: [.5, 6.7, -49.9] }); // a cabine e as duas colunas ao centro
+    if (movel) Object.assign(PASSOS[6], { de: [5.6, 11.2, -31], para: [.75, 6.7, -49.9] }); // a cabine e as duas colunas ao centro
     const desenhador = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance' });
     desenhador.localClippingEnabled = true;
     desenhador.toneMapping = THREE.ACESFilmicToneMapping;
@@ -101,11 +101,15 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         return o;
     };
     const tubo = (r, h, m, x, y, z) => {
-        const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 10), m);
+        const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16), m);
         o.position.set(x, y, z);
         o.castShadow = true;
         return o;
     };
+    const tuboDe = (A, B, r, m) => { // tubo redondo de um ponto a outro
+        const a = new THREE.Vector3(...A), b = new THREE.Vector3(...B), o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, a.distanceTo(b), 16), m); o.position.copy(a).lerp(b, .5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.sub(a).normalize()); o.castShadow = o.receiveShadow = true; return o; };
+    const canos = (pts, r, m) => { // corrimão corrido em tubo redondo, com as dobras boleadas
+        const g = new THREE.Group(); pts.forEach((p, n) => { const e = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), m); e.position.set(...p); g.add(e); if (n) g.add(tuboDe(pts[n - 1], p, r, m)); }); return g; };
     /* bonecos articulados, sempre a fazer alguma coisa. de: [x, chão, z]; ry: para onde estão virados (0 = +z); assento: altura do banco;
        ate: [x, z, ry] para andarem de um sítio ao outro, com uma pausa em cada ponta; tem: 'copo' ou 'taco' */
     // o mesmo formato para toda a gente: cabeça redonda, corpo em cápsula, pernas num bloco só e braços com manga; as senhoras têm saia
@@ -214,11 +218,11 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
 
     /* ---------- estrada, encosta e mar ---------- */
     // eixo da ER205, medido na fotografia aérea: [x, z], já nas posições finais, para a curva sair seguida, sem bicos
-    const ESTRADA = [[230, -2], [160, -16], [101, -41], [79, -50], [64, -56], [41, -63], [26, -65.6], [0, -64.6], [-18, -60.4], [-37, -55.4], [-57, -49.6], [-79, -41], [-98, -39], [-120, -41.5], [-145, -46], [-170, -53], [-196, -64], [-214, -79], [-225, -100], [-231, -127], [-234, -154], [-232, -196], [-224, -258]]; // a sul, o traçado do mapa: desce sempre, vira à direita para o Caniço e deixa de se ver, atrás da encosta
+    const ESTRADA = [[230, -2], [160, -16], [101, -41], [79, -50], [64, -56], [41, -63], [26, -65.6], [0, -64.6], [-18, -60.4], [-37, -55.4], [-57, -49.6], [-79, -41], [-98, -39], [-120, -41], [-145, -43.4], [-170, -45.8], [-192, -48], [-207, -50.4], [-221, -56], [-232.5, -65.5], [-241, -79], [-246.5, -96], [-249, -118], [-248.5, -148], [-245, -190], [-238, -258]]; // a sul da rampa desce sempre a direito, como na rua, e só lá ao fundo vira à direita, numa curva larga, para o Caniço e deixa de se ver, atrás da encosta
     const desceMar = x => 34.3 * limita((-80 - x) / 165); // daqui para baixo, sempre inclinada até ao mar
     // a estrada sobe sempre, de sul para norte, sem patamares: [x, altura], ligados por uma curva que nunca desce
     // medida nas posições finais: do fundo da rampa do parque até ao cimo da bancada a inclinação é sempre a mesma, sem patamares
-    const SUBIDA = [[-250, -36], [-200, -21.5], [-165, -13.08], [-124, -8.23], [-83, -3.38], [-42, 1.47], [-1, 6.32], [40, 11.17] /* sempre a mesma inclinação, sem patamar no portão */, [70, 14.95], [130, 18.6], [200, 20.1]];
+    const SUBIDA = [[-250, -28], [-200, -17.8], [-165, -13.08], [-124, -8.23], [-83, -3.38], [-42, 1.47], [-1, 6.32], [40, 11.17] /* sempre a mesma inclinação, sem patamar no portão */, [70, 14.95], [130, 18.6], [200, 20.1]];
     const inclina8 = SUBIDA.slice(1).map((b, i) => (b[1] - SUBIDA[i][1]) / (b[0] - SUBIDA[i][0])), tang8 = SUBIDA.map((_, i) => !i || i === SUBIDA.length - 1 ? 0 : 2 * inclina8[i - 1] * inclina8[i] / (inclina8[i - 1] + inclina8[i]));
     const sobe8 = x => {
         if (x <= SUBIDA[0][0]) return SUBIDA[0][1];
@@ -229,12 +233,12 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const alturaEstrada = x => sobe8(empurra(x)); // já com a descida até ao mar, sem mudar de inclinação de repente
     const curva = (() => { /* por trás da Central e até ao portão, a estrada vai a direito nas posições finais: o passeio alargado não lhe faz curva */
         const P = new THREE.CatmullRomCurve3(ESTRADA.map(([x, z]) => new THREE.Vector3(x, 0, z))).getSpacedPoints(420).map(q => { const x = puxa0(q.x); return new THREE.Vector3(x, alturaEstrada(x), q.z); });
-        const F = q => empurra(q.x), zEm = X => { let m = P[0]; P.forEach(q => { if (Math.abs(F(q) - X) < Math.abs(F(m) - X)) m = q; }); return m.z; }, xa = -6, xj = -100, xk = -170, za = zEm(xa), zj = zEm(xj), zk = zEm(xk);
+        const F = q => empurra(q.x), zEm = X => { let m = P[0]; P.forEach(q => { if (Math.abs(F(q) - X) < Math.abs(F(m) - X)) m = q; }); return m.z; }, xa = -6, xj = -100, xk = -205, za = zEm(xa), zj = zEm(xj), zk = zEm(xk);
         const linhaA = x => za + (zj - za) * (x - xa) / (xj - xa), linhaB = x => zj + (zk - zj) * (x - xj) / (xk - xj); /* duas retas nas posições finais (já com o passeio alargado), para não fazer esses; a esquina numa curva larga */
         P.forEach(q => { const X = F(q), w = suave(limita((30 - X) / 36)) * suave(limita((X - xk + 15) / 15)), s9 = suave(limita((X - xj + 32) / 64)); q.z = mistura(q.z, mistura(linhaB(X), linhaA(X), s9), w); });
         return new THREE.CatmullRomCurve3(P); })();
     curva.arcLengthDivisions = 2400;
-    const LARGA0 = X => 3.4 * degrau(-250, -200, X) /* largura igual em toda a subida, sem esses no muro */ * (1 - degrau(70, 125, X)), ALARGA = [], LARGA = X => { const i = limita((X + 260) * 2, 0, 860), n = Math.floor(i), a = ALARGA[n], b = ALARGA[n + 1]; return a === undefined || b === undefined ? LARGA0(X) : mistura(a, b, i - n); }; // junto ao estádio a estrada é mais larga, sempre por igual, para o lado de lá
+    const LARGA0 = X => 3.4 * degrau(-264, -240, X) /* largura igual em toda a subida, sem esses no muro */ * (1 - degrau(70, 125, X)), ALARGA = [], LARGA = X => { const i = limita((X + 260) * 2, 0, 860), n = Math.floor(i), a = ALARGA[n], b = ALARGA[n + 1]; return a === undefined || b === undefined ? LARGA0(X) : mistura(a, b, i - n); }; // junto ao estádio a estrada é mais larga, sempre por igual, para o lado de lá
     const noEixo = k => { // ponto e rumo da estrada, nas posições finais
         const q = curva.getPointAt(limita(k)), a = curva.getPointAt(limita(k - .002)), b = curva.getPointAt(limita(k + .002)), dx = empurra(b.x) - empurra(a.x), dz = b.z - a.z, L = Math.hypot(dx, dz), x = empurra(q.x); return { x, y: q.y, z: q.z, dx: dx / L, dz: dz / L, w: LARGA(x) };
     };
@@ -244,7 +248,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const cru9 = []; for (let n = 0; n <= 860; n++) { const X = -260 + n / 2; let mais = 0; if (X > -135 && X < 12) { const [e] = F.reduce((u, q) => Math.abs(q[0].x - X) < Math.abs(u[0].x - X) ? q : u), L = (m * e.x + c - e.z) / (e.dx + m * e.dz); mais = 0 * L; /* a estrada já é direita: o muro do lado de lá acompanha-a, sem barrigas */ } cru9.push(LARGA0(X) + mais); }
         cru9.forEach((_, n) => { let t9 = 0, p9 = 0; for (let k = -48; k <= 48; k++) { const w = Math.exp(-k * k / 512), v = cru9[limita(n + k, 0, 860)]; t9 += v * w; p9 += w; } ALARGA.push(t9 / p9); }); // alisado: o muro acompanha a estrada sem desvios
     }
-    const ALTO_E = 3.2, MURO_E = X => degrau(-222, -196, X) * (1 - degrau(92, 124, X)), ALTO_EX = X => mistura(.18, 1, degrau(-112, -96, X)) /* como no vídeo: a subir, antes do estádio, só um murete baixo; o muro alto começa à entrada do parque */, FORA_E = X => 4.95 + LARGA(X); // muro alto do lado oposto ao estádio: altura, onde existe e distância ao eixo, depois da levada
+    const ALTO_E = 3.2, MURO_E = X => degrau(-246, -226, X) * (1 - degrau(92, 124, X)), ALTO_EX = X => mistura(.18, 1, degrau(-112, -96, X)) /* como no vídeo: a subir, antes do estádio, só um murete baixo; o muro alto começa à entrada do parque */, FORA_E = X => 4.95 + LARGA(X); // muro alto do lado oposto ao estádio: altura, onde existe e distância ao eixo, depois da levada
     const eixoEstrada = curva.getSpacedPoints(280);
     const ate = (x, z) => { // distância à estrada, e de que lado
         let d = 1e9, q = null;
@@ -266,7 +270,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const PISO = 2.85, BAIXO = -3 * PISO; // quatro pisos: estacionamento (0), 1, 2 e o das cabines (3), ao nível do campo
     /* nas costas da bancada o terreno encosta à parede, à altura da base da cabine, e segue até à estrada.
        COSTAS: [x, z da parede, altura junto à parede] */
-    const COSTAS = [[-39.8, -48.1, 2.1], [-32, -48.1, 2.9], [-23.8, -48.1, 3.7], [-20.41, -48.1, 4.6], [-20.4, -52.3, 5.2], [22, -52.3, 5.4], [22.01, -51.1, 5.9], [44, -51.1, 6.4], [53, -51.1, 6.6]];
+    const COSTAS = [[-39.8, -48.5, 2.1], [-32, -48.5, 2.9], [-23.8, -48.5, 3.7], [-20.41, -48.5, 4.6], [-20.4, -53.05, 5.2], [22, -53.05, 5.4], [22.01, -51.1, 5.9], [44, -51.1, 6.4], [53, -51.1, 6.6]];
     const encosto = x => { const i = limita(COSTAS.findIndex(c => c[0] >= x), 1, COSTAS.length - 1), a = COSTAS[i - 1], b = COSTAS[i], t = limita((x - a[0]) / (b[0] - a[0])); return [mistura(a[1], b[1], t), mistura(a[2], b[2], t)]; };
     const aterro = (x, z) => { // altura do terreno entre a parede e a berma
         const [zp, h] = encosto(x), [d, q] = ate(x, z), t = limita((zp - z) / Math.max(.5, zp - z + d - 4.4));
@@ -281,30 +285,70 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         return Math.min(y, 1.38 + Math.max(0, u) * 1.15 + Math.max(0, x - 52.6) * 2.5);
     };
     /* o parque de estacionamento, desenhado por cima da vista aérea: [x, z]. Do portão sai a vedação, em curva; no fim, um murete pequeno até ao edifício */
-    const PORTAO_P = { x: -79.75, z1: -15.2, z2: -10.5 }, PT_P = { z1: -23.05, z2: -16.1 };
-    const VEDA_P = [...new THREE.CatmullRomCurve3([[-79.75, -10.6], [-78.3, -10.1], [-77.4, -9.2], [-76.5, -5.5], [-75.6, .9], [-75.2, 4.9], [-75, 12.2]].map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal').getSpacedPoints(14).map(q => [q.x, q.z]), [-75.1, 14.1], [-71, 14.9]];
+    const PORTAO_P = { x: -79.75, z1: -18, z2: -12.9 }, PT_P = { z1: -26.05, z2: -19.1 }, MURO_J = -21.4; // MURO_J: o muro das estrelícias, a direito até ao edifício, por baixo da escada de ferro; o PT fica quase todo para dentro do muro do jardim: só a ponta passa para o lado do portão, como na vista aérea
+    const VEDA_P = [...new THREE.CatmullRomCurve3([[-79.75, -13], [-78.5, -12.3], [-77.5, -10.9], [-76.5, -5.8], [-75.6, .9], [-75.2, 4.9], [-75, 12.2]].map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal').getSpacedPoints(14).map(q => [q.x, q.z]), [-75.1, 14.1], [-71, 14.9]];
     const MURETE_P = [[-71, 14.9], [-66.8, 15.6], [-66.9, 29.6], [-62.95, 29.6]];
-    const CHAO_P = [[-61, -21.5], [-79.75, -21.5], ...VEDA_P, ...MURETE_P.slice(1), [-61, 29.6]];
+    const CHAO_P = [[-61, -21.5], [-79.75, MURO_J], ...VEDA_P, ...MURETE_P.slice(1), [-61, 29.6]];
     const noParque = (x, z) => { let d = false; for (let i = 0, j = CHAO_P.length - 1; i < CHAO_P.length; j = i++) { const [a, b] = CHAO_P[i], [c, e] = CHAO_P[j]; if ((b > z) !== (e > z) && x < (c - a) * (z - b) / (e - b) + a) d = !d; } return d; };
     const limiteP = z => { for (let i = 1; i < VEDA_P.length - 1; i++) { const [a, b] = VEDA_P[i - 1], [c, e] = VEDA_P[i]; if (z >= b && z <= e) return mistura(a, c, (z - b) / (e - b)); } return z < 0 ? -79.75 : z > 14.9 ? -67 : -75.1; }; // onde está a vedação a esta altura do parque
-    const RAMPA_A = new THREE.CatmullRomCurve3([[-103, -39.6], [-100.2, -34.96], [-95.6, -27.34], [-92.6, -22.37], [-89.6, -17.4], /* da estrada até à curva, a direito */ [-86.7, -13.9], [-83.2, -12.7], [-79.7, -12.85], [-74, -13]].map(([x, z]) => new THREE.Vector3(x, 0, z))), PONTOS_A = RAMPA_A.getSpacedPoints(64);
-    { // a estrada passa em cima: a rampa sai à altura dela e desce a pique, sempre com a mesma inclinação, até ao parque
-        const passoA = RAMPA_A.getLength() / 64, fim = PONTOS_A.findIndex(q => q.x > -93.5) * passoA /* chega ao nível do parque antes das portas do posto */, y0 = alturaEstrada(-100.5); PONTOS_A.forEach((q, n) => { const u = n * passoA, k = limita((u - 2) / (fim - 2)); q.y = mistura(Math.min(y0, alturaEstrada(q.x)) - .2, BAIXO, k); /* inclinação sempre igual, como o muro com a vedação */ /* à saída da estrada acompanha-lhe a inclinação: não faz lomba */ q.esq = 2.3 + .5 * (1 - degrau(4, 10, u)); q.dir = 2.3 + 3 * (1 - degrau(4, 14, u)); });
-        PONTOS_A.forEach((q, n) => { const a = PONTOS_A[Math.max(0, n - 1)], b = PONTOS_A[Math.min(64, n + 1)], L = Math.hypot(b.x - a.x, b.z - a.z); q.nx = -(b.z - a.z) / L; q.nz = (b.x - a.x) / L; }); // a normal aponta para a direita de quem entra
+    /* a rampa, com as duas beiras tiradas da vista aérea: à esquerda o muro cinzento, a direito da esquina da estrada até ao canto do PT, e depois o próprio PT; à direita o lancil */
+    const CANTO_R = (() => { /* no alinhamento do murete da estrada, para a esquina sair em V */ let m = null; for (let k = 0; k <= 1; k += .0002) { const e = noEixo(k), X = e.x + e.dz * 4.5; if (e.z > -80 && (!m || Math.abs(X - empurra(-95.2)) < Math.abs(m[0] - empurra(-95.2)))) m = [X, e.z - e.dx * 4.5]; } return [puxa0(m[0]), m[1]]; })(), FIM_R = [-86.95, PT_P.z1 - .08];
+    const curvaXZ = (P, n) => new THREE.CatmullRomCurve3(P.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal').getSpacedPoints(n);
+    const BEIRA_D = (() => { // o lancil da direita: a direito desde a estrada, sem ondular, e uma só curva larga, já à frente do PT, até ao pilar do portão
+        const A = [-90.4, -18], M = [-87.1, -12.85], B = [-79.7, -12.75], borda = x => { let z = -26; while (z > -60 && ate(x, z)[0] > 4.42) z -= .02; return z; }, E = [A[0] - .537 * 11.5, A[1] - .843 * 11.5], P = [];
+        let xc = E[0]; while (borda(xc) < E[1] + (xc - E[0]) * .843 / .537) xc -= .05; const S = xc - 6.5; // onde a linha do lancil encontra a estrada: daí para baixo abre em curva e morre rente a ela
+        for (let x = S - 16; x < S - .5; x += 1.5) P.push([x, borda(x)]); for (let n = 0; n < 20; n++) { const t = n / 20, u = 1 - t; P.push([u * u * S + 2 * u * t * xc + t * t * E[0], u * u * borda(S) + 2 * u * t * borda(xc) + t * t * E[1]]); } P.push(E, A); for (let n = 1; n <= 24; n++) { const t = n / 24, u = 1 - t; P.push([u * u * A[0] + 2 * u * t * M[0] + t * t * B[0], u * u * A[1] + 2 * u * t * M[1] + t * t * B[1]]); } P.push([-72, -12.7]); const R = P.map(([x, z]) => ({ x, z })); R.inicio = S - 1; /* o lancil acaba 1 m depois da curva, paralelo à estrada */ return R; })();
+    const BEIRA_E = [[CANTO_R[0] * 2 - FIM_R[0], CANTO_R[1] * 2 - FIM_R[1]], CANTO_R, FIM_R, [-86.95, PT_P.z2 + .05], [-72, PT_P.z2 + .05]].map(([x, z]) => ({ x, z }));
+    const PONTOS_A = curvaXZ([[-101.2, -40.2], [-99.3, -36.8], [-97.4, -33.4], [-94.6, -28.4], [-91.9, -23.8], [-90, -20.6], [-87.9, -18], [-85.2, -16.4], [-82.3, -15.65], [-79.7, -15.45], [-74, -15.4]], 64);
+    { // de cada ponto do eixo, a que distância está a beira de cada lado
+        const ateBeira = (q, P, k) => { let m = 11; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], ex = b.x - a.x, ez = b.z - a.z, nx = q.nx * k, nz = q.nz * k, D = nx * ez - nz * ex; if (Math.abs(D) < 1e-9) continue; const t = ((a.x - q.x) * ez - (a.z - q.z) * ex) / D, w = ((a.x - q.x) * nz - (a.z - q.z) * nx) / D; if (t > 0 && w >= 0 && w <= 1 && t < m) m = t; } return m; };
+        PONTOS_A.forEach((q, n) => { const a = PONTOS_A[Math.max(0, n - 1)], b = PONTOS_A[Math.min(64, n + 1)], L = Math.hypot(b.x - a.x, b.z - a.z); q.nx = -(b.z - a.z) / L; q.nz = (b.x - a.x) / L; /* a normal aponta para a direita de quem entra */ q.d = ate(q.x, q.z)[0]; });
+        PONTOS_A.forEach((q, n) => { const a = PONTOS_A[Math.max(0, n - 1)], b = PONTOS_A[Math.min(64, n + 1)]; q.afasta = (b.d - a.d) / Math.hypot(b.x - a.x, b.z - a.z); const cabe9 = q.x > -80 ? 2.4 : 11; q.esq = Math.min(cabe9, ateBeira(q, BEIRA_E, -1)); q.dir = Math.min(cabe9, ateBeira(q, BEIRA_D, 1)); });
     }
-    const pisoA = (x, z, y) => { const [d, q] = ate(x, z), i = eixoEstrada.indexOf(q), a = eixoEstrada[Math.max(0, i - 1)], b = eixoEstrada[Math.min(280, i + 1)], L = Math.hypot(b.x - a.x, b.z - a.z), u = ((x - q.x) * (b.x - a.x) + (z - q.z) * (b.z - a.z)) / L; return mistura(alturaEstrada(q.x + u * (b.x - a.x) / L), y, degrau(4.4, 7.8, d)); }; // junto à estrada, a rampa acompanha-lhe o piso, sem degrau
-    const ALTO_R = 1.15, MURO_R = PONTOS_A.map(q => { const u = q.esq + .3, x = q.x - q.nx * u, z = q.z - q.nz * u; return { x, z, q, d: ate(x, z)[0] }; }).filter(p => p.d >= 4.5 && p.q.x < -84 && p.x < -87 && p.z < -23.4); // o muro cinzento que acompanha a rampa, da esquina com a estrada até ao PT
-    { let L = 0; MURO_R.forEach((p, n) => { p.y = pisoA(p.x, p.z, p.q.y) + ALTO_R; p.L = n ? L += Math.hypot(p.x - MURO_R[n - 1].x, p.z - MURO_R[n - 1].z) : 0; }); const a = MURO_R[0].y, b = MURO_R.at(-1).y; MURO_R.forEach(p => { p.y = mistura(a, b, p.L / L); }); const desceC = a - (alturaEstrada(MURO_R[0].x) + 1.05); const a9 = alturaEstrada(MURO_R[0].x) + .82 + 0 * desceC; /* começa à altura do murete da estrada */ MURO_R.forEach(p => { p.y = mistura(a9, b, p.L / L); }); } // o cimo desce com a rampa e, na esquina, baixa até ao murete da estrada, que só sobe um palmo
+    /* o piso da rampa: sai rente à berma da estrada e desce por igual, sem lomba, até ao poste, onde alinha com a frente do PT;
+       a frente do PT e a esquina ficam todas à mesma altura, até ao portão. Tudo o que encosta à rampa (muro, lancil, terra, câmara) usa esta altura */
+    const BERMA_A = 4.34 /* no bico da esquina */, BICO_A = .034, RUMO_A = [.5, .866], RUMO_B = [.75, .66], QUINA_A = [-86.97, PT_P.z1 + 3.6], TOPO_A = alturaEstrada(CANTO_R[0] - .75);
+    const longeDe = (P, x, z) => { let m = 1e9; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], ex = b.x - a.x, ez = b.z - a.z, t = limita(((x - a.x) * ex + (z - a.z) * ez) / (ex * ex + ez * ez)); m = Math.min(m, Math.hypot(x - a.x - ex * t, z - a.z - ez * t)); } return m; };
+    const foraD = (x, z) => { let m = 1e9, f = 0; for (let i = 1; i < BEIRA_D.length; i++) { const a = BEIRA_D[i - 1], b = BEIRA_D[i], ex = b.x - a.x, ez = b.z - a.z, t = limita(((x - a.x) * ex + (z - a.z) * ez) / (ex * ex + ez * ez)), h = Math.hypot(x - a.x - ex * t, z - a.z - ez * t); if (h < m) { m = h; f = ex * (z - a.z) - ez * (x - a.x) > 0 ? h : -h; } } return f; }; // a que distância fica do lancil da direita: positivo para fora da rampa
+    const peD = (x, z) => { let m = 1e9, f = [x, z]; for (let i = 1; i < BEIRA_D.length; i++) { const a = BEIRA_D[i - 1], b = BEIRA_D[i], ex = b.x - a.x, ez = b.z - a.z, t = limita(((x - a.x) * ex + (z - a.z) * ez) / (ex * ex + ez * ez)), X = a.x + ex * t, Z = a.z + ez * t, h = Math.hypot(x - X, z - Z); if (h < m) { m = h; f = [X, Z]; } } return f; }; // o ponto do lancil mais perto
+    const ladeA = (x, z, d) => { // 0 na berma, 1 na linha do poste, que atravessa a rampa
+        const a = Math.max(0, d - BERMA_A), b = Math.max(0, (FIM_R[0] - x) * RUMO_A[0] + (FIM_R[1] - z) * RUMO_A[1]), p9 = limita(BICO_A + (1 - BICO_A) * ((x - CANTO_R[0]) * (FIM_R[0] - CANTO_R[0]) + (z - CANTO_R[1]) * (FIM_R[1] - CANTO_R[1])) / ((FIM_R[0] - CANTO_R[0]) ** 2 + (FIM_R[1] - CANTO_R[1]) ** 2)), le = longeDe(BEIRA_E.slice(1, 3), x, z), t = mistura(p9, a + b ? a / (a + b) : 0, suave(limita(le / 3))) /* rente ao muro, desce a par dele */, c0 = .012, c1 = .16, s1 = .5, k = (1 - s1 * c1 / 2) / (1 - c0 / 2 - c1 / 2);
+        return t < c0 ? k * t * t / (2 * c0) : t < 1 - c1 ? k * (t - c0 / 2) : 1 - s1 * (1 - t) - (k - s1) * (1 - t) ** 2 / (2 * c1);
+    };
+    const direitaA = (x, z, d) => { // o lado do lancil desce de seguida, da estrada até meio da frente do PT, sem quebra: 0 na berma, 1 já de nível
+        const a = Math.max(0, d - BERMA_A), b = Math.max(0, (QUINA_A[0] - x) * RUMO_B[0] + (QUINA_A[1] - z) * RUMO_B[1]), t = a + b ? a / (a + b) : 0, c = .4, k = 1 / (1 - c / 2);
+        return t < 1 - c ? k * t : 1 - k * (1 - t) ** 2 / (2 * c);
+    };
+    const pisoA = (x, z) => {
+        const [d, q] = ate(x, z), i = eixoEstrada.indexOf(q), a = eixoEstrada[Math.max(0, i - 1)], b = eixoEstrada[Math.min(280, i + 1)], L = Math.hypot(b.x - a.x, b.z - a.z), u = ((x - q.x) * (b.x - a.x) + (z - q.z) * (b.z - a.z)) / L, naEstrada9 = alturaEstrada(q.x + u * (b.x - a.x) / L);
+        if (d <= BERMA_A) return naEstrada9;
+        const topo9 = Math.min(naEstrada9, TOPO_A) /* a estrada continua a subir, a rampa não */, esq9 = mistura(topo9, BAIXO, ladeA(x, z, d)), dir9 = mistura(topo9, BAIXO, direitaA(x, z, d)), le = longeDe(BEIRA_E, x, z), ld = longeDe(BEIRA_D, x, z);
+        return mistura(esq9, dir9, suave(le / (le + ld + 1e-6)));
+    };
+    const folgaA = (x, z, d) => mistura(mistura(mistura(.28, .355, degrau(3.9, 4.3, d)) /* por cima da estrada fica escondido, para não fazer manchas */, .3, degrau(4.6, 10, d)), .01, ladeA(x, z, d)); // a espessura do alcatrão por cima do piso: encosta à da estrada em cima e à do parque em baixo
+    PONTOS_A.forEach(q => { q.y = pisoA(q.x, q.z); });
+    const ALTO_R = 1.15, MURO_R = Array.from({ length: 17 }, (_, n) => { const k = n / 16, dx = FIM_R[0] - CANTO_R[0], dz = FIM_R[1] - CANTO_R[1], l = Math.hypot(dx, dz); return { x: mistura(CANTO_R[0], FIM_R[0], k), z: mistura(CANTO_R[1], FIM_R[1], k), q: { nx: -dz / l, nz: dx / l } }; }); // o muro cinzento que acompanha a rampa, a direito, da esquina com a estrada até ao canto do PT
+    { let L = 0; MURO_R.forEach((p, n) => { p.y = pisoA(p.x, p.z) + ALTO_R; p.L = n ? L += Math.hypot(p.x - MURO_R[n - 1].x, p.z - MURO_R[n - 1].z) : 0; }); const a = MURO_R[0].y, b = BAIXO + 1.15; /* mais alto junto ao PT */ MURO_R.forEach(p => { p.y = mistura(a, b, p.L / L); }); const desceC = a - (alturaEstrada(MURO_R[0].x) + 1.05); const a9 = alturaEstrada(MURO_R[0].x) + .82 + 0 * desceC; /* começa à altura do murete da estrada */ MURO_R.forEach(p => { p.y = mistura(a9, b, p.L / L); }); } // o cimo desce com a rampa e, na esquina, baixa até ao murete da estrada, que só sobe um palmo
     const naRampa = (x, z, v) => { // junto à rampa, o chão fica à altura dela
         if (x > -80 || x < -112 || z > -6 || z < -38) return v;
-        v = mistura(BAIXO - .05, v, degrau(.5, 3.5, Math.hypot(Math.max(-86.8 - x, 0, x + 79.4), Math.max(-23.4 - z, 0, z + 16.4)))); // plataforma do posto de transformação
+        v = mistura(BAIXO - .05, v, degrau(.5, 3.5, Math.hypot(Math.max(-86.8 - x, 0, x + 79.4), Math.max(PT_P.z1 - .35 - z, 0, z - PT_P.z2 + .3)))); // plataforma do posto de transformação
         let d = 1e9, p = null; for (const q of PONTOS_A) { const k = (q.x - x) ** 2 + (q.z - z) ** 2; if (k < d) { d = k; p = q; } }
-        const dir9 = (x - p.x) * p.nx + (z - p.z) * p.nz > 0, lado = dir9 ? p.dir : p.esq, dd9 = Math.sqrt(d), dentro9 = dd9 < lado + .15, sobe9 = dir9 && !dentro9 ? .44 * suave(limita((ate(x, z)[0] - 4.3) / 1.3)) : 0; return mistura(pisoA(x, z, p.y) - (dentro9 ? .6 : .05) + sobe9, /* debaixo do alcatrão a terra nunca aparece */ v, degrau(lado + .5, lado + 4.5, Math.sqrt(d))); /* do lado direito, a terra fica à altura do lancil, desde a estrada */
+        const dir9 = (x - p.x) * p.nx + (z - p.z) * p.nz > 0, lado = dir9 ? p.dir : p.esq, dd9 = dir9 ? lado + foraD(x, z) : Math.sqrt(d), dentro9 = dd9 < lado + (dir9 ? -.95 : .15), sobe9 = dir9 && !dentro9 ? dd9 < lado + .15 ? -.05 : .12 * suave(limita((ate(x, z)[0] - 4.3) / 1.3)) : 0; if (dir9 && dd9 > lado + .15) { // para lá do lancil o terreno fica à altura dele, uns metros, e só depois desce para a encosta; ao chegar à entrada do parque volta ao que era
+            const [X, Z] = peD(x, z), g = degrau(-94, -85, X), f = dd9 - lado, y9 = pisoA(X, Z) + mistura(.24, .12, ladeA(X, Z, ate(X, Z)[0])) * suave(limita((ate(x, z)[0] - 4.3) / 1.3)) + ruido(x * 5, z * 5) * .07 * degrau(1, 3, f);
+            const longe9 = mistura(y9, v, degrau(mistura(3.5, .5, g), mistura(13, 4.5, g), f)); return mistura(longe9, v, Math.max(degrau(-103, -109, x) * degrau(9, 14, ate(x, z)[0]), degrau(-12, -8, z)));
+        }
+        if (!dir9 && (x < -87 || z < PT_P.z1) && dd9 < lado + 3.4) return pisoA(x, z) - .8; /* do lado do muro cinzento também não: o jardim tem malha própria, e esta furava o alcatrão */ return mistura(pisoA(x, z) - (dentro9 ? .6 : .05) + sobe9, /* debaixo do alcatrão a terra nunca aparece */ v, degrau(lado + .5, lado + 4.5, dd9)); /* do lado direito, a terra fica à altura do lancil, desde a estrada */
     };
+    /* o terreno do lado direito da rampa e da estrada, numa peça só: alisado, sem vincos, e todo do mesmo tom */
+    const MANTO = { x1: -142, x2: -80, z1: -37, z2: 14, nx: 78, nz: 64 }; let manto = null;
     function altura(x, z) {
+        if (manto && x >= MANTO.x1 && x <= MANTO.x2 && z >= MANTO.z1 && z <= MANTO.z2) { const u = (x - MANTO.x1) / (MANTO.x2 - MANTO.x1) * MANTO.nx, w = (z - MANTO.z1) / (MANTO.z2 - MANTO.z1) * MANTO.nz, i = Math.min(MANTO.nx - 1, Math.floor(u)), k = Math.min(MANTO.nz - 1, Math.floor(w)), q = (a, b) => manto[a * (MANTO.nz + 1) + b]; return mistura(mistura(q(i, k), q(i + 1, k), u - i), mistura(q(i, k + 1), q(i + 1, k + 1), u - i), w - k); }
+        return alturaBruta(x, z);
+    }
+    function alturaBruta(x, z) {
         if (x > 52.7 && x < 58 && z < -36.9 && z > -78) { const [d, , oeste] = ate(x, z); if (!oeste && d > 4.4) return socalco(x, z); }
         const v = naRampa(x, z, alturaCrua(x, z));
-        if (x < -103) { const [d, q, oeste] = ate(x, z); if (!oeste && d < 21) return mistura(v, mistura(q.y + .12, v, degrau(6.4, 21, d)) + ruido(x * 4, z * 4) * .22 * degrau(7.5, 11, d), degrau(-103, -110, x)); } // a sul, o talude da estrada desce devagar até ao terreno
+        if (x < -103.2) { const [d, q, oeste] = ate(x, z); if (!oeste && d < 21) return mistura(v, mistura(q.y + .12, v, degrau(6.4, 21, d)) + ruido(x * 4, z * 4) * .22 * degrau(7.5, 11, d), degrau(-103.2, -110, x)); } // a sul, o talude da estrada desce devagar até ao terreno
         return v;
     }
     function alturaCrua(x, z) {
@@ -332,16 +376,23 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const base = poente ? v : BAIXO * degrau(-52.3, -54.6, x); // a sul do edifício, o terreno fica três pisos abaixo
         // talude de ervas entre a estrada e o estacionamento
         const chaoBase = !poente && x < -60 ? mistura(q.y, base, degrau(4.5, 11.5, d)) : base;
-        if (x > -73 && x < -58.5 && z > -39.5 && z < -28) return BAIXO; // por baixo da esplanada do bar
+        if (x > -76 && x < -58.5 && z > -44 && z < -28 && (z > -39.5 || ate(x, z)[0] > 4.3)) return BAIXO; // por baixo da esplanada do bar
         return mistura(chaoBase, x < -57 && !poente ? v + BAIXO * (1 - degrau(0, 30, fora)) : v, limita(fora / 2.5));
     }
+    { // alisar: cada ponto aproxima-se da média dos vizinhos, menos junto à estrada, ao lancil e nas bordas
+        const { x1, x2, z1, z2, nx, nz } = MANTO, id = (i, k) => i * (nz + 1) + k, h = [], solto = [];
+        for (let i = 0; i <= nx; i++) for (let k = 0; k <= nz; k++) { const x = mistura(x1, x2, i / nx), z = mistura(z1, z2, k / nz), [d, , oeste] = ate(x, z), dentro = x > -108 && z < -12 ? foraD(x, z) : 99; h.push(alturaBruta(x, z)); solto.push(oeste ? 0 : degrau(7.6, 10.5, d) * degrau(.8, 3.2, dentro) * degrau(0, 5, Math.min(i, k, nx - i, nz - k)) * degrau(-81, -86, x)); }
+        for (let n = 0; n < 90; n++) { const a = h.slice(); for (let i = 1; i < nx; i++) for (let k = 1; k < nz; k++) { const j = id(i, k); if (solto[j]) h[j] = mistura(a[j], (a[id(i - 1, k)] + a[id(i + 1, k)] + a[j - 1] + a[j + 1]) / 4, solto[j] * .9); } }
+        manto = h;
+    }
+    const corManto = (x, z, o) => { const k = degrau(75, 45, Math.hypot(x + 108, (z + 12) * 1.1)); return k > 0 ? o.lerp(outraM.set(0x62803d).lerp(outraN.set(0x74803f), limita(.5 + ruido(x * 1.6, z * 1.6) * .5)), k) : o; }, outraM = new THREE.Color(), outraN = new THREE.Color(); // o mesmo verde em toda a zona, a esbater para o da encosta
     const SEG = movel ? 130 : 190;
     const chao = new THREE.PlaneGeometry(620, 520, SEG, SEG).rotateX(-Math.PI / 2);
     const pos = chao.attributes.position, cores = [], cor = new THREE.Color(), outra = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i), z = pos.getZ(i), y = x > -60 && x < -49.5 && z > -29.3 && z < 37.6 ? BAIXO : altura(x, z); // por baixo do edifício, senão a malha, mais larga no telemóvel, entrava pelas salas do piso 0; e a seguir, até ao muro do campo
         const [dE, qE, oE] = ate(x, z), mE = oE ? MURO_E(empurra(qE.x)) : 0; if (mE > .02 && dE < FORA_E(empurra(qE.x)) + 7) { pos.setY(i, qE.y - 3 * limita(mE * 5)); } else
-        pos.setY(i, z > 32 && z < PLANO.z2 + 520 / SEG + .2 && x > -54 && x < 57 ? Math.min(y, 0) - 2.5 /* por trás do muro dos patrocinadores a encosta tem malha própria: esta, mais larga, entrava pelos bancos de suplentes */ : y - (x > -107 && x < -82 && z > -34.5 && z < -9.5 && ate(x, z)[0] > 5 ? 1.5 : x > 43 && x < 58 && z < -33.5 && z > -66 && !ate(x, z)[2] ? (z > -41 ? 2 : .9) : .12)); // o socalco a norte da bancada tem malha própria
+        pos.setY(i, z > 32 && z < PLANO.z2 + 520 / SEG + .2 && x > -54 && x < 57 ? Math.min(y, 0) - 2.5 /* por trás do muro dos patrocinadores a encosta tem malha própria: esta, mais larga, entrava pelos bancos de suplentes */ : y - (x > -136 && x < (z < -9.5 ? -82 : -84.5) && z > -34.5 && z < 9 && !oE && dE > 5 ? 2 : x > 43 && x < 58 && z < -33.5 && z > -66 && !ate(x, z)[2] ? (z > -41 ? 2 : .9) : .12)); // o socalco a norte da bancada tem malha própria
         if (!oE && x < -106 && dE < 18.5) pos.setY(i, pos.getY(i) - 1.6 * degrau(-106, -111, x) * (1 - degrau(15, 18.5, dE))); // a berma e o talude têm malha própria, mais fina
         if (!oE && x > -58 && x < -39.8 && z < -35 && z > -54) pos.setY(i, Math.min(pos.getY(i), qE.y - .9, -1.6)); // nunca acima do alcatrão
         const [d, , poente] = ate(x, z);
@@ -355,6 +406,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             if (nt > 0 && nt < 15 && z < 44) cor.set(nt > 5 && nt < 9 ? 0x6b7a45 : 0x9b7d6b).offsetHSL(0, 0, (acaso() - .5) * .06); // rocha
             else if (ns > 0 && ns < 13 && x > -92) cor.set(x > 2 ? 0x3c5a2c : 0x85765a).offsetHSL(0, 0, (acaso() - .5) * .05);   // hera, ou mato seco a sul
         } else if (poente && d < 60) cor.lerp(outra.set(0x7d9a48), .45);
+        if (!recinto && !poente && x < -78) corManto(x, z, cor);
         cores.push(cor.r, cor.g, cor.b);
     }
     chao.setAttribute('color', new THREE.Float32BufferAttribute(cores, 3));
@@ -377,7 +429,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             let fim = zp;
             while (fim > -80 && ate(x, fim)[0] > 4.3) fim -= .25;
             for (let k = 0; k <= NZ; k++) {
-                const z = mistura(zp + .25, fim, k / NZ);
+                const z = mistura(zp + .12 /* dentro da parede: a relva não a atravessa */, fim, k / NZ);
                 v.push(x, aterro(x, z), z);
                 cor.set(0x5f7d3a).lerp(outra.set(0x7d9a48), limita(.5 + ruido(x * 4, z * 4) * .6)).offsetHSL(0, 0, (acaso() - .5) * .03);
                 cs.push(cor.r, cor.g, cor.b);
@@ -396,6 +448,10 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         g.computeVertexNormals();
         const faixa = new THREE.Mesh(g, mat(0xffffff, { vertexColors: true, roughness: 1, side: THREE.DoubleSide }));
         faixa.receiveShadow = true;
+        { // não há plantas dentro das caixas dos pilares
+            const caixas9 = [[-19.95, 21.55, 8, -52.9], [-39.7, -23.6, 4, -48.35], [25.2, 42.9, 4, -48.35]].flatMap(([a, b, n, z]) => Array.from({ length: n }, (_, i) => [mistura(a, b, i / (n - 1)), z]));
+            [tufos, molhos].forEach(L => { const fica = L.filter(q => !caixas9.some(([x, z]) => Math.abs(q[0] - x) < 1 && q[2] > z - 1.15)); L.length = 0; L.push(...fica); });
+        }
         const a = repetir(new THREE.IcosahedronGeometry(1, movel ? 0 : 1), mat(0xffffff, { roughness: 1 }), tufos), b = repetir(new THREE.ConeGeometry(.06, 1, 4), mat(0xffffff, { roughness: 1 }), molhos);
         a.castShadow = b.castShadow = false;
         cena.add(faixa, a, b); terreno.userData.faixa = faixa;
@@ -407,7 +463,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             if (d < 7 || r > .62 + manchas * .5) continue;
             const y = altura(x, z); if (y < -39.5) continue;
             const t = sorte();
-            if (t < .74) { /* sem bolas: tufos de capim e pinheirinhos, como no resto da subida */ if (t < .5) for (let k = 0; k < 3; k++) capim.push([x + (sorte() - .5), y + .3, z + (sorte() - .5), [1, .7 + sorte() * .8, 1], [0xb9a860, 0x93a04c, 0xcab56c][(n + k) % 3], sorte() * 6]); else { const h = 1.6 + sorte() * 1.6; ramos.push([x, y + .3, z, [1, .6, 1], 0x5d4a3c]); pinhosE.push([x, y + .6 + h / 2, z, [h * .45, h, h * .45], [0x2f5a2c, 0x3c6a34, 0x27502a][n % 3], sorte() * 6]); } }
+            if (t < .74) { /* sem bolas: tufos de capim e pinheirinhos, como no resto da subida */ if (t < .5) for (let k = 0; k < 3; k++) capim.push([x + (sorte() - .5), y + .3, z + (sorte() - .5), [1, .7 + sorte() * .8, 1], [0xb9a860, 0x93a04c, 0xcab56c][(n + k) % 3], sorte() * 6]); else { const h = 1.6 + sorte() * 1.6; if (d < 70 && !ate(x, z)[2]) { /* do lado direito de quem sobe: árvores de folha, em vez de pinheiros */ const R = h * .5, V = [[0x5f8f3c, 0x6f9f45, 0x4f7d34], [0x7a9c3a, 0x8fae4a, 0x678a32], [0x4a7a3c, 0x5c8c4a, 0x3f6a34]][n % 3]; ramos.push([x, y + h * .5, z, [1, h, 1], 0x8a6f52]); for (let k = 0; k < 6; k++) { const A = k * 2.1 + n, f = k < 4 ? .55 : .15; moitas.push([x + Math.cos(A) * R * f, y + h + (k < 4 ? .1 : .5) * R, z + Math.sin(A) * R * f, [R * .58, R * .48, R * .58], V[k % 3], A]); } sorte(); } else ramos.push([x, y + .3, z, [1, .6, 1], 0x5d4a3c]), pinhosE.push([x, y + .6 + h / 2, z, [h * .45, h, h * .45], [0x2f5a2c, 0x3c6a34, 0x27502a][n % 3], sorte() * 6]); } }
             else if (t < .83) { const h = 1.8 + sorte() * 1.5, e = 1.3 + sorte() * .9; ramos.push([x, y + h / 2, z, [1, h, 1], 0x5d4a3c]); for (let k = 0; k < 2; k++) moitas.push([x + (sorte() - .5) * e, y + h + e * .5 * k, z + (sorte() - .5) * e, [e, e * .8, e], [0x3c6430, 0x4d7638][k], sorte() * 6]); }
             else capim.push([x, y + .3, z, [1, .6 + sorte() * .7, 1], [0xb9a860, 0x93a04c, 0xcab56c][n % 3], sorte() * 6]);
         }
@@ -455,28 +511,21 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     };
     const alcatrao = mat(0x46484f, { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     { // a estrada, desenhada já nas posições finais, encostada ao murete
-        const v3 = [], ind = [], N = 460; for (let i = 0; i <= N; i++) { const e = noEixo(i / N); v3.push(e.x + e.dz * 4.44, e.y + .35, e.z - e.dx * 4.44, e.x - e.dz * (4 + e.w), e.y + .35, e.z + e.dx * (4 + e.w)); if (i) { const k = i * 2; ind.push(k - 2, k, k - 1, k - 1, k, k + 1); } }
+        const v3 = [], ind = [], N = 460; for (let i = 0; i <= N; i++) { const e = noEixo(i / N), bd = e.x < -97.6 && e.x > -118 ? 4.36 : 4.44 /* na boca da rampa a estrada acaba no bico do muro */; v3.push(e.x + e.dz * bd, e.y + .35, e.z - e.dx * bd, e.x - e.dz * (4 + e.w), e.y + .35, e.z + e.dx * (4 + e.w)); if (i) { const k = i * 2; ind.push(k - 2, k, k - 1, k - 1, k, k + 1); } }
         const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v3, 3)); g.setIndex(ind); g.computeVertexNormals(); const o = new THREE.Mesh(g, alcatrao), r = new THREE.Group(); o.receiveShadow = true; r.add(o); cena.add(rigido(r));
     }
     const alcatraoR = alcatrao.clone(); alcatraoR.side = THREE.FrontSide; // só a face de cima: a de baixo aparecia em risco preto na quebra da rampa
     { // rampa de acesso ao parque: abre-se na boca e funde-se com a estrada
-        const v3 = [], ind = [], NL = 8; PONTOS_A.forEach((q, n) => { for (let k = 0; k <= NL; k++) { const u = mistura(-q.esq, q.dir, k / NL), x = q.x + q.nx * u, z = q.z + q.nz * u; v3.push(x, pisoA(x, z, q.y) + mistura(mistura(.36, .3, degrau(4.6, 10, ate(x, z)[0])), .04, degrau(-86.5, -81.5, x)) - .16 * limita(u / q.dir) * degrau(3.5, 6, ate(x, z)[0]) * (1 - degrau(40, 52, n)), z); /* sempre a cair para a direita, por igual, até à curva */ /* sem lomba: à entrada cai para a direita, para a berma da rampa */ if (n && k) { const a = n * (NL + 1) + k, b = a - NL - 1; ind.push(b - 1, b, a - 1, b, a, a - 1); } } });
+        const v3 = [], ind = [], NL = 14; PONTOS_A.forEach((q, n) => { for (let k = 0; k <= NL; k++) { const u = mistura(-q.esq - (n < 30 ? .25 + 1 * (1 - degrau(9, 13, n)) : 0) /* encosta ao muro e, na esquina, à estrada: sem frestas */, q.dir, k / NL), x = q.x + q.nx * u, z = q.z + q.nz * u; v3.push(x, pisoA(x, z) + folgaA(x, z, ate(x, z)[0]) - .16 * k / NL * degrau(3.5, 6, ate(x, z)[0]) * (1 - ladeA(x, z, ate(x, z)[0])), z); /* sempre a cair para a direita, por igual, até à curva */ /* sem lomba: à entrada cai para a direita, para a berma da rampa */ if (n && k) { const a = n * (NL + 1) + k, b = a - NL - 1; ind.push(b - 1, b, a - 1, b, a, a - 1); } } });
         const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v3, 3)); g.setIndex(ind); g.computeVertexNormals(); const o = new THREE.Mesh(g, alcatraoR); o.receiveShadow = true; cena.add(o);
         const sv = []; [0, NL].forEach(k => { for (let n = 1; n < PONTOS_A.length; n++) { const i = ((n - 1) * (NL + 1) + k) * 3, j = (n * (NL + 1) + k) * 3, A = v3.slice(i, i + 3), B = v3.slice(j, j + 3), C = [A[0], A[1] - 1.6, A[2]], D = [B[0], B[1] - 1.6, B[2]]; sv.push(...A, ...B, ...C, ...C, ...B, ...D); } }); // beiras fechadas até ao chão: nunca se vê por baixo do alcatrão
         const gs = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(sv, 3)); gs.computeVertexNormals(); const os = new THREE.Mesh(gs, mat(0x7a6248, { roughness: 1, side: THREE.DoubleSide })); os.receiveShadow = true; cena.add(os);
     }
-    { // em frente às portas do posto de transformação o alcatrão vai até à parede
-        const v3 = [], ind = [], N = 10; for (let i = 0; i <= N; i++) for (let k = 0; k <= N; k++) { const x = mistura(-91.6, -86.2, i / N), z = mistura(-23.1, -15.2, k / N); let d = 1e9, q = null; PONTOS_A.forEach(o => { const l = (o.x - x) ** 2 + (o.z - z) ** 2; if (l < d) { d = l; q = o; } }); v3.push(x, mistura(q.y, BAIXO, degrau(-90.4, -87.6, x)) + .2, z); if (i && k) { const a = i * (N + 1) + k, b = a - N - 1; ind.push(b - 1, b, a - 1, b, a, a - 1); } }
-        const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v3, 3)); g.setIndex(ind); g.computeVertexNormals(); const o = new THREE.Mesh(g, alcatraoR); o.receiveShadow = true; cena.add(o);
-    }
-    { // e o recanto entre a rampa, o posto e o portão também é alcatrão
-        const v3 = [], ind = [], N = 12; for (let i = 0; i <= N; i++) for (let k = 0; k <= N; k++) { const x = mistura(-89.6, -79.7, i / N), z = mistura(-16.6, -12.6, k / N); let d = 1e9, q = null; PONTOS_A.forEach(o => { const l = (o.x - x) ** 2 + (o.z - z) ** 2; if (l < d) { d = l; q = o; } }); v3.push(x, q.y + mistura(.28, .035, degrau(-86.5, -81.5, x)), z); if (i && k) { const a = i * (N + 1) + k, b = a - N - 1; ind.push(b - 1, b, a - 1, b, a, a - 1); } }
-        const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v3, 3)); g.setIndex(ind); g.computeVertexNormals(); const o = new THREE.Mesh(g, alcatraoR); o.receiveShadow = true; cena.add(o);
-    }
     { // chão à volta da rampa, em malha fina, para não haver quebras
-        const X1 = -110, X2 = -80, Z1 = -37, Z2 = -7, g = new THREE.PlaneGeometry(X2 - X1, Z2 - Z1, 36, 36).rotateX(-Math.PI / 2).translate((X1 + X2) / 2, 0, (Z1 + Z2) / 2), v = g.attributes.position, cs = [];
-        for (let i = 0; i < v.count; i++) { const x = v.getX(i), z = v.getZ(i), borda = x < X1 + .1 || x > X2 - .1 || z < Z1 + .1 || z > Z2 - .1, [d] = ate(x, z); v.setY(i, altura(x, z) - (borda ? 1.6 : .1)); cor.set(0x7b5748).lerp(outra.set(0x56703a), d < 8 ? .85 : limita(.78 + ruido(x * 1.7, z * 1.3) * .4)).offsetHSL(0, 0, Math.sin(i * 12.9) * .012); if (Math.hypot(x + 81.3, z + 8.6) < 3.2) cor.set(0x55565a); /* debaixo da árvore, ao fundo da rampa: alcatrão, sem verde */ cs.push(cor.r, cor.g, cor.b); }
-        g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3)); g.computeVertexNormals(); const o = new THREE.Mesh(g, mat(0xffffff, { vertexColors: true, flatShading: true, roughness: 1 })); o.receiveShadow = true; cena.add(o);
+        const { x1: X1, x2: X2, z1: Z1, z2: Z2, nx, nz } = MANTO, g = new THREE.PlaneGeometry(X2 - X1, Z2 - Z1, nx, nz).rotateX(-Math.PI / 2).translate((X1 + X2) / 2, 0, (Z1 + Z2) / 2), v = g.attributes.position, cs = [];
+        for (let i = 0; i < v.count; i++) { const x = v.getX(i), z = v.getZ(i), borda = x < X1 + .1 || x > X2 - .1 || z < Z1 + .1 || z > Z2 - .1, [d, , oeste] = ate(x, z); v.setY(i, oeste ? -60 : altura(x, z) - (borda ? .16 : .1)); cor.set(0x7b5748).lerp(outra.set(0x56703a), limita(.72 + ruido(x * 1.7, z * 1.3) * .5)); corManto(x, z, cor); if (Math.hypot(x + 81.3, z + 11) < 1.6) cor.set(0x55565a); /* debaixo da árvore, ao fundo da rampa: alcatrão, sem verde */ cs.push(cor.r, cor.g, cor.b); }
+        g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3)); g.computeVertexNormals(); const o = new THREE.Mesh(g, mat(0xffffff, { vertexColors: true, roughness: 1 })); o.receiveShadow = true; cena.add(o);
+        for (let i = 0; i < v.count; i++) { const x = v.getX(i), z = v.getZ(i); if (x < X1 + .1 || x > X2 - .1 || z < Z1 + .1 || z > Z2 - .1) v.setY(i, v.getY(i) - .9); } // a borda mete-se debaixo da encosta só depois de calculada a luz: não faz risca
     }
     { // do lado de lá da estrada: a levada, o muro alto de cimento e, pelo cimo dele, o terreno
         const N = 460, levada = [], muro = [], uvM = [], capa = [], terra = [], corT = [], indT = [], NT = 13, q = (o, A, B, C, D) => o.push(...A, ...B, ...C, ...C, ...B, ...D); let antes = null, corrido = 0, filas = 0;
@@ -518,27 +567,33 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); const o = new THREE.Mesh(g, mat(0xe9e9e6, { side: THREE.DoubleSide, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -6 })), q = new THREE.Group(); o.receiveShadow = true; q.add(o); cena.add(rigido(q));
     }
     { // a subir, do lado direito: passeio em terra batida, da largura de um carro, e plantas rasteiras na borda
-        const v = [], cs = [], ind = [], COL = [[4.4, .335], [5.2, .33], [6.1, .3], [6.95, .22], [7.6, .1], [8.8], [10.2], [11.8], [13.6], [15.6], [18], [20.5]], NC = COL.length, moitas = [], ervas = [], flores = []; let n = 0, sem = 7; const a = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+        const v = [], cs = [], ind = [], COL = [[4.34, .335], [5.2, .33], [6.1, .3], [6.95, .22], [7.6, .1], [8.8], [10.2], [11.8], [13.6], [15.6], [18], [20.5]], NC = COL.length, moitas = [], ervas = [], flores = []; let n = 0, sem = 7; const a = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
         for (let k = .0; k < 1; k += .0016) {
             const e = noEixo(k); if (e.z < -238 || e.x > -107) continue; const P = (d, y) => [e.x + e.dz * d, e.y + y, e.z - e.dx * d], fecha = limita((-107 - e.x) / 5);
-            COL.forEach(([d, y], c) => { const w = 4.4 + (d - 4.4) * mistura(.15, 1, fecha), p = P(w, 0), chao9 = altura(puxa0(p[0]), p[2]), fundo9 = c === NC - 1 ? .55 : -.06, h = y === undefined ? chao9 - fundo9 : y + e.y; v.push(p[0], h - (c && c < 4 ? a() * .025 : 0), p[2]);
-                cor.set(c < 4 ? 0x8c6d4d : c === 4 ? 0x6f7a45 : 0x5c7a3a).lerp(outra.set(c < 4 ? 0xa88a66 : c < 7 ? 0x7c8a48 : 0x76603f), a() * (c < 7 ? .75 : .55)); cs.push(cor.r, cor.g, cor.b); if (n && c) { const u = n * NC + c, w2 = u - NC; ind.push(w2 - 1, w2, u - 1, w2, u, u - 1); } }); n++;
+            COL.forEach(([d, y], c) => { const w = 4.4 + (d - 4.4) * mistura(.15, 1, fecha), p = P(w, 0), chao9 = altura(puxa0(p[0]), p[2]), fundo9 = c === NC - 1 ? .55 : -.06, h = y === undefined ? chao9 - (e.x > -134 ? .6 * degrau(-134, -131, e.x) : 0) - fundo9 : y + e.y; v.push(p[0], h - (c && c < 4 ? a() * .025 : 0), p[2]);
+                cor.set(c < 4 ? 0x8c6d4d : c === 4 ? 0x6f7a45 : 0x5c7a3a).lerp(outra.set(c < 4 ? 0xa88a66 : c < 7 ? 0x7c8a48 : 0x76603f), a() * (c < 7 ? .75 : .55)); if (c > 3) corManto(p[0] + 3, p[2], cor); cs.push(cor.r, cor.g, cor.b); if (n && c) { const u = n * NC + c, w2 = u - NC; ind.push(w2 - 1, w2, u - 1, w2, u, u - 1); } }); n++;
             if (fecha > .6) for (let q = 0; q < (movel ? 1 : 2); q++) { const d = 7.05 + a() * .9, [x, y, z] = P(d, .12 - (d - 7.05) * .4), t = a(); if (t < .5) { const h = .16 + a() * .2; moitas.push([x, y + h * .35, z, [h * 1.9, h, h * 1.7], [0x5f8f3c, 0x6f9a45, 0x4f7d34, 0x86a04a][Math.floor(a() * 4)], a() * 6]); if (t < .24) for (let m = 0; m < 5; m++) flores.push([x + (a() - .5) * h * 3, y + h * (.9 + a() * .5), z + (a() - .5) * h * 3, .045, [0xf2c21b, 0xfaf7f2, 0xd65aa8, 0xe8552f][Math.floor(t * 16)]]); } else for (let m = 0; m < 5; m++) { const h = .2 + a() * .28; ervas.push([x + (a() - .5) * .5, y + h * .42, z + (a() - .5) * .5, [1, h, 1], [0x79ad48, 0x5f9a38, 0xb7a35f][m % 3], 0, (a() - .5) * .7, (a() - .5) * .7]); } }
         }
-        const altas = [], troncosE = [], hastes = [], verdesE = [0x4f7d34, 0x3f6a2c, 0x5f8f3c, 0x6f8f3e, 0x2f5a2c], solo = (X, z) => altura(puxa0(X), z);
+        const copaF = [], folhaL = [], troncosE = [], hastes = [], verdesE = [0x4f7d34, 0x3f6a2c, 0x5f8f3c, 0x6f8f3e, 0x2f5a2c], solo = (X, z) => altura(puxa0(X), z);
         const rasteira = (x, y, z, e = 1) => { const t = a(); if (t < 0) { /* sem bolas verdes: só ervas e flores */ const h = (.07 + a() * .1) * e; for (let m = 0; m < 3; m++) moitas.push([x + (a() - .5) * .35, y + h * .3, z + (a() - .5) * .35, [h * 2, h, h * 1.9], [0x7a9c4a, 0x6f8f3e, 0x8fa85a][m], a() * 6]); if (t < .16) for (let m = 0; m < 4; m++) flores.push([x + (a() - .5) * .4, y + h * 1.1, z + (a() - .5) * .4, .032, [0xf2c21b, 0xfaf7f2, 0xd65aa8][m % 3]]); } else for (let m = 0; m < 6; m++) { const h = (.1 + a() * .16) * e; ervas.push([x + (a() - .5) * .35, y + h * .42, z + (a() - .5) * .35, [.8, h, .8], [0x8fa85a, 0x79ad48, 0xb7a35f][m % 3], 0, (a() - .5) * .9, (a() - .5) * .9]); } };
         const alta = (x, y, z, e = 1) => { const t = a(); // arbustos, canas, piteiras e arvoredo novo
-            if (t < .5) { /* em vez de arbustos redondos: tufos de capim alto, com flores */ const h0 = (.7 + a() * .6) * e; for (let m = 0; m < 16; m++) { const h = h0 * (.6 + a() * .5), A = a() * 6.3, i9 = a() * .5; hastes.push([x + Math.cos(A) * .25 + Math.cos(A) * Math.sin(i9) * h / 2, y + Math.cos(i9) * h / 2, z + Math.sin(A) * .25 + Math.sin(A) * Math.sin(i9) * h / 2, [1, h, 1], [0x9aa85a, 0xb3a96a, 0x7f9a46, 0xc2b37a][m % 4], 0, Math.sin(A) * i9, -Math.cos(A) * i9]); } if (t < .2) for (let m = 0; m < 6; m++) flores.push([x + (a() - .5) * .6, y + h0 * (.7 + a() * .4), z + (a() - .5) * .6, .05, t < .1 ? 0xd65aa8 : 0xf2c21b]); } else if (false) { const q = (.5 + a() * .55) * e, c9 = verdesE[Math.floor(a() * 5)]; for (let m = 0; m < 4; m++) altas.push([x + (a() - .5) * q * 1.4, y + q * (.5 + m * .28), z + (a() - .5) * q * 1.4, [q * (1 - m * .13), q * .85, q * (1 - m * .13)], c9, a() * 6]); if (t < .2) for (let m = 0; m < 12; m++) { const A = a() * 6.3; flores.push([x + Math.cos(A) * q * 1.25, y + q * (.6 + a() * 1), z + Math.sin(A) * q * 1.25, .06, t < .1 ? 0xd65aa8 : 0xf2c21b]); } }
+            if (t < .5) { /* em vez de arbustos redondos: tufos de capim alto, com flores */ const h0 = (.7 + a() * .6) * e; for (let m = 0; m < 16; m++) { const h = h0 * (.6 + a() * .5), A = a() * 6.3, i9 = a() * .5; hastes.push([x + Math.cos(A) * .25 + Math.cos(A) * Math.sin(i9) * h / 2, y + Math.cos(i9) * h / 2, z + Math.sin(A) * .25 + Math.sin(A) * Math.sin(i9) * h / 2, [1, h, 1], [0x9aa85a, 0xb3a96a, 0x7f9a46, 0xc2b37a][m % 4], 0, Math.sin(A) * i9, -Math.cos(A) * i9]); } if (t < .2) for (let m = 0; m < 6; m++) flores.push([x + (a() - .5) * .6, y + h0 * (.7 + a() * .4), z + (a() - .5) * .6, .05, t < .1 ? 0xd65aa8 : 0xf2c21b]); } else if (false) { const q = (.5 + a() * .55) * e, c9 = verdesE[Math.floor(a() * 5)]; for (let m = 0; m < 4; m++) copaF.push([x + (a() - .5) * q * 1.4, y + q * (.5 + m * .28), z + (a() - .5) * q * 1.4, [q * (1 - m * .13), q * .85, q * (1 - m * .13)], c9, a() * 6]); if (t < .2) for (let m = 0; m < 12; m++) { const A = a() * 6.3; flores.push([x + Math.cos(A) * q * 1.25, y + q * (.6 + a() * 1), z + Math.sin(A) * q * 1.25, .06, t < .1 ? 0xd65aa8 : 0xf2c21b]); } }
             else if (t < .72) for (let m = 0; m < 12; m++) { const h = (1.4 + a() * 1.2) * e; hastes.push([x + (a() - .5) * .7, y + h * .46, z + (a() - .5) * .7, [1, h, 1], [0x7f9a46, 0x93a858, 0x6b8a3c][m % 3], 0, (a() - .5) * .34, (a() - .5) * .34]); }
             else if (t < .86) for (let m = 0; m < 12; m++) { const A = m * 2.4, i9 = .35 + a() * .7, h = (.9 + a() * .4) * e; hastes.push([x + Math.cos(A) * Math.sin(i9) * h / 2, y + Math.cos(i9) * h / 2, z + Math.sin(A) * Math.sin(i9) * h / 2, [2, h, 1.2], 0x7f9f86, 0, Math.sin(A) * i9, -Math.cos(A) * i9]); }
-            else { const h = (1.5 + a() * .9) * e, c9 = verdesE[Math.floor(a() * 5)]; troncosE.push([x, y + h * .5, z, [1, h, 1], 0x6b543f]); for (let m = 0; m < 3; m++) { const q = (.95 - m * .18) * e; altas.push([x + (a() - .5) * .5, y + h + m * .55 * e, z + (a() - .5) * .5, [q, q * .85, q], c9, a() * 6]); } }
+            else if (t < .955) { // árvore de folha: dois ou três troncos e a copa em tufos, cada uma do seu verde; algumas em flor
+                const h = (1.7 + a() * 1) * e, verdes = [[0x5f8f3c, 0x6f9f45, 0x4f7d34], [0x7a9c3a, 0x8fae4a, 0x678a32], [0x4a7a3c, 0x5c8c4a, 0x3f6a34]][Math.floor(a() * 3)], N = 2 + Math.floor(a() * 2), R = (.85 + a() * .35) * e, florida = a() < .45 ? [0xd65aa8, 0x8f6fd0, 0xf28a2e, 0xfaf7f2][Math.floor(a() * 4)] : 0;
+                for (let m = 0; m < N; m++) { const A = m * 6.28 / N + a(), i9 = .12 + a() * .16; troncosE.push([x + Math.cos(A) * Math.sin(i9) * h / 2, y + h * .5, z + Math.sin(A) * Math.sin(i9) * h / 2, [.8, h, .8], 0x8a6f52, 0, Math.sin(A) * i9, -Math.cos(A) * i9]); }
+                for (let m = 0; m < 9; m++) { const A = m * 2.4, k = m < 6 ? .62 : .22, q = R * (m < 6 ? .5 : .56) * (.85 + a() * .3); copaF.push([x + Math.cos(A) * R * k, y + h + (m < 6 ? .05 + a() * .3 : .5 + a() * .25) * R, z + Math.sin(A) * R * k, [q, q * .82, q], verdes[m % 3], a() * 6]); }
+                if (florida) for (let m = 0; m < 26; m++) { const A = a() * 6.28, f = a() * 1.35; flores.push([x + Math.cos(A) * R * Math.cos(f) * 1.05, y + h + .12 * R + Math.sin(f) * R * .95, z + Math.sin(A) * R * Math.cos(f) * 1.05, .07, florida]); }
+            } else { const N = 9; for (let m = 0; m < N; m++) { // planta de folha larga, como a bananeira
+                const A = m * 2.4 + a() * .3, i9 = .25 + (m / N) * .75, h = (1.5 + a() * .5) * e; folhaL.push([x + Math.cos(A) * Math.sin(i9) * h * .5, y + .35 * e + Math.cos(i9) * h * .5, z + Math.sin(A) * Math.sin(i9) * h * .5, [1.5, h, .35], [0x6fa544, 0x5a9038, 0x83b552][m % 3], 0, Math.sin(A) * i9, -Math.cos(A) * i9]); } troncosE.push([x, y + .3 * e, z, [1.3, .7 * e, 1.3], 0x7f8f4a]); }
         };
-        for (let k = 0; k < 1; k += movel ? .0021 : .0012) { const e = noEixo(k); if (e.z < -230 || e.x > -108.5) continue; const P = (d, y) => [e.x + e.dz * d, e.y + y, e.z - e.dx * d], perto9 = limita((-108.5 - e.x) / 5);
+        for (let k = 0; k < 1; k += movel ? .0021 : .0012) { const e = noEixo(k); if (e.z < -230 || e.x > -108.7) continue; const P = (d, y) => [e.x + e.dz * d, e.y + y, e.z - e.dx * d], perto9 = limita((-108.7 - e.x) / 5);
             for (let m = 0; m < 2; m++) if (a() < .62 * perto9 + .1) { const d = a() < .6 ? 5.9 + a() * 1 : 4.75 + a() * 1.1; rasteira(...P(d, .31 - Math.max(0, d - 6) * .06)); } // na terra batida
             if (a() < .62) { const d = 8.6 + a() * a() * 7, [x, , z] = P(d, 0); alta(x, Math.min(solo(x, z), e.y + .1), z, mistura(.7, 1.15, limita((d - 8.6) / 3))); } } // e logo a seguir, no terreno
-        for (let n = 5; n < 50; n++) for (let m = 0; m < (movel ? 2 : 4); m++) { const q = PONTOS_A[Math.min(63, n)], d = q.dir + .45 + a() * 1.2, x0 = q.x + q.nx * d + (a() - .5) * .6, z0 = q.z + q.nz * d + (a() - .5) * .6; if (x0 > -81.5 && z0 > -11.5) continue; rasteira(empurra(x0), altura(x0, z0) - .06, z0, 1.7); if (m < 2 && n < 44) { const d2 = q.dir + 2.3 + a() * 4.2, x2 = q.x + q.nx * d2, z2 = q.z + q.nz * d2; if (ate(x2, z2)[0] > 9 && !PONTOS_A.some(o => Math.hypot(o.x - x2, o.z - z2) < o.dir + 1.5)) alta(empurra(x2), altura(x2, z2) - .1, z2, .9); } } // a descer a rampa, igual
+        for (let n = 5; n < 50; n++) for (let m = 0; m < (movel ? 2 : 4); m++) { const q = PONTOS_A[Math.min(63, n)], d = q.dir + .45 + a() * 1.2, x0 = q.x + q.nx * d + (a() - .5) * .6, z0 = q.z + q.nz * d + (a() - .5) * .6; if (x0 > -81.5 && z0 > -14) continue; rasteira(empurra(x0), altura(x0, z0) - .06, z0, 1.7); if (m < 2 && n < 44) { const d2 = q.dir + 2.3 + a() * 4.2, x2 = q.x + q.nx * d2, z2 = q.z + q.nz * d2; if (ate(x2, z2)[0] > 9 && !PONTOS_A.some(o => Math.hypot(o.x - x2, o.z - z2) < o.dir + 1.5)) alta(empurra(x2), altura(x2, z2) - .1, z2, .9); } } // a descer a rampa, igual
         const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)).setAttribute('color', new THREE.Float32BufferAttribute(cs, 3)); g.setIndex(ind); g.computeVertexNormals(); const o = new THREE.Mesh(g, mat(0xffffff, { vertexColors: true, roughness: 1, side: THREE.DoubleSide })), q = new THREE.Group(); o.receiveShadow = true;
-        q.add(repetir(new THREE.ConeGeometry(.75, 1.9, 7), mat(0xffffff, { flatShading: true }), altas), /* as árvores novas, em bico, como as do vídeo */ repetir(new THREE.CylinderGeometry(.06, .1, 1, 6), mat(0xffffff), troncosE), repetir(new THREE.ConeGeometry(.045, 1, 4), mat(0xffffff), hastes));
+        q.add(repetir(new THREE.IcosahedronGeometry(1, 1), mat(0xffffff, { flatShading: true }), copaF), repetir(new THREE.SphereGeometry(.17, 6, 6).scale(1, 2.94, 1), mat(0xffffff, { flatShading: true }), folhaL), repetir(new THREE.CylinderGeometry(.06, .1, 1, 6), mat(0xffffff), troncosE), repetir(new THREE.ConeGeometry(.045, 1, 4), mat(0xffffff), hastes));
         q.add(o, repetir(new THREE.IcosahedronGeometry(1, 1), mat(0xffffff, { flatShading: true }), moitas), repetir(new THREE.ConeGeometry(.04, 1, 4), mat(0xffffff), ervas), repetir(new THREE.IcosahedronGeometry(1, 0), mat(0xffffff), flores)); cena.add(rigido(q));
     }
     const CORES_CARRO = [0xf2f4f7, 0x2b3550, 0xb9c0cb, 0xc21d27, 0xe9ebef, 0x8fb4d6];
@@ -656,14 +711,27 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         for (let n = 0; n < 22; n++) { const f = n / 22, ang = n * 2.4, inc = .75 - f * .68, L = h * (.5 + f * .2), a = Math.cos(ang) * inc, b = Math.sin(ang) * inc; folhas.push([-Math.sin(b) * L / 2, hv + Math.cos(a) * Math.cos(b) * L / 2, Math.sin(a) * Math.cos(b) * L / 2, [h * .075, L / 2, h * .03], [0x3f8a3a, 0x57a348, 0x2f6f33][n % 3], 0, a, b]); }
         g.add(vaso, terraV, repetir(new THREE.SphereGeometry(1, 8, 6), mat(0xffffff, { roughness: .7, emissive: 0x2f6f33, emissiveIntensity: .3 }), folhas)); g.position.set(x, y, z); return g;
     };
-    const ESP = { x: -73.2, z: -35.4, d: -62.45 }; // d: onde o muro do jardim encontra o murete da rampa
-    const noMuro = x => limita((x - ESP.x) / (ESP.d - ESP.x)), zMuro = x => mistura(-33.3, -37, noMuro(x)), topoMuro = x => mistura(-2.2, -1.37, noMuro(x)); // o muro do jardim vai paralelo à estrada e sobe com ela // esplanada do bar: até onde vai para o lado das palmeiras, e onde começa o jardim
+    /* o murete e a varanda da rampa do bar: uma reta só, em planta e a descer, do pilar da porta da rua até à curva do fundo */
+    const MB = { x0: -62.07, z0: -43.43, y0: -.75, x1: -63.1, z1: -33.7, y1: -2.1 }, kMB = z => limita((z - MB.z0) / (MB.z1 - MB.z0)), xMB = z => mistura(MB.x0, MB.x1, kMB(z)), yMB = z => mistura(MB.y0, MB.y1, kMB(z)); // o topo do murete; o piso da rampa desce mais do que ele
+    // o jardim entre a esplanada e a rua tem metade do fundo que tinha: o que sobra é esplanada
+    const ruaEm = X => { let m = null; for (let k = 0; k <= 1; k += .0005) { const e = noEixo(k), x = e.x + e.dz * 4.5; if (e.z > -80 && (!m || Math.abs(x - X) < Math.abs(m[0] - X))) m = [x, e.z - e.dx * 4.5]; } return m[1]; };
+    const ESP = { x: -76.2 /* mais 3 m para o fundo, para o lado do PT */, z: -35.4, d: -62.5 }, ZJ1 = (-32.3 + ruaEm(empurra(ESP.x))) / 2, ZJ2 = (-37 + ruaEm(empurra(ESP.d))) / 2; // d: onde o muro do jardim encontra o murete da rampa
+    const noMuro = x => limita((x - ESP.x) / (ESP.d - ESP.x)), zMuro = x => mistura(ZJ1, ZJ2, noMuro(x)), topoMuro = x => mistura(-2.45, -1.12, noMuro(x)); // o muro do jardim vai paralelo à estrada e sobe com ela // esplanada do bar: até onde vai para o lado das palmeiras, e onde começa o jardim
     let BERMA;
     const arame = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: .6, metalness: .2, emissive: 0x9db8ae, emissiveIntensity: .12, map: pintar(192, 192, (c, a, b) => { // três losangos por lado, em 36 cm
         c.clearRect(0, 0, a, b); c.lineCap = 'round'; const q = a / 3;
         [['#5f7770', 13, 2], ['#b4ccc3', 9, 0]].forEach(([cor, w, d]) => { c.strokeStyle = cor; c.lineWidth = w; c.beginPath(); for (let i = -4; i <= 7; i++) { c.moveTo(i * q + d, -q); c.lineTo(i * q + 5 * q + d, 4 * q); c.moveTo(i * q + d, -q); c.lineTo(i * q - 5 * q + d, 4 * q); } c.stroke(); });
     }) });
     arame.map.wrapS = arame.map.wrapT = THREE.RepeatWrapping; arame.map.anisotropy = 8;
+    /* chapa diamante, para os patamares das escadas de ferro: losangos em relevo, cruzados, num quadrado de 20 cm que se repete */
+    const DIAM = 512, losangos = (c, tinta) => { const p = DIAM / 4; for (let i = -1; i <= 4; i++) for (let k = -1; k <= 4; k++) { c.save(); c.translate((i + .5) * p, (k + .5) * p); c.rotate((((i + k) % 2 + 2) % 2 ? 1 : -1) * Math.PI / 4); tinta(c, p); c.restore(); } }, losango = (c, a, b) => { c.beginPath(); c.moveTo(-a, 0); c.quadraticCurveTo(0, -b * 1.9, a, 0); c.quadraticCurveTo(0, b * 1.9, -a, 0); c.fill(); };
+    const diamante = mat(0xffffff, { metalness: .45, roughness: .42, bumpScale: 1.6,
+        map: pintar(DIAM, DIAM, (c, a, b) => { c.fillStyle = '#858c92'; c.fillRect(0, 0, a, b); losangos(c, (q, p) => { q.fillStyle = '#565c62'; q.save(); q.translate(4, 4); losango(q, p * .5, p * .15); q.restore(); q.fillStyle = '#c3c9ce'; losango(q, p * .48, p * .135); q.fillStyle = '#e6eaed'; losango(q, p * .36, p * .055); }); }),
+        bumpMap: pintar(DIAM, DIAM, (c, a, b) => { c.fillStyle = '#000'; c.fillRect(0, 0, a, b); losangos(c, (q, p) => { q.fillStyle = '#888'; losango(q, p * .5, p * .15); q.fillStyle = '#fff'; losango(q, p * .42, p * .09); }); }) });
+    [diamante.map, diamante.bumpMap].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; });
+    const chapaDiamante = (w, h, d, x, y, z) => { // a chapa e, por cima, o relevo à escala certa
+        const g = new THREE.Group(), o = new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), u = o.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * w / .2, u.getY(i) * d / .2);
+        const t = new THREE.Mesh(o, diamante); t.position.set(x, y + h / 2 + .004, z); t.receiveShadow = true; g.add(caixa(w, h, d, mat(0x7f878d, { metalness: .4, roughness: .5 }), x, y, z), t); return g; };
     const malha = panos => { // panos: [x1, y1, z1, x2, y2, z2, altura]
         const v = [], uv = []; let u = 0;
         panos.forEach(([x1, y1, z1, x2, y2, z2, h]) => { const u2 = u + Math.hypot(x2 - x1, z2 - z1) / .36, k = h / .36; v.push(x1, y1, z1, x2, y2, z2, x2, y2 + h, z2, x1, y1, z1, x2, y2 + h, z2, x1, y1 + h, z1); uv.push(u, 0, u2, 0, u2, k, u, 0, u2, k, u, k); u = u2; });
@@ -671,6 +739,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         return new THREE.Mesh(g, arame);
     };
     { // ao longo da estrada: murete, rede, portão azul junto à bancada e entrada do Bar do Campo
+        const SOBEV = .6; // a vedação da rua é alta: 2,3 m de rede por cima do murete, de uma ponta à outra
         const MUR = X => .32 * (1 - degrau(-46.5, -45, X)); // sempre à mesma altura, da entrada do bar até ao pilar do portão
         const fino = curva.getSpacedPoints(1200), muretes = [], esteios = [], arameE = [], muretesG = [], arameG = [], naPorta = x => x > -.28 && x < 1.88, postes = [], betaoVelho = mat(0xffffff, { roughness: 1 });
         const beira = x => { // ponto na berma do lado do campo, e direção da estrada
@@ -684,14 +753,10 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const CANTO = MURO_R[0], salto = CANTO.y - beira(CANTO.x).y - .82, sobeM = e => 0 * salto * (1 - limita((e.x - CANTO.x) / 7)), /* do pilar do portão azul ao pilar da entrada do bar: sempre à mesma altura acima da estrada */ noCanto = { ...beira(CANTO.x), x: CANTO.x, X: empurra(CANTO.x), z: CANTO.z }; // na esquina da rampa o murete chega à altura do muro que lá começa
         const yRp = (() => { let m = null; for (let x = -64.1; x < -59.6; x += .04) { const e = beira(x); if (!m || Math.abs(e.x + 60.1) < Math.abs(m.x + 60.1)) m = e; } const y9 = m.y + .34; return x => mistura(.205 - CAI - .17, y9, Math.pow(limita((-53.75 - x) / 6.35), .8)); })(); // a rampa do bar, como em baixo
         const naRampaM = e => 0 * limita((e.x + 60.6) / .5) * limita((-53.1 - e.x) / .5), /* o murete da rua fica uniforme, sem degrau junto à rampa */ altoM = e => { const y0 = e.y + .5 + MUR(e.X) + sobeM(e), k = naRampaM(e); return k ? mistura(y0, yRp(Math.min(-53.75, e.x)) + .42, k) : y0; }; // ao lado da rampa, o murete fica à altura do da porta
-        let desde9 = 99; // um poste a cada 2,4 m, do lado de fora da rede
         for (let x = 168, a = beira(x), i = 0, dx5 = .8; x > MURO_R[0].x; x -= dx5, i += dx5 / .8) { // vedação desde as primeiras árvores, com o portão principal junto à bancada
-            dx5 = (x < G2 + 3 && x > G1 - 2) || (x > -1.6 && x < 3.2) ? .1 : .8; /* junto à porta dos acessos, a rede chega ao pilar */ const n = x - dx5 <= CANTO.x + .15 ? noCanto : beira(x - dx5), topo = (a.y + n.y) / 2 + .5, baixo = x < -44 || x > -22 ? Math.min(a.y, n.y) - 1.1 : -.2- suporte(x) * 1.15;
+            dx5 = x < G2 + 3 && x > G1 - 2 ? .1 : .8; const n = x - dx5 <= CANTO.x + .15 ? noCanto : beira(x - dx5), topo = (a.y + n.y) / 2 + .5, baixo = x < -44 || x > -22 ? Math.min(a.y, n.y) - 1.1 : -.2- suporte(x) * 1.15;
             if (!livre(x - dx5 / 2)) {
-                (naPorta((a.x + n.x) / 2) ? muretesG : muretes).push([a, n, topo, baixo]);
-                (naPorta((a.x + n.x) / 2) ? arameG : arameE).push([a.x, altoM(a) - .02, a.z, n.x, altoM(n) - .02, n.z, 1.74 + (a.y + .5 + MUR(a.X) + sobeM(a) - altoM(a))]);
-                if (desde9 > 2.35 && a.x > CANTO.x + 1.3) { desde9 = 0; esteios.push([a.x - a.dz * .07, a.y + 1.35 + MUR(a.X) + sobeM(a), a.z + a.dx * .07]); } desde9 += dx5; // os postes ficam: a rede desce até ao murete
-            } else if (desde9 < 90) { desde9 = 99; esteios.push([a.x - a.dz * .07, a.y + 1.35 + MUR(a.X), a.z + a.dx * .07]);
+                (naPorta(x - dx5 / 2) ? muretesG : muretes).push([a, n, topo, baixo]);
             }
             a = n; if (n === noCanto) break;
         }
@@ -706,8 +771,15 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         };
         { const pts = []; for (let x = 26; x <= 74; x += .6) { const e = beira(x); pts.push([e.x + e.dz * .2, e.z - e.dx * .2, e.y - 6, e.y - .04]); } cena.userData.muroEstrada = prisma(pts, .4, mat(0xa59d8f, { roughness: 1 })); } /* só nos acessos dos próximos anos */ // por trás do Sector Norte, a estrada assenta num muro de suporte: não se vê por baixo dela
         fazMurete(muretes, cena); ruaPorta = new THREE.Group(); ruaPorta.userData.vivo = true; cena.add(ruaPorta); fazMurete(muretesG, ruaPorta); // o bocado do murete e da rede onde, nos próximos anos, abre a porta dos acessos
-        cena.add(repetir(new THREE.CylinderGeometry(.055, .055, 1.86, 8), mat(0x6f7b7e, { roughness: .6 }), esteios));
-        cena.add(malha(arameE)); if (arameG.length) ruaPorta.add(malha(arameG));
+        { // os postes: um encostado a cada pilar, por fora dele, e entre pilares todos com o mesmo espaço (cerca de 2,4 m)
+            const B9 = []; let L9 = 0; for (let x = 168; x > CANTO.x; x -= .1) { const e = beira(x), u = B9.at(-1); if (u) L9 += Math.hypot(e.X - u.X, e.z - u.z); B9.push({ ...e, s: L9 }); } { const u = B9.at(-1); L9 += Math.hypot(noCanto.X - u.X, noCanto.z - u.z); B9.push({ ...noCanto, s: L9 }); }
+            const emX = X => B9.reduce((u, e) => Math.abs(e.X - X) < Math.abs(u.X - X) ? e : u).s, PIL = .25 + .055 + .03, noFio = q => { let n = B9.findIndex(e => e.s >= q - 1e-6); n = n < 0 ? B9.length - 1 : Math.max(1, n); const a = B9[n - 1], b = B9[n], k = limita((q - a.s) / (b.s - a.s || 1)), X = mistura(a.X, b.X, k); return [X, mistura(a.y, b.y, k) + .5 + MUR(X), mistura(a.z, b.z, k)]; }, ATRAS = .068 /* os tubos ficam por trás da rede, do lado de dentro */, porTras = (q, d = ATRAS) => { const [X, y, z] = noFio(q), e = B9[Math.max(0, B9.findIndex(e => e.s >= q - 1e-6))]; return [X + e.dz * d, y, z - e.dx * d]; }, porEm = q => { const [X, y, z] = porTras(q); esteios.push([X, y + .79 + SOBEV / 2, z]); /* a meio do murete */ }, redeEm = (a, b, onde) => { const n = Math.max(1, Math.ceil((b - a) / .8)); for (let k = 0; k < n; k++) { const u = noFio(mistura(a, b, k / n)), v = noFio(mistura(a, b, (k + 1) / n)); onde.push([u[0], u[1] - .02, u[2], v[0], v[1] - .02, v[2], 1.74 + SOBEV]); } }; // a rede vai de tubo a tubo: nunca passa deles para os pilares
+            const canto9 = emX(empurra(-53.85)), port = [emX(empurra(2)), emX(empurra(-.4))], pilG = [emX(-43.95), emX(-48.1)], pilB = [emX(beira(-61.5).X), emX(beira(-63.2).X)]; // o portão principal e a porta do bar, dois pilares cada um
+            [[0, port[0], 1, 1], [port[0], port[1], 0, 1], [port[1], pilG[0] - PIL, 0, 1], [pilG[1] + PIL, canto9, 1, 1 /* e um na esquina com a vedação do pátio */], [canto9, pilB[0] - PIL, 0, 1], [pilB[1] + PIL, L9, 1, 0]].forEach(([a, b, ini, fim], m9) => { redeEm(a, b, m9 === 1 ? arameG : arameE); const n = Math.max(1, Math.round((b - a) / 2.4)); for (let k = ini ? 0 : 1; k <= (fim ? n : n - 1); k++) porEm(mistura(a, b, k / n)); });
+            const q9 = new THREE.Group(); q9.add(repetir(new THREE.CylinderGeometry(.055, .055, 1.86 + SOBEV, 20), mat(0x6f7b7e, { roughness: .6 }), esteios));
+            { /* o reforço da esquina da rampa: do murete, junto ao tubo anterior, até ao topo do tubo da esquina; também por trás da rede */ const i9 = pilB[1] + PIL, v9 = (L9 - i9) / Math.max(1, Math.round((L9 - i9) / 2.4)), P = porTras(L9 - v9 + .14), T = porTras(L9 - .1); q9.add(tuboDe([P[0], P[1] - .06, P[2]], [T[0], T[1] + 1.6 + SOBEV, T[2]], .045, mat(0x6f7b7e, { roughness: .6 }))); }
+            cena.add(rigido(q9)); }
+        { const q9 = new THREE.Group(), g9 = new THREE.Group(); q9.add(malha(arameE)); cena.add(rigido(q9)); g9.add(malha(arameG)); ruaPorta.add(rigido(g9)); }
         const az = mat(0x4f86cc), pilar = mat(0xaaa294, { roughness: 1 }); // pilares e degrau da cor do murete da estrada
         const entrada = (x1, x2, alto, m, folhas) => {
             const a = m === az ? naFinal(x1) : beira(x1), b0 = m === az ? naFinal(x2) : beira(x2), b = m === az ? (() => { const L9 = Math.hypot(b0.x - a.x, b0.z - a.z); return { ...b0, x: a.x - a.dx * L9, z: a.z - a.dz * L9 }; })() : b0 /* o segundo pilar na linha do primeiro, ao longo da estrada: a subir, fica tudo direito */, g = new THREE.Group(), LT = Math.hypot(b.x - a.x, b.z - a.z), L = m === az ? LT : LT - .62;
@@ -748,18 +820,17 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             const gr = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); gr.computeVertexNormals(); const o = new THREE.Mesh(gr, mat(0x46484f, { roughness: 1, side: THREE.DoubleSide })); o.receiveShadow = true; const g = new THREE.Group(); g.add(o); cena.add(rigido(g)); /* em alcatrão, a subir da estrada aos dois pilares, para os carros entrarem */
         }
         { // rampa de cimento, suave: desce da estrada para o terraço, do primeiro pilar do portão até encostar à parede do emblema
-            const Y = .215, XP = -40.92, e2 = (() => { let m = null; for (let x = XP - 5; x < XP + 1; x += .04) { const e = beira(x); if (!m || Math.abs(e.x - XP) < Math.abs(m.x - XP)) m = e; } return m; })(), alt = y => Math.max(Y + .012, y + .03);
-            const cima = [[puxa0(pa.x) + .1, SOL - .01, pa.z], [pb.x, SOL - .01, pb.z], [XP, alt(pb.y + .12), e2.z]], baixo = [[puxa0(pa.x) + .7, Y + .004, pa.z + 1.9], [pb.x + .95, Y + .004, pb.z + 3.3], [XP, Y + .004, e2.z + 4.5]];
-            const v = [], tri = (...k) => k.forEach(q2 => v.push(...q2)), no = p2 => [p2[0], -.1, p2[2]];
-            for (let n = 0; n < 2; n++) { tri(cima[n], baixo[n], cima[n + 1]); tri(cima[n + 1], baixo[n], baixo[n + 1]); } const fim9 = (() => { /* do primeiro pilar para a esquerda, curto, a rampa morre até ao chão do terraço, longe do mastro */ const L9 = Math.hypot(pa.x - pb.x, pa.z - pb.z), ux = (pa.x - pb.x) / L9, uz = (pa.z - pb.z) / L9; return [puxa0(pa.x + ux * .9) + .1, Y + .004, pa.z + uz * .9 + .05]; })(); tri(cima[0], fim9, baixo[0]);
+            const Y = .219, L9 = Math.hypot(pb.x - pa.x, pb.z - pa.z), ux = (pb.x - pa.x) / L9, uz = (pb.z - pa.z) / L9, emP = (p2, a, f) => [p2.x + ux * a - uz * f, Y, p2.z + uz * a + ux * f]; // a: ao longo do portão; f: para dentro
+            const cima = [emP(pa, .1, 0), emP(pb, -.1, 0)].map(q2 => [q2[0], SOL - .01, q2[2]]), baixo = [emP(pa, -.05, 2.2), emP(pb, .05, 2.2)], fins = [emP(pa, -.95, .1), emP(pb, .95, .1)]; // as duas pontas iguais: a seguir a cada pilar, a rampa dobra para dentro e morre no chão do terraço
+            const v = [], tri = (...k) => k.forEach(q2 => v.push(...q2)); tri(cima[0], baixo[0], cima[1]); tri(cima[1], baixo[0], baixo[1]); tri(cima[0], fins[0], baixo[0]); tri(cima[1], baixo[1], fins[1]);
             const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals();
             const o = new THREE.Mesh(g, mat(0xb4ac9d, { roughness: 1, side: THREE.DoubleSide })); o.receiveShadow = true; cena.add(o);
-            const r = []; for (let k = 1; k < 12; k++) r.push(...cima[0].map((u, d) => mistura(u, baixo[0][d], k / 12) + (d === 1 ? .012 : 0)), ...fim9.map((u, d) => mistura(u, baixo[0][d], k / 12) + (d === 1 ? .012 : 0))); /* no acabamento, as riscas seguem as da rampa */ /* as linhas continuam no acabamento */ for (let k = 1; k < 12; k++) for (let n = 0; n < 2; n++) [n, n + 1].forEach(w => r.push(...cima[w].map((u, d) => mistura(u, baixo[w][d], k / 12) + (d === 1 ? .012 : 0))));
+            const r = [], pr = (a, b, k) => a.map((u, d) => mistura(u, b[d], k / 12) + (d === 1 ? .012 : 0)); for (let k = 1; k < 12; k++) r.push(...pr(cima[0], baixo[0], k), ...pr(cima[1], baixo[1], k), ...pr(cima[0], baixo[0], k), ...pr(fins[0], baixo[0], k), ...pr(cima[1], baixo[1], k), ...pr(fins[1], baixo[1], k)); // as riscas acompanham a dobra dos dois lados
             cena.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(r, 3)), new THREE.LineBasicMaterial({ color: 0x8f8979 })));
         }
         const [q1, q] = entrada(-63.2, -61.5, 2.2, mat(0x7fa195), 1), topoP = Math.max(q1.y, q.y) + 4.6;
         [[q1, topoP - 2.1, 1.6], [q, topoP, 3]].forEach(([e, y, h]) => { const o = caixa(.5, h, .5, pilar, e.x, y - h / 2, e.z); o.rotation.y = e.r; cena.add(o); }); // o da esquerda, de quem vem da estrada, é o mais alto
-        { const L = Math.hypot(q.x - q1.x, q.z - q1.z), o = caixa(Math.hypot(L, q.y - q1.y), .5, .46, pilar, (q.x + q1.x) / 2, (q.y + q1.y) / 2 + .38, (q.z + q1.z) / 2); o.rotation.set(0, Math.atan2(q1.z - q.z, q.x - q1.x), Math.atan2(q.y - q1.y, L), 'YXZ'); cena.add(o); } // soleira: um degrau para subir da estrada, com a mesma inclinação
+        { const L = Math.hypot(q.x - q1.x, q.z - q1.z), o = caixa(Math.hypot(L, q.y - q1.y), .5, .46, pilar, (q.x + q1.x) / 2, (q.y + q1.y) / 2 + .42 /* cobre a borda do piso da rampa: sem risco */, (q.z + q1.z) / 2); o.rotation.set(0, Math.atan2(q1.z - q.z, q.x - q1.x), Math.atan2(q.y - q1.y, L), 'YXZ'); cena.add(o); } // soleira: um degrau para subir da estrada, com a mesma inclinação
         // placa do bar, presa ao topo do poste mais alto, para fora
         const placa = new THREE.MeshStandardMaterial({ roughness: .6, map: pintar(256, 96, (c, a, b) => { c.fillStyle = '#f7f7f5'; c.fillRect(0, 0, a, b); c.fillStyle = '#16181d'; c.font = '36px Gilroy-Bold, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('BAR DO CAMPO', a / 2, b / 2 + 2, a * .92); }) });
         const tab = new THREE.Mesh(new THREE.PlaneGeometry(1.25, .5), placa);
@@ -1012,7 +1083,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
     const FRENTE = -38.8, betao = mat(BETAO), bancada = new THREE.Group(), cobertura = new THREE.Group();
     // a norte a bancada vai até ao muro azul; a pala acaba antes (PALA2)
     const X1 = -40.6, X2 = 52.36, PALA2 = 44, COMP = X2 - X1, MEIO1 = -20.4, MEIO2 = 22;
-    const PASSAGEM = 1.4, CX = .8, CL = 5.3; // passagem de cima, da largura das escadas das pontas; centro e largura da cabine, entre os dois pilares do meio
+    const PASSAGEM = 1.4, CX = .8, CL = 5.93 + .44 + .8; // passagem de cima, da largura das escadas das pontas; centro e comprimento da cabine: fica à frente dos dois pilares do meio e passa 40 cm para lá de cada um
     const FILAS = [], medidas = {}, perfil = alto => {
         const f = new THREE.Shape();
         let u = 0, v = .12;
@@ -1026,8 +1097,8 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
             medidas.nivel = v;
             u += PASSAGEM; f.lineTo(u, v);
             for (let i = 0; i < 4; i++) { FILAS.push([u + .42, v, 1, i]); u += .8; f.lineTo(u, v); v += .44; f.lineTo(u, v); }
-            u += 1.32; // passeio de cima, com a largura da porta da cabine
-        } else u += 1.4; // passeio a seguir à escada que desce do patamar dos sócios
+            u += 1.71; // passeio de cima, até à parede, que corre pelo meio dos pilares
+        } else u += 1.76; // passeio a seguir à escada que desce do patamar dos sócios
         f.lineTo(u, v);
         f.lineTo(u, 0);
         return [f, u, v];
@@ -1053,7 +1124,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const bordaEm = x => { const i = Math.min(bordaT.length - 2, Math.max(0, Math.floor((x - DEGRAU) / .9))), [a, c] = bordaT[i], [b, d] = bordaT[i + 1]; return mistura(c, d, (x - a) / (b - a)); };
         laje([[X1, -VARANDIM], [X1, bordaEm(X1)], ...bordaT.filter(q => q[0] < X1 - .05 && q[0] > -48.4).reverse(), [-48.5, bordaEm(-48.5)], [-48.5, 37.2], [DEGRAU, 37.2], [DEGRAU, 29.6], [REDE, 29.6], [REDE, -VARANDIM]], .2, cimento);
         { // a parte com caimento, até ao murete e à entrada da rampa
-            const v = [], ind = [], NX = 16, NZ = 14; for (let i = 0; i <= NX; i++) for (let k = 0; k <= NZ; k++) { const x = mistura(DEGRAU - .02, -48.49, i / NX), z = mistura(-37.19, -bordaEm(Math.max(DEGRAU, x)) - .03, k / NZ); v.push(x, pisoT(x, z), z); if (i && k) { const a = i * (NZ + 1) + k, b = a - NZ - 1; ind.push(b - 1, a - 1, b, b, a - 1, a); } }
+            const v = [], ind = [], NX = 16, NZ = 14; for (let i = 0; i <= NX; i++) for (let k = 0; k <= NZ; k++) { const x = mistura(DEGRAU - .02, -48.49, i / NX), z = mistura(-37, -bordaEm(Math.max(DEGRAU, x)) - .03, k / NZ); v.push(x, pisoT(x, z) + .004, z); if (i && k) { const a = i * (NZ + 1) + k, b = a - NZ - 1; ind.push(b - 1, a - 1, b, b, a - 1, a); } }
             const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ind); g.computeVertexNormals(); const o = new THREE.Mesh(g, mat(0xc9bda9, { roughness: 1, side: THREE.DoubleSide })); o.receiveShadow = true; bancada.add(o);
             bancada.add(prisma(Array.from({ length: NX + 1 }, (_, i) => { const x = mistura(DEGRAU - .02, -48.3, i / NX), z = -bordaEm(Math.max(DEGRAU, x)) + .02; return [x, z, -2.6, pisoT(x, z) - .01]; }), .12, mat(0xaaa294, { roughness: 1 }))); // por baixo do murete, até à estrada
         }
@@ -1067,46 +1138,57 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         { const x = DEGRAU + QUAD; juntas.push(x, YJ - QUEDA / 2, FUNDO_P, x, YJ - QUEDA / 2, -29.7, x, YJ, -29.7, x, YJ, orla(x)); } for (let x = REDE; x < X1; x += LADO) juntas.push(x, YJ, VARANDIM, x, YJ, orla(x));
         for (let z = -29.7 - LADO * 7; z < FUNDO_P; z += LADO) { if (z < VARANDIM) { let x = DEGRAU + .3; /* as juntas param antes da grelha */ while (orla(x) > z && x < X1) x += .1; if (x < X1) juntas.push(x, YJ, z, X1 - .05, YJ, z); } else juntas.push(DEGRAU, YJ, z, REDE, z < -29.75 ? YJ : YJ - QUEDA, z); }
         { const J = []; for (let i = 0; i < juntas.length; i += 6) { const A = juntas.slice(i, i + 3), B = juntas.slice(i + 3, i + 6), N = Math.min(A[2], B[2]) < -37.2 && Math.min(A[0], B[0]) < -48.5 ? Math.max(1, Math.ceil(Math.hypot(A[0] - B[0], A[2] - B[2]) / .7)) : 1; for (let k = 0; k < N; k++) [k / N, (k + 1) / N].forEach(t => { const x = mistura(A[0], B[0], t), z = mistura(A[2], B[2], t); J.push(x, mistura(A[1], B[1], t) + pisoT(x, z) - .2, z); }); } juntas.length = 0; J.forEach(q => juntas.push(q)); } // as juntas acompanham o caimento
-        bancada.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(juntas, 3)), new THREE.LineBasicMaterial({ color: 0x8d8372 })));
-        [1.1, .6].forEach(h => bancada.add(caixa(.06, .06, -32 - VARANDIM, ferro, REDE, h, (VARANDIM - 32) / 2)));
+        { for (let i = 0; i < juntas.length; i += 3) juntas[i] = empurra(juntas[i]); const mJ = new THREE.LineBasicMaterial({ color: 0x8d8372 }); mJ.defines = { RIGIDO: '', DIREITO: '' }; /* já nas posições finais: o alargamento do edifício não as entorta */ bancada.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(juntas, 3)), mJ)); }
+        [1.1, .6].forEach(h => bancada.add(tuboDe([REDE, h, VARANDIM], [REDE, h, -32], h > 1 ? .04 : .032, ferro)));
 
         /* Bar do Campo: entra-se pela porta da estrada e desce-se em rampa, ao lado do edifício, até ao piso 2 */
         const chaoBar = mat(0xb3aea5, { roughness: 1 }), NB = -PISO, BZ = -37.6;
         // do terraço até à porta do bar é rampa seguida, com a inclinação da estrada; a soleira, entre os postes, acompanha-a
         const naBeira = X => { let m = null; for (let x = X - 4; x < X + .5; x += .04) { const e = BERMA(x); if (!m || Math.abs(e.x - X) < Math.abs(m.x - X)) m = e; } return m; };
-        const XT = DEGRAU, XG = naBeira(-60.1), yRampa = x => x > -60.1 ? mistura(.205 - CAI - .17, XG.y + .34, Math.pow(limita((XT - x) / (XT + 60.1)), .8)) : naBeira(x).y + .64;
+        // a passagem do terraço para o bar é estreita: a vedação a seguir à porta tem um terço do que tinha, a porta também é mais estreita, e o jardim cresce o que sobra
+        const RUA9 = (() => { const X = empurra(DEGRAU - .1); let m = null; for (let x = DEGRAU - 4.1; x < DEGRAU + 2.9; x += .03) { const e = BERMA(x); if (!m || Math.abs(e.X - X) < Math.abs(m.X - X)) m = e; } return m.z; })(), PORTA9 = 1.25, ZVED = RUA9 + (-43.88 - RUA9) / 3 + PORTA9 + .08, DV = -41.9 - ZVED, DJ = DV - .5 /* a passagem tem mais 50 cm do que a porta e o bocado de vedação juntos: só o jardim recua */; // DJ: quanto o jardim avança para a rua
+        /* o piso da rampa do bar, numa descida só: de cada lado uma reta, da porta até nivelar à entrada do bar; nada de bicos nem de quebras pelo caminho */
+        const Z_ESQ = -40.6 - DJ, INCL = .18, nivela = y => { const f = NB + .03, d = y - f, c = .12; return d > c ? y : d < -c ? f : f + (d + c) ** 2 / (4 * c); }, hE = z => nivela(-.74 - INCL * (z - Z_ESQ)) /* junto ao muro azul */, hD = z => nivela(MB.y0 - INCL * (z - MB.z0)) /* junto ao murete */;
+        const pisoBar = (x, z) => mistura(hE(z), hD(z), limita((-58.6 - x) / (-58.6 - xMB(z))));
+        const chaoRampa = (() => { // cimento rugoso, com grão e manchas leves de uso, sem riscas
+            const m = mat(0xffffff, { roughness: 1, side: THREE.DoubleSide }); m.map = pintar(512, 512, (c, a, b) => { let n9 = 11; const R = () => (n9 = (n9 * 16807) % 2147483647) / 2147483647; c.fillStyle = '#b3aea5'; c.fillRect(0, 0, a, b);
+                for (let n = 0; n < 26; n++) { const x = R() * a, y = R() * b, r = 40 + R() * 90, esc = R() < .5; [-a, 0, a].forEach(dx => [-b, 0, b].forEach(dy => { const g = c.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); g.addColorStop(0, esc ? 'rgba(92,86,78,.12)' : 'rgba(222,217,206,.14)'); g.addColorStop(1, 'rgba(128,128,128,0)'); c.fillStyle = g; c.fillRect(0, 0, a, b); })); }
+                for (let n = 0; n < 9000; n++) { const v = R(); c.fillStyle = v < .5 ? 'rgba(74,69,62,.4)' : v < .8 ? 'rgba(232,227,216,.42)' : 'rgba(128,112,92,.4)'; const t = 1 + R() * 1.8; c.fillRect(R() * a, R() * b, t, t); } });
+            m.map.wrapS = m.map.wrapT = THREE.RepeatWrapping; m.map.anisotropy = 8; return m; })();
+        const comUV = (g, v) => { const u = []; for (let i = 0; i < v.length; i += 3) u.push(v[i] / 1.6, -v[i + 2] / 1.6); return g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); };
+        const XT = DEGRAU, XG = naBeira(-60.1), yRampa = x => x > -60.1 ? mistura(.205 - CAI - .17, XG.y + .64, limita((XT - x) / (XT + 60.1))) : naBeira(x).y + .64; // a rampa que vem do pátio e a da porta da rua encontram-se à mesma altura: sem degrau, sempre a descer
         {
-            const v = [], n = 24, XF = -61.95, dentro = x => x > -58.6 ? mistura(-42, -40.6, (XT - x) / (XT + 58.6)) : -40.64, pt = k => { const x = mistura(XT, XF, k / n), e = naBeira(x), y = yRampa(x); return [[x, y, e.z + .02], [x, y, dentro(x)], [x, y - 1.4, e.z + .02]]; };
-            for (let k = 0; k < n; k++) { const [a, b, c] = pt(k), [d, e, f] = pt(k + 1); v.push(...a, ...d, ...b, ...b, ...d, ...e, ...a, ...c, ...d, ...d, ...c, ...f); }
-            const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals();
-            const o = new THREE.Mesh(g, mat(0xb3aea5, { roughness: 1, side: THREE.DoubleSide })); o.receiveShadow = true; bancada.add(o);
+            const XF = -62.05, NZ9 = 8, dentro = x => x > -58.6 ? mistura(-42, -40.6, (XT - x) / (XT + 58.6)) - DJ : -40.64, xs9 = [...Array.from({ length: 24 }, (_, i) => mistura(XT, -58.599, i / 23)), ...Array.from({ length: 18 }, (_, i) => mistura(-58.601, XF, i / 17))];
+            const cai9 = yRampa(-58.6) + .74; // na esquina do jardim já desceu isto, aos poucos, desde a porta do pátio
+            const v = [], ind = [], vS = []; xs9.forEach((x, k) => { const e = naBeira(x), y = yRampa(x), zb = dentro(x), xb = x > -58.6 ? x : mistura(-58.6, xMB(-40.65), (x + 58.6) / (XF + 58.6)), yb = y - cai9 * limita((XT - x) / (XT + 58.6)), tc = (Z_ESQ - e.z) / (zb - e.z);
+                for (let m = 0; m <= NZ9; m++) { const fora = x > -58.6, t = fora ? m / NZ9 : m <= NZ9 / 2 ? tc * m * 2 / NZ9 : mistura(tc, 1, m * 2 / NZ9 - 1), X = mistura(x, xb, t), Z = mistura(e.z + .02, zb, t); v.push(X, fora ? mistura(y, yb, t) : t < tc ? mistura(y, pisoBar(mistura(x, xb, tc), Z_ESQ), t / tc) : pisoBar(X, Z), Z); if (k && m) { const a = k * (NZ9 + 1) + m, b = a - NZ9 - 1; ind.push(b - 1, a - 1, b, b, a - 1, a); } } vS.push([x, y, e.z + .02]); });
+            { const q = []; vS.slice(1).forEach((b, k) => { const a = vS[k], c = [a[0], a[1] - 1.4, a[2]], d = [b[0], b[1] - 1.4, b[2]]; q.push(...a, ...c, ...b, ...b, ...c, ...d); }); const gq = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(q, 3)); gq.computeVertexNormals(); bancada.add(new THREE.Mesh(gq, mat(0xb3aea5, { roughness: 1, side: THREE.DoubleSide }))); }
+            const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ind); comUV(g, v); g.computeVertexNormals();
+            const o = new THREE.Mesh(g, chaoRampa); o.receiveShadow = true; bancada.add(o);
         }
-        bancada.add(caixa(.24, 3.4, .4, mat(0xaaa294, { roughness: 1 }), -61.7, -1.3, -40.82));
-        bancada.add(caixa(.2, 1.2, 12, chaoBar, DEGRAU - .1, -.41, -35.9)); // rego de terra, rente ao terraço entre o terraço e o patamar
+        bancada.add(caixa(.2, 1.2, 12 + DV, chaoBar, DEGRAU - .1, -.41, -35.9 - DV / 2)); // rego de terra, rente ao terraço entre o terraço e o patamar
         { // rampa: [x e z do lado do edifício, x e z do lado do murete]: a direito, a alargar para baixo, e só no fim faz a curva
-const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], [-58.75, -36.4, -62.5, -36.7], [-58.75, -34.2, -62.9, -34.7], [-58.9, -33.4, -63.1, -33.7], [-58.9, -31.4, -63.5, -32.8], [-58.9, -29.85, -64.2, -32.2], [-61.6, -29.85, -65.1, -31.95]];
-            const meios = CORTES.map(([x1, z1, x2, z2]) => [(x1 + x2) / 2, (z1 + z2) / 2]), longos = [0];
-            for (let i = 1; i < meios.length; i++) longos.push(longos[i - 1] + Math.hypot(meios[i][0] - meios[i - 1][0], meios[i][1] - meios[i - 1][1]));
-            const desce2 = i => mistura(yRampa(-60.2), NB + .03, longos[i] / longos.at(-1));
+const CORTES = [[-58.75, -40.65, xMB(-40.65), -40.65], [-58.75, -38.6, xMB(-38.7), -38.7], [-58.75, -36.4, xMB(-36.7), -36.7], [-58.75, -34.2, xMB(-34.7), -34.7], [-58.9, -33.4, MB.x1, MB.z1], [-58.9, -31.4, -63.5, -32.8], [-58.9, -29.85, -64.2, -32.2], [-61.6, -29.85, -65.1, -31.95]];
             const faixa2 = (pts, m) => { // pts: pares de pontos, um de cada lado
                 const v = [], ind = [];
                 pts.forEach(([a, b], i) => { v.push(...a, ...b); if (i) { const k = i * 2; ind.push(k - 2, k - 1, k, k - 1, k + 1, k); } });
                 const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ind); g.computeVertexNormals();
                 const o = new THREE.Mesh(g, m); o.receiveShadow = true; bancada.add(o);
             };
-            const cimentoR = mat(0xb3aea5, { roughness: 1, side: THREE.DoubleSide });
-            faixa2(CORTES.slice(1).map(([x1, z1, x2, z2], i) => [[x1, desce2(i + 1), z1], [x2, desce2(i + 1), z2]]), cimentoR);
-            { const [a, b] = CORTES, y1 = desce2(1); faixa2(Array.from({ length: 13 }, (_, n) => { const k = n / 12, x = mistura(a[0] + .15, a[2] - .25, k); return [[x, yRampa(x) - .004, -40.78], [mistura(b[0], b[2], k), y1, mistura(b[1], b[3], k)]]; }), cimentoR); } // o primeiro lanço nasce da própria rampa, ponto a ponto: sem fendas
+            const fundoL = [0, 0, 0, 0, 0, .98, 1.9, 2.83], yMuro = i => i < 5 ? yMB(CORTES[i][3]) : mistura(MB.y1, NB + .03, fundoL[i] / 2.83); // o lado do murete
+            { const v = [], ind = [], N = 8, FINO = CORTES.map((c, i) => i ? c : c.map((u, m) => m % 2 ? u - .25 : u)) /* entra por baixo do primeiro lanço: não se vê a junta */.flatMap((c, i, C9) => i ? [1, 2, 3, 4].map(n => c.map((u, m) => mistura(C9[i - 1][m], u, n / 4))) : [c]), P = FINO.map(([x1, z1, x2, z2]) => Array.from({ length: N + 1 }, (_, k) => [mistura(x1, x2, k / N), mistura(hE(z1), hD(z2), k / N), mistura(z1, z2, k / N)]));
+                P.forEach((L9, i) => L9.forEach((q, k) => { v.push(...q); if (i && k) { const a = i * (N + 1) + k, b = a - N - 1; ind.push(b - 1, b, a - 1, a - 1, b, a); } }));
+                const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ind); comUV(g, v); g.computeVertexNormals(); const o = new THREE.Mesh(g, chaoRampa); o.receiveShadow = true; bancada.add(o); }
             { // murete da rampa e corrimão, cada um numa só peça; no fim, um poste até ao chão
-                const fio = CORTES.map(([, , x, z], i) => [x, z, desce2(i)]), [p8, q8] = [fio.at(-2), fio.at(-1)], L8 = Math.hypot(q8[0] - p8[0], q8[1] - p8[1]), fim8 = [q8[0] + (q8[0] - p8[0]) / L8 * .16, q8[1] + (q8[1] - p8[1]) / L8 * .16, q8[2]];
-                bancada.add(prisma(fio.map(([x, z, y]) => [x, z, NB - .1, y + .42]), .24, chaoBar), prisma([...fio, fim8].map(([x, z, y]) => [x, z, y + 1.24, y + 1.32]), .08, ferro));
-                for (let i = 1; i < fio.length; i++) { const [x, z, y] = fio[i - 1], [x2, z2, y2] = fio[i], L = Math.hypot(x2 - x, z2 - z); if (i > 1 && L < 1.2 && i % 2) continue; const N = Math.ceil(L / 1.3); for (let k = 0; k < N; k++) bancada.add(tubo(.032, .88, ferro, mistura(x, x2, k / N), mistura(y, y2, k / N) + .83, mistura(z, z2, k / N))); }
-                bancada.add(tubo(.032, fim8[2] + 1.28 - NB, ferro, fim8[0] - (q8[0] - p8[0]) / L8 * .04, (fim8[2] + 1.28 + NB) / 2, fim8[1] - (q8[1] - p8[1]) / L8 * .04));
+                const fio = [[MB.x0, MB.z0, MB.y0], ...CORTES.map(([, , x, z], i) => [x, z, yMuro(i)])] /* o murete e o corrimão nascem no pilar da porta da rua */, [p8, q8] = [fio.at(-2), fio.at(-1)], L8 = Math.hypot(q8[0] - p8[0], q8[1] - p8[1]), fim8 = [q8[0] + (q8[0] - p8[0]) / L8 * .16, q8[1] + (q8[1] - p8[1]) / L8 * .16, q8[2]];
+                bancada.add(prisma(fio.map(([x, z, y]) => [x, z, NB - .1, y + .42]), .24, chaoBar), canos([...fio, fim8].map(([x, z, y]) => [x, y + 1.04, z]), .04, ferro));
+                for (let i = 1; i < fio.length; i++) { const [x, z, y] = fio[i - 1], [x2, z2, y2] = fio[i], L = Math.hypot(x2 - x, z2 - z); if (i > 2 && L < 1.2 && i % 2 === 0) continue; const N = Math.ceil(L / 1.3); for (let k = i === 1 ? 1 : 0; k < N; k++) bancada.add(tubo(.032, .64, ferro, mistura(x, x2, k / N), mistura(y, y2, k / N) + .71, mistura(z, z2, k / N))); }
+                bancada.add(tubo(.032, fim8[2] + 1.04 - NB, ferro, fim8[0] - (q8[0] - p8[0]) / L8 * .04, (fim8[2] + 1.04 + NB) / 2, fim8[1] - (q8[1] - p8[1]) / L8 * .04));
             }
             { // casa das caldeiras: encostada ao jardim, um pouco mais alta e mais larga, com porta verde de duas folhas para a rampa
                 const XJ = -56.2, CX = -59.02, A1 = -34.3, A2 = -29.85, TP = .95, azulC = mat(0xf3f4f6, { roughness: 1 }), verdeC = mat(0x1d4f9c, { roughness: .55 }), cobre = mat(0xb8733a, { metalness: .5, roughness: .4 }), chapa7 = mat(0xdfe4e8, { roughness: .35 }), escuro7 = mat(0x2b2f36);
                 const b7 = (x1, x2, z1, z2, y1, y2, m) => bancada.add(caixa(x2 - x1, y2 - y1, z2 - z1, m, (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2));
-                const yz = z => { const c = CORTES.slice(0, 7); for (let n = 1; n < c.length; n++) if (z <= c[n][1]) return mistura(desce2(n - 1), desce2(n), (z - c[n - 1][1]) / (c[n][1] - c[n - 1][1])); return desce2(6); };
+                const yz = hE;
                 const P1 = -33.05, P2 = -31.05, YP = Math.min(yz(P1) + .03, -1.68), YV = YP + 2.02; // vão da porta
                 const b8 = (x1, x2, z1, z2, y1, y2, m) => frenteC.add(caixa(x2 - x1, y2 - y1, z2 - z1, m, (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2));
                 b8(CX, CX + .18, A1, P1, YP, .4, azulC); b8(CX, CX + .18, P2, A2, YP, .4, azulC); b8(CX, CX + .18, P1, P2, YV, .4, azulC); jardim.add(caixa(.18, TP - .4, A2 - A1, azulC, CX + .09, (TP + .4) / 2, (A1 + A2) / 2)); b7(CX, CX + .18, A1, P1, NB, YP, azulC); b7(CX, CX + .18, P2, A2, NB, YP, azulC); b7(CX, CX + .18, P1, P2, NB, YP - .01, azulC);
@@ -1139,21 +1221,21 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
                 const folhaC = (abre, zh, k) => { const g = new THREE.Group(); g.add(caixa(.05, 2.06, 1, verdeC, 0, 1.03, k * .5), caixa(.07, .1, .1, escuro7, -.02, 1, k * .9)); for (let n = 0; n < 5; n++) g.add(caixa(.07, .03, .7, mat(0x3a3e44), -.01, 1.5 + n * .08, k * .5)); [.08, 1.9].forEach(y => g.add(caixa(.07, .07, .96, mat(0x3a3e44), -.01, y, k * .5))); g.position.set(CX - .03, YP, zh); frenteC.add(g); portasC.push({ g, abre }); }; // fechadas; só abrem para a troca das caldeiras
                 folhaC(-1.5, P1, 1); folhaC(1.85, P2, -1);
                 // patamar largo à porta e dois degraus virados para a rampa; do lado de cima entram na própria rampa
-                b7(CX - 1.3, CX + .1, P1 - .12, A2 + .1, NB, YP, chaoBar); [1, 2].forEach(n => b7(CX - 1.3 - n * .32, CX - .98 - n * .32, P1 - .12, A2 + .1, NB, YP - n * (YP - desce2(6)) / 3, chaoBar)); // até à parede do edifício
+                b7(CX - 1.3, CX + .1, P1 - .12, A2 + .1, NB, YP, chaoBar); [1, 2].forEach(n => b7(CX - 1.3 - n * .32, CX - .98 - n * .32, P1 - .12, A2 + .1, NB, YP - n * (YP - NB - .03) / 3, chaoBar)); // até à parede do edifício
             }
             // canteiro da árvore entre o terraço e a rampa: muro azul com remate de cimento
             const azulM = mat(0x3f7fb8, { roughness: 1 }), AC = .62, terra = mat(0x5a4d3a, { roughness: 1 });
-            const XJ = DEGRAU, XJf = DEGRAU - .24, jl = XJf + 58.79, jx = (XJf - 58.79) / 2, zf = -41.85, fr = Math.hypot(jl, zf + 40.5), af = Math.atan2(40.5 + zf, jl) * -1;
-            bancada.add(caixa(.22, .4 - NB, 6.5, azulM, -58.68, (.4 + NB) / 2, -37.35)); jardim.add(caixa(.22, AC - .4, 6.5, azulM, -58.68, (AC + .4) / 2, -37.35));
-            jardim.add(caixa(.3, .09, 6.6, chaoBar, -58.68, AC + .04, -37.35));
-            [[fr, AC - NB, .22, azulM, (AC + NB) / 2], [fr + .1, .09, .3, chaoBar, AC + .04]].forEach(([a, b, d, m, y]) => { const o = caixa(a, b, d, m, jx, y, (zf - 40.5) / 2); o.rotation.y = af; jardim.add(o); }); // frente, ao correr da estrada
-            { const f = new THREE.Shape([[-58.6, 34.3], [-56.2, 34.3], [-56.2, 29.86], [XJ - .15, 29.86], [XJ - .15, -zf - .05], [-58.6, 40.45]].map(q => new THREE.Vector2(...q))), o = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: .36, bevelEnabled: false }).rotateX(-Math.PI / 2), terra); o.receiveShadow = true; jardim.add(o); }
+            const XJ = DEGRAU, XJf = DEGRAU - .24, jl = XJf + 58.79, jx = (XJf - 58.79) / 2, zf = -41.85 - DJ, zo = -40.5 - DJ, fr = Math.hypot(jl, zf - zo), af = Math.atan2(zf - zo, jl) * -1;
+            bancada.add(caixa(.22, .4 - NB, 6.5 + DJ, azulM, -58.68, (.4 + NB) / 2, -37.35 - DJ / 2)); jardim.add(caixa(.22, AC - .4, 6.5 + DJ, azulM, -58.68, (AC + .4) / 2, -37.35 - DJ / 2));
+            jardim.add(caixa(.3, .09, 6.6 + DJ, chaoBar, -58.68, AC + .04, -37.35 - DJ / 2));
+            [[fr, AC - NB, .22, azulM, (AC + NB) / 2], [fr + .1, .09, .3, chaoBar, AC + .04]].forEach(([a, b, d, m, y]) => { const o = caixa(a, b, d, m, jx, y, (zf + zo) / 2); o.rotation.y = af; jardim.add(o); }); // frente, ao correr da estrada
+            { const f = new THREE.Shape([[-58.6, 34.3], [-56.2, 34.3], [-56.2, 29.86], [XJ - .15, 29.86], [XJ - .15, -zf - .05], [-58.6, 40.45 + DJ]].map(q => new THREE.Vector2(...q))), o = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: .36, bevelEnabled: false }).rotateX(-Math.PI / 2), terra); o.receiveShadow = true; jardim.add(o); }
             { // plantas do jardim, mais cerradas na faixa entre as caldeiras e a vedação
                 const verdeJ = [], florJ = [], ervaJ = [];
                 const poe = (x, z, q) => { verdeJ.push([x, .34 + q * .3, z, [q, q * .8, q], [0x4f7d34, 0x5f8f3c, 0x3f6a2c, 0x6f9a45][verdeJ.length % 4], acaso() * 6]); if (verdeJ.length % 2) for (let k = 0; k < 4; k++) florJ.push([x + (acaso() - .5) * q * 1.3, .4 + q * .85, z + (acaso() - .5) * q * 1.3, .06, [0xd65aa8, 0xf2c21b, 0xfaf7f2, 0xe8552f][(verdeJ.length >> 1) % 4]]); };
                 for (let i = 0; i < 17; i++) poe(-55.95 + acaso() * 1.75, -30.2 - i * .25, .22 + acaso() * .24);
-                for (let i = 0; i < 12; i++) poe(-58.2 + acaso() * 4, -34.8 - acaso() * 5.4, .18 + acaso() * .2);
-                for (let i = 0; i < 240; i++) { const faixa = i < 120, x = faixa ? -56.05 + acaso() * 2 : -58.4 + acaso() * 4.4, z = faixa ? -30 - acaso() * 4.3 : -34.5 - acaso() * 5.9, h = .12 + acaso() * .16; ervaJ.push([x, .36 + h * .4, z, [1, h, 1], [0x5f9a38, 0x79ad48, 0x4c8530][i % 3], 0, (acaso() - .5) * .5, (acaso() - .5) * .5]); }
+                for (let i = 0; i < 12; i++) poe(-58.2 + acaso() * 4, -34.8 - acaso() * (5.4 + DJ), .18 + acaso() * .2);
+                for (let i = 0; i < 240; i++) { const faixa = i < 120, x = faixa ? -56.05 + acaso() * 2 : -58.4 + acaso() * 4.4, z = faixa ? -30 - acaso() * 4.3 : -34.5 - acaso() * (5.9 + DJ), h = .12 + acaso() * .16; ervaJ.push([x, .36 + h * .4, z, [1, h, 1], [0x5f9a38, 0x79ad48, 0x4c8530][i % 3], 0, (acaso() - .5) * .5, (acaso() - .5) * .5]); }
                 jardim.add(repetir(new THREE.IcosahedronGeometry(1, movel ? 0 : 1), mat(0xffffff, { flatShading: true }), verdeJ), repetir(new THREE.IcosahedronGeometry(1, 0), mat(0xffffff), florJ), repetir(new THREE.ConeGeometry(.05, 1, 4), mat(0xffffff), ervaJ));
             }
             // arbusto de flor branca, na relva a seguir à guarda da esplanada
@@ -1162,41 +1244,43 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
             for (let i = 0; i < 46; i++) { const A = acaso() * 6.3, h = acaso(); flor.push([-66 + Math.cos(A) * (1.05 - h * .4), NB - 1.5 + h * 1.4, -26.3 + Math.sin(A) * (.85 - h * .3), [.08, .08, .08], 0xfaf7f2]); }
             bancada.add(repetir(new THREE.IcosahedronGeometry(1, movel ? 0 : 1), mat(0xffffff, { flatShading: true }), folha), repetir(new THREE.IcosahedronGeometry(1, 0), mat(0xffffff), flor));
         }
-        laje([[-56.2, 39.6], [-56.2, 29.7], [-62.95, 29.7], [-62.95, 27.6], [ESP.x, 27.6], [ESP.x, -zMuro(ESP.x)], [ESP.d + .1, -zMuro(ESP.d)], [-58.9, 39.6]], NB, chaoBar);
+        const chaoEsp = chaoRampa.clone(); chaoEsp.map = chaoRampa.map.clone(); chaoEsp.map.repeat.set(1 / 1.6, 1 / 1.6); // o terraço da esplanada tem o mesmo chão da rampa, com o padrão seguido
+        laje([[-56.2, 39.6], [-56.2, 29.7], [-62.95, 29.7], [-62.95, 27.6], [ESP.x, 27.6], [ESP.x, -zMuro(ESP.x)], [ESP.d + .1, -zMuro(ESP.d)], [-58.9, 39.6]], NB, chaoEsp);
         { const X = [ESP.x, ESP.d], m = mat(0xc3beb3, { roughness: 1 }); bancada.add(prisma(X.map(x => [x, zMuro(x), NB - .3, topoMuro(x) - .07]), .24, m), prisma(X.map(x => [x, zMuro(x), topoMuro(x) - .07, topoMuro(x)]), .3, mat(0xb5b0a6, { roughness: 1 }))); } // muro do jardim: da ponta da esplanada até à rampa // a esplanada acompanha toda a saída do bar, até ao murete
         { // patamar de ferro, um quadrado direito, de onde parte a escada do estacionamento
             const ferroE = mat(0x8b939a, { metalness: .35, roughness: .6 }), galvaE = mat(0xf4f5f6, { roughness: .5 }), xm = -63.68, zm = -26.94, L = 1.3; // só a seguir à saída, já à frente do murete
-            bancada.add(caixa(L, .05, L, mat(0x8f979e, { metalness: .3, roughness: .65 }), xm, NB - .02, zm)); for (let n = 1; n < 9; n++) bancada.add(caixa(L, .012, .02, ferroE, xm, NB + .01, zm - L / 2 + n * L / 9));
+            bancada.add(chapaDiamante(L, .05, L, xm, NB - .02, zm));
             [-1, 1].forEach(k => bancada.add(caixa(.07, .16, L, ferroE, xm + k * (L / 2 - .03), NB - .12, zm), caixa(L, .16, .07, ferroE, xm, NB - .12, zm + k * (L / 2 - .03))));
             [0, 1].forEach(k => bancada.add(tubo(.03, 1.08, galvaE, -64.36, NB + .51, zm + k * (L / 2 - .03)))); // o corrimão vem corrido da escada
             [-1, 1].forEach(k => { const z = zm + k * (L / 2 - .1), o = caixa(Math.hypot(1.2, .75), .07, .07, ferroE, xm + .08, NB - .55, z); o.rotation.z = -Math.atan2(.75, 1.2); bancada.add(o, caixa(.05, .9, .09, ferroE, -62.95, NB - .6, z)); }); // sem postes: dois esquadros presos à parede
         }
         { // rede entre o terraço e o bar, como a da estrada
-            const XV = DEGRAU - .1, ZV = -41.9, p0 = [];
-            for (let z = ZV + 2.38; z < -29.8; z += 2.38) p0.push([XV, 1.25, z]); // o primeiro poste é o verde da porta
-            const MV = .4, pV = [], panV = []; [...Array.from({ length: 24 }, (_, n) => ZV + n * .5), -30].forEach(z => pV.push([XV, z, -.4, pisoT(XV + .3, z) + MV]));
-            jardim.add(prisma(pV, .2, mat(0xc3beb3, { roughness: 1 }))); pV.slice(1).forEach((b, n) => { const a = pV[n]; panV.push([XV, a[3], a[1], XV, b[3], b[1], 2.34 - (a[3] + b[3]) / 2]); }); // murete sempre da mesma altura, com a rede por cima
-            jardim.add(malha(panV), repetir(new THREE.CylinderGeometry(.045, .045, 2.35, 5), mat(0x8f9a9c), p0), caixa(.06, .06, 11.9, mat(0x8f9a9c), XV, 2.38, -35.95));
+            const XV = DEGRAU - .1, ZV = ZVED, XF = empurra(XV), posteV = [], ferroV = mat(0x6f7b7e, { roughness: .6 }); let e9 = null; for (let x = XV - 4; x < XV + 3; x += .03) { const e = BERMA(x); if (!e9 || Math.abs(e.X - XF) < Math.abs(e9.X - XF)) e9 = e; }
+            const TOPV = e9.y + 3.14, deAte = (z, y0) => posteV.push([XF - .068, (y0 + TOPV) / 2, z, [1, TOPV - y0, 1]]); // a vedação do jardim tem a altura da da rua, e os postes são todos iguais aos dela
+            { const za = ZV - .08, zb = -30.05, n = Math.round((zb - za) / 2.4); for (let k = 1; k <= n; k++) { const z = mistura(za, zb, k / n); deAte(z, pisoT(XV + .3, z) + .35); } const q9 = new THREE.Group(); q9.add(repetir(new THREE.CylinderGeometry(.055, .055, 1, 20), ferroV, posteV.splice(0))); jardim.add(rigido(q9)); }
+            const MV = .4, pV = [], panV = []; [...Array.from({ length: Math.floor((-30.1 - ZV) / .5) + 1 }, (_, n) => ZV + n * .5), -30].forEach(z => pV.push([XV, z, -.4, pisoT(XV + .3, z) + MV]));
+            jardim.add(prisma(pV, .2, mat(0xc3beb3, { roughness: 1 }))); pV.slice(1).forEach((b, n) => { const a = pV[n]; panV.push([XV, a[3], a[1], XV, b[3], b[1], TOPV - (a[3] + b[3]) / 2]); }); // murete sempre da mesma altura, com a rede por cima
+            panV[0][2] = ZV - .08; panV.at(-1)[5] = -30.05; // acaba a direito nos tubos das pontas
+            jardim.add(malha(panV)); // só rede e postes: não há tubo por cima
             // porta de passagem do terraço para o bar, entre a vedação e a estrada
             // tudo nas medidas finais, para a folha não esticar: fecha certinha entre os dois postes, e daí até à rede da estrada há vedação
-            const XF = empurra(XV), Z1 = ZV - .08, Z2 = ZV - 1.98, V = Z1 - Z2 - .16, H = 2.2, verde = mat(0x7fa195), folha = new THREE.Group(), ent = new THREE.Group();
-            let e9 = null; for (let x = XV - 4; x < XV + 3; x += .03) { const e = BERMA(x); if (!e9 || Math.abs(e.X - XF) < Math.abs(e9.X - XF)) e9 = e; }
-            const [X9, Y9, Z9] = [XF, e9.y + 2.57, e9.z]; ent.add(tubo(.055, 1.86, verde, XF, e9.y + 1.67, e9.z)); // vai a direito até ao murete da estrada, a um poste na mesma linha: uma só vedação
+            const Z1 = ZV - .08, Z2 = ZV - .08 - PORTA9, V = Z1 - Z2 - .16, H = 2.2, verde = mat(0x7fa195), folha = new THREE.Group(), ent = new THREE.Group();
+            const [X9, Z9] = [XF, e9.z]; const Z8 = Z9 + .23; deAte(Z1, -.1); deAte(Z8, -.1); /* a vedação do pátio acaba num tubo seu, antes do murete: não se mete na da rua */ deAte(Z2, -.1); ent.add(repetir(new THREE.CylinderGeometry(.055, .055, 1, 20), ferroV, posteV)); // vai a direito até ao murete da estrada, a um poste na mesma linha: uma só vedação
             [.03, H / 2, H - .03].forEach(h => folha.add(caixa(V, .06, .06, verde, V / 2, h, 0))); [.03, V - .03].forEach(x => folha.add(caixa(.06, H, .06, verde, x, H / 2, 0)));
             folha.add(malha([[0, .03, 0, V, .03, 0, H - .06]])); folha.position.set(XF, .26 - CAI, Z1 - .08); folha.rotation.y = Math.PI / 2 + 1.1;
             const MT = pisoT(XV + .3, Z1) + .4, betaoV = mat(0xc3beb3, { roughness: 1 });
-            ent.add(folha, tubo(.06, 2.95, verde, XF, 1.05, Z1), tubo(.06, 2.95, verde, XF, 1.05, Z2), malha([[XF, MT, Z2, X9, MT, Z9, Y9 - MT - .03]]));
-            ent.add(caixa(.36, .5, Z1 - Z2 + .06, betaoV, XF, -.17, (Z1 + Z2) / 2)); // soleira de betão na porta: o degrau para a rampa
+            ent.add(folha, malha([[XF, MT - .37, Z2, X9, MT - .37, Z8, TOPV - MT + .37]]) /* aqui não há murete: a rede vai até ao chão */);
+            ent.add(caixa(.36, .5, Z1 - Z9 + .06, betaoV, XF, -.17, (Z1 + Z9) / 2)); // soleira de betão na porta: o degrau para a rampa
             { zRua9 = Z9 - .05; /* uma só grelha, igual de ponta a ponta: alinhada com o edifício, encostada a ele, até ao murete da rua */
-                const gr9 = mat(0x5d6166, { metalness: .3, roughness: .7 }), ra9 = mat(0x25282b), LA = .36, zAte = x0 => { const xA = empurra(x0); let eA = null; for (let x = xA - 4; x < xA + 4; x += .03) { const e = BERMA(x); if (!eA || Math.abs(e.X - xA) < Math.abs(eA.X - xA)) eA = e; } return eA.z - .05; };
-                grelhaA = (onde, xA, za, zb) => { /* já nas posições finais e rígida: as pontas ficam em esquadria, sem bico */ const X = empurra(xA), Z = z => empurraZ(X, z), q9 = new THREE.Group(), n = Math.max(2, Math.ceil((zb - za) / .25)), zz = Array.from({ length: n + 1 }, (_, k) => mistura(za, zb, k / n)); q9.add(prisma(zz.map(z => [X, Z(z), pisoT(xA, z) - .15, pisoT(xA, z) + .006]), LA, ra9)); for (let z = za + .03; z < zb - .01; z += .05) q9.add(caixa(LA + .01, .012, .022, gr9, X, pisoT(xA, z) + .014, Z(z))); onde.add(direito(q9)); };
-                const xV = XV + .34; grelhaA(jardim, xV, zAte(xV), VARANDIM); grelhaA.zAte = zAte; } /* hoje: ao longo da vedação, desde o início dela por trás das caldeiras até ao murete da rua */
+                const gr9 = mat(0x8b9196, { metalness: .4, roughness: .5 }), ra9 = mat(0x1d2024), LA = .36, zAte = x0 => { const xA = empurra(x0); let eA = null; for (let x = xA - 4; x < xA + 4; x += .03) { const e = BERMA(x); if (!eA || Math.abs(e.X - xA) < Math.abs(eA.X - xA)) eA = e; } return eA.z - .05; };
+                grelhaA = (onde, xA, za, zb) => { /* já nas posições finais e rígida: as pontas ficam em esquadria, sem bico */ const X = empurra(xA), Z = z => empurraZ(X, z), q9 = new THREE.Group(), n = Math.max(2, Math.ceil((zb - za) / .25)), zz = Array.from({ length: n + 1 }, (_, k) => mistura(za, zb, k / n)); q9.add(prisma(zz.map(z => [X, Z(z), pisoT(xA, z) - .15, pisoT(xA, z) + .012]), LA, ra9)); const barras = []; for (let z = za + .06; z < zb - .04; z += .06) barras.push([X, pisoT(xA, z) + .02, Z(z), [LA - .03, .014, .024], 0x8b9196]); q9.add(repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff, { metalness: .4, roughness: .5 }), barras));
+                    [-1, 1].forEach(k => q9.add(prisma(zz.map(z => [X + k * (LA / 2 - .012), Z(z), pisoT(xA, z) - .05, pisoT(xA, z) + .03]), .03, gr9))); [za, zb].forEach((z, k) => q9.add(caixa(LA + .006, .08, .03, gr9, X, pisoT(xA, z) - .01, Z(z) + (k ? -.015 : .015)))); /* aro de ferro a toda a volta */ onde.add(direito(q9)); };
+                const xV = puxa0(empurra(XV + .1) + LA / 2 + .012); /* encostada ao murete */ grelhaA(jardim, xV, zAte(xV), -30); grelhaA.zAte = zAte; } /* hoje: ao longo da vedação, desde o início dela por trás das caldeiras até ao murete da rua */
             /* a valeta junto ao murete é a mesma grelha, feita acima */
-            { const L9 = Math.hypot(X9 - XF, Z9 - Z2) + .1, o = caixa(L9, MT + .4, .2, betaoV, (XF + X9) / 2, (MT - .4) / 2, (Z2 + Z9) / 2); o.rotation.y = Math.atan2(Z2 - Z9, X9 - XF); ent.add(o); } // o mesmo murete até ao da estrada { const L9 = Math.hypot(X9 - XF, Z9 - Z2), o = caixa(L9, .06, .06, verde, (XF + X9) / 2, Y9 - .05, (Z2 + Z9) / 2); o.rotation.y = Math.atan2(Z2 - Z9, X9 - XF); ent.add(o); }
             cena.add(rigido(ent));
         }
         const lona = mat(0xc9302c, { side: THREE.DoubleSide }), amarelo = [], mesasB = [], pesB = [];
-        [[-72, -30], [-69.2, -30.4], [-70.6, -32.9], [-66, -33.9], [-66.6, -29.9]].forEach(([x, z], i) => {
+        [[-72, -30], [-69.2, -30.4], [-70.6, -33.2], [-66, -33.9], [-66.6, -29.9], [-64.6, -37.3], [-68.1, -36.5], [-74.6, -32.6]].forEach(([x, z], i) => {
             mesasB.push([x, NB + .74, z]); pesB.push([x, NB + .37, z]);
             for (let k = 0; k < 4; k++) { const r = k * Math.PI / 2 + i, X = x + Math.cos(r) * .95, Z = z + Math.sin(r) * .95; amarelo.push([X, NB + .44, Z, [.46, .07, .46], 0xf2c21b, -r], [X + Math.cos(r) * .22, NB + .68, Z + Math.sin(r) * .22, [.06, .5, .46], 0xf2c21b, -r], [X, NB + .2, Z, [.36, .4, .36], 0xd9a912, -r]); }
             if (i % 2) { const t = new THREE.Mesh(new THREE.ConeGeometry(1.7, .6, 8, 1, true), lona); t.position.set(x, NB + 2.6, z); t.castShadow = true; bancada.add(t, tubo(.035, 2.5, ferro, x, NB + 1.25, z)); }
@@ -1209,7 +1293,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
     // cadeiras: azuis nas pontas e brancas ao meio. No patamar dos sócios, duas filas azuis e duas brancas
     const assento = new THREE.BoxGeometry(.42, .1, .42), costas = new THREE.BoxGeometry(.42, .42, .07);
     const lugares = { 0: [], 1: [] }, costasDe = { 0: [], 1: [] }, ESCADAS = [X1 + .8, -31.7, MEIO1, -6.3, 7.9, MEIO2, 33, 42.6, X2 - .8];
-    const ESCADAS_CIMA = [CX - CL / 2 - .5, CX + CL / 2 + .5]; // junto à cabine, de um lado e do outro
+    const ESCADAS_CIMA = [CX - CL / 2 - .5, CX + CL / 2 + .5, MEIO1 + .51, MEIO2 - .51 /* e uma encostada a cada parede, a sul e a norte */]; // junto à cabine, de um lado e do outro
     FILAS.forEach(([d, y, patamar, fila]) => {
         for (let x = X1 + .6; x < X2 - .4; x += patamar ? .48 : .56) {
             if ((patamar ? ESCADAS_CIMA : ESCADAS).some(e => Math.abs(e - x) < (patamar ? .58 : .85))) continue;
@@ -1223,46 +1307,66 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
     const plastico = mat(0xffffff, { roughness: .55 }), plasticoSocios = mat(0xffffff, { roughness: .5, emissive: 0xffffff, emissiveIntensity: 0 });
     [0, 1].forEach(p => bancada.add(repetir(assento, p ? plasticoSocios : plastico, lugares[p]), repetir(costas, p ? plasticoSocios : plastico, costasDe[p])));
     { // à frente da cabine, por trás dos bancos: muro corrido para sentar, sem cadeiras, alinhado com a terceira fila
-        const [d, y] = FILAS.find(f => f[2] && f[3] === 2), z = FRENTE - d;
-        bancada.add(caixa(CL, .46, .5, mat(0xc9c6bf, { roughness: 1 }), CX, y + .23, z), caixa(CL + .04, .05, .54, mat(0xdcd9d1, { roughness: 1 }), CX, y + .48, z));
+        const [, y] = FILAS.find(f => f[2] && f[3] === 2), z = FRENTE - medidas.muro - PASSAGEM - 2.42 + .25; // encostado à cabine
+        bancada.add(caixa(CL, .46, .5, mat(0xc9c6bf, { roughness: 1 }), CX, y + .23, z), caixa(CL + .04, .05, .52, mat(0xdcd9d1, { roughness: 1 }), CX, y + .48, z + .01));
     }
     const degraus = [];
-    FILAS.forEach(([d, y, p, fila]) => fila !== (p ? 3 : 8) && (p ? ESCADAS_CIMA : ESCADAS).forEach(x => degraus.push([x, y + .11, FRENTE - d - .2, [p ? .78 : 1.35, .22, .42], 0xc9c6bf])));
+    const cadCima = lugares[1].map(q => q[0]), LATERAIS = [[MEIO1 + .12, Math.min(...cadCima) - .25], [Math.max(...cadCima) + .25, MEIO2 - .12]]; // no Topo Poente, junto às paredes: os blocos vão da parede até quase às cadeiras
+    FILAS.forEach(([d, y, p, fila]) => { if (p || fila !== 8) (p ? ESCADAS_CIMA.slice(0, 2) : ESCADAS).forEach(x => degraus.push([x, y + .11, FRENTE - d - .2, [p ? .78 : 1.35, .22, .42], 0xc9c6bf])); if (p) LATERAIS.forEach(([a, b]) => degraus.push([(a + b) / 2, y + .11, FRENTE - d - .2, [b - a, .22, .42], 0xc9c6bf])); /* em cima há sempre o último degrau, o que chega ao passeio */ });
     bancada.add(repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff), degraus));
     // varandim de três tubos, na beira da passagem de cima
-    const varas = [], beira2 = FRENTE - medidas.muro - .12;
+    const varas = [], beira2 = FRENTE - medidas.muro + .076; // por cima do murete castanho, à face da parede
     for (let x = MEIO1 + .2; x < MEIO2; x += 2) varas.push([x, NIVEL + .55, beira2]);
-    bancada.add(repetir(new THREE.CylinderGeometry(.03, .03, 1.1, 5), ferro, varas));
-    [1.1, .7, .3].forEach(h => bancada.add(caixa(MEIO2 - MEIO1, .06, .06, ferro, .8, NIVEL + h, beira2)));
+    bancada.add(repetir(new THREE.CylinderGeometry(.03, .03, 1.1, 16), ferro, varas));
+    [1.1, .7, .3].forEach(h => bancada.add(tuboDe([MEIO1, NIVEL + h, beira2], [MEIO2, NIVEL + h, beira2], .032, ferro)));
     // muros cor de barro: entre patamares, e baixos por trás das últimas filas
     const barro = mat(BARRO, { roughness: 1 }), lateral = mat(0x8c8088);
-    const atras = [[MEIO1, MEIO2, FRENTE - FUNDO + .12, TOPO], [X1, MEIO1 - 3.3, FRENTE - FUNDO2 + .1, TOPO2], [MEIO2 + 3.3, X2, FRENTE - FUNDO2 + .1, TOPO2]];
-    bancada.add(caixa(MEIO2 - MEIO1, NIVEL - medidas.baixo, .12, barro, .8, (NIVEL + medidas.baixo) / 2 - .06, FRENTE - medidas.muro + .05));
+    /* por trás, a parede é de reboco grosso, cinzento arroxeado, com as marcas das fiadas; a textura vai sempre em metros, para não esticar */
+    const reboco = new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide, map: pintar(512, 512, (c, w, h) => {
+        c.fillStyle = '#857b80'; c.fillRect(0, 0, w, h);
+        for (let i = 0; i < 26; i++) { const x = acaso() * w, y = acaso() * h, q = 40 + acaso() * 70, g = c.createRadialGradient(x, y, 0, x, y, q), l = i % 2; g.addColorStop(0, l ? 'rgba(178,170,172,.3)' : 'rgba(70,60,68,.3)'); g.addColorStop(1, 'rgba(120,110,115,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+        for (let i = 0; i < 9000; i++) { const l = acaso(); c.fillStyle = l > .5 ? `rgba(205,196,198,${.1 + acaso() * .3})` : `rgba(48,40,46,${.12 + acaso() * .35})`; const q = 1 + acaso() * 3; c.fillRect(acaso() * w, acaso() * h, q, q); }
+        for (let k = 0; k < 5; k++) { c.fillStyle = 'rgba(52,44,50,.28)'; c.fillRect(0, (k + .5) * h / 5, w, 3); }
+    }) }); reboco.map.wrapS = reboco.map.wrapT = THREE.RepeatWrapping;
+    const emMetros = o => { o.updateMatrix(); const g = o.geometry = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry; g.applyMatrix4(o.matrix); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.updateMatrix(); const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv; for (let i = 0; i < P.count; i++) { const ax = Math.abs(N.getX(i)), ay = Math.abs(N.getY(i)), az = Math.abs(N.getZ(i)); U.setXY(i, (ax > az && ax > ay ? P.getZ(i) : P.getX(i)) / 2.4, (ay > ax && ay > az ? P.getZ(i) : P.getY(i)) / 2.4); } o.castShadow = o.receiveShadow = true; return o; };
+    const bloco9 = (x1, x2, y1, y2, z1, z2) => emMetros(caixa(x2 - x1, y2 - y1, z2 - z1, reboco, (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2));
+    [[MEIO1, MEIO2, FUNDO, TOPO], [X1, MEIO1 - 2.3, FUNDO2, TOPO2], [MEIO2 + 2.3, X2, FUNDO2, TOPO2]].forEach(([a, b, f, y]) => bancada.add(bloco9(a, b, 0, y, FRENTE - f - .006, FRENTE - f - .001)));
+    /* os pilares ficam a meio da parede, com espaço livre à volta: a parede abre em cada um e, por trás, uma caixa liga as duas pontas */
+    const PILARES = [[-19.95, 21.55, 8, FUNDO, TOPO], [-39.7, -23.6, 4, FUNDO2, TOPO2], [25.2, 42.9, 4, FUNDO2, TOPO2]].flatMap(([a, b, n, f, y]) => Array.from({ length: n }, (_, i) => [mistura(a, b, i / (n - 1)), FRENTE - f + .11, y])), VAO9 = .52, CX9 = .74, FD9 = .77;
+    { // os passeios por trás das três bancadas: cinzento liso, igual ao resto, até dentro das caixas e debaixo dos pilares, sem juntas
+        const chao9 = (x1, x2, z1, z2, y) => bancada.add(caixa(x2 - x1, .012, z2 - z1, betao, (x1 + x2) / 2, y - .0045, (z1 + z2) / 2));
+        [[MEIO1, MEIO2, FUNDO, TOPO, 1.71], [X1, MEIO1, FUNDO2, TOPO2, 1.76], [MEIO2, X2, FUNDO2, TOPO2, 1.76]].forEach(([a, b, f, y, l]) => chao9(a, b, FRENTE - f + .11, FRENTE - f + l, y));
+        PILARES.forEach(([x, z, y]) => chao9(x - VAO9 - .01, x + VAO9 + .01, z - FD9 + .2, z, y));
+    }
+    const atras = [[MEIO1, MEIO2, FRENTE - FUNDO + .11, TOPO], [X1, MEIO1 - 2.3, FRENTE - FUNDO2 + .11, TOPO2], [MEIO2 + 2.3, X2, FRENTE - FUNDO2 + .11, TOPO2]];
+    bancada.add(caixa(MEIO2 - MEIO1, NIVEL - medidas.baixo + .1, .12, barro, .8, (NIVEL + medidas.baixo) / 2 - .056, FRENTE - medidas.muro + .05), caixa(MEIO2 - MEIO1, .02, .13, betao, .8, NIVEL - .008, FRENTE - medidas.muro + .0465) /* por cima é cinzento, como o chão: não há barra castanha debaixo da varanda */);
     const VAOS_TN = [[-5.6, -4.4], [33.75, 34.95]], tampasTN = [], paredesTN = []; // por onde se entra, nos próximos anos: sócios, ao lado da cabine de som, e visitantes, no Sector Norte
-    atras.forEach(([a, b, z, y]) => { const muro9 = (p, q, solto) => { const o = caixa(q - p, 1.35, .22, barro, (p + q) / 2, y + .67, z); if (solto === 'escada') { o.userData.vivo = true; paredesTN.push(o); } else if (solto) { o.userData.vivo = true; tampasTN.push(o); } else if (a > 0 && (p + q) / 2 > 33) { o.userData.vivo = true; paredesTN.push(o); } bancada.add(o); }, v = VAOS_TN.find(([p]) => p > a && p < b && (a < 0) === (p < 0) && (a === MEIO1 || a > 0)); if (!v) return muro9(a, b); if (a > 0) { muro9(a, 33, 'escada'); muro9(33, v[0]); muro9(v[0], v[1], true); muro9(v[1], b); return; } muro9(a, v[0]); muro9(v[0], v[1], true); muro9(v[1], b); });
+    PILARES.forEach(([x, z, y]) => { const g = new THREE.Group(), y1 = y + 1.345, t = z - FD9, m = (y + y1) / 2; bancada.add(bloco9(x - CX9, x + CX9, 0, y - .004, t, z + .108), caixa(1.05, .05, FD9 - .32, betao, x, y - .025, z - .11 - (FD9 - .32) / 2)); // o chão da caixa, atrás e debaixo do pilar, é igual ao passeio
+        g.add(caixa(CX9 * 2, 1.345, .22, barro, x, m, t + .11), ...[-1, 1].map(k => caixa(.22, 1.345, FD9 + .11 - .22, barro, x + k * (CX9 - .11), m, (t + .22 + z + .11) / 2)), bloco9(x - CX9 - .005, x + CX9 + .005, y, y1 - .002, t - .005, t - .001), ...[-1, 1].map(k => bloco9(x + k * (CX9 + .003) - .002, x + k * (CX9 + .003) + .002, y - .01, y1 - .002, t, z + .106)));
+        if (x > MEIO2 + 1) { g.userData.vivo = true; paredesTN.push(g); } bancada.add(g); });
+    atras.forEach(([a, b, z, y]) => { const muro9 = (p, q, solto) => { const px = PILARES.find(P => P[2] === y && P[0] + VAO9 > p + .001 && P[0] - VAO9 < q - .001); if (px) { if (px[0] - VAO9 > p) muro9(p, px[0] - VAO9, solto); if (px[0] + VAO9 < q) muro9(px[0] + VAO9, q, solto); return; } const o = caixa(q - p, 1.35, .22, barro, (p + q) / 2, y + .67, z), costas9 = bloco9(p, q, y, y + 1.345, z - .116, z - .111); if (solto || (a > 0 && (p + q) / 2 > 33)) { costas9.position.set(-(p + q) / 2, -y - .67, -z); o.add(costas9); } else bancada.add(costas9); if (solto === 'escada') { o.userData.vivo = true; paredesTN.push(o); } else if (solto) { o.userData.vivo = true; tampasTN.push(o); } else if (a > 0 && (p + q) / 2 > 33) { o.userData.vivo = true; paredesTN.push(o); } bancada.add(o); }, v = VAOS_TN.find(([p]) => p > a && p < b && (a < 0) === (p < 0) && (a === MEIO1 || a > 0)); if (!v) return muro9(a, b); if (a > 0) { muro9(a, 33, 'escada'); muro9(33, v[0]); muro9(v[0], v[1], true); muro9(v[1], b); return; } muro9(a, v[0]); muro9(v[0], v[1], true); muro9(v[1], b); });
     [[MEIO1, -1], [MEIO2, 1]].forEach(([x0, k]) => { // escadas nas pontas do segundo patamar, com guarda
         const u0 = medidas.muro, meio = FRENTE - u0 - .7, alto = NIVEL - TOPO2;
-        for (let i = 0; i < 6; i++) { const y = NIVEL - (i + 1) * alto / 6; bancada.add(caixa(.36, y, 1.4, betao, x0 + k * (.18 + i * .34), y / 2, meio)); }
+        for (let i = 0; i < 6; i++) { const y = NIVEL - (i + 1) * alto / 6; bancada.add(caixa(.36, y, 1.51, betao, x0 + k * (.18 + i * .34), y / 2, meio + .055), caixa(.36, y - .012, .012, barro, x0 + k * (.18 + i * .34), y / 2 - .006, FRENTE - u0 + .109)); } // degraus cinzentos; só a face de fora é castanha, a continuar a parede da frente
+        bancada.add(caixa(.014, alto / 6 + .02, .125, betao, x0 + k * .005, NIVEL - alto / 12 - .008, FRENTE - u0 + .0465)); // o espelho do degrau de cima é todo cinzento: tapa a ponta castanha da parede
         bancada.add(caixa(1.3, TOPO2, 2.2, betao, x0 + k * 2.7, TOPO2 / 2, meio + .35));
-        for (let i = 0; i < 6; i++) { const y = NIVEL - (i + 1) * alto / 6; bancada.add(caixa(.345, y, .06, barro, x0 + k * (.17 + i * .34), y / 2 - .004, meio + .72)); } // a parede das escadas, cor de barro como o resto
         const perfilMuro = (pts, fundo, m) => new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(q => new THREE.Vector2(...q))), { depth: fundo, bevelEnabled: false }), m);
-        const tras = perfilMuro([[0, 0], [0, NIVEL + 1.35], [k * .5, NIVEL + 1.35], [k * 2.3, TOPO2 + 1.35], [k * 3.4, TOPO2 + 1.35], [k * 3.4, 0]], .2, barro);
-        tras.position.set(x0, 0, meio - .9);
-        const topo = perfilMuro([[0, NIVEL], [0, NIVEL + 1.35], [.1, NIVEL + 1.35], [3.1, TOPO + 1.35], [FUNDO - u0 - 1.28, TOPO + 1.35], [FUNDO - u0 - 1.28, NIVEL]], .2, barro);
+        const tras = perfilMuro([[0, 0], [0, NIVEL + 1.35], [k * .5, NIVEL + 1.35], [k * 2.3, TOPO2 + 1.345], [k * 2.3, 0]], .22, barro);
+        tras.position.set(x0, 0, FRENTE - FUNDO2); // no mesmo alinhamento do muro ao lado: uma parede só, a direito
+        const topo = perfilMuro([[0, NIVEL], [0, NIVEL + 1.35], [.1, NIVEL + 1.35], [3.1, TOPO + 1.35], [FUNDO - u0 - 1.61, TOPO + 1.35], [FUNDO - u0 - 1.61, NIVEL]], .2, barro);
         topo.rotation.y = Math.PI / 2;
         topo.position.set(x0 + (k > 0 ? -.12 : -.08), 0, meio - .7);
+        { const t9 = perfilMuro([[0, 0], [0, NIVEL + 1.35], [k * .5, NIVEL + 1.35], [k * 2.3, TOPO2 + 1.345], [k * 2.3, 0]], .005, reboco); t9.position.set(x0, 0, FRENTE - FUNDO2 - .006); bancada.add(emMetros(t9)); }
+        { const c = FUNDO - u0 - 1.61, l9 = perfilMuro([[0, 0], [0, NIVEL + 1.35], [.1, NIVEL + 1.35], [3.1, TOPO + 1.35], [c, TOPO + 1.35], [c, 0]], .005, reboco); l9.rotation.y = Math.PI / 2; l9.position.set(x0 + (k > 0 ? .081 : -.086), 0, meio - .7); bancada.add(emMetros(l9)); } // a face de fora do lado
         [tras, topo].forEach(o => { o.castShadow = o.receiveShadow = true; o.material.side = THREE.DoubleSide; bancada.add(o); });
-        [1.05, .7, .35].forEach(h => { // guarda inclinada
-            const g = caixa(Math.hypot(2.1, alto), .05, .05, ferro, x0 + k * 1.05, NIVEL - alto / 2 + h, meio + .72);
-            g.rotation.z = -k * Math.atan2(alto, 2.1);
-            bancada.add(g);
-        });
-        [.05, 1.05, 2.1].forEach(d => bancada.add(tubo(.035, 1.1, ferro, x0 + k * d, NIVEL - alto * d / 2.1 + .52, meio + .72)));
-        { /* porta simples, branca, entre a parede e a guarda: do lado do Topo Poente no cimo da escada, do lado do Sector Norte no início */
-            const branco = mat(0xf4f5f7, { roughness: .45 }), f = new THREE.Group(), L = 1.36, H = 1.02, q = (a, b, c, y, z) => f.add(caixa(a, b, c, branco, 0, y, z));
-            [.35, .7, H - .02].forEach(y => q(.045, .045, L, y, L / 2)); [.02, L - .02].forEach(z => q(.045, H, .045, H / 2, z)); /* como a guarda: só o corrimão e dois tubos a meio, a atravessar */
-            const cimo = k > 0, /* Topo Poente: no início da escada; Sector Norte: no cimo */ xg = cimo ? x0 + k * .02 : x0 + k * 2.1, yg = cimo ? NIVEL : TOPO2; f.position.set(xg, yg, meio - .69); f.userData.vivo = true; bancada.add(f, tubo(.025, H + .06, branco, xg, yg + H / 2, meio - .69), tubo(.025, H + .06, branco, xg, yg + H / 2, meio + .69));
-            PORTAS_E.push({ g: f, lado: k < 0 ? 0 : 1, k }); // abre no acesso do seu lado
+        const TUBOS = [1.1, .7, .3]; TUBOS.forEach(h => bancada.add(canos([[x0, NIVEL + h, beira2], [x0 + k * 2.1, NIVEL - alto + h, beira2]], .032, ferro))); // a guarda da escada vem a direito da varanda da frente, com os mesmos tubos
+        [1.05, 2.1].forEach(d => bancada.add(tubo(.03, 1.1, ferro, x0 + k * d, NIVEL - alto * d / 2.1 + .55, beira2)));
+        { /* porta de três tubos, entreaberta: a do lado sul na base da escada, a do lado norte no topo. Tubos todos iguais, sem pernas: acaba no terceiro tubo a contar de cima; não toca na parede nem na varanda */
+            const f = new THREE.Group(), R = .028, ZP = FRENTE - FUNDO2 + .21, FOLGA = .09, L = beira2 - .032 - FOLGA - (ZP + FOLGA), sul = k < 0, xg = sul ? x0 + k * 2.2 : x0 + k * .06, yg = sul ? TOPO2 : NIVEL, abre = sul ? k : -k, t = (a, b) => f.add(canos([a, b], R, ferro));
+            TUBOS.forEach(y => t([0, y, 0], [0, y, L])); [0, L].forEach(z => t([0, TUBOS[2], z], [0, TUBOS[0], z]));
+            [.95, .45].forEach(y => bancada.add(caixa(.03, .05, FOLGA + .02, ferro, xg, yg + y, ZP + FOLGA / 2))); // só as duas dobradiças a prendem à parede
+            f.position.set(xg, yg, ZP + FOLGA); f.rotation.y = abre * .55; f.userData.vivo = true; bancada.add(f);
+            PORTAS_E.push({ g: f, lado: sul ? 0 : 1, k: abre }); // abre no acesso do seu lado
         }
     });
     { // barreira de terra vermelha por trás da bancada norte
@@ -1275,8 +1379,8 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
         for (let i = 0; i < 60; i++) { const x = 24 + acaso() * 27.5, alto = i < 26, q = .4 + acaso() * .6; tufos.push([x, alto ? 6.3 + acaso() * .3 : 3 + acaso() * 3, alto ? -51.2 : -49.8 - acaso() * .8, [q * 1.2, q * .8, q], [0x5c7a3a, 0x6f8e3e, 0x4c6b34][i % 3], acaso() * 6]); }
         bancada.add(b, repetir(new THREE.IcosahedronGeometry(1, movel ? 0 : 1), mat(0xffffff, { flatShading: true }), tufos));
     }
-    [X1 - .3, X2].forEach(x => { // muros inclinados nos topos
-        const f = new THREE.Shape([[0, 0], [0, 1], [7.2, 4.6], [8.1, 4.9], [9.3, 4.9], [9.3, 0]].map(q => new THREE.Vector2(...q)));
+    [X1 - .3, X2].forEach((x, n) => { // muros inclinados nos topos; o do emblema, na ponta junto ao passeio, tem 1,70 m acima do chão
+        const f = new THREE.Shape([[0, 0], [0, n ? 1 : 1.9], [7.2, 4.9] /* o bico fica na beira do passeio de cima, a seguir à última fila: daí para trás é de nível, a toda a largura dele */, [9.66, 4.9], [9.66, 0]].map(q => new THREE.Vector2(...q)));
         const m = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: .3, bevelEnabled: false }), lateral);
         m.rotation.y = Math.PI / 2;
         m.position.set(x, 0, FRENTE);
@@ -1308,37 +1412,53 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
     // quatro cabines iguais, uma por vidro, entre as duas escadas: média, videoárbitro, delegado e DJ
     let chegouCab = 0;
     const dj = new THREE.Group(), colunas = [], postos = [];
-    const cabine = new THREE.Group(), vidro = mat(0x9fd6f5, { roughness: .15, metalness: .2, emissive: 0xffe2ad, emissiveIntensity: .15 }), zc = FRENTE - FUNDO - .6;
+    const cabine = new THREE.Group(), vidro = mat(0x9fd6f5, { roughness: .15, metalness: .2, emissive: 0xffe2ad, emissiveIntensity: .15 }), zc = FRENTE - FUNDO + .38, zt = FRENTE - FUNDO + .215; // zc: por dentro, à frente dos pilares; zt: por fora, a parede de trás cresce até encostar ao muro castanho, sem vão
     const cinza = mat(0xb9bab8), chapaPortaC = mat(0xf6f7f9, { roughness: .5 }), caixilhoC = mat(0xe4e6e8);
     // duas filas com bancos, uma só com o patamar, e a cabine; as portas ficam atrás, encostadas ao muro, ao nível do passeio de cima
-    const frenteCab = FRENTE - medidas.muro - PASSAGEM - 2.42, topoCab = TOPO + 2.25, meiaAlt = TOPO + 1.02, portaZ = [FRENTE - FUNDO + .24, FRENTE - FUNDO + 1.22];
-    cabine.add(caixa(CL, TOPO - NIVEL, frenteCab - zc, cinza, CX, (TOPO + NIVEL) / 2, (zc + frenteCab) / 2), caixa(CL, meiaAlt - TOPO, .1, cinza, CX, (meiaAlt + TOPO) / 2, frenteCab - .05), caixa(CL + .3, .18, frenteCab - zc + .4, mat(0x8f9190), CX, topoCab + .09, (zc + frenteCab) / 2));
-    cabine.add(caixa(CL, topoCab - TOPO, .1, cinza, CX, (topoCab + TOPO) / 2, zc + .05)); // parede de trás, encostada ao muro
-    [-1, 1].forEach(k => cabine.add(caixa(.08, topoCab - TOPO, portaZ[1] - zc + .08, cinza, CX + k * (CL / 2 - .04), (topoCab + TOPO) / 2, (zc + portaZ[1] + .08) / 2), caixa(.08, meiaAlt - TOPO, frenteCab - portaZ[1] - .08, cinza, CX + k * (CL / 2 - .04), (meiaAlt + TOPO) / 2, (frenteCab + portaZ[1] + .08) / 2)));
+    const frenteCab = FRENTE - medidas.muro - PASSAGEM - 2.42, topoCab = TOPO + 2.25, meiaAlt = TOPO + 1.02, ff = FRENTE - FUNDO, zv = ff + 1.66 /* onde acaba a parede e começa o vidro */, zn = ff + .42 /* fundo do entalhe dos pilares */, portaZ = [(zt + zv) / 2 - .46, (zt + zv) / 2 + .46]; // a porta fica ao centro da parede
+    // por trás, a parede e o telhado abrem em cada pilar, com o mesmo vão do muro castanho
+    const entreP = fora => { const c = [CX - CL / 2 - fora]; PILARES.forEach(([x, , y]) => { if (y === TOPO && Math.abs(x - CX) < CL / 2) c.push(x - VAO9, x + VAO9); }); c.push(CX + CL / 2 + fora); return c.flatMap((a, i) => i % 2 ? [] : [[a, c[i + 1]]]); };
+    cabine.add(caixa(CL, TOPO - NIVEL, frenteCab - zn, cinza, CX, (TOPO + NIVEL) / 2, (zn + frenteCab) / 2), caixa(CL, meiaAlt - TOPO, .1, cinza, CX, (meiaAlt + TOPO) / 2, frenteCab - .05), ...(m => [caixa(CL + .3, .18, frenteCab - zn + .2, m, CX, topoCab + .09, (zn + frenteCab) / 2 + .1), ...entreP(.15).map(([a, b]) => caixa(b - a, .18, zn - zt, m, (a + b) / 2, topoCab + .09, (zt + zn) / 2))])(mat(0x8f9190)) /* atrás a aba acaba na parede */);
+    cabine.add(caixa(CL, topoCab - TOPO, zc + .1 - zn, cinza, CX, (topoCab + TOPO) / 2, (zn + zc + .1) / 2), ...entreP(0).map(([a, b]) => caixa(b - a, topoCab - TOPO, zn - zt, cinza, (a + b) / 2, (topoCab + TOPO) / 2, (zt + zn) / 2))); // parede de trás, encostada ao muro castanho, com um entalhe em cada pilar
+    [-1, 1].forEach(k => { const lado9 = (y1, y2, z1, z2) => cabine.add(caixa(.08, y2 - y1, z2 - z1, cinza, CX + k * (CL / 2 - .04), (y1 + y2) / 2, (z1 + z2) / 2)); // o vão da porta é aberto na parede
+        lado9(TOPO, topoCab, zt, portaZ[0]); lado9(TOPO, topoCab, portaZ[1], zv); lado9(TOPO + 2.06, topoCab, portaZ[0], portaZ[1]); lado9(TOPO, meiaAlt, zv, frenteCab); });
+    const chapaD = mat(0xd9dde3, { roughness: .5 }), puxaC = mat(0x3a3f49, { metalness: .6, roughness: .3 });
+    const vidroP = new THREE.MeshStandardMaterial({ color: 0xbfe3f7, transparent: true, opacity: .13, roughness: .08, depthWrite: false }); // vidro das portas: vê-se bem para o outro lado
+    const folhaCab = (x, a, b, alto, vid, lados) => { // a mesma folha na rua e por dentro: caixilho, vidro em cima e, em baixo, a chapa recolhida para dentro
+        const q = (y1, y2, z1, z2, m, e = .05) => { const o = caixa(e, y2 - y1, z2 - z1, m, x, TOPO + (y1 + y2) / 2, (z1 + z2) / 2); if (m.transparent) o.castShadow = false; cabine.add(o); }, R = .07;
+        q(.01, alto, a, a + R, chapaPortaC); q(.01, alto, b - R, b, chapaPortaC); [[.01, .12], [.96, 1.05], [alto - R, alto]].forEach(([c, d]) => q(c, d, a + R, b - R, chapaPortaC));
+        q(.12, .96, a + R, b - R, chapaD, .012); q(1.05, alto - R, a + R, b - R, vid, .012);
+        lados.forEach(k => cabine.add(caixa(.05, .04, .14, puxaC, x + k * .045, TOPO + 1.005, b - .12)));
+    };
     { // do meio para cima é tudo vidro, de uma porta à outra
-        const zv = portaZ[1] + .08, av = topoCab - meiaAlt, yv = (topoCab + meiaAlt) / 2, lado = frenteCab - zv;
+        const av = topoCab - meiaAlt, yv = (topoCab + meiaAlt) / 2, lado = frenteCab - zv;
         const transp = new THREE.MeshStandardMaterial({ color: 0xbfe3f7, transparent: true, opacity: .2, roughness: .08, depthWrite: false }), claroC = mat(0xe9edf1, { emissive: 0xfff1d6, emissiveIntensity: .35 }), pretoC = mat(0x15181e, { roughness: .5 });
-        cabine.add(caixa(CL - .08, av - .05, .02, transp, CX, yv, frenteCab - .03)); [-1, 1].forEach(k => cabine.add(caixa(.02, av - .05, lado - .1, transp, CX + k * (CL / 2 - .03), yv, zv + lado / 2)));
-        const zf = FRENTE - FUNDO + .25, fundoC = frenteCab - .1 - zf, zmF = zf + fundoC / 2, altoC = topoCab - TOPO;
+        const junta = new THREE.MeshStandardMaterial({ color: 0xd8f0f4, transparent: true, opacity: .5, roughness: .1, depthWrite: false }), semSombra = o => { o.castShadow = false; cabine.add(o); }; // vidro contra vidro, sem moldura: nas uniões só se vê o canto polido
+        semSombra(caixa(CL - .04, av, .02, transp, CX, yv, frenteCab - .03)); [-1, 1].forEach(k => { semSombra(caixa(.02, av, lado - .04, transp, CX + k * (CL / 2 - .03), yv, zv + (lado - .04) / 2)); semSombra(caixa(.012, av, .012, junta, CX + k * (CL / 2 - .026), yv, frenteCab - .026)); });
+        const zf = zc + .1, fundoC = frenteCab - .1 - zf, zmF = zf + fundoC / 2, altoC = topoCab - TOPO;
         cabine.add(caixa(CL - .16, altoC, .04, claroC, CX, TOPO + altoC / 2, zf + .02), caixa(CL - .16, .05, fundoC, claroC, CX, topoCab - .03, zmF), caixa(CL - .16, .03, fundoC, mat(0x9aa0a6, { emissive: 0x9aa0a6, emissiveIntensity: .12 }), CX, TOPO + .015, zmF)); // fundo, teto e chão
         const vao4 = (CL - .06) / 4, XE4 = CX - CL / 2 + .03, meio4 = n => XE4 + vao4 * (n + .5), zm = frenteCab - .42, zg = frenteCab - 1.02, ecraA = new THREE.MeshBasicMaterial({ color: 0x3f9fd8 }), ecraV = new THREE.MeshBasicMaterial({ color: 0x3c8a4a });
-        cabine.add(caixa(CL - .16, .06, .55, mat(0x8a6a48), CX, meiaAlt + .03, zm));
-        [2].forEach(n => cabine.add(caixa(.07, altoC, fundoC + .04, claroC, XE4 + vao4 * n, TOPO + altoC / 2, zmF + .02))); // as paredes vão do vidro até ao fundo
+        const vidroD = new THREE.MeshStandardMaterial({ color: 0xa9d8f0, transparent: true, opacity: .26, roughness: .08, metalness: .1, depthWrite: false }), zs1 = zf + .04, zs2 = zs1 + portaZ[1] - portaZ[0]; // zs1 a zs2: a porta; daí até à frente, o separador é de vidro
+        const separador = (x, y1, y2, z1, z2, e, m) => { const o = caixa(e, y2 - y1, z2 - z1, m, x, TOPO + (y1 + y2) / 2, (z1 + z2) / 2); if (m === vidroD) o.castShadow = false; cabine.add(o); };
+        const vidroS = x => { separador(x, .03, altoC - .05, zs2, frenteCab - .1, .02, vidroD); const o = caixa(.012, av - .05, .012, junta, x, yv - .025, frenteCab - .046); o.castShadow = false; cabine.add(o); separador(x, meiaAlt - TOPO, altoC - .05, frenteCab - .1, frenteCab - .04, .02, vidroD); };
+        const MESAO = -.22; cabine.add(caixa(CL - .16, .06, .55, mat(0x8a6a48), CX, meiaAlt + .03 + MESAO, zm)); // o tampo fica 16 cm abaixo do vidro
+        { const x = XE4 + vao4 * 2; separador(x, 0, altoC, zf, zs2, .07, claroC); vidroS(x); } // o do meio não tem porta: parede atrás, vidro à frente
         [1, 3].forEach(n5 => { // portas por dentro, do tamanho das da rua: da média para o videoárbitro e do DJ para o delegado
-            const x = XE4 + vao4 * n5, zp1 = zf + .04, zp2 = zp1 + portaZ[1] - portaZ[0] + .08, hp = 2.04, fim = zf + fundoC + .04, azulD = mat(0x3a62b0, { roughness: .6, emissive: 0x3a62b0, emissiveIntensity: .18 }), bc = (e, y1, y2, z1, z2, m) => cabine.add(caixa(e, y2 - y1, z2 - z1, m, x, TOPO + (y1 + y2) / 2, (z1 + z2) / 2));
-            bc(.07, 0, altoC, zp2, fim, claroC); bc(.07, 0, altoC, zf, zp1, claroC); bc(.07, hp, altoC, zp1, zp2, claroC);
-            bc(.05, .03, hp, zp1 + .04, zp2 - .04, azulD); [[zp1, zp1 + .05], [zp2 - .05, zp2]].forEach(([c, d]) => bc(.11, 0, hp + .05, c, d, caixilhoC)); bc(.11, hp, hp + .05, zp1, zp2, caixilhoC); bc(.14, 1.03, 1.08, zp2 - .2, zp2 - .09, mat(0x2a3342));
+            const x = XE4 + vao4 * n5, hp = 2.04, bc = (e, y1, y2, z1, z2, m) => separador(x, y1, y2, z1, z2, e, m);
+            bc(.07, 0, altoC, zf, zs1, claroC); bc(.07, hp + .05, altoC, zs1, zs2, claroC); vidroS(x);
+            [[zs1, zs1 + .05], [zs2 - .05, zs2]].forEach(([c, d]) => bc(.09, 0, hp + .05, c, d, caixilhoC)); bc(.09, hp, hp + .05, zs1 + .05, zs2 - .05, caixilhoC);
+            folhaCab(x, zs1 + .05, zs2 - .05, hp, vidroP, [-1, 1]);
         });
         // cada posto guarda o seu material (e o DJ, o único com pessoa): só aparecem depois de se ver as cabines vazias
         const posto = n => { const g = n === 3 ? dj : new THREE.Group(), c = new THREE.Group(); c.position.set(meio4(n), meiaAlt, 0); g.position.set(0, 0, 0); c.add(g); cena.add(c); c.visible = false; postos[n] = { c, g }; return g; };
         const cadeira5 = (g, x) => g.add(caixa(.42, .52, .06, mat(0x24408c), x, .06, zg - .2), caixa(.42, .07, .42, mat(0x24408c), x, -.42, zg), tubo(.03, .5, pretoC, x, -.7, zg));
         { // média: dois lugares com portátil e microfone
             const g = posto(0);
-            [-.3, .3].forEach(x => { cadeira5(g, x); g.add(caixa(.3, .02, .22, pretoC, x, .07, zm), caixa(.3, .18, .02, pretoC, x, .16, zm + .12), tubo(.012, .3, pretoC, x + .22, .2, zm - .04)); const b = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), pretoC); b.position.set(x + .22, .37, zm - .04); g.add(b); });
+            [-.42, .42].forEach(x => { cadeira5(g, x); g.add(caixa(.3, .02, .22, pretoC, x, .07, zm), caixa(.3, .18, .02, pretoC, x, .16, zm + .12), tubo(.012, .3, pretoC, x + .22, .2, zm - .04)); const b = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), pretoC); b.position.set(x + .22, .37, zm - .04); g.add(b); });
         }
         { // videoárbitro: ecrãs com o campo na parede do fundo e dois postos
             const g = posto(1);
-            [-.3, .3].forEach(x => { cadeira5(g, x); g.add(caixa(.52, .32, .03, pretoC, x, topoCab - meiaAlt - .27, zf + .07), caixa(.48, .28, .035, ecraV, x, topoCab - meiaAlt - .27, zf + .075), caixa(.28, .19, .02, pretoC, x, .165, zm), caixa(.25, .16, .022, ecraA, x, .165, zm - .003)); });
+            [-.42, .42].forEach(x => { cadeira5(g, x); g.add(caixa(.52, .32, .03, pretoC, x, topoCab - meiaAlt - .27, zf + .07), caixa(.48, .28, .035, ecraV, x, topoCab - meiaAlt - .27, zf + .075), caixa(.28, .19, .02, pretoC, x, .165, zm), caixa(.25, .16, .022, ecraA, x, .165, zm - .003)); });
         }
         { // delegado: a ficha de jogo em cima da mesa
             const g = posto(2); cadeira5(g, 0);
@@ -1348,20 +1468,22 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
             const g = posto(3); postos[3].c.add(caixa(.84, .1, .4, pretoC, 0, .11, zm));
             [-.33, -.22, -.11, 0, .11, .22, .33].forEach((d, n) => postos[3].c.add(caixa(.03, .03, .12, new THREE.MeshBasicMaterial({ color: [0x35d07f, 0xffd23f, 0x46b3dc, 0xff4d6d][n % 4] }), d, .17, zm + (n % 3 - 1) * .07)));
         }
+        postos.forEach(({ c, g }) => [...c.children, ...g.children].forEach(o => { if (o !== g && Math.abs(o.position.z - zm) < .2) o.position.y += MESAO; })); // o que está pousado no mesão desce com ele
         postos.z = zg;
         { // o DJ, atrás do último vidro, à direita
             const pele = mat(0xc99a78), camisola = mat(0x1f4fb0), busto = new THREE.Mesh(new THREE.CapsuleGeometry(.26, .34, 4, 14), camisola), cab = new THREE.Group();
             busto.position.y = .1; cab.position.y = .65;
             cab.add(new THREE.Mesh(new THREE.SphereGeometry(.19, 16, 12), pele)); const arcoF = new THREE.Mesh(new THREE.TorusGeometry(.2, .022, 6, 16, Math.PI), pretoC); cab.add(arcoF);
-            [-1, 1].forEach(k => { const o = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .05, 12).rotateZ(Math.PI / 2), pretoC); o.position.x = k * .2; cab.add(o); const b = new THREE.Group(), mao = new THREE.Mesh(new THREE.CapsuleGeometry(.054, .36, 4, 10).rotateX(Math.PI / 2).translate(0, 0, .23), pele), manga = new THREE.Mesh(new THREE.CapsuleGeometry(.07, .1, 4, 10).rotateX(Math.PI / 2).translate(0, 0, .06), camisola); b.add(mao, manga); b.position.set(k * .23, .3, 0); b.rotation.x = .32; dj.add(b); dj.userData[k] = b; });
-            dj.add(busto, cab); dj.userData.cab = cab; dj.position.set(0, .02, zg);
+            [-1, 1].forEach(k => { const o = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .05, 12).rotateZ(Math.PI / 2), pretoC); o.position.x = k * .2; cab.add(o); const b = new THREE.Group(), mao = new THREE.Mesh(new THREE.CapsuleGeometry(.054, .36, 4, 10).rotateX(Math.PI / 2).translate(0, 0, .23), pele), manga = new THREE.Mesh(new THREE.CapsuleGeometry(.07, .1, 4, 10).rotateX(Math.PI / 2).translate(0, 0, .06), camisola); b.add(mao, manga); b.position.set(k * .23, .3, 0); b.rotation.x = .8; dj.add(b); dj.userData[k] = b; });
+            dj.add(busto, cab); dj.userData.cab = cab; dj.position.set(0, .02, zg + .06);
         }
-        for (let i = 0; i <= 4; i++) cabine.add(caixa(.06, av, .05, caixilhoC, XE4 + i * vao4, yv, frenteCab - .035));
-        [meiaAlt + .03, topoCab - .04].forEach(y => { cabine.add(caixa(CL, .07, .08, caixilhoC, CX, y, frenteCab - .035)); [-1, 1].forEach(k => cabine.add(caixa(.08, .07, lado, caixilhoC, CX + k * (CL / 2 - .035), y, zv + lado / 2))); });
+
+
     }
     [-1, 1].forEach(k => { // uma porta de cada lado: chapa em baixo, vidro em cima
-        const x = CX + k * (CL / 2 + .02), z = (portaZ[0] + portaZ[1]) / 2, L = portaZ[1] - portaZ[0];
-        cabine.add(caixa(.07, 2.04, L + .08, caixilhoC, x, TOPO + 1.02, z), caixa(.1, .94, L - .08, chapaPortaC, x + k * .015, TOPO + .5, z), caixa(.1, .86, L - .2, vidro, x + k * .015, TOPO + 1.49, z), caixa(.09, .07, L - .08, chapaPortaC, x + k * .015, TOPO + 1.02, z), caixa(.13, .05, .15, mat(0x3a3f49, { metalness: .6, roughness: .3 }), x + k * .05, TOPO + .92, z + L / 2 - .2));
+        const x = CX + k * (CL / 2 - .038), [p1, p2] = portaZ, ARO = .04, d1 = p1 + ARO, d2 = p2 - ARO, z = (d1 + d2) / 2, L = d2 - d1, H = 2.06;
+        [[p1, d1], [d2, p2]].forEach(([a, b]) => cabine.add(caixa(.088, H, b - a, caixilhoC, x, TOPO + H / 2, (a + b) / 2))); cabine.add(caixa(.088, ARO, L, caixilhoC, x, TOPO + H - ARO / 2, z)); // só o aro, embebido na parede
+        folhaCab(x, d1, d2, H - ARO, vidroP, [k]); // a folha fica recolhida dentro do aro
     });
     [-1, 1].forEach(k => { // sistema de som: uma coluna de cada lado
         const x = CX + k * (CL / 2 + 1.75), z = FRENTE - FUNDO + .5, preto = mat(0x15171c), cone = mat(0x59616e, { roughness: .5 }), g = new THREE.Group(), cones = [];
@@ -1372,9 +1494,9 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
     bancada.add(cabine);
 
     // coberturas em arco, azuis por cima e cinzentas por baixo, com vigas curvas: [início, fim, frente, trás, altura atrás, quanto sobe]
-    const chapa = mat(COBERTURA, { roughness: .6, side: THREE.DoubleSide }), forro = mat(0x8b9197, { side: THREE.DoubleSide, emissive: 0x3a4148, emissiveIntensity: 1.2 }), clara = mat(0x52a3df, { roughness: .6 }), beiral = mat(0x2a6fd0), viga = mat(0xc9ccd0);
-    [[MEIO1, MEIO2, -39.5, -53.85, TOPO + 3.5, 2.1, 1], [X1 + .3, MEIO1 - .3, -38.4, -49.2, TOPO2 + 4.7, 2, 0], [MEIO2 + .3, PALA2 - .2, -38.4, -49.2, TOPO2 + 4.7, 2, 0]].forEach(([a, b, z1, z2, y, sobe, convexa]) => {
-        const w = b - a, f = z1 - z2, N = 14, n = Math.round(w / 6), arco = t => convexa ? sobe * (1 - (1 - t) * (1 - t)) + t * .25 : sobe * t * t + .1 * t; // a do meio é convexa, as laterais são côncavas
+    const chapa = mat(COBERTURA, { roughness: .6, side: THREE.DoubleSide }), forro = mat(0x8b9197, { side: THREE.DoubleSide, emissive: 0x3a4148, emissiveIntensity: 1.2 }), clara = mat(0x52a3df, { roughness: .6 }), beiral = mat(0x2a6fd0), viga = mat(0xc9ccd0), aco = mat(0xf1f2ee, { roughness: .7 }), acoE = mat(0xd2d5d3, { roughness: .8 }), alma9 = mat(0xa4a9ad, { roughness: .8 });
+    [[MEIO1, MEIO2, -39.5, -53.85, TOPO + 4, .75, 1, 2.8, 2.8], [X1 + .3, MEIO1 - .3, -38.4, -49.2, TOPO2 + 4.45, .75, 0, 2.3, 0], [MEIO2 + .3, PALA2 - .2, -38.4, -49.2, TOPO2 + 4.45, .75, 0, 0, 2]].forEach(([a0, b0, z1, z2, y, sobe, convexa, antes, depois]) => { // antes e depois: quanto a pala passa para fora do primeiro e do último pilar
+        const a = a0 - antes, b = b0 + depois, w = b - a, f = z1 - z2, N = 16, n = convexa ? Math.round((b0 - a0) / 6) : 3 /* nas pontas são quatro pilares, com espaços iguais e afastados das beiras */, T0 = -(convexa ? 1.8 : 1.6) / f /* a pala continua para trás dos pilares */, arco = t => convexa ? sobe * (1 - (1 - t) * (1 - t)) + t * .25 : sobe * 1.18 * Math.max(0, t - .85 / f) ** 2 + .1 * t /* curva da frente até aos pilares; daí para trás segue a direito */; // a do meio é convexa, as laterais são côncavas
         const tira = (de, ate, cima, baixo) => { // faixa curva entre duas alturas, extrudida ao comprimento
             const q = new THREE.Shape();
             for (let i = 0; i <= N; i++) { const t = mistura(de, ate, i / N); q[i ? 'lineTo' : 'moveTo'](-t * f, arco(t) + cima); }
@@ -1388,20 +1510,35 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
             o.castShadow = o.receiveShadow = true;
             cobertura.add(o);
         };
-        peca3(tira(0, 1, .16, .06), w, a, chapa);
-        peca3(tira(0, 1, .06, -.04), w, a, forro);
-        peca3(tira(.34, .62, .2, .16), w, a, clara);
-        peca3(tira(.985, 1.01, .3, -.22), w, a, beiral);
-        [a - .06, b - .06].forEach(x => peca3(tira(0, 1, .26, -.16), .12, x, beiral));
-        for (let i = 0; i <= n; i++) {
-            const x = mistura(a + .35, b - .55, i / n);
-            peca3(tira(0, .97, -.04, -.42), .2, x, viga);
-            const atrasM = convexa ? .95 : .85, cimo = y + arco(atrasM / f) - .3; // por trás do muro, e até ao seu travessão
-            cobertura.add(caixa(.42, cimo, .42, mat(BETAO), x + .1, cimo / 2, z2 + atrasM));
+        peca3(tira(T0, 1, .16, .06), w, a, chapa);
+        peca3(tira(T0, 1, .06, -.04), w, a, forro);
+        
+        peca3(tira(.985, 1.01, .15, -.22), w, a, beiral); peca3(tira(T0 - .006, T0 + .008, .15, -.16), w, a, beiral);
+        { /* a chapa ondulada: cristas em relevo, da frente para trás, que se veem recortadas nas beiras */
+            const PASSO = movel ? .42 : .3, nO = Math.round(w / PASSO), pO = w / nO, perfilO = [[0, 0], [.6, 0], [.7, .06], [.9, .06]], linha = []; for (let k = 0; k < nO; k++) perfilO.forEach(([u, h]) => linha.push([a + (k + u) * pO, h])); linha.push([b, 0]);
+            const onda = (t0, t1, base, m, testa) => { const v = [], nT = Math.max(1, Math.round((t1 - t0) * (movel ? 8 : 12))), P = (q, t) => [q[0], y + arco(t) + base + q[1], z2 + t * f], quad = (A, B, C, D) => v.push(...A, ...B, ...C, ...A, ...C, ...D);
+                for (let k = 1; k < linha.length; k++) { const l = linha[k - 1], q = linha[k]; for (let i = 0; i < nT; i++) { const ta = mistura(t0, t1, i / nT), tb = mistura(t0, t1, (i + 1) / nT); quad(P(l, ta), P(l, tb), P(q, tb), P(q, ta)); } if (testa !== undefined && (l[1] || q[1])) { const A = P(l, testa), B = P(q, testa); quad([A[0], A[1] - l[1] - .03, A[2]], A, B, [B[0], B[1] - q[1] - .03, B[2]]); } }
+                const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(v.length / 3 * 2), 2)); g.computeVertexNormals(); const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.castShadow = false; cobertura.add(o); };
+            onda(T0 - .004, .34, .165, chapa, T0 - .004); onda(.34, .62, .165, clara); onda(.62, 1.008, .165, chapa, 1.008);
+            if (!movel) onda(T0 + .01, .98, -.105, forro); // por baixo também se vê a ondulação
         }
-        for (let i = 1; i < 9; i++) { const t = i / 9; cobertura.add(caixa(w, .1, .1, viga, (a + b) / 2, y + arco(t) - .09, z2 + t * f)); }
+        [a - .06, b - .06].forEach(x => peca3(tira(T0, 1, .26, -.16), .12, x, beiral));
+        for (let i = 0; i <= n; i++) {
+            const x = convexa ? mistura(a0 + .35, b0 - .55, i / n) : a0 > 0 ? mistura(25.1, 42.8, i / n) : mistura(-39.8, -23.7, i / n), X = x + .1, atrasM = convexa ? .95 : .85, tP = atrasM / f, ZP = z2 + atrasM; // por trás do muro
+            peca3(tira(T0 + .012, .97, -.205, -.255), .44, X - .22, aco); peca3(tira(T0 + .012, .97, -.255, -.605), .07, X - .035, alma9); peca3(tira(T0 + .012, .97, -.605, -.655), .44, X - .22, aco); // travessão em calha I, da mesma espessura dos pilares: duas abas deitadas e a alma ao alto
+            /* como nas fotografias: o pilar, em perfil de ferro, atravessa a cobertura; do topo saem dois tirantes, um para a frente e outro para trás, e por baixo uma escora vai do pilar à ponta da viga */
+            const topoP = (convexa ? TOPO : TOPO2) + 6.95 /* todos os pilares têm a mesma altura */, naPala = (t, d) => [X, y + arco(t) + d, z2 + t * f], tT = T0 * .8, tF = .93 /* o tirante da frente vai até à beira da pala */, B = convexa ? TOPO : TOPO2, yE = B + 1.75, H = topoP - B;
+            [-1, 1].forEach(k => cobertura.add(caixa(.44, H, .05, aco, X, B + H / 2, ZP + k * .2))); cobertura.add(caixa(.07, H, .36, acoE, X, B + H / 2, ZP), caixa(.6, .035, .46, aco, X, B + .02, ZP - .01) /* chapa de assentamento */, caixa(.5, .04, .5, aco, X, topoP + .02, ZP));
+            cobertura.add(caixa(.56, .05, .56, aco, X, y + arco(tP) - .68, ZP)); // chapa onde assenta a viga
+            const T = [X, topoP - .16, ZP], preso = (P, m = aco) => cobertura.add(caixa(.3, .17, .28, m, P[0], P[1] - .0675, P[2]) /* sapata assente na folha, por entre as ondas */, caixa(.05, .2, .2, m, P[0], P[1] + .08, P[2]));
+            const F1 = naPala(tF, .24), F2 = naPala(tT, .24); cobertura.add(tuboDe([T[0], T[1], T[2] + .2], [F1[0], F1[1] + .1, F1[2]], .05, aco), tuboDe([T[0], T[1], T[2] - .2], [F2[0], F2[1] + .1, F2[2]], .05, aco)); preso(F1); preso(F2);
+            [-1, 1].forEach(k => cobertura.add(caixa(.05, .26, .22, aco, X, T[1], ZP + k * .27))); // olhais no topo
+            const E1 = [X, yE, ZP - .27], E2 = naPala(tT, -.745); cobertura.add(tuboDe(E1, E2, .055, aco), caixa(.05, .26, .2, aco, X, yE + .02, ZP - .28), caixa(.3, .06, .3, aco, E2[0], E2[1] + .075, E2[2]), caixa(.05, .2, .2, aco, E2[0], E2[1] - .02, E2[2]));
+        }
+        for (let i = 1; i < 9; i++) { const t = i / 9; cobertura.add(caixa(w - .1, .1, .1, viga, (a + b) / 2, y + arco(t) - .155, z2 + t * f) /* as travessas assentam em cima dos travessões, e a chapa em cima delas */); }
+        [0, T0 * .55].forEach(t => cobertura.add(caixa(w - .1, .1, .1, viga, (a + b) / 2, y + arco(t) - .155, z2 + t * f) /* as travessas assentam em cima dos travessões, e a chapa em cima delas */));
     });
-    bancada.add(cobertura);
+    juntar(cobertura); /* menos peças: mais leve no telemóvel */ bancada.add(cobertura);
     cena.add(bancada);
 
     /* ---------- as salas, no piso de cima do edifício sul ---------- */
@@ -2255,7 +2392,7 @@ const CORTES = [[-58.75, -40.65, -61.7, -40.65], [-58.75, -38.6, -62.1, -38.7], 
         // a escada de ferro, do estacionamento até ao patamar
         const ferrugem = mat(0x8b939a, { metalness: .35, roughness: .6 }), galva = mat(0x9fabb6, { metalness: .4, roughness: .5 }), X = -63.6, Z0 = B + .05, Z1 = Z0 + PISO / Math.tan(.96), ND = 13, deg = [], alto = PISO, corre = Z1 - Z0, ang = Math.atan2(alto, corre), comp = Math.hypot(alto, corre);
         for (let n = 0; n < ND; n++) for (let k = 0; k < 3; k++) deg.push([X, Y + .07 - (n + .6) * alto / ND, Z0 + n * corre / ND + (k + .5) * .078, [1.2, .035, .068], [0x8f979e, 0x9aa2a9, 0x858d94][(n * 3 + k * 2) % 3]]);
-        casa.add(repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff, { roughness: .9 }), deg), caixa(1.3, .08, B - A + .1, mat(0x8f979e, { metalness: .3, roughness: .65 }), X, Y + .07, m)); // degraus e patamar
+        casa.add(repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff, { roughness: .9 }), deg), chapaDiamante(1.3, .08, B - A + .1, X, Y + .07, m)); // degraus e patamar
         { const tg = Math.tan(ang), v = new THREE.Shape([[0, .105], [.15 / tg, .105], [(alto + .255) / tg, -alto], [(alto - .09) / tg, -alto], [0, -.09]].map(q => new THREE.Vector2(...q))); // de perfil: z, altura
             [-.65, .59].forEach(d => { const o = new THREE.Mesh(new THREE.ExtrudeGeometry(v, { depth: .06, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(.06, 0, 0), ferrugem); o.position.set(X + d, Y, Z0); casa.add(o); casa.add(caixa(.06, .195, B - A + .1, ferrugem, X + d + .03, Y + .0075, m)); });
             casa.add(caixa(1.18, .14, .05, ferrugem, X, Y - .04, Z0 - .025), caixa(1.18, .14, .05, ferrugem, X, Y - .04, A - .025)); }
@@ -2548,20 +2685,21 @@ const zs = (z1 + ZL) / 2; c(XF - .72, XF - .18, zs - .95, zs + .95, .09, .42, az
         casa.add(repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff, { roughness: .9 }), deg));
         { // corrimão numa só peça: sobe a escada, vira na esquina e segue à volta da esplanada até ao muro do jardim
             const X = -64.36, ZV = -27.74, XF = ESP.x + .2, zf = zMuro(XF) + .16, topo8 = BAIXO + sobeE, sobe8r = [[X, z0, BAIXO], [X, z0 - LANCO, BAIXO + meia], [X, z0 - LANCO - PATAMAR, BAIXO + meia], [X, z0 - compE, topo8], [X, ZV, topo8]], volta8 = [[X, ZV, topo8], [XF, ZV, topo8], [XF, zf, topo8]];
-            const barra = (pts, h, e) => casa.add(prisma(pts.map(([x, z, y]) => [x, z, y + h - e / 2, y + h + e / 2]), e, ferro));
+            const barra = (pts, h, e) => casa.add(canos(pts.map(([x, z, y]) => [x, y + h, z]), e / 2 + .003, ferro));
             barra([...sobe8r, ...volta8.slice(1)], 1.06, .07); barra(sobe8r, .55, .04); [.78, .5, .22].forEach(h => barra(volta8, h, .04));
-            const poste8 = (x, z) => casa.add(tubo(.034, 1.06, ferro, x, topo8 + .52, z)); for (let k = 0; k <= 5; k++) poste8(mistura(X, XF, k / 5), ZV); for (let k = 1; k <= 3; k++) poste8(XF, mistura(ZV, zf + .04, k / 3));
+            const poste8 = (x, z) => casa.add(tubo(.034, 1.06, ferro, x, topo8 + .52, z)); for (let k = 0; k <= 7; k++) poste8(mistura(X, XF, k / 7), ZV); { const n8 = Math.round((ZV - zf) / 1.8); for (let k = 1; k <= n8; k++) poste8(XF, mistura(ZV, zf + .04, k / n8)); }
         }
         { // patamar do meio
             const zp = z0 - LANCO - PATAMAR / 2, yp = BAIXO + meia;
-            casa.add(caixa(1.3, .06, PATAMAR, mat(0x8f979e, { metalness: .3, roughness: .65 }), -63.72, yp - .02, zp));
+            casa.add(chapaDiamante(1.3, .06, PATAMAR, -63.72, yp - .02, zp));
             [-1, 1].forEach(k => { const z = zp + k * (PATAMAR / 2 - .1), o = caixa(Math.hypot(1.2, .7), .07, .07, ferrugem, -63.6, yp - .42, z); o.rotation.z = -Math.atan2(.7, 1.2); casa.add(o, caixa(1.3, .07, .07, ferrugem, -63.72, yp - .08, z), caixa(.05, .85, .09, ferrugem, -62.95, yp - .47, z)); }); // em esquadro para a parede, sem postes na terra
         }
         // talude de erva por baixo da esplanada, com estrelícias
-        const ZM = -21.4, perfilV = (pts, fundo, x) => { const o = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([z, y]) => new THREE.Vector2(-z, y))), { depth: fundo, bevelEnabled: false }).rotateY(Math.PI / 2), mat(0x5c8f38, { roughness: 1 })); o.position.set(x, BAIXO, 0); o.receiveShadow = true; return o; };
-        const t = perfilV([[ZM, 0], [ZM, 1.6], [-29.7, sobeE - .35], [-29.7, 0]], ESP.x * -1 - 64.4, ESP.x);
-        casa.add(perfilV([[ZM, 0], [ZM, .95], [-22.4, 1.6], [-23.9, 2.1], [-27.5, 4.6], [-29.7, sobeE - .35], [-29.7, 0]], 1.5, -64.4)); // por baixo da escada, encostado à parede
-        casa.add(caixa(16, 1.7, .25, mat(0xcfcbc1, { roughness: 1 }), -72.5, BAIXO + .85, ZM + .12), caixa(16, .08, .33, mat(0xb5b0a6, { roughness: 1 }), -72.5, BAIXO + 1.72, ZM + .12), caixa(1.62, 1, .25, mat(0xcfcbc1, { roughness: 1 }), -63.68, BAIXO + .5, ZM + .12)); // por baixo da escada o murete é mais baixo
+        const ZM = MURO_J, ZE = MURO_J, XE = -64.42 /* o degrau do muro, mesmo encostado à varanda da escada */, AJ = 1.5, AE = 1.28 /* alturas do muro: até ao PT, e debaixo da escada, onde só baixa um palmo */, perfilV = (pts, fundo, x) => { const o = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([z, y]) => new THREE.Vector2(-z, y))), { depth: fundo, bevelEnabled: false }).rotateY(Math.PI / 2), mat(0x5c8f38, { roughness: 1 })); o.position.set(x, BAIXO, 0); o.receiveShadow = true; return o; };
+        const t = perfilV([[ZM, 0], [ZM, AJ - .1], [-29.7, sobeE - .35], [-29.7, 0]], XE - ESP.x, ESP.x);
+        casa.add(perfilV([[ZE, 0], [ZE, AE - .1], [-22.4, 1.62], [-23.9, 2.1], [-27.5, 4.6], [-29.7, sobeE - .35], [-29.7, 0]], XE * -1 - 62.9, XE)); // por baixo da escada, encostado à parede
+        { const mJ = mat(0xcfcbc1, { roughness: 1 }), rJ = mat(0xb5b0a6, { roughness: 1 }), xa = PORTAO_P.x - .1, L = XE - xa; // fino e a direito, do PT ao edifício; por baixo da escada é mais baixo
+            const L2 = -62.87 - XE; casa.add(caixa(L, AJ - .05, .13, mJ, xa + L / 2, BAIXO + (AJ - .05) / 2, ZM + .065), caixa(L, .05, .16, rJ, xa + L / 2, BAIXO + AJ - .025, ZM + .065), caixa(L2, AE - .05, .13, mJ, XE + L2 / 2, BAIXO + (AE - .05) / 2, ZM + .065), caixa(L2, .05, .16, rJ, XE + L2 / 2, BAIXO + AE - .025, ZM + .065)); }
         const relvaV = mat(0xffffff, { vertexColors: true, roughness: 1, side: THREE.DoubleSide }), lanca = [], fios = [], secos = [];
         // encosta de relva por trás do palco, do estacionamento até ao muro da estrada
         const zPe = () => ZM;
@@ -2571,12 +2709,12 @@ const zs = (z1 + ZL) / 2; c(XF - .72, XF - .18, zs - .95, zs + .95, .09, .42, az
             return bermas.get(c);
         };
         const beira9 = new Map(), naEstrada = x => { const c = Math.round(x * 10) / 10; if (!beira9.has(c)) { let e = null; for (let u = c - 4; u < c + 1; u += .05) { const q = BERMA(u); if (!e || Math.abs(q.x - c) < Math.abs(e.x - c)) e = q; } beira9.set(c, [e.z + .1, e.y + .42]); } return beira9.get(c); };
-        const murR = z => z > -38.7 ? mistura(-1.38, -1.08, limita((z + 36.7) / -2)) : mistura(-1.08, -.81, limita((z + 38.7) / -1.95)), xMurete = z => mistura(-62.5, -61.7, limita((z + 36.7) / -3.95)) - .1; // topo e linha do murete da rampa
+        const murR = z => Math.min(-.86, yMB(z) + .3), xMurete = z => xMB(z) - .1; // topo e linha do murete da rampa
         const canteiro = (x, z) => { const [zb, yb] = naEstrada(x), zm9 = zMuro(x) - .12, y = mistura(topoMuro(x) - .025, yb, suave(limita((zm9 - .9 - z) / (zm9 - .9 - zb)))); return x < ESP.x ? y : mistura(y, murR(z) - .04, suave(limita(1 - (xMurete(z) - x) / 1.4)) * limita((zm9 - z) / .5)); }; // a terra chega rente ao topo do muro
         const relvado = (x, z) => {
-            const plano = mistura(BAIXO + mistura(1.6, sobeE - .35, limita((ZM - z) / 8.3)), canteiro(x, Math.min(z, zMuro(x))), degrau(zMuro(x) + 1.6, zMuro(x), z)); // por baixo da esplanada e, depois do muro, o jardim
-            if (x >= ESP.x) return z > zMuro(x) ? BAIXO + mistura(1.6, sobeE - .35, limita((ZM - z) / 8.3)) : canteiro(x, z);
-            const [zb, yb] = berma(x), t2 = limita((zPe(x) - z) / (zPe(x) - zb)), y = Math.max(mistura(BAIXO + 1.6, yb - .15, Math.pow(t2, .85)), altura(x, z) + .3);
+            const plano = mistura(BAIXO + mistura(AJ - .1, sobeE - .35, limita((ZM - z) / (ZM + 29.7))), canteiro(x, Math.min(z, zMuro(x))), degrau(zMuro(x) + 1.6, zMuro(x), z)); // por baixo da esplanada e, depois do muro, o jardim
+            if (x >= ESP.x) return z > zMuro(x) ? BAIXO + mistura(AJ - .1, sobeE - .35, limita((ZM - z) / (ZM + 29.7))) : canteiro(x, z);
+            const [zb, yb] = berma(x), t2 = limita((zPe(x) - z) / (zPe(x) - zb)), y = Math.max(mistura(BAIXO + AJ - .1, yb - .15, Math.pow(t2, .85)), altura(x, z) + .3);
             return mistura(y, plano, degrau(ESP.x - 4.5, ESP.x, x));
         };
         {
@@ -2603,9 +2741,9 @@ const zs = (z1 + ZL) / 2; c(XF - .72, XF - .18, zs - .95, zs + .95, .09, .42, az
         }
         const soltas = []; // pontos de relva livres, entre as palmeiras e a esquina da rampa
         { // entre a estrada, a rampa e o PT é tudo terreno, sem cova: do cimo do muro da rampa até à berma da estrada
-            const S = MURO_R.map(p => [p.x - p.q.nx * .1, p.y - .12, p.z - p.q.nz * .1]), yA = S.at(-1)[1], XF8 = -81.9; for (let n = 0; n <= 8; n++) S.push([mistura(-86.4, XF8, n / 8), mistura(yA, relvado(XF8, -22.95), n / 8), -22.95]);
+            const S = MURO_R.map(p => [p.x - p.q.nx * .1, p.y - .12, p.z - p.q.nz * .1]), yA = S.at(-1)[1], XF8 = -81.9; for (let n = 0; n <= 8; n++) S.push([mistura(-86.2, XF8, n / 8), mistura(yA, relvado(XF8, PT_P.z1 + .1), n / 8), PT_P.z1 + .1]);
             const c = [0]; for (let n = 1; n < S.length; n++) c.push(c[n - 1] + Math.hypot(S[n][0] - S[n - 1][0], S[n][2] - S[n - 1][2])); const v = [], cs = [], ind = [], NK = 10;
-            S.forEach((a, n) => { const x = mistura(S[0][0], XF8, c[n] / c.at(-1)), e = BERMA(x), [zb, yb] = [e.z + .1, e.y + .3]; for (let k = 0; k <= NK; k++) { const u = k / NK, fim = n === S.length - 1; const X = mistura(a[0], x, u), Z = mistura(a[2], zb, u); v.push(X, mistura(a[1], yb, Math.pow(u, .85)) + (k && k < NK && !fim ? Math.sin(n * 2.1 + k * 1.7) * .05 : 0), Z); if (fim) v[v.length - 2] = relvado(X, Z); if (!fim && k && k < NK && ate(X, Z)[0] > 5.5 && !MURO_R.some(p => Math.hypot(p.x - X, p.z - Z) < 1.05)) soltas.push([X, v.at(-2), Z]); cor.set(0x4f8a30).lerp(outra.set(0x7aa845), .35 + .35 * Math.sin(n * 5.3 + k * 3.1)); cs.push(cor.r, cor.g, cor.b); if (n && k) { const A = n * (NK + 1) + k, B = A - NK - 1; ind.push(B - 1, B, A - 1, B, A, A - 1); } } });
+            S.forEach((a, n) => { const x = mistura(S[0][0], XF8, c[n] / c.at(-1)), e = BERMA(x), kE = limita((x - S[0][0]) / .9), [zb, yb] = [mistura(S[0][2], e.z, kE) + .1, mistura(S[0][1], e.y + .3, kE)]; /* na esquina a relva fecha com o murete: não passa para o lado da estrada */ for (let k = 0; k <= NK; k++) { const u = k / NK, fim = n === S.length - 1; const X = mistura(a[0], x, u), Z = mistura(a[2], zb, u); v.push(X, mistura(a[1], yb, Math.pow(u, .85)) + (k && k < NK && !fim ? Math.sin(n * 2.1 + k * 1.7) * .05 : 0), Z); if (fim) v[v.length - 2] = relvado(X, Z); if (!fim && k && k < NK && ate(X, Z)[0] > 5.5 && !MURO_R.some(p => Math.hypot(p.x - X, p.z - Z) < 1.05)) soltas.push([X, v.at(-2), Z]); cor.set(0x4f8a30).lerp(outra.set(0x7aa845), .35 + .35 * Math.sin(n * 5.3 + k * 3.1)); cs.push(cor.r, cor.g, cor.b); if (n && k) { const A = n * (NK + 1) + k, B = A - NK - 1; ind.push(B - 1, B, A - 1, B, A, A - 1); } } });
             const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)).setAttribute('color', new THREE.Float32BufferAttribute(cs, 3)); g.setIndex(ind); g.computeVertexNormals(); const o = new THREE.Mesh(g, relvaV); o.receiveShadow = true; casa.add(o);
         }
         { // plantas diferentes no jardim e na encosta; as estrelícias junto ao muro ficam como estavam
@@ -2619,13 +2757,13 @@ const zs = (z1 + ZL) / 2; c(XF - .72, XF - .18, zs - .95, zs + .95, .09, .42, az
                 (x, y, z) => { for (let k = 0; k < 14; k++) lamina(x + S() * .25, y, z + S() * .25, 1 + acaso() * .5, 1.3, [0x3f7a35, 0x2f6230][k % 2], k * 2.4, acaso() * .35); for (let k = 0; k < 3; k++) { const X = x + S() * .6, Z = z + S() * .6, h = 1.2 + acaso() * .3; lamina(X, y, Z, h + .12, .8, 0x55803a, 0, 0); florP.push([X, y + h, Z, [.16, .06, .05], 0xf08a1e, acaso() * 6]); } }, // estrelícia
                 (x, y, z) => { for (let k = 0; k < 16; k++) lamina(x, y, z, .9 + acaso() * .4, .5, [0x8fae5a, 0x7a9c4a][k % 2], k * 2.4, .3 + acaso() * .5); for (let k = 0; k < 4; k++) { const X = x + S() * .5, Z = z + S() * .5; lamina(X, y, Z, 1.6, .6, 0xcbb878, 0, 0); moitaP.push([X, y + 1.6, Z, [.07, .26, .07], 0xf0e6cf, 0]); } }  // capim de pluma
             ];
-            const feitas = [], cabe = (x, z, d) => !feitas.some(q => Math.hypot(q[0] - x, q[1] - z) < d) && Math.hypot(x + 74.6, z + 32.2) > 1.7, planta = (x, z, y = relvado(x, z)) => { feitas.push([x, z]); TIPOS9[(feitas.length * 5 + Math.floor(acaso() * 2)) % 6](x, y, z); };
+            const feitas = [], noPT = (x, z) => x < PORTAO_P.x + .3 && z > PT_P.z1 - .7, cabe = (x, z, d) => !noPT(x, z) && !feitas.some(q => Math.hypot(q[0] - x, q[1] - z) < d) && Math.hypot(x + 78.3, z + 30.6) > 1.7, planta = (x, z, y = relvado(x, z)) => { feitas.push([x, z]); TIPOS9[(feitas.length * 5 + Math.floor(acaso() * 2)) % 6](x, y, z); };
             for (let i = 0, x = ESP.x + .5; x < -63.4; i++, x += .72) planta(x, zMuro(x) - 1.5 - acaso() * .35); // só depois da faixa de terra
-            for (let i = 0; i < 60; i++) { const x = mistura(ESP.x, -63.4, acaso()), z = mistura(zMuro(x) - 2.3, naEstrada(x)[0] + .6, acaso()); if (cabe(x, z, 1.5)) planta(x, z); }
+            for (let i = 0; i < 60; i++) { const x = mistura(ESP.x, -63.4, acaso()), z = mistura(zMuro(x) - 1.3, naEstrada(x)[0] + .6, acaso()); if (cabe(x, z, 1.5)) planta(x, z); }
             for (let i = 0, n = 0; i < 500 && n < (movel ? 34 : 60); i++) { const x = mistura(-81.6, ESP.x - .7, acaso()), z = mistura(ZM - 1.9, berma(x)[0] + .8, acaso()); if (cabe(x, z, 1.15)) { planta(x, z); n++; } }
             for (let i = 0, n = 0; i < 900 && n < (movel ? 42 : 72); i++) { const [x, y, z] = soltas[Math.floor(acaso() * soltas.length)]; if (cabe(x, z, 1.05)) { planta(x, z, y); n++; } }
             casa.add(repetir(new THREE.IcosahedronGeometry(1, 0), mat(0xffffff, { flatShading: true }), moitaP), repetir(new THREE.IcosahedronGeometry(1, 0), mat(0xffffff), florP), repetir(new THREE.ConeGeometry(.045, 1, 4), mat(0xffffff), folhaP9));
-            for (let i = 0; i < (movel ? 200 : 420); i++) { const x = mistura(ESP.x, -63, acaso()), z = mistura(ESP.z - .3, berma(x)[0] + .2, acaso()), h = .18 + acaso() * .2; fios.push([x, relvado(x, z) + h * .4, z, [1, h, 1], [0x5f9a38, 0x79ad48, 0x4c8530][i % 3], acaso() * 6, S() * .5, S() * .5]); }
+            for (let i = 0; i < (movel ? 200 : 420); i++) { const x = mistura(ESP.x, -63, acaso()), z = mistura(zMuro(x) - .3, berma(x)[0] + .2, acaso()), h = .18 + acaso() * .2; fios.push([x, relvado(x, z) + h * .4, z, [1, h, 1], [0x5f9a38, 0x79ad48, 0x4c8530][i % 3], acaso() * 6, S() * .5, S() * .5]); }
         }
         for (let i = 0; i < (movel ? 700 : 1500); i++) {
             const x = -81.5 + acaso() * 16.9, ate2 = x < ESP.x ? berma(x)[0] + .3 : -29.6, z = mistura(ZM - .9, ate2, acaso()), y = relvado(x, z), h = .22 + acaso() * .3;
@@ -2633,9 +2771,9 @@ const zs = (z1 + ZL) / 2; c(XF - .72, XF - .18, zs - .95, zs + .95, .09, .42, az
             if (i % 26 === 0) for (let k = 0; k < 7; k++) { const H = 1 + acaso() * .9; secos.push([x + (acaso() - .5) * .4, y + H * .46, z + (acaso() - .5) * .4, [1, H, 1], [0xcbb878, 0xb7a35f, 0x9fae62][k % 3], 0, (acaso() - .5) * .5, (acaso() - .5) * .5]); }
         }
         // sebe de estrelícias junto ao estacionamento
-        for (let i = 0; i < 460; i++) { const x = -80 + acaso() * 15.4, k = acaso() * .8, z = zPe(x) - .1 - k, h = .9 + acaso() * .7, y = relvado(x, z); lanca.push([x, y + h / 2, z, [1, h, .5], [0x3f7a35, 0x55903f, 0x2f6230][i % 3], acaso() * 6, (acaso() - .5) * .7, (acaso() - .5) * .7]); if (i % 14 === 0) lanca.push([x, y + .3 + h, z, [1.1, .3, .5], 0xf08a1e, 0, .6]); }
+        for (let i = 0; i < 460; i++) { const x = -79.5 + acaso() * 14.9, k = acaso() * .8, z = zPe(x) - .1 - k, h = .9 + acaso() * .7, y = relvado(x, z); lanca.push([x, y + h / 2, z, [1, h, .5], [0x3f7a35, 0x55903f, 0x2f6230][i % 3], acaso() * 6, (acaso() - .5) * .7, (acaso() - .5) * .7]); if (i % 14 === 0) lanca.push([x, y + .3 + h, z, [1.1, .3, .5], 0xf08a1e, 0, .6]); }
         { // a palmeira grande: folhas em arco, com os folíolos pendurados
-            const px = -74.6, pz = -32.2, y0 = relvado(px, pz), topo = y0 + 3.1, v = [], cs = [], eixo2 = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3();
+            const px = -78.3, pz = -30.6, y0 = relvado(px, pz), topo = y0 + 3.1, v = [], cs = [], eixo2 = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3();
             const ponto = (ang, sobe2, comp, t2, para2) => { const r = comp * (t2 - t2 * t2 * .12); return para2.set(px + Math.cos(ang) * r, topo + sobe2 * t2 - comp * .62 * t2 * t2, pz + Math.sin(ang) * r); };
             for (let f2 = 0; f2 < 46; f2++) {
                 const ang = f2 * 2.4, nivel = f2 / 46, comp = 3.6 + acaso() * 1.1, sobe2 = mistura(4.6, .5, nivel);
@@ -2657,7 +2795,7 @@ const zs = (z1 + ZL) / 2; c(XF - .72, XF - .18, zs - .95, zs + .95, .09, .42, az
         }
         // arbusto no cimo da escada
         const moita = []; for (let i = 0; i < 12; i++) { const A = acaso() * 6.3, r = acaso() * .55; moita.push([-65.4 + Math.cos(A) * r, relvado(-65.6, -26.8) + .3 + acaso() * .6, -26.8 + Math.sin(A) * r, [.34, .28, .34], [0x6fa544, 0x5a9038, 0x83b552][i % 3], A]); }
-        const relvaFina = [repetir(new THREE.ConeGeometry(.035, 1, 3), mat(0xffffff, { roughness: 1 }), fios.filter(q => q[2] > -27.4 || q[2] < ESP.z || q[0] < ESP.x - .1)), repetir(new THREE.ConeGeometry(.02, 1, 3), mat(0xffffff, { roughness: 1 }), secos.filter(q => q[2] > -27.4 || q[2] < ESP.z || q[0] < ESP.x - .1))];
+        const relvaFina = [repetir(new THREE.ConeGeometry(.035, 1, 3), mat(0xffffff, { roughness: 1 }), fios.filter(q => !(q[0] < PORTAO_P.x + .1 && q[2] > PT_P.z1 - .1)).filter(q => q[2] > -27.4 || q[2] < ESP.z || q[0] < ESP.x - .1)), repetir(new THREE.ConeGeometry(.02, 1, 3), mat(0xffffff, { roughness: 1 }), secos.filter(q => q[2] > -27.4 || q[2] < ESP.z || q[0] < ESP.x - .1))];
         relvaFina.forEach(o => { o.castShadow = false; casa.add(o); });
         casa.add(repetir(new THREE.IcosahedronGeometry(1, 0), mat(0xffffff, { flatShading: true }), moita));
         casa.add(t, repetir(new THREE.CylinderGeometry(.015, .09, 1, 4), mat(0xffffff), lanca));
@@ -2669,7 +2807,7 @@ const zs = (z1 + ZL) / 2; c(XF - .72, XF - .18, zs - .95, zs + .95, .09, .42, az
     festa.position.y = verdura.position.y = BAIXO;
     cena.add(verdura);
     const f = (a, b, c, m, x, y, z) => { const o = caixa(a, b, c, m, x, y, z); festa.add(o); return o; };
-    const ZP = -18.6; f(9, .9, 5, mat(0x23262e), -71.2, .45, ZP); f(9, 3.55, .2, lona, -71.2, 2.675, ZP - 2.4); f(9.6, .3, 5.4, mat(0xd8dade), -71.2, 4.6, ZP); // palco: as paredes acabam por baixo da cobertura, que tem aba; à face, piscava
+    const ZP = -18.4; f(9, .9, 5, mat(0x23262e), -71.2, .45, ZP); f(9, 3.55, .2, lona, -71.2, 2.675, ZP - 2.4); f(9.6, .3, 5.4, mat(0xd8dade), -71.2, 4.6, ZP); // palco: as paredes acabam por baixo da cobertura, que tem aba; à face, piscava
     [-1, 1].forEach(k => { f(.2, 3.65, 5, lona, -71.2 + k * 4.6, 2.625, ZP); f(1.1, 2.6, 1, mat(0x14161b), -71.2 + k * 5.5, 1.3, ZP + 3.4); });
     for (let i = 0; i < 4; i++) f(.16, .16, 4.8, ferro, -74.6 + i * 2.3, 4.3, ZP);
     f(.9, 1.05, 17, mat(0xfafafa), -66, .53, 1); f(1.9, 1.05, .9, mat(0xfafafa), -64.7, .53, -7.05); f(.95, .75, 16.96, mat(0xb8242a), -66.05, .42, 1); // balcão, encostado ao edifício
@@ -2810,10 +2948,10 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
     cena.add(festa);
     { // posto de transformação, ao lado da rampa de acesso, como na vista aérea
         const g = new THREE.Group(), reboco = mat(0xe4e1da, { roughness: 1 }), chapaT = mat(0x70767c, { roughness: .6, metalness: .2 }), porta8 = mat(0x8a949b, { metalness: .35, roughness: .5 }), esc = mat(0x3d444b), H = 3.5;
-        const LT8 = PT_P.z2 - PT_P.z1, F8 = LT8 / 2; g.add(caixa(6.6, H + 1.6, LT8, reboco, 0, H / 2 - .8, 0)); const tecto = caixa(7.3, .12, LT8 + .7, chapaT, 0, H + .18, 0); tecto.rotation.z = .035; g.add(tecto); for (let k = -F8 - .2; k <= F8 + .25; k += .34) { const o = caixa(7.3, .05, .06, mat(0x5f656b), 0, H + .25, k); o.rotation.z = .035; g.add(o); }
-        g.add(caixa(6.7, .5, LT8 + .1, mat(0xa7a49d, { roughness: 1 }), 0, .2, 0)); // rodapé
-        { /* à frente das portas, um degrau que fica sempre um palmo acima da rampa e do alcatrão */ const yR = (x, z) => { let m = null, d = 1e9; for (const q of PONTOS_A) { const k = (q.x - x) ** 2 + (q.z - z) ** 2; if (k < d) { d = k; m = q; } } return pisoA(x, z, m.y); }, X8 = -83.05 - 3.62, pts = []; for (let n = 0; n <= 10; n++) { const z = mistura(PT_P.z1 - .05, PT_P.z2 + .05, n / 10); pts.push([X8, z, BAIXO - .8, Math.max(BAIXO + .44, yR(X8 - .5, z) + .18)]); } cena.add(prisma(pts, .62, mat(0xa7a49d, { roughness: 1 }))); }
-        const frente8 = new THREE.Group(), verdePT = mat(0x7d8460, { roughness: .9 }), verdeE = mat(0x4f553b); frente8.position.set(-.1, .32, 0); frente8.rotation.y = -Math.PI / 2; g.add(frente8);
+        const LT8 = PT_P.z2 - PT_P.z1, F8 = LT8 / 2; { const o = caixa(6.6, H + 1.6, LT8, reboco, 0, H / 2 - .8, 0), v = o.geometry.attributes.position; for (let i = 0; i < v.count; i++) if (v.getY(i) > 0) v.setY(i, H + .125 + v.getX(i) * .035 - o.position.y); o.geometry.computeVertexNormals(); g.add(o); } /* as paredes sobem até ao telhado, com a mesma inclinação: sem folga */ const tecto = caixa(7.3, .12, LT8 + .7, chapaT, 0, H + .18, 0); tecto.rotation.z = .035; g.add(tecto); for (let k = -F8 - .2; k <= F8 + .25; k += .34) { const o = caixa(7.3, .05, .06, mat(0x5f656b), 0, H + .25, k); o.rotation.z = .035; g.add(o); }
+        g.add(caixa(6.7, .5, LT8 + .1, mat(0xa7a49d, { roughness: 1 }), 0, -.1, 0)); // rodapé, abaixo do degrau
+        { /* à frente das portas, um degrau que fica sempre um palmo acima da rampa e do alcatrão */ const yR = (x, z) => { let m = null, d = 1e9; for (const q of PONTOS_A) { const k = (q.x - x) ** 2 + (q.z - z) ** 2; if (k < d) { d = k; m = q; } } return pisoA(x, z); }, X8 = -83.05 - 3.55 /* entra um pouco na parede: sem folga nem risca */, pts = []; for (let n = 0; n <= 10; n++) { const z = mistura(PT_P.z1 - .05, PT_P.z2 + .05, n / 10); pts.push([X8, z, BAIXO - .8, BAIXO + .22 /* baixo e direito, igual a toda a frente */]); } cena.add(prisma(pts, .76, mat(0xa7a49d, { roughness: 1 }))); }
+        const frente8 = new THREE.Group(), verdePT = mat(0x7d8460, { roughness: .9 }), verdeE = mat(0x4f553b); frente8.position.set(-.1, .15, .75 /* as portas chegadas para a direita: à esquerda fica o poste */); frente8.rotation.y = -Math.PI / 2; g.add(frente8);
         // de frente para quem desce: duas meias portas grandes, do mesmo verde das janelas do lado
         [-1, 1].forEach(k => { const X = -.4 + k * .84; frente8.add(caixa(1.62, 2.8, .07, verdePT, X, 1.5, 3.22), caixa(.06, .22, .1, esc, -.4 + k * .14, 1.4, 3.27)); for (let n = 0; n < 7; n++) [.5, 2.35].forEach(y => frente8.add(caixa(1.2, .04, .1, verdeE, X, y + n * .085, 3.23))); });
         { const jg = mat(0x7d8460, { roughness: .9 }); g.add(caixa(1.5, .75, .05, mat(0x1b1e1a), 1.9, 2.85, F8 + .01)); for (let n = 0; n < 6; n++) { const o = caixa(1.46, .09, .06, jg, 1.9, 2.55 + n * .12, F8 + .04); o.rotation.x = .5; g.add(o); } } // grelha alta, do lado do portão
@@ -2827,7 +2965,7 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
         const g = new THREE.Group(), XP = PORTAO_P.x, Z1 = PORTAO_P.z1, Z2 = PORTAO_P.z2, tuboG = mat(0xa9b3bb, { metalness: .4, roughness: .5 }), pilarG = mat(0xe6e3dc, { roughness: 1 }), muroG = mat(0xbdb8ad, { roughness: 1 });
         const betaoV = mat(0xaaa294, { roughness: 1 }), azulG = mat(0x4f86cc, { side: THREE.DoubleSide }); // azul, igual ao portão de cima
         [Z1, Z2].forEach(z => g.add(caixa(.38, 3.4, .38, betaoV, XP, 1.25, z)));
-        { const a = PT_P.z2, b = Z1 - .15; g.add(malha([[XP, .05, a, XP, .05, b, 2.05]]), caixa(.05, .05, b - a, tuboG, XP, 2.1, (a + b) / 2), caixa(.05, 2.1, .05, tuboG, XP, 1.05, a + .03)); } // rede até ao posto, mais baixa do que o portão
+        { const a = PT_P.z2, b = Z1 - .25; g.add(caixa(.05, 2.1, .05, tuboG, XP, 1.05, b), malha([[XP, .05, a, XP, .05, b, 2.05]]), caixa(.05, .05, b - a, tuboG, XP, 2.1, (a + b) / 2), caixa(.05, 2.1, .05, tuboG, XP, 1.05, a + .03)); } // rede até ao posto, mais baixa do que o portão
         [[Z1 + .22, 1, 1.42], [Z2 - .22, -1, -1.5]].forEach(([z, k, abre]) => { // duas folhas, abertas para dentro
             const L = (Z2 - Z1) / 2 - .24, fo = new THREE.Group(), q = (w, h, e, m, u, y) => fo.add(caixa(e, h, w, m, 0, y, k * u)); [.03, L - .03].forEach(u => q(.07, 2.75, .07, azulG, u, 1.43)); [.08, .86, 2.8].forEach(y => q(L, .06, .06, azulG, L / 2, y)); q(.05, .78, .05, azulG, L / 2, .47);
             const ch = new THREE.Mesh(new THREE.PlaneGeometry(L - .06, .74).rotateY(Math.PI / 2), azulG); ch.position.set(0, .47, k * L / 2); const di = caixa(.05, .05, Math.hypot(L - .1, 1.9), azulG, 0, 1.83, k * L / 2); di.rotation.x = k * Math.atan2(1.9, L - .1); fo.add(ch, di, malha([[0, .88, 0, 0, .88, k * L, 1.9]])); fo.position.set(XP + .05, .03, z); fo.rotation.y = abre; fo.userData.vivo = true; PORTAP.push({ fo, abre }); g.add(fo);
@@ -2837,23 +2975,28 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
             const n = Math.round((b - a) / .075), bar = []; for (let k = 0; k <= n; k++) bar.push([xg, .064, mistura(a + .015, b - .015, k / n), [.3, .02, .026], 0x8b9196]); g.add(repetir(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff, { metalness: .4, roughness: .5 }), bar));
         }
         { // à volta da entrada: postes, a árvore de vários troncos, o muro com trepadeiras e o lancil
-            g.add(caixa(.42, 9.5, .34, betaoV, -86.95, 4, -23.35)); for (let y = 1; y < 8.5; y += 1.1) g.add(caixa(.44, .5, .12, mat(0x8d867a), -86.95, y, -23.35)); // poste de betão
-            g.add(tubo(.13, 8.5, mat(0x7a6a58, { roughness: 1 }), -83.6, 3.9, -9.2)); { const o = tubo(.03, 4.2, mat(0xd6b53a), -84.9, 1.8, -9); o.rotation.z = -.42; g.add(o); } // poste de madeira, com a espia
-            const troncos9 = [], copa9 = []; for (let n = 0; n < 7; n++) { const a = n * .9, i9 = .22 + (n % 3) * .12; troncos9.push([-81.3 + Math.cos(a) * i9 * 1.5, 1.5, -8.6 + Math.sin(a) * i9 * 1.5, [.07, 3.2, .07], 0xb59f80, 0, Math.sin(a) * i9, -Math.cos(a) * i9]); copa9.push([-81.3 + Math.cos(a) * .9, 3.7 + (n % 3) * .5, -8.6 + Math.sin(a) * .9, [1.15, .95, 1.15], [0x6f8f2e, 0x5d7f2a, 0x83a03a][n % 3], a]); } copa9.push([-81.3, 4.7, -8.6, [1.5, 1.1, 1.5], 0x78982f]);
+            g.add(tubo(.13, 8.5, mat(0x7a6a58, { roughness: 1 }), -83.6, 3.9, -11.7)); { const o = tubo(.03, 4.2, mat(0xd6b53a), -84.9, 1.8, -11.5); o.rotation.z = -.42; g.add(o); } // poste de madeira, com a espia
+            const troncos9 = [], copa9 = []; for (let n = 0; n < 7; n++) { const a = n * .9, i9 = .22 + (n % 3) * .12; troncos9.push([-81.3 + Math.cos(a) * i9 * 1.5, 1.5, -11 + Math.sin(a) * i9 * 1.5, [.07, 3.2, .07], 0xb59f80, 0, Math.sin(a) * i9, -Math.cos(a) * i9]); copa9.push([-81.3 + Math.cos(a) * .9, 3.7 + (n % 3) * .5, -11 + Math.sin(a) * .9, [1.15, .95, 1.15], [0x6f8f2e, 0x5d7f2a, 0x83a03a][n % 3], a]); } copa9.push([-81.3, 4.7, -11, [1.5, 1.1, 1.5], 0x78982f]);
             const trep = [], semente9 = n => (Math.sin(n * 12.9898) * 43758.5453) % 1, v9 = [], q9 = (A, B, C, D) => v9.push(...A, ...B, ...C, ...C, ...B, ...D);
             const fiada = (onde, e, h) => { // muro corrido ao longo da rampa, sem dentes
-                const P = PONTOS_A.filter(q => q.x < -80.4).map(q => /* o lancil vai até ao portão do parque */ { const u = onde(q), x = q.x + q.nx * u, z = q.z + q.nz * u, [d] = ate(x, z); return { x, z, d, q, y: pisoA(x, z, q.y) - BAIXO, h: h(d, q), at: w => [x + q.nx * w, 0, z + q.nz * w] }; });
+                const P = onde.map(q => /* o lancil vai até ao portão do parque */ { const u = .12, x = q.x + q.nx * u, z = q.z + q.nz * u, [d] = ate(x, z); return { x, z, d, q, y: pisoA(x, z) - BAIXO, h: h(d, q, x, z), at: w => [x + q.nx * w, 0, z + q.nz * w] }; });
                 const c = (p, w, y) => { const a = p.at(w); a[1] = p.y + y; return a; };
                 P.forEach((p, n) => { const m = P[n + 1]; if (!m || p.h <= 0 || m.h <= 0) return; q9(c(p, -e, p.h), c(p, e, p.h), c(m, -e, m.h), c(m, e, m.h)); [-e, e].forEach(w => q9(c(p, w, -.4), c(p, w, p.h), c(m, w, -.4), c(m, w, m.h))); [[p, !n || P[n - 1].h <= 0], [m, !P[n + 2] || P[n + 2].h <= 0]].forEach(([k, sim]) => { if (sim) q9(c(k, -e, -.4), c(k, e, -.4), c(k, -e, k.h), c(k, e, k.h)); }); });
                 return P;
             };
-            fiada(q => q.dir + .12, .1, d => d > 4.5 ? .46 * suave(limita((d - 4.3) / 1.3)) : 0); // lancil: nasce rente à estrada e vai subindo
+            const beiraFina = []; BEIRA_D.forEach((b, i) => { const a = BEIRA_D[i - 1]; if (!a) return; const ex = b.x - a.x, ez = b.z - a.z, L = Math.hypot(ex, ez), N = Math.max(1, Math.round(L / .7)); for (let k = 0; k < N; k++) { const x = a.x + ex * k / N, z = a.z + ez * k / N; if (x < -80.4 && x > BEIRA_D.inicio) beiraFina.push({ x, z, nx: -ez / L, nz: ex / L }); } });
+            fiada(beiraFina, .1, (d, q, x, z) => folgaA(x, z, Math.max(4.34, d)) - .16 * degrau(3.5, 6, d) * (1 - ladeA(x, z, d)) + .25 /* 25 cm, sempre igual, da estrada até ao parque */); // lancil: nasce rente à estrada e vai subindo
 { // muro cinzento, sempre à mesma altura, da esquina até ao PT, com a vedação por cima
-                const cimo = p => p.y - BAIXO, P = [...MURO_R.map(p => [p.x, cimo(p), p.z, p.q.nx, p.q.nz])], u = P.at(-1), e = .14; P.push([-86.3, u[1] - .12, -23.05, .05, 1]);
+                const cimo = p => p.y - BAIXO, P = [...MURO_R.map(p => [p.x, cimo(p), p.z, p.q.nx, p.q.nz])], u = P.at(-1), e = .14; P.push([-86.2, u[1], PT_P.z1 - .08, .05, 1]);
                 const c = ([x, y, z, nx, nz], w, h) => [x + nx * w, y + h, z + nz * w]; P.forEach((a, n) => { const b = P[n + 1]; if (!b) return; q9(c(a, -e, 0), c(a, e, 0), c(b, -e, 0), c(b, e, 0)); [-e, e].forEach(w => q9(c(a, w, -2.6), c(a, w, 0), c(b, w, -2.6), c(b, w, 0))); if (!n) q9(c(a, -e, -2.6), c(a, e, -2.6), c(a, -e, 0), c(a, e, 0)); });
-                g.add(malha(P.slice(1).map((b, n) => [P[n][0], P[n][1] - .02, P[n][2], b[0], b[1] - .02, b[2], 1.72]))); /* a rede assenta no muro */ /* sem pedra por cima: simples, como o murete da estrada */ // remate em pedra clara por cima do muro, mais largo
-                { const a = P[0], h = 2.7; g.add(new THREE.Mesh(new THREE.CylinderGeometry(.145, .145, h, 20).translate(a[0], a[1] - h / 2 + .002, a[2]), mat(0xaaa294, { roughness: 1 })), tubo(.075, 1.86, mat(0x6f7b7e, { roughness: .6 }), a[0], a[1] + .9, a[2])); } // a esquina: os dois muros à mesma altura, e as duas redes no mesmo poste
-                const pv = []; let L = 9; P.forEach((a, n) => { if (n) L += Math.hypot(a[0] - P[n - 1][0], a[2] - P[n - 1][2]); const dobra = n > 0 && n < P.length - 1 && (() => { const b = P[n - 1], c9 = P[n + 1], a1 = Math.atan2(a[2] - b[2], a[0] - b[0]), a2 = Math.atan2(c9[2] - a[2], c9[0] - a[0]); return Math.abs(Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1))) > .12; })(); if (L > 2.3 || n === P.length - 1 || (dobra && L > .6) || n === 2) { L = 0; pv.push([a[0], a[1] + .7, a[2]]); } }); /* e um poste onde a rede dobra */ g.add(repetir(new THREE.CylinderGeometry(.055, .055, 1.7, 8), mat(0x6f7b7e, { roughness: .6 }), pv));
+                g.add(malha(P.slice(1, MURO_R.length) /* só até ao último tubo */.map((b, n) => [P[n][0], P[n][1] - .02, P[n][2], b[0], b[1] - .02, b[2], 2.34 /* a mesma altura da vedação da estrada */]))); /* a rede assenta no muro */ /* sem pedra por cima: simples, como o murete da estrada */ // remate em pedra clara por cima do muro, mais largo
+                let dentro9 = [0, 0]; // para que lado fica o jardim
+                { // a esquina: os dois muros encontram-se em V, de aresta viva, e as duas redes no mesmo poste
+                    const a = P[0], b = P[1], r9 = BERMA(a[0] + 1.2), da = [r9.x - a[0], r9.z - a[2]], db = [b[0] - a[0], b[2] - a[2]], la = Math.hypot(...da), lb = Math.hypot(...db), A = da.map(v => v / la), B = db.map(v => v / lb), w = .14, nA = [-A[1], A[0]], nB = [-B[1], B[0]], sA = nA[0] * B[0] + nA[1] * B[1] > 0 ? -1 : 1, sB = nB[0] * A[0] + nB[1] * A[1] > 0 ? -1 : 1; // para fora do jardim
+                    const p1 = nA.map(v => v * w * sA), p2 = nB.map(v => v * w * sB), D = A[0] * B[1] - A[1] * B[0], t = ((p2[0] - p1[0]) * B[1] - (p2[1] - p1[1]) * B[0]) / D, bico = [p1[0] + A[0] * t, p1[1] + A[1] * t], Q = [[0, 0], p1, bico, p2].map(([x, z]) => [a[0] + x, a[2] + z]), y1 = a[1] + .002, y0 = a[1] - 2.7;
+                    [[1, 2], [2, 3]].forEach(([m, n]) => q9([Q[m][0], y0, Q[m][1]], [Q[n][0], y0, Q[n][1]], [Q[m][0], y1, Q[m][1]], [Q[n][0], y1, Q[n][1]])); q9([Q[0][0], y1, Q[0][1]], [Q[1][0], y1, Q[1][1]], [Q[3][0], y1, Q[3][1]], [Q[2][0], y1, Q[2][1]]);
+                    g.add(tubo(.065, 2.32, mat(0x6f7b7e, { roughness: .6 }), a[0] - bico[0] * .068 / w, a[1] + 1.16, a[2] - bico[1] * .068 / w)); dentro9 = nB.map(v => -v * sB); }
+                const pv = [], a9 = P[0], b9 = P[MURO_R.length - 1], nP = Math.round(Math.hypot(b9[0] - a9[0], b9[2] - a9[2]) / 2.4); for (let k = 1; k <= nP; k++) pv.push([0, 1, 2].map(m => mistura(a9[m], b9[m], k / nP) + (m === 1 ? 1.09 : dentro9[m / 2] * .068 /* por trás da rede */))); /* espaços iguais, da esquina até ao PT */  g.add(repetir(new THREE.CylinderGeometry(.055, .055, 2.46, 20), mat(0x6f7b7e, { roughness: .6 }), pv));
             }
             { const gm = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v9, 3)); gm.computeVertexNormals(); const o = new THREE.Mesh(gm, mat(0xaaa294, { roughness: 1, side: THREE.DoubleSide })); o.castShadow = o.receiveShadow = true; g.add(o); }
             g.add(repetir(new THREE.CylinderGeometry(1, 1, 1, 6), mat(0xffffff, { roughness: 1 }), troncos9), repetir(new THREE.IcosahedronGeometry(1, 1), mat(0xffffff, { flatShading: true, roughness: 1 }), [...copa9, ...trep]));
@@ -2861,10 +3004,11 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
         const corrido = (pts, y1, y2, e, m) => pts.slice(1).forEach(([x2, z2], n) => { const [x1, z1] = pts[n], o = caixa(Math.hypot(x2 - x1, z2 - z1) + e * .6, y2 - y1, e, m, (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); o.rotation.y = -Math.atan2(z2 - z1, x2 - x1); bordaP.add(o); });
         // murete baixo e simples, sem pedra de remate, com a vedação por cima, 60 cm atrás do limite do piso; nesse espaço, um canteiro com flores
         const LIM = [...VEDA_P, ...MURETE_P.slice(1)], NV = VEDA_P.length, FIMR = 12.6, REC = LIM.map((p, n) => { const a = LIM[Math.max(0, n - 1)], b = LIM[Math.min(LIM.length - 1, n + 1)], n1 = [p[0] - a[0], p[1] - a[1]], n2 = [b[0] - p[0], b[1] - p[1]], l1 = Math.hypot(...n1) || 1, l2 = Math.hypot(...n2) || 1, dx = (n ? n1[0] / l1 : n2[0] / l2) + (n < LIM.length - 1 ? n2[0] / l2 : n1[0] / l1), dz = (n ? n1[1] / l1 : n2[1] / l2) + (n < LIM.length - 1 ? n2[1] / l2 : n1[1] / l1), l = Math.hypot(dx, dz), cosM = l / 2, e = n ? .7 / Math.max(.6, cosM) : 0; return [p[0] - dz / l * e, p[1] + dx / l * e]; }); // tudo 70 cm para trás, do pilar do portão até ao edifício
-        const AM = .34, V9 = REC.slice(0, NV); corrido(REC, -.6, AM, .18, muroG); // murete baixo e simples, sem remate
-        corrido(V9, 2.15, 2.2, .05, tuboG); bordaP.add(malha(V9.slice(1).map(([x2, z2], n) => [V9[n][0], AM, V9[n][1], x2, AM, z2, 1.83])));
+        const AM = .34, V9 = REC.slice(0, NV); { const [a, b] = V9, l = Math.hypot(b[0] - a[0], b[1] - a[1]); V9[0] = [a[0] + (b[0] - a[0]) * .3 / l, a[1] + (b[1] - a[1]) * .3 / l]; } /* a rede começa no primeiro tubo, por fora do pilar */  corrido(REC, -.6, AM, .18, muroG); // murete baixo e simples, sem remate
+        const V9T = V9.map((p, n) => { const a = V9[Math.max(0, n - 1)], b = V9[Math.min(V9.length - 1, n + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [p[0] - (b[1] - a[1]) / l * .048, p[1] + (b[0] - a[0]) / l * .048]; }); // os tubos por trás da rede
+        corrido(V9T, 2.15, 2.2, .05, tuboG); bordaP.add(malha(V9.slice(1).map(([x2, z2], n) => [V9[n][0], AM, V9[n][1], x2, AM, z2, 1.83])));
         { const v = []; LIM.slice(1).forEach((b, n) => { const a = LIM[n]; if (b[1] <= FIMR) return; const c = REC[n], d = REC[n + 1]; [a, c, b, b, c, d].forEach(([x, z]) => v.push(x, .031, z)); }); const gA = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); gA.computeVertexNormals(); const o = new THREE.Mesh(gA, mat(0x46484f, { side: THREE.DoubleSide })); o.receiveShadow = true; bordaP.add(o); } // depois das riscas o alcatrão chega ao murete: o último lugar fica com a ponta inclinada
-        bordaP.add(repetir(new THREE.CylinderGeometry(.04, .04, 1.9, 6), tuboG, V9.map(([x, z]) => [x, 1.28, z])));
+        bordaP.add(repetir(new THREE.CylinderGeometry(.04, .04, 1.9, 6), tuboG, (() => { /* o primeiro encostado ao pilar do portão, por fora, e os outros com espaços iguais */ const c = [0]; for (let n = 1; n < V9.length; n++) c.push(c[n - 1] + Math.hypot(V9[n][0] - V9[n - 1][0], V9[n][1] - V9[n - 1][1])); const T = c.at(-1), a = 0, N = Math.round((T - a) / 2.2); return Array.from({ length: N + 1 }, (_, k) => { const q = mistura(a, T, k / N), n = Math.max(1, c.findIndex(v => v >= q - 1e-6)), t = (q - c[n - 1]) / (c[n] - c[n - 1]); return [mistura(V9T[n - 1][0], V9T[n][0], t), 1.28, mistura(V9T[n - 1][1], V9T[n][1], t)]; }); })()));
         { // o canteiro: lancil baixo, terra e flores
             const nC = LIM.findIndex(q => q[1] > FIMR), dentroC = LIM.slice(0, nC), foraC = REC.slice(0, nC); corrido(dentroC, -.1, .16, .09, mat(0xc9c5bb, { roughness: 1 })); const v = [], cor9 = [], plantas = [], flores = [], hastes = []; let q9 = 11; const R = () => (q9 = (q9 * 16807) % 2147483647) / 2147483647;
             dentroC.slice(1).forEach((b, n) => { const a = dentroC[n], c = foraC[n], d = foraC[n + 1]; [a, c, b, b, c, d].forEach(([x, z]) => v.push(x, .13, z));
@@ -2874,11 +3018,43 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
         juntar(bordaP);
         g.position.y = BAIXO; casa.add(g);
     }
+    { // poste de betão da rede elétrica, como na fotografia: grande, a afunilar, com painéis rebaixados e furos; do lado de fora do muro, na esquina, à frente do PT
+        const ALTO = 14, g = new THREE.Group(), betao = mat(0xa39c8f, { roughness: 1, side: THREE.DoubleSide }), fundoB = mat(0x857e72, { roughness: 1, side: THREE.DoubleSide }), verdeT = mat(0x1f4a3c, { roughness: .6 }), ferroP = mat(0x4b4f45, { metalness: .3, roughness: .7 }), vidroI = mat(0xb9cfc8, { roughness: .15, metalness: .1 }), cinzaL = mat(0x9aa0a0, { roughness: .6 }), luzL = new THREE.MeshBasicMaterial({ color: 0xfff1cf }), preto = mat(0x17181a, { roughness: .8 });
+        const LG = y => mistura(.95, .4, y / ALTO), FD = y => mistura(.5, .27, y / ALTO), AB = y => mistura(.15, .075, y / ALTO); // largura, fundo e aba, conforme a altura
+        const bloco = (o, m, y0, y1, x0, x1, z0, z1) => { // peça a afunilar: as medidas são funções da altura
+            const c = [[y0, 0], [y1, 1]].flatMap(([y]) => [[x0(y), y, z0(y)], [x1(y), y, z0(y)], [x1(y), y, z1(y)], [x0(y), y, z1(y)]]), v = []; [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7], [3, 2, 1, 0]].forEach(([a, b, d, e]) => v.push(...c[a], ...c[e], ...c[d], ...c[a], ...c[d], ...c[b]));
+            const G = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); G.computeVertexNormals(); const q = new THREE.Mesh(G, m); q.castShadow = q.receiveShadow = true; o.add(q); };
+        const corpo = o => { // as duas abas, a alma com furos e as travessas entre painéis
+            [-1, 1].forEach(k => bloco(o, betao, -1, ALTO, y => k > 0 ? LG(y) / 2 - AB(y) : -LG(y) / 2, y => k > 0 ? LG(y) / 2 : -LG(y) / 2 + AB(y), y => -FD(y) / 2, y => FD(y) / 2));
+            const dentro = y => LG(y) / 2 - AB(y) + .01, alma = new THREE.Shape([[-dentro(1), 1], [dentro(1), 1], [dentro(ALTO), ALTO], [-dentro(ALTO), ALTO]].map(q => new THREE.Vector2(...q)));
+            const N = 6, passoN = (ALTO - 1.1) / N; for (let n = 0; n < N; n++) for (let k = 0; k < 3; k++) { const f = new THREE.Path(); f.absarc(0, 1.1 + n * passoN + .5 + k * .62, .065, 0, Math.PI * 2, true); alma.holes.push(f); }
+            const w = new THREE.Mesh(new THREE.ExtrudeGeometry(alma, { depth: .08, bevelEnabled: false, curveSegments: 10 }).translate(0, 0, -.04), fundoB); w.castShadow = w.receiveShadow = true; o.add(w);
+            for (let n = 0; n <= N; n++) { const y = Math.min(ALTO - .16, 1 + n * passoN); bloco(o, betao, y, y + .16, u => -dentro(u), u => dentro(u), u => -FD(u) / 2 + .015, u => FD(u) / 2 - .015); }
+        };
+        const barra9 = (o, A, B, r, m) => { const a = new THREE.Vector3(...A), b = new THREE.Vector3(...B), q = new THREE.Mesh(new THREE.CylinderGeometry(r, r, a.distanceTo(b), 8), m); q.position.copy(a).lerp(b, .5); q.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); q.castShadow = true; o.add(q); };
+        // travessa do cimo, ao longo de Z do poste, e as cadeias de isoladores de vidro: devolve de onde saem os fios
+        const SAIDAS = [-.95, 0, .95], cimo = (o, y) => { [-.2, .2].forEach(d => o.add(caixa(2.3, .09, .09, ferroP, 0, y, d))); o.add(caixa(1.3, .07, .07, ferroP, 0, y - .75, .19)); [-1, 1].forEach(k => barra9(o, [k * .6, y - .75, .19], [k * .95, y, .2], .02, ferroP));
+            const discos = []; SAIDAS.forEach(x => [-1, 1].forEach(k => { barra9(o, [x, y, k * .22], [x, y - .1, k * .95], .015, ferroP); for (let n = 0; n < 6; n++) discos.push([x, y - .02 - n * .014, k * (.36 + n * .1), 1, 0xb9cfc8, 0, Math.PI / 2, 0]); })); o.add(repetir(new THREE.CylinderGeometry(.075, .04, .045, 10), vidroI, discos)); };
+        const X0 = -89.98, Z0 = -25.6 /* encostado à frente do PT, no canto da esquerda, rente à beira do telhado */, POSTES9 = [[X0, Z0, BAIXO + .28], ...[-1, -2, -3, -4, 1, 2, 3, 4].map(n => { const x = X0 - n * 16, z = Z0 + n * 54; return [x, z, altura(puxa0(x), z)]; })]; // a linha de alta tensão segue pelo terreno, de poste em poste: pela encosta acima e, do outro lado, pelo vale
+        const rumo = Math.atan2(-16, 54);
+        POSTES9.forEach(([x, z, y], n) => { const o = new THREE.Group(); o.position.set(x, y, z); const t = new THREE.Group(); t.rotation.y = rumo; cimo(t, ALTO - .35); o.add(t); const c = new THREE.Group(); c.rotation.y = -Math.PI / 2; corpo(c); o.add(c); // os painéis virados para quem sobe pela rampa
+            if (!n) { // só neste: tubo verde, degraus, candeeiro 
+                const xf = y9 => LG(y9) / 2 - AB(y9) / 2, zf = y9 => FD(y9) / 2 + .06; barra9(c, [xf(0), -.3, zf(0)], [xf(11.6), 11.6, zf(11.6)], .055, verdeT); [2.2, 4.4, 6.6, 8.8, 11].forEach(y9 => c.add(caixa(.2, .04, .13, cinzaL, xf(y9), y9, zf(y9) - .02)));
+                for (let y9 = 8.6; y9 < 11.8; y9 += .75) [-1, 1].forEach(k => { barra9(c, [k * LG(y9) / 2, y9, 0], [k * (LG(y9) / 2 + .2), y9, 0], .013, ferroP); });
+                const l0 = LG(7.6) / 2, P = [[l0, 7.55, 0], [l0 + .15, 7.85, 0], [l0 + .6, 8.1, 0], [l0 + 1.15, 8.22, 0]]; P.slice(1).forEach((b, k) => barra9(c, P[k], b, .032, cinzaL)); const cab = new THREE.Group(); cab.add(caixa(.72, .1, .26, cinzaL, .3, .03, 0), caixa(.3, .15, .22, cinzaL, .05, .04, 0), caixa(.42, .02, .2, luzL, .4, -.03, 0)); cab.position.set(l0 + 1.1, 8.2, 0); cab.rotation.z = .16; c.add(cab); // candeeiro da rua
+            } g.add(o); });
+        // fios: três de cada lado no cimo, só os de alta tensão, com a barriga do peso
+        const v = [], fio = (A, B, barriga, r) => { const K = 22, pt = k => { const t = k / K; return [mistura(A[0], B[0], t), mistura(A[1], B[1], t) - barriga * 4 * t * (1 - t), mistura(A[2], B[2], t)]; }; for (let k = 1; k <= K; k++) { const a = pt(k - 1), b = pt(k), L = Math.hypot(b[0] - a[0], b[2] - a[2]), nx = -(b[2] - a[2]) / L * r, nz = (b[0] - a[0]) / L * r; [[nx, 0, nz], [0, r, 0]].forEach(([dx, dy, dz]) => { const q = [[a, -1], [a, 1], [b, -1], [b, 1]].map(([m, e]) => [m[0] + dx * e, m[1] + dy * e, m[2] + dz * e]); v.push(...q[0], ...q[1], ...q[2], ...q[2], ...q[1], ...q[3]); }); } };
+        const ponta = ([x, z, y], lado, alto9, frente) => [x + Math.cos(rumo) * lado + Math.sin(rumo) * frente, y + alto9, z - Math.sin(rumo) * lado + Math.cos(rumo) * frente];
+        [[0, 1, -1], [1, 2, -1], [2, 3, -1], [3, 4, -1], [0, 5, 1], [5, 6, 1], [6, 7, 1], [7, 8, 1]].forEach(([m, n, k]) => SAIDAS.forEach(l => fio(ponta(POSTES9[m], l, ALTO - .45, k * .95), ponta(POSTES9[n], l, ALTO - .45, -k * .95), 1.1, .016)));
+        const gf = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); gf.computeVertexNormals(); g.add(new THREE.Mesh(gf, new THREE.MeshBasicMaterial({ color: 0x17181a, side: THREE.DoubleSide })));
+        juntar(g); cena.add(rigido(g)); // tudo numa peça só, para ser leve no telemóvel
+    }
     // sem festa, o parque tem as carrinhas do clube
     const carrinhas = new THREE.Group();
     carrinhas.position.y = BAIXO;
     casa.add(carrinhas);
-    [[-68.6, -18.6], [-69.4, -15.6]].forEach(([x, z], i) => {
+    [[-68.6, -19.9], [-69.4, -16.9]].forEach(([x, z], i) => {
         const g = new THREE.Group(), chapaC = mat(i ? 0xf4f5f6 : 0xefeadb, { roughness: .4 }), vidroC = mat(0x20293a, { roughness: .2 }), roda2 = mat(0x16181c);
         const f = new THREE.Shape([[-2.35, .4], [-2.35, 1.85], [-2.2, 2], [1.1, 2], [1.75, 1.3], [2.35, 1.1], [2.4, .4]].map(q => new THREE.Vector2(...q)));
         const c = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 1.76, bevelEnabled: false }).translate(0, 0, -.88), chapaC); c.castShadow = true; g.add(c);
@@ -2904,8 +3080,8 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
     
     for (let z = -32; z <= 32.1; z += 5.333) rede.add(tubo(.055, HR + .05, ferro, REDE, HR / 2, z));
     const EQ = { z1: -31.4, z2: -30.2, alto: 2.5 }; // entrada das equipas: 1,20 m por 2,50 m, a metro e meio da bandeirola de canto
-    rede.add(caixa(.05, .05, 32 - EQ.z2, ferro, REDE, 1.1, (32 + EQ.z2) / 2), caixa(.05, .05, EQ.z1 + 32, ferro, REDE, 1.1, (EQ.z1 - 32) / 2), caixa(.05, .05, 64, ferro, REDE, HR - .03, 0));
-    [EQ.z1 - .03, EQ.z2 + .03].forEach(z => rede.add(tubo(.045, EQ.alto + .06, ferro, REDE, EQ.alto / 2 + .03, z))); rede.add(caixa(.08, .08, EQ.z2 - EQ.z1 + .14, ferro, REDE, EQ.alto + .04, (EQ.z1 + EQ.z2) / 2));
+    rede.add(tuboDe([REDE, 1.1, EQ.z2], [REDE, 1.1, 32], .03, ferro), tuboDe([REDE, 1.1, -32], [REDE, 1.1, EQ.z1], .03, ferro), tuboDe([REDE, HR - .03, -32], [REDE, HR - .03, 32], .03, ferro));
+    [EQ.z1 - .03, EQ.z2 + .03].forEach(z => rede.add(tubo(.045, EQ.alto + .06, ferro, REDE, EQ.alto / 2 + .03, z))); rede.add(canos([[REDE, EQ.alto + .04, EQ.z1 - .03], [REDE, EQ.alto + .04, EQ.z2 + .03]], .045, ferro));
     { // rede de nylon: malha fina em losangos, esticada e direita em cima
         const t = pintar(128, 128, c => { // um losango por repetição, de 10 cm, com o fio grosso
             c.clearRect(0, 0, 128, 128); [['rgba(96,122,114,1)', 15], ['rgba(222,238,231,1)', 10]].forEach(([cor, w]) => { c.strokeStyle = cor; c.lineWidth = w; c.beginPath(); [-128, 0, 128].forEach(x => { c.moveTo(x - 20, -20); c.lineTo(x + 148, 148); c.moveTo(x + 148, -20); c.lineTo(x - 20, 148); }); c.stroke(); });
@@ -2924,10 +3100,10 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
     }
     let portaV = null;
     { // porta de separação da zona dos balneários, onde começa o varandim: da rede do campo à vedação das caldeiras, entreaberta
-        const g = new THREE.Group(), XA = REDE - .09, XB = empurra(DEGRAU - .1) + .05, L = (XA - XB) / 2 - .05, verde = mat(0x7fa195), ZS = -32.12, Y0 = .24;
+        const g = new THREE.Group(), XA = REDE - .09, XB = empurra(DEGRAU) + .065 /* encostado à face do murete, por fora: não se mete nele */, L = (XA - XB) / 2 - .05, verde = mat(0xf2f4f5, { roughness: .5 }), ZS = -32.12, Y0 = .24;
         [[XA, 1, .95], [XB, -1, -.22]].forEach(([x, k, abre]) => { // duas folhas
             const f = new THREE.Group(); [0, 1.1, 2.15].forEach(h => f.add(caixa(L, .06, .06, verde, -k * L / 2, h, 0))); [0, L].forEach(d => f.add(caixa(.06, 2.21, .06, verde, -k * d, 1.075, 0)));
-            f.add(malha([[0, 0, 0, -k * L, 0, 0, 2.15]]), caixa(.1, .16, .12, mat(0x2a3342), -k * (L - .06), 1.12, 0)); f.position.set(x, Y0, ZS); f.rotation.y = abre; const q = new THREE.Group(); q.add(f, tubo(.055, 2.5, verde, x, Y0 + 1.1, ZS)); g.add(q); if (k < 0) { // nos próximos anos, a rouparia nova avança: o poste e a folha passam para a face da parede, presos por duas chapas
+            { const r9 = malha([[0, 0, 0, -k * L, 0, 0, 2.15]]); r9.material = r9.material.clone(); r9.material.emissive.set(0xffffff); r9.material.emissiveIntensity = .34; f.add(r9); } /* a rede também é branca */ f.add(caixa(.1, .16, .12, mat(0x2a3342), -k * (L - .06), 1.12, 0)); f.position.set(x, Y0, ZS); f.rotation.y = abre; const q = new THREE.Group(); q.add(f, tubo(.055, 2.5, verde, x, Y0 + 1.1, ZS)); g.add(q); if (k < 0) { // nos próximos anos, a rouparia nova avança: o poste e a folha passam para a face da parede, presos por duas chapas
                 const dx = empurra(DEGRAU + .07) + .075 - x, ch = new THREE.Group(); [.5, 1.9].forEach(h => ch.add(caixa(.1, .16, .2, verde, x - .05, Y0 + h, ZS))); ch.visible = false; q.add(ch); portaV = { q, ch, dx }; }
         });
         cena.add(rigido(g));
@@ -2935,8 +3111,8 @@ boneco(festa, [-66, .03, ZC + .85], 0x1d2430, 'cozinha', { ry: Math.PI }); bonec
     // varandim branco e passeio entre o campo e a bancada
     const prumos = [];
     for (let x = REDE; x <= 51; x += 2.5) prumos.push([x, .55, VARANDIM + .06]); // os prumos assentam na faixa de baixo, encostados ao degrau
-    casa.add(repetir(new THREE.CylinderGeometry(.04, .04, 1.1, 5), ferro, prumos));
-    casa.add(caixa(51 - REDE, .08, .08, ferro, (51 + REDE) / 2, 1.08, VARANDIM + .06));
+    casa.add(repetir(new THREE.CylinderGeometry(.036, .036, 1.1, 16), ferro, prumos));
+    casa.add(canos([[REDE, 1.1, VARANDIM + .06], [51, 1.1, VARANDIM + .06]], .042, ferro));
     { // da parede do brasão para a frente, cimento liso, sem quadrados; a faixa entre o varandim e o relvado fica 15 cm abaixo
         const p4 = (x1, x2, z1, z2, topo, cor4) => casa.add(caixa(x2 - x1, .3, z2 - z1, mat(cor4, { roughness: 1 }), (x1 + x2) / 2, topo - .15, (z1 + z2) / 2));
         p4(X1, 52, FRENTE - .1, VARANDIM, .2, 0xc9bda9); p4(REDE, 52, VARANDIM, RELVA_P - VALETA, .05, 0xc4b6a0);
@@ -3375,7 +3551,7 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
         const luzP = (g, x, y, z, nx, nz) => { const o = new THREE.Group(), ao = nz ? caixa(.3, .1, .03, aroM, 0, 0, 0) : caixa(.03, .1, .3, aroM, 0, 0, 0), lu = nz ? caixa(.24, .05, .01, luzM, 0, 0, nz * .012) : caixa(.01, .05, .24, luzM, nx * .012, 0, 0); ao.userData.vivo = lu.userData.vivo = o.userData.vivo = true; o.add(ao, lu); const b = new THREE.Vector3(x + nx * .005, y, z + nz * .005); o.position.copy(b); g.add(o); TN.luzes.push([o, TN.passos.indexOf(g), nx, nz, b]); }; // luz embutida: a face da parede em (x, z), a apontar para (nx, nz); na animação sai de dentro da parede
         const passo9 = () => { const g = new THREE.Group(); TN.g.add(g); TN.passos.push(g); return g; }, b9 = (g, x1, x2, y1, y2, z1, z2, m) => { const o = caixa(x2 - x1, y2 - y1, z2 - z1, m, (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); g.add(o); return o; };
         const varanda = (g, pts, ult = true) => { // guarda branca corrida: pts = [x, z, y]
-            [[1.05, .06], [.7, .04], [.35, .04]].forEach(([h, e]) => g.add(prisma(pts.map(([x, z, y]) => [x, z, y + h - e / 2, y + h + e / 2]), e, ferro)));
+            [[1.05, .06], [.7, .04], [.35, .04]].forEach(([h, e]) => g.add(canos(pts.map(([x, z, y]) => [x, y + h, z]), e / 2 + .003, ferro)));
             pts.forEach(([x, z, y], n) => { const m = pts[n + 1], N = m ? Math.max(1, Math.round(Math.hypot(m[0] - x, m[1] - z) / 1.5)) : 1; for (let k = 0; k < (m ? N : ult ? 1 : 0); k++) g.add(tubo(.03, 1.06, ferro, m ? mistura(x, m[0], k / N) : x, (m ? mistura(y, m[2], k / N) : y) + .52, m ? mistura(z, m[1], k / N) : z)); });
         };
         const berma9 = x => { let m = null; for (let u = x - 3; u < x + 3; u += .05) { const e = BERMA(u); if (!m || Math.abs(e.x - x) < Math.abs(m.x - x)) m = e; } return m; };
@@ -3404,8 +3580,8 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
             const f = TN.portao = new THREE.Group(), L = XB - XA - .04, az9 = mat(0x1d4f9c, { roughness: .55 }), H9 = 2.1, HP9 = 1.02, q9 = (l, h, e, x, y) => f.add(caixa(l, h, e, az9, x, y, 0)); // uma folha só, igual às do portão ao pé do brasão da Central: aro azul, chapa em baixo, rede e uma diagonal
             q9(L, HP9, .04, L / 2, HP9 / 2 + .05); [.07, HP9 + .05, H9].forEach(y => q9(L, .07, .07, L / 2, y)); [.04, L - .04].forEach(x => q9(.08, H9, .08, x, H9 / 2 + .03)); { const a = [.08, H9 - .06], b = [L - .08, HP9 + .12], d = caixa(Math.hypot(b[0] - a[0], b[1] - a[1]), .055, .05, az9, L / 2, (a[1] + b[1]) / 2, 0); d.rotation.z = Math.atan2(b[1] - a[1], b[0] - a[0]); f.add(d); } { const fio9 = mat(0x9aa3a9, { metalness: .4, roughness: .5 }); for (let x = .14; x < L - .08; x += .1) f.add(caixa(.008, H9 - HP9 - .1, .008, fio9, x, (H9 + HP9 + .05) / 2, 0)); for (let y = HP9 + .15; y < H9 - .05; y += .1) f.add(caixa(L - .14, .008, .008, fio9, L / 2, y, 0)); } f.add(caixa(.06, .16, .1, mat(0x2a3342), L - .1, 1.05, .05)); // chapa azul até meio, rede de meio para cima
             f.position.set(XA + .02, YR + .3, eA.z); f.rotation.y = angP; f.userData.vivo = true; g.add(f); // pilares simples, sem nada por cima
-            { /* soleira direita, entre os pilares e alinhada com eles e com a porta: não sai para a estrada */ const yb = Math.min(eA.y, eB.y) - .1, L9 = Math.hypot(eB.x - eA.x, eB.z - eA.z), cx = (eA.x + eB.x) / 2, cz = (eA.z + eB.z) / 2; [[.34, yb, YR + .25, 0xb9b2a4], [.38, YR + .25, YR + .3, 0xd6d0c4]].forEach(([e, y1, y2, cor]) => { const o = caixa(L9, y2 - y1, e, mat(cor, { roughness: .8 }), cx, (y1 + y2) / 2 + .06, cz); o.rotation.set(0, angP, Math.atan2(.12, L9), 'YXZ'); g.add(o); }); } /* um pouco mais alta do lado esquerdo */ // o degrau em cunha acompanha o declive da estrada; por cima, a soleira direita e a porta
-            const placa9 = () => { const m = new THREE.MeshStandardMaterial({ roughness: .6, map: pintar(1500, 420, (k, a, b) => { k.fillStyle = '#1d2756'; k.fillRect(0, 0, a, b); k.fillStyle = 'rgba(255,255,255,.35)'; k.fillRect(a / 2 - 2, b * .14, 4, b * .72); k.textBaseline = 'middle'; k.textAlign = 'center'; [[.21, 'SECTOR NORTE', 'VISITANTES', '#ff7d87', -1], [.79, 'TOPO POENTE', 'SÓCIOS', '#ffd15c', 1]].forEach(([x, t, u, cor9, d]) => { k.fillStyle = '#fff'; k.font = '84px Gilroy-Bold, Arial'; k.fillText(t, a * x, b * .34, a * .34); k.fillStyle = cor9; k.font = '66px Gilroy-Bold, Arial'; k.fillText(u, a * x + d * -34, b * .68); const X = a * x + d * 205, Y = b * .67; k.lineWidth = 13; k.strokeStyle = cor9; k.beginPath(); k.moveTo(X - d * 48, Y); k.lineTo(X + d * 30, Y); k.moveTo(X + d * 2, Y - 28); k.lineTo(X + d * 32, Y); k.lineTo(X + d * 2, Y + 28); k.stroke(); }); }) }), o = new THREE.Mesh(new THREE.PlaneGeometry(2.7, .76).rotateY(Math.PI), m); o.position.set(CX, YP + 2.35, zc - .03);  /* luz embutida na parede da cabine, por baixo das placas */ TN.placaP = new THREE.Vector3(CX, YP + 2.2, zc); g.add(o); sujo = true; }; document.fonts ? document.fonts.load('40px Gilroy-Bold').then(placa9, placa9) : placa9(); // na parede da cabine, para que lado é cada bancada
+            { const sol9 = mat(0xb9b2a4, { roughness: .9 }), zS = eA.z + .05; g.add(prisma([[XA + .08, zS, eA.y - .1, YR + .25], [XB - .08, zS, eB.y - .1, YR + .25]], .5, sol9), prisma([[XA + .08, zS, YR + .25, YR + .3], [XB - .08, zS, YR + .25, YR + .3]], .56, mat(0xd6d0c4, { roughness: .7 }))); } // o degrau em cunha acompanha o declive da estrada; por cima, a soleira direita e a porta
+            const placa9 = () => { const m = new THREE.MeshStandardMaterial({ roughness: .6, map: pintar(1500, 420, (k, a, b) => { k.fillStyle = '#1d2756'; k.fillRect(0, 0, a, b); k.fillStyle = 'rgba(255,255,255,.35)'; k.fillRect(a / 2 - 2, b * .14, 4, b * .72); k.textBaseline = 'middle'; k.textAlign = 'center'; [[.21, 'SECTOR NORTE', 'VISITANTES', '#ff7d87', -1], [.79, 'TOPO POENTE', 'SÓCIOS', '#ffd15c', 1]].forEach(([x, t, u, cor9, d]) => { k.fillStyle = '#fff'; k.font = '84px Gilroy-Bold, Arial'; k.fillText(t, a * x, b * .34, a * .34); k.fillStyle = cor9; k.font = '66px Gilroy-Bold, Arial'; k.fillText(u, a * x + d * -34, b * .68); const X = a * x + d * 205, Y = b * .67; k.lineWidth = 13; k.strokeStyle = cor9; k.beginPath(); k.moveTo(X - d * 48, Y); k.lineTo(X + d * 30, Y); k.moveTo(X + d * 2, Y - 28); k.lineTo(X + d * 32, Y); k.lineTo(X + d * 2, Y + 28); k.stroke(); }); }) }), o = new THREE.Mesh(new THREE.PlaneGeometry(2.7, .76).rotateY(Math.PI), m); o.position.set(CX, YP + 2.35, (FRENTE - FUNDO) - .03);  /* luz embutida na parede da cabine, por baixo das placas */ TN.placaP = new THREE.Vector3(CX, YP + 2.2, (FRENTE - FUNDO)); g.add(o); sujo = true; }; document.fonts ? document.fonts.load('40px Gilroy-Bold').then(placa9, placa9) : placa9(); // na parede da cabine, para que lado é cada bancada
         }
         { // 2: para os sócios, degraus encostados à parede até à passagem ao lado da cabine de som
             const g = passo9(), n = Math.round((TOPO - YP) / .17), x1 = XL + 1.6 + n * .29, zA = ZF + .12; degraus9(g, x1, XL + 1.6, zA, ZW, YP, TOPO, true); b9(g, XL, XL + 1.6, YP - .5, TOPO, zA, ZW + .25, piso9);
@@ -3448,7 +3624,7 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
         { TN.vista = [40.5, YB + 1.7, (ZE + ZN) / 2]; TN.aPorta = 0; // a vista final: em cima, no passeio por trás do Sector Norte, virada para a bancada e o campo
         }
         { // 4: divisória baixa e simples, a meio das escadas: cada lado fica com os seus degraus; em baixo, a porta junto ao relvado
-            const g = passo9(), X = DIVISA, H = 1.05, barra = (z1, y1, z2, y2, h, e = .04) => { const o = caixa(e, e, Math.hypot(z2 - z1, y1 - y2), galvaN, X, (y1 + y2) / 2 + h, (z1 + z2) / 2); o.rotation.x = Math.atan2(y1 - y2, z2 - z1); g.add(o); }, poste = (z, y, h = H) => g.add(tubo(.03, h + .1, galvaN, X, y + h / 2, z));
+            const g = passo9(), X = DIVISA, H = 1.05, barra = (z1, y1, z2, y2, h, e = .04) => { g.add(tuboDe([X, y1 + h, z1], [X, y2 + h, z2], e / 2 + .003, galvaN)); }, poste = (z, y, h = H) => g.add(tubo(.03, h + .1, galvaN, X, y + h / 2, z));
             const zt0 = FRENTE - FUNDO2 + .15, zt = zt0 + 1.25, za = FRENTE - 7.1, zb = FRENTE - .05, ya = medidas.baixo, yb = .34; // patamar de cima, depois a direito pelos degraus abaixo
             [[za, ya, zb, yb]].forEach(([z1, y1, z2, y2]) => { [H, H * .55, .14].forEach(h => barra(z1, y1, z2, y2, h + (y1 === y2 ? 0 : .22))); const n = Math.max(1, Math.round((z2 - z1) / 1.35)); for (let k = 0; k <= n; k++) poste(mistura(z1, z2, k / n), mistura(y1, y2, k / n) + (y1 === y2 ? 0 : .12)); });
             const ZV = VARANDIM, ZP = ZV - 1.45, HV = .9; [HV, .4, .14].forEach(h => barra(zb, .2, ZP, .2, h)); [zb + .05, (zb + ZP) / 2, ZP, ZV].forEach(z => poste(z, .2, HV)); // em baixo, à altura da varanda do varandim
@@ -3533,11 +3709,11 @@ for (let i = 0; i < lug; i++) { const X = arb ? (i - .5) * .78 : -w / 2 + .48 + 
     const FUTUROS = (movel ? [[[-24, 19, -27], [-55.5, -5, -25.5]], [[-39.5, 17, -37.4], [-56.4, -2.2, -35.4]], [[-58.6, 4.6, -52], [-56.4, .5, -41.2]], [[-36, 32, 1], [-58.6, 2.4, 1]], [[-65.3, .7, -32.3], [-57.3, -2.05, -32.1]], [[-72.6, .4, -26.4], [-62.8, -2.9, -26.6]], [[-3.4, 3.6, 12.6], [-2.9, 2.5, 39.4]], [[18.6, 2.6, 23.4], [18.2, -.9, 36.4]], [[-41.2, 11.6, 23.8], [-48.5, -1, 38.2]]]
         : [[[-30.5, 14.5, -27.5], [-55.5, -.6, -29.5]], [[-45.2, 11.2, -38.2], [-56.5, .4, -34.4]], [[-58.6, 3.2, -49], [-54.9, 1.7, -41.2]], [[-38, 21.5, 4.6], [-59.4, 5.4, 3.6]], [[-64.6, .5, -33], [-57.3, -1.1, -31.3]], [[-71.3, .2, -24.6], [-62.8, -1.7, -27.7]], [[.7, 3.2, 20.4], [.4, 4.55, 39.4]], [[19, 2.5, 25.6], [20.4, 1.25, 36.4]], [[-43.6, 8.2, 26.4], [-46.9, 1.1, 37.8]]]).map(v => v.map(q => new THREE.Vector3(...q)));
     // estacionamento: da estrada, pela rampa, até ao portão; ele abre e vê-se o parque todo, sem o arraial
-    const VP = [[[-110, -2.1, -41], [-95, -5.4, -26]], [[-100.4, -1.6, -34.5], [-89, -7.6, -17.5]], [[-91.2, -4.6, -17.6], [-80, -7.3, -12.6]], [[-87.6, -5.9, -13.6], [-78, -7.1, -12.2]], [[-81.5, -3.2, -13.4], [-70, -7.6, -1]], movel ? [[-86, 10, -23.5], [-69.5, -9.5, -.5]] : [[-83.4, 7.4, -22.5], [-71.2, -8.8, -2.6]]];
+    const VP = [[[-110, -2.1, -41], [-95, -5.4, -26]], [[-100.4, -1.6, -34.5], [-89, -7.6, -17.5]], [[-91.2, -4.6, -17.6], [-80, -7.3, -12.6]], [[-87.6, -5.9, -13.6], [-78, -7.1, -12.2]], [[-81.5, -3.2, -15.8], [-70, -7.6, -1]], movel ? [[-86, 10, -23.5], [-69.5, -9.5, -.5]] : [[-83.4, 7.4, -22.5], [-71.2, -8.8, -2.6]]];
     let pausaP = null; const tempoP = () => reduzido ? 1e5 : (pausaP ?? performance.now()) - trocaEm, VPv = [new THREE.Vector3(), new THREE.Vector3()];
     const CAMINHO = new THREE.CatmullRomCurve3([
         ...[-176, -164, -152, -140, -128, -119, -112].map(x => /* desde o início da estrada */ { const e = eixoEstrada.reduce((u, q) => Math.abs(q.x - x) < Math.abs(u.x - x) ? q : u), b = eixoEstrada[Math.min(280, eixoEstrada.indexOf(e) + 1)], a = eixoEstrada[Math.max(0, eixoEstrada.indexOf(e) - 1)], k = b.x > a.x ? 1 : -1, L = Math.hypot(b.x - a.x, b.z - a.z); return new THREE.Vector3(e.x - (b.z - a.z) * k / L * 1.9, e.y + 3.5, e.z + (b.x - a.x) * k / L * 1.9); }), // a subir, pela faixa da direita
-        ...[6, 14, 22, 30, 38, 46, 52, 60].map(n => { const q = PONTOS_A[n]; return new THREE.Vector3(q.x, pisoA(q.x, q.z, q.y) + mistura(3.6, 2.5, limita(n / 40)), q.z); }) // e pela rampa abaixo
+        ...[6, 14, 22, 30, 38, 46, 52, 60].map(n => { const q = PONTOS_A[n]; const X = empurra(q.x + q.nx * .5), Z = q.z + q.nz * .5; return new THREE.Vector3(X, pisoA(q.x, q.z) + mistura(3.6, 2.5, limita(n / 40)), empurraZ(X, Z)); /* nas posições finais, pelo meio da rampa: não roça na vedação nem no PT */ }) // e pela rampa abaixo
     ], false, 'centripetal'); CAMINHO.arcLengthDivisions = 600;
     const LC = CAMINHO.getLength(), PARA = (() => { let u = 0; while (u < 1 && CAMINHO.getPointAt(u).x < -88.6) u += .002; return u; })(); // pára em frente ao portão
     const olharC = (u, v) => { CAMINHO.getPointAt(Math.min(1, u + 13 / LC), v); v.y -= 1.5; return v; };
@@ -3792,7 +3968,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
                 const d = !chegouCab ? 0 : reduzido ? 1 : limita((agora - chegouCab - (n === 3 ? 100 : 950)) / 600), k = salto(d);
                 c.visible = k > .01; c.scale.setScalar(Math.max(.01, k)); c.position.z = (1 - Math.max(.01, k)) * postos.z;
             });
-            dj.userData.cab.rotation.x = Math.sin(b9) * .13; dj.userData[1].rotation.y = Math.sin(b9 / 2) * .22; dj.userData[-1].rotation.x = .32 + Math.max(0, Math.sin(b9)) * -.12;
+            dj.userData.cab.rotation.x = Math.sin(b9) * .13; dj.userData[1].rotation.y = Math.sin(b9 / 2) * .22; dj.userData[-1].rotation.x = .8 + Math.max(0, Math.sin(b9)) * -.12;
         }
         termos.forEach((T, n) => { // um de cada vez, da esquerda para a direita
             const k = !agua ? 0 : reduzido ? 1 : limita((agora - trocaEm - 3500 - n * 2100) / 1900), { antigo, novo, a, y0 } = ANEL[n], h = y0 - .05 + suave(k) * 2.1, B = bombas[n];
@@ -3830,7 +4006,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
                 aux.set(mistura(movel ? -50.6 : -51.2, -38, u * u), mistura(1.9, 8, u), z + mistura(movel ? 4.5 : 3.6, 6, u)); deV.x += (aux.x - P.de[0]) * w; deV.y += (aux.y - P.de[1]) * w; deV.z += (aux.z - P.de[2]) * w;
                 aux.set(-56, mistura(1.35, 1.5, u), z - mistura(3.2, 14, u)); paraV.x += (aux.x - P.para[0]) * w; paraV.y += (aux.y - P.para[1]) * w; paraV.z += (aux.z - P.para[2]) * w; }
         }
-        { const naAc = vistaFut === 10 && fut > .5; PORTAS_E.forEach(o => { const alvo = naAc ? (o.quer || 0) * 1.05 : 0, r = o.g.rotation.y; if (Math.abs(alvo - r) > 1e-3) { o.g.rotation.y = r + (alvo - r) * (reduzido ? 1 : .08); sujo = true; } }); } // as portas das escadas do patamar: entreabertas no acesso de cada lado
+        { const naAc = vistaFut === 10 && fut > .5; PORTAS_E.forEach(o => { const alvo = o.k * (.55 + (naAc ? (o.quer || 0) * .9 : 0)), r = o.g.rotation.y; if (Math.abs(alvo - r) > 1e-3) { o.g.rotation.y = r + (alvo - r) * (reduzido ? 1 : .08); sujo = true; } }); } // as portas das escadas do patamar: entreabertas no acesso de cada lado
         const focoX = focoSala();
         desvio += (focoX - desvio) * (reduzido ? 1 : .09);
         deV.z += desvio * estado.salas;
@@ -4050,15 +4226,18 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
         sujo = true;
     }
 
+    let vistaLivre = null;
     function desenhar(agora = performance.now()) {
         aplicar(agora);
         if (reduzido) aplicar(agora); // sem animação não há quadros seguintes para a câmara acertar com as salas
+        if (vistaLivre) { const { fov } = vistaLivre, [de, para] = vistaLivre.descida ? voltaP() : [vistaLivre.de, vistaLivre.para]; camara.clearViewOffset(); camara.zoom = 1; camara.fov = fov; camara.position.set(...de); camara.lookAt(...para); camara.updateProjectionMatrix(); desvioEcra = -1; } // só na pré-visualização
         desenhador.render(cena, camara);
         porEtiquetas();
         sujo = false;
     }
     function ciclo(agora) {
         if (!vivo) return;
+        if (vistaLivre?.descida) sujo = true;
         requestAnimationFrame(ciclo);
         const dt = limita(agora - ultimo, 0, 60) / 16.7; passoF = dt;
         ultimo = agora;
@@ -4164,6 +4343,7 @@ const BAN = movel ? [[V3(-5, 19, 12), V3(-1, -3.5, -50)], [V3(-10, 16, 14), V3(-
     medir();
     desenhador.shadowMap.needsUpdate = true;
     return {
+        ver(v) { if (vistaLivre && !v) medir(); vistaLivre = v; sujo = true; }, repetir() { trocaEm = performance.now(); pausaP = null; sujo = true; }, // só na pré-visualização
         saltar(p) { if (reduzido || estado.dia === undefined) return; salto = { de: deV.clone(), para: paraV.clone(), estado: { ...estado }, t0: performance.now(), dura: 3400, e: 0 }; passo = alvo = p; querGiro = giro = 0; sujo = true; },
         ir(p) { p = limita(p, 0, PASSOS.length - 1); if (ENT.quer && Math.abs(p - ENT.p0) > .3) { ENT.quer = 0; tela.dispatchEvent(new CustomEvent('entrada', { detail: { sim: false } })); } if (Math.abs(p - alvo) > .004) { querGiro *= .85; lupaAlvo = 1 + (lupaAlvo - 1) * .8; } alvo = p; },
         // lonas: 'v' de 0 a 1 é o que já se desceu na página; o que se andou à mão vai-se desfazendo com o scroll

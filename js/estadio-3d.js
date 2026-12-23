@@ -449,7 +449,7 @@ export function criarEstadio(tela, { etiquetas = [], reduzido = false } = {}) {
         const faixa = new THREE.Mesh(g, mat(0xffffff, { vertexColors: true, roughness: 1, side: THREE.DoubleSide }));
         faixa.receiveShadow = true;
         { // não há plantas dentro das caixas dos pilares
-            const caixas9 = [[-19.95, 21.55, 8, -52.9], [-39.7, -23.6, 4, -48.35], [25.2, 42.9, 4, -48.35]].flatMap(([a, b, n, z]) => Array.from({ length: n }, (_, i) => [mistura(a, b, i / (n - 1)), z]));
+            const caixas9 = [[-19.95, 21.55, 8, -52.9], [-40.15, -23.6, 4, -48.35], [25.2, 42.9, 4, -48.35]].flatMap(([a, b, n, z]) => Array.from({ length: n }, (_, i) => [mistura(a, b, i / (n - 1)), z]));
             [tufos, molhos].forEach(L => { const fica = L.filter(q => !caixas9.some(([x, z]) => Math.abs(q[0] - x) < 1 && q[2] > z - 1.15)); L.length = 0; L.push(...fica); });
         }
         const a = repetir(new THREE.IcosahedronGeometry(1, movel ? 0 : 1), mat(0xffffff, { roughness: 1 }), tufos), b = repetir(new THREE.ConeGeometry(.06, 1, 4), mat(0xffffff, { roughness: 1 }), molhos);
@@ -1332,7 +1332,7 @@ const CORTES = [[-58.75, -40.65, xMB(-40.65), -40.65], [-58.75, -38.6, xMB(-38.7
     const bloco9 = (x1, x2, y1, y2, z1, z2) => emMetros(caixa(x2 - x1, y2 - y1, z2 - z1, reboco, (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2));
     [[MEIO1, MEIO2, FUNDO, TOPO], [X1, MEIO1 - 2.3, FUNDO2, TOPO2], [MEIO2 + 2.3, X2, FUNDO2, TOPO2]].forEach(([a, b, f, y]) => bancada.add(bloco9(a, b, 0, y, FRENTE - f - .006, FRENTE - f - .001)));
     /* os pilares ficam a meio da parede, com espaço livre à volta: a parede abre em cada um e, por trás, uma caixa liga as duas pontas */
-    const PILARES = [[-19.95, 21.55, 8, FUNDO, TOPO], [-39.7, -23.6, 4, FUNDO2, TOPO2], [25.2, 42.9, 4, FUNDO2, TOPO2]].flatMap(([a, b, n, f, y]) => Array.from({ length: n }, (_, i) => [mistura(a, b, i / (n - 1)), FRENTE - f + .11, y])), VAO9 = .52, CX9 = .74, FD9 = .77;
+    const PILARES = [[-19.95, 21.55, 8, FUNDO, TOPO], [-40.15 /* a caixa do primeiro fica à face da parede do emblema */, -23.6, 4, FUNDO2, TOPO2], [25.2, 42.9, 4, FUNDO2, TOPO2]].flatMap(([a, b, n, f, y]) => Array.from({ length: n }, (_, i) => [mistura(a, b, i / (n - 1)), FRENTE - f + .11, y])), VAO9 = .52, CX9 = .74, FD9 = .77;
     { // os passeios por trás das três bancadas: cinzento liso, igual ao resto, até dentro das caixas e debaixo dos pilares, sem juntas
         const chao9 = (x1, x2, z1, z2, y) => bancada.add(caixa(x2 - x1, .012, z2 - z1, betao, (x1 + x2) / 2, y - .0045, (z1 + z2) / 2));
         [[MEIO1, MEIO2, FUNDO, TOPO, 1.71], [X1, MEIO1, FUNDO2, TOPO2, 1.76], [MEIO2, X2, FUNDO2, TOPO2, 1.76]].forEach(([a, b, f, y, l]) => chao9(a, b, FRENTE - f + .11, FRENTE - f + l, y));
@@ -1380,7 +1380,7 @@ const CORTES = [[-58.75, -40.65, xMB(-40.65), -40.65], [-58.75, -38.6, xMB(-38.7
         bancada.add(b, repetir(new THREE.IcosahedronGeometry(1, movel ? 0 : 1), mat(0xffffff, { flatShading: true }), tufos));
     }
     [X1 - .3, X2].forEach((x, n) => { // muros inclinados nos topos; o do emblema, na ponta junto ao passeio, tem 1,70 m acima do chão
-        const f = new THREE.Shape([[0, 0], [0, n ? 1 : 1.9], [7.2, 4.9] /* o bico fica na beira do passeio de cima, a seguir à última fila: daí para trás é de nível, a toda a largura dele */, [9.66, 4.9], [9.66, 0]].map(q => new THREE.Vector2(...q)));
+        const f = new THREE.Shape([[0, 0], [0, n ? 1 : 1.9], [7.2, 4.9] /* o bico fica na beira do passeio de cima, a seguir à última fila: daí para trás é de nível, a toda a largura dele */, ...(n ? [[9.66, 4.9], [9.66, 0]] : [[9.44, 4.9], [9.44, 0]]) /* a do emblema acaba onde começa a caixa do primeiro pilar */].map(q => new THREE.Vector2(...q)));
         const m = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: .3, bevelEnabled: false }), lateral);
         m.rotation.y = Math.PI / 2;
         m.position.set(x, 0, FRENTE);
@@ -1524,7 +1524,7 @@ const CORTES = [[-58.75, -40.65, xMB(-40.65), -40.65], [-58.75, -38.6, xMB(-38.7
         }
         [a - .06, b - .06].forEach(x => peca3(tira(T0, 1, .26, -.16), .12, x, beiral));
         for (let i = 0; i <= n; i++) {
-            const x = convexa ? mistura(a0 + .35, b0 - .55, i / n) : a0 > 0 ? mistura(25.1, 42.8, i / n) : mistura(-39.8, -23.7, i / n), X = x + .1, atrasM = convexa ? .95 : .85, tP = atrasM / f, ZP = z2 + atrasM; // por trás do muro
+            const x = convexa ? mistura(a0 + .35, b0 - .55, i / n) : a0 > 0 ? mistura(25.1, 42.8, i / n) : mistura(-40.25, -23.7, i / n), X = x + .1, atrasM = convexa ? .95 : .85, tP = atrasM / f, ZP = z2 + atrasM; // por trás do muro
             peca3(tira(T0 + .012, .97, -.205, -.255), .44, X - .22, aco); peca3(tira(T0 + .012, .97, -.255, -.605), .07, X - .035, alma9); peca3(tira(T0 + .012, .97, -.605, -.655), .44, X - .22, aco); // travessão em calha I, da mesma espessura dos pilares: duas abas deitadas e a alma ao alto
             /* como nas fotografias: o pilar, em perfil de ferro, atravessa a cobertura; do topo saem dois tirantes, um para a frente e outro para trás, e por baixo uma escora vai do pilar à ponta da viga */
             const topoP = (convexa ? TOPO : TOPO2) + 6.95 /* todos os pilares têm a mesma altura */, naPala = (t, d) => [X, y + arco(t) + d, z2 + t * f], tT = T0 * .8, tF = .93 /* o tirante da frente vai até à beira da pala */, B = convexa ? TOPO : TOPO2, yE = B + 1.75, H = topoP - B;

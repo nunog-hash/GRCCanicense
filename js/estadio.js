@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261225v');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261225x');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -110,7 +110,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261225v');
+            const { criarSom } = await import('./estadio-som.js?v=20261225x');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -159,20 +159,21 @@
     const aberto = () => palco.classList.contains('a-ver');
     let x0 = null, toque = null, abertos = 0;
     let y0 = null;
-    { /* dentro de uma divisão não se passa para outra: a roda, os dedos e as teclas não mexem a página */ const prende = e => { if (estadio?.imersivo?.() && !e.ctrlKey && !(e.touches && e.touches.length > 1)) e.preventDefault(); }; addEventListener('wheel', prende, { passive: false }); addEventListener('touchmove', prende, { passive: false }); addEventListener('keydown', e => { if (estadio?.imersivo?.() && ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' ', 'Home', 'End'].includes(e.key)) e.preventDefault(); }); }
+    const podeAmpliar = () => aberto() || !subBar.hidden || !subBancadas.hidden || !subAcessos.hidden || !estaciona.hidden || !anos.hidden || !!estadio?.imersivo?.() || $('#est-dentro')?.getAttribute('aria-pressed') === 'true' || $('#est-campo [data-campo]')?.getAttribute('aria-pressed') === 'true'; // dentro de qualquer espaço, dois dedos aproximam e afastam
+    { /* dentro de uma divisão não se passa para outra: a roda, os dedos e as teclas não mexem a página */ const prende = e => { if (!e.cancelable) return; if (e.touches?.length > 1 ? tour.contains(e.target) && podeAmpliar() : estadio?.imersivo?.() && !e.ctrlKey) e.preventDefault(); }; /* com dois dedos, o telefone não rouba o gesto para andar na página nem para ampliar a página toda */ ['gesturestart', 'gesturechange'].forEach(t => tour.addEventListener(t, e => { if (podeAmpliar()) e.preventDefault(); }, { passive: false })); addEventListener('wheel', prende, { passive: false }); addEventListener('touchmove', prende, { passive: false }); addEventListener('keydown', e => { if (estadio?.imersivo?.() && ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' ', 'Home', 'End'].includes(e.key)) e.preventDefault(); }); }
     tour.addEventListener('pointerdown', e => {
         if (!estadio || e.target.closest('button, a')) return;
         dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
         x0 = e.clientX; y0 = e.clientY;
         toque = dedos.size === 1 ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
-        if (dedos.size === 2) abertos = afastamento();
+        if (dedos.size === 2) { abertos = afastamento(); toque = null; }
     });
     addEventListener('pointermove', e => {
         if (!estadio) return;
         if (dedos.has(e.pointerId)) dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (dedos.size === 2) {
             const d = afastamento();
-            if ((aberto() || !subBar.hidden || !subBancadas.hidden || !subAcessos.hidden || document.querySelector('#est-dentro')?.getAttribute('aria-pressed') === 'true' || document.querySelector('#est-campo [data-campo]')?.getAttribute('aria-pressed') === 'true') && abertos) estadio.ampliar(d / abertos);
+            if (podeAmpliar() && abertos) estadio.ampliar(d / abertos);
             abertos = d;
             return;
         }
@@ -189,10 +190,10 @@
         if (!dedos.delete(e.pointerId)) return;
         if (t === 'pointerup' && toque && e.pointerType !== 'mouse') verPlaca(e.clientX, e.clientY);
         if (t === 'pointerup' && toque && atual === LONAS && aberto() && e.timeStamp - toque.t < 450) estadio.tocar(e.clientX, e.clientY);
-        x0 = y0 = toque = null;
+        toque = null; const resta = dedos.size === 1 ? [...dedos.values()][0] : null; x0 = resta ? resta.x : null; y0 = resta ? resta.y : null; // levantado um dedo, o outro continua a rodar sem saltos
     }));
     // beliscar no trackpad, ou Ctrl e roda do rato
-    tour.addEventListener('wheel', e => { if (!e.ctrlKey || !(aberto() || !subBar.hidden || !subBancadas.hidden || !subAcessos.hidden || document.querySelector('#est-dentro')?.getAttribute('aria-pressed') === 'true' || document.querySelector('#est-campo [data-campo]')?.getAttribute('aria-pressed') === 'true') || !estadio) return; e.preventDefault(); estadio.ampliar(Math.exp(-e.deltaY * .01)); }, { passive: false });
+    tour.addEventListener('wheel', e => { if (!e.ctrlKey || !podeAmpliar() || !estadio) return; e.preventDefault(); estadio.ampliar(Math.exp(-e.deltaY * .01)); }, { passive: false });
 
     /* ---------- ícone que aparece quando se para, e abre as opções ---------- */
     const abrir = $('#est-abrir'), opcoes = $('#est-opcoes');
@@ -227,14 +228,15 @@
     $('#est-bancadas [data-parar]').addEventListener('click', e => estadio?.parar(e.target.getAttribute('aria-pressed') !== 'true')); // carregar outra vez volta às três
     const subBar = $('#est-bar'), DENTRO = { // de fora, e os sítios onde se entra para a volta de 360 graus
         3: [['Entrada', 'A entrada, com as casas de banho e a porta do bar.'], ['Balcão', 'Ao balcão, com a parede em ripas de madeira e o brasão iluminado.'], ['Sala de jogos', 'Ao fundo, os matraquilhos, o bilhar e a televisão grande.']],
-        4: [['Entrada', 'A entrada do museu, com as taças e as camisolas de outros tempos.'], ['Ao fundo', 'O recanto do fundo, com a história do clube.']],
+        4: [['Entrada', 'A entrada do museu, com as taças e as camisolas de outros tempos.'], ['Ao fundo', 'O recanto do fundo, com a história do clube.'], ['À volta da taça', 'A Taça da Madeira de 2015/16. Arrasta para andares à volta dela.']],
         5: [['À espera', 'Sentado no banco azul, à espera de ser atendido. Ao lado, o expositor da loja.'], ['Atendimento', 'O balcão onde se recebem sócios, atletas e famílias.']],
         6: [['Churrasqueira', 'A churrasqueira e o fogão, ao lado da bancada.'], ['Mesas', 'As mesas corridas, para festas e convívios.']],
         7: [['Entrada', 'As primeiras mesas, junto à porta do patamar.'], ['Ao fundo', 'As mesas do fundo do salão.']],
         8: [['Lobby', 'O lobby com o emblema e os gabinetes.'], ['Reuniões', 'A sala de reuniões, com os emblemas antigo e atual.']],
-        9: [['Por dentro', 'À frente do balcão da Escola do Benfica.']] };
+        9: [['Por dentro', 'À frente do balcão da Escola do Benfica.']],
+        12: [['Junto ao portão', 'À entrada do parque, com as carrinhas do clube.'], ['Ao meio', 'No meio do parque, com as portas da secretaria, da formação e da cozinha.']] };
     let sitiosBar = [];
-    const montarDentro = n => { subBar.innerHTML = ''; const L = DENTRO[n]; subBar.hidden = !L; if (!L) return; [['De fora', '', -1], ...L.map((q, k) => [...q, k])].forEach(([nome, texto, k]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.bar = k; b.textContent = nome; if (texto) b.dataset.texto = texto + ' Arrasta para rodares à tua volta.'; b.setAttribute('aria-pressed', k < 0); b.addEventListener('click', () => estadio?.bar(k >= 0, Math.max(0, k))); subBar.append(b); }); const p = document.createElement('button'); p.type = 'button'; p.className = 'est-parar'; p.dataset.parar = ''; p.hidden = true; p.textContent = 'Parar'; p.setAttribute('aria-pressed', false); p.addEventListener('click', e => estadio?.parar(e.target.getAttribute('aria-pressed') !== 'true')); subBar.append(p); sitiosBar = $$('#est-bar [data-bar]'); };
+    const montarDentro = n => { subBar.innerHTML = ''; const L = DENTRO[n]; subBar.hidden = !L; if (!L) return; [['De fora', '', -1], ...L.map((q, k) => [...q, k])].forEach(([nome, texto, k]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.bar = k; b.textContent = nome; if (texto) b.dataset.texto = texto + (/Arrasta/.test(texto) ? '' : ' Arrasta para rodares à tua volta.'); b.setAttribute('aria-pressed', k < 0); b.addEventListener('click', () => estadio?.bar(k >= 0, Math.max(0, k))); subBar.append(b); }); const p = document.createElement('button'); p.type = 'button'; p.className = 'est-parar'; p.dataset.parar = ''; p.hidden = true; p.textContent = 'Parar'; p.setAttribute('aria-pressed', false); p.addEventListener('click', e => estadio?.parar(e.target.getAttribute('aria-pressed') !== 'true')); subBar.append(p); sitiosBar = $$('#est-bar [data-bar]'); };
  subAcessos = $('#est-acessos'), doisAcessos = $$('#est-acessos [data-acesso]');
     const subAndar = $('#est-andar'), botAndar = $$('#est-andar [data-andar]'), marcaAndar = v => botAndar.forEach(o => o.setAttribute('aria-pressed', Math.abs(+o.dataset.andar - v) < .17));
     botAndar.forEach(b => b.addEventListener('click', () => { estadio?.andarTN(+b.dataset.andar); marcaAndar(+b.dataset.andar); })); // no Sector Norte, anda-se: ao fundo do passeio e pela bancada abaixo; no telemóvel, também com os dedos

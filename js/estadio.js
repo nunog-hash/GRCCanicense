@@ -32,7 +32,7 @@
         if (!gl) return pronto();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         try {
-            const { criarEstadio } = await import('./estadio-3d.js?v=20261226k');
+            const { criarEstadio } = await import('./estadio-3d.js?v=20261226s');
             // os letreiros do estádio são desenhados com as letras do site, por isso têm de estar carregadas
             await Promise.all(['Gilroy-Regular', 'Gilroy-Bold'].map(f => document.fonts.load(`20px ${f}`).catch(() => 0)));
             estadio = criarEstadio(tela, { etiquetas: $$('[data-etiqueta]'), reduzido });
@@ -69,7 +69,7 @@
         estadio.som(limita(((semLonas - (SOM + .1) * alto) / (extra(SOM) + .2 * alto) - .2) / .4)); // a bancada com o Wi-Fi e depois a cabine
         const f = (semSom - (IDENTIDADE + .1) * alto) / (extra(IDENTIDADE) + .2 * alto);
         estadio.porta(limita((f - .3) / .36)); // primeiro as bandeiras, depois o brasão
-        const i = Math.floor(q), p = i + limita((q - i - PARADA) / (1 - PARADA));
+        const i = Math.floor(q), fica = i === 0 ? .03 : [LONAS, SOM, IDENTIDADE, CABINES, 11].includes(i) ? PARADA : Math.min(PARADA, 260 / alto), /* num ecrã grande a paragem não cresce com ele: com a roda do rato parecia preso. Na entrada, mexe logo ao primeiro toque */ p = i + limita((q - i - fica) / (1 - fica));
         estadio.ir(p);
         passos.forEach((s, n) => {
             const longe = Math.abs(p - n), v = limita(1.5 - longe * 4);
@@ -110,7 +110,7 @@
             const sim = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', sim);
             b.lastElementChild.textContent = sim ? 'Desligar o som' : 'Ligar o som';
-            const { criarSom } = await import('./estadio-som.js?v=20261226k');
+            const { criarSom } = await import('./estadio-som.js?v=20261226s');
             som ||= criarSom();
             tema();
             som.ligar(b.getAttribute('aria-pressed') === 'true');
@@ -134,7 +134,7 @@
             const topo = parseFloat(getComputedStyle(palco).top) || 0, vai = +b.dataset.ir, livres = [0, 1, 2, 3, 4, 12, 13]; // vistas de fora: entre elas a câmara pode ir a direito
             const direto = estadio && !reduzido && anos.hidden && estaciona.hidden && Math.abs(vai - atual) > 1 && livres.includes(vai) && livres.includes(atual);
             if (direto) estadio.saltar(vai);
-            scrollTo({ top: tour.getBoundingClientRect().top + scrollY - topo + passos[0].offsetHeight * (+b.dataset.ir - (!dentroVisivel && +b.dataset.ir > 11 ? 1 : 0) + .06) + [LONAS, SOM, IDENTIDADE, CABINES].reduce((h, n) => h + (+b.dataset.ir > n ? passos[n].offsetHeight - passos[0].offsetHeight : 0), 0), behavior: reduzido || direto ? 'instant' : 'smooth' });
+            scrollTo({ top: tour.getBoundingClientRect().top + scrollY - topo + passos[0].offsetHeight * (+b.dataset.ir - (!dentroVisivel && +b.dataset.ir > 11 ? 1 : 0) + (+b.dataset.ir ? .06 : 0)) + [LONAS, SOM, IDENTIDADE, CABINES].reduce((h, n) => h + (+b.dataset.ir > n ? passos[n].offsetHeight - passos[0].offsetHeight : 0), 0), behavior: reduzido || direto ? 'instant' : 'smooth' });
         });
     }
 
@@ -160,7 +160,10 @@
     let x0 = null, toque = null, abertos = 0;
     let y0 = null;
     const podeAmpliar = () => aberto() || !subBar.hidden || !subBancadas.hidden || !subAcessos.hidden || !estaciona.hidden || !anos.hidden || !!estadio?.imersivo?.() || $('#est-dentro')?.getAttribute('aria-pressed') === 'true' || $('#est-campo [data-campo]')?.getAttribute('aria-pressed') === 'true'; // dentro de qualquer espaço, dois dedos aproximam e afastam
-    { /* dentro de uma divisão não se passa para outra: a roda, os dedos e as teclas não mexem a página */ const prende = e => { if (!e.cancelable) return; if (e.touches?.length > 1 ? tour.contains(e.target) && podeAmpliar() : estadio?.imersivo?.() && !e.ctrlKey) e.preventDefault(); }; /* com dois dedos, o telefone não rouba o gesto para andar na página nem para ampliar a página toda */ ['gesturestart', 'gesturechange'].forEach(t => tour.addEventListener(t, e => { if (podeAmpliar()) e.preventDefault(); }, { passive: false })); addEventListener('wheel', prende, { passive: false }); addEventListener('touchmove', prende, { passive: false }); addEventListener('keydown', e => { if (estadio?.imersivo?.() && ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' ', 'Home', 'End'].includes(e.key)) e.preventDefault(); }); }
+    // só se ouve a roda do rato quando é preciso travá-la: a ouvir sempre, o browser esperava pela maquete antes de andar com a página, e a roda ficava presa
+    const GUARDAS = [], guarda = (alvo, faz, quando) => GUARDAS.push({ alvo, faz, quando, posta: false });
+    setInterval(() => GUARDAS.forEach(g => { const sim = g.quando(); if (sim === g.posta) return; g.posta = sim; g.alvo[sim ? 'addEventListener' : 'removeEventListener']('wheel', g.faz, { passive: false }); }), 120);
+    { /* dentro de uma divisão não se passa para outra: a roda, os dedos e as teclas não mexem a página */ const prende = e => { if (!e.cancelable) return; if (e.touches?.length > 1 ? tour.contains(e.target) && podeAmpliar() : estadio?.imersivo?.() && !e.ctrlKey) e.preventDefault(); }; /* com dois dedos, o telefone não rouba o gesto para andar na página nem para ampliar a página toda */ ['gesturestart', 'gesturechange'].forEach(t => tour.addEventListener(t, e => { if (podeAmpliar()) e.preventDefault(); }, { passive: false })); guarda(window, prende, () => !!estadio?.imersivo?.()); addEventListener('touchmove', prende, { passive: false }); addEventListener('keydown', e => { if (estadio?.imersivo?.() && ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' ', 'Home', 'End'].includes(e.key)) e.preventDefault(); }); }
     tour.addEventListener('pointerdown', e => {
         if (!estadio || e.target.closest('button, a')) return;
         dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -170,6 +173,7 @@
     });
     addEventListener('pointermove', e => {
         if (!estadio) return;
+        if (e.pointerType === 'mouse' && !e.buttons && x0 !== null) { dedos.clear(); x0 = y0 = toque = null; } // o botão foi largado fora da janela: deixa de rodar
         if (dedos.has(e.pointerId)) dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (dedos.size === 2) {
             const d = afastamento();
@@ -193,7 +197,7 @@
         toque = null; const resta = dedos.size === 1 ? [...dedos.values()][0] : null; x0 = resta ? resta.x : null; y0 = resta ? resta.y : null; // levantado um dedo, o outro continua a rodar sem saltos
     }));
     // beliscar no trackpad, ou Ctrl e roda do rato
-    tour.addEventListener('wheel', e => { if (!e.ctrlKey || !podeAmpliar() || !estadio) return; e.preventDefault(); estadio.ampliar(Math.exp(-e.deltaY * .01)); }, { passive: false });
+    guarda(tour, e => { if (!e.ctrlKey || !podeAmpliar() || !estadio) return; e.preventDefault(); estadio.ampliar(Math.exp(-e.deltaY * .01)); }, () => !!estadio && podeAmpliar());
 
     /* ---------- ícone que aparece quando se para, e abre as opções ---------- */
     const abrir = $('#est-abrir'), opcoes = $('#est-opcoes');
@@ -362,7 +366,7 @@
        Não anda com um espaço ou uma obra escolhidos, nem para quem pede menos movimento. */
     const ESPERA = 6000, POR_PASSO = 4300; // quanto se espera parado, e quanto demora cada vista
     let mexeu = performance.now(), auto = false, yAuto = 0, embalo = 0, tAuto = 0, premido = false, yVisto = scrollY;
-    let ratoEm = 0; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') ratoEm = performance.now(); }, { passive: true });
+    let ratoEm = 0; addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; ratoEm = performance.now(); if (!e.buttons) premido = false; /* largado fora da janela */ }, { passive: true }); addEventListener('blur', () => { premido = false; });
     const temRato = matchMedia('(hover: hover)').matches, comando = () => { mexeu = performance.now(); auto = false; };
     const ocupado = () => premido || document.querySelector('#est-dentro')?.getAttribute('aria-pressed') === 'true' || document.hidden || !estadio || !anos.hidden || !estaciona.hidden || aberto() || passear.escolheu || document.body.style.overflow === 'hidden' || !!document.querySelector('.modal.show, .offcanvas.show, .navbar-collapse.show') || (temRato && performance.now() - ratoEm < 4000 && !!document.querySelector('#est-palco button:hover, #est-palco a:hover, .est-passo button:hover, .est-passo a:hover, header:hover'));
     ['wheel', 'touchstart', 'touchmove', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, () => { if (t === 'pointerdown' || t === 'touchstart') premido = true; comando(); }, { passive: true, capture: true }));

@@ -14336,6 +14336,14 @@ html {
 .est-passo:last-of-type {
     height: calc(var(--palco) + 30vh);
 }
+@media (min-width: 768px) { /* no computador, o que se desce em cada vista não cresce com o ecrã: a roda do rato chega para passar à seguinte */
+    .est-passo { height: calc(var(--palco) + min(62vh, 420px)); }
+    .est-passo[data-passo='4'] { height: calc(var(--palco) + min(560vh, 3900px)); }
+    .est-passo[data-passo='10'] { height: calc(var(--palco) + min(280vh, 2000px)); }
+    .est-passo[data-passo='7'] { height: calc(var(--palco) + min(190vh, 1400px)); }
+    .est-passo[data-passo='6'] { height: calc(var(--palco) + min(200vh, 1450px)); }
+    .est-passo:last-of-type { height: calc(var(--palco) + min(30vh, 260px)); }
+}
 .est-fixo {
     position: sticky;
     top: var(--topo);

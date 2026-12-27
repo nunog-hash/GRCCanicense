@@ -1,0 +1,45 @@
+/* Paragens do autocarro: um clique (ou um toque) na placa abre os horários da carreira 553.
+   Horas de partida do terminal, copiadas do PDF oficial do SIGA (siga.madeira.gov.pt, carreira 109, hoje 553), conferidas a 26/12/2026. Para mudar um horário, basta mexer nas listas aqui em baixo. */
+const OFICIAL = 'https://siga.madeira.gov.pt/storage/horarios_pdf/C109.pdf', CONFERIDO = '26/12/2026';
+const DIAS = ['Dias úteis', 'Sábados', 'Domingos e feriados'];
+const NOTAS = { a: 'via Garajau', b: 'via Figueirinhas', c: 'só entre a Vargem e as Fontes', d: 'só entre as Fontes e a Vargem' };
+const SENTIDOS = [ // 0: a paragem de quem sobe; 1: a de quem desce
+    { para: 'Moinhos / Fontes', de: 'do Funchal', h: ['09:15c 11:15a 12:15b 13:15a 16:40b 18:20a 19:15b 20:20a', '12:15b 13:15a 16:30b 19:15b', '09:00a 12:00a 18:30a'] },
+    { para: 'Funchal', de: 'dos Moinhos (Fontes)', h: ['06:40b 07:40a 09:30d 12:15a 13:15b 14:20a 17:50a 19:10a', '06:50b 07:50a 13:15b 14:20a', '07:15b 12:45a'] }];
+// feriados nacionais e os da Madeira (1 de julho e 26 de dezembro)
+const pascoa = a => { const g = a % 19, c = Math.floor(a / 100), h = (c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 19 * g + 15) % 30, i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - g) / 11)), l = i - (a + Math.floor(a / 4) + i + 2 - c + Math.floor(c / 4)) % 7, m = 3 + Math.floor((l + 40) / 44); return Date.UTC(a, m - 1, l + 28 - 31 * Math.floor(m / 4)); };
+const feriado = (a, m, d) => ['1-1', '4-25', '5-1', '6-10', '7-1', '8-15', '10-5', '11-1', '12-1', '12-8', '12-25', '12-26'].includes(`${m}-${d}`) || [-2, 0, 60].some(n => pascoa(a) + n * 864e5 === Date.UTC(a, m - 1, d));
+export const agoraNaMadeira = (t = new Date()) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Atlantic/Madeira', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(t).map(q => [q.type, +q.value])), s = new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay(); return { min: p.hour * 60 + p.minute, dia: s === 0 || feriado(p.year, p.month, p.day) ? 2 : s === 6 ? 1 : 0, natal: p.month === 12 && p.day === 25 }; };
+const CSS = `.pgm{box-sizing:border-box;width:min(440px,calc(100vw - 24px));max-width:none;max-height:min(88dvh,760px);margin:auto;padding:0;border:0;border-radius:14px;background:#fff;color:#1a2140;font:400 16px/1.45 Gilroy-Regular,Arial,sans-serif;overflow:auto;overscroll-behavior:contain;box-shadow:0 24px 70px rgba(4,8,28,.5)}
+.pgm *{box-sizing:border-box}.pgm::backdrop{background:rgba(8,13,36,.62)}.pgm b,.pgm h2,.pgm button,.pgm a{font-family:Gilroy-Bold,Arial,sans-serif;font-weight:700}
+.pgm header{display:flex;gap:14px;align-items:center;padding:18px 64px 16px 20px;background:#eba23c;color:#1b1e25}.pgm header>b{flex:none;padding:7px 11px;border-radius:7px;background:#1b1e25;color:#ffb52e;font-size:24px;line-height:1}
+.pgm h2{margin:0;color:inherit;font-size:21px;line-height:1.2;text-transform:none;letter-spacing:0}.pgm header p{margin:2px 0 0;color:inherit;font-size:14px;line-height:1.35}
+.pgm .pgm-x{position:absolute;top:12px;right:12px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(27,30,37,.12);color:#1b1e25;font-size:24px;line-height:1;cursor:pointer}
+.pgm-c{padding:16px 20px 20px}.pgm-d{display:flex;gap:4px;margin:0 0 14px;padding:4px;border-radius:9px;background:#eef1f7}.pgm-d button{flex:1 1 auto;min-height:44px;margin:0;padding:4px 8px;border:0;border-radius:6px;background:none;color:#3b456d;font-size:14px;line-height:1.15;cursor:pointer}.pgm-d button[aria-pressed=true]{background:#1d2756;color:#fff}
+.pgm-q{margin:0 0 10px;font-size:15px}.pgm ul{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0;padding:0;list-style:none}.pgm li{margin:0;padding:10px 2px;border:1.5px solid #dbe0ec;border-radius:8px;text-align:center;font:700 18px/1.1 Gilroy-Bold,Arial,sans-serif;font-variant-numeric:tabular-nums}.pgm li::before{content:none}
+.pgm li sup{margin-left:2px;color:#0a6fa8;font-size:12px;line-height:0}.pgm li.foi{border-color:#eceff5;color:#6b7391}.pgm li.foi sup{color:inherit}.pgm li.ja{border-color:#0a6fa8;background:#0a6fa8;color:#fff}.pgm li.ja sup{color:#fff}
+.pgm-n{margin:12px 0 0;color:#4a5378;font-size:14px;line-height:1.5}.pgm-f{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.pgm-f>*{display:flex;flex:1 1 170px;align-items:center;justify-content:center;min-height:48px;margin:0;padding:8px 14px;border-radius:8px;font-size:15px;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer}.pgm-f button{border:1.5px solid #1d2756;background:#fff;color:#1d2756}.pgm-f a,.pgm-f a:hover{border:1.5px solid #1d2756;background:#1d2756;color:#fff}
+.pgm button:focus-visible,.pgm a:focus-visible{outline:3px solid #ffd21f;outline-offset:2px}.pgm-dica{position:fixed;z-index:60;padding:6px 11px;border-radius:7px;background:#1b1e25;color:#ffb52e;font:700 14px/1.2 Gilroy-Bold,Arial,sans-serif;transform:translate(-50%,calc(-100% - 10px));pointer-events:none;white-space:nowrap}.pgm-dica[hidden]{display:none}
+@media (max-width:360px){.pgm ul{grid-template-columns:repeat(3,1fr)}}`;
+export const ligarParagens = (alvo, estadio, livre = () => true) => {
+    if (!document.getElementById('pgm-css')) { const s = document.createElement('style'); s.id = 'pgm-css'; s.textContent = CSS; document.head.append(s); }
+    const cx = document.createElement('dialog'), dica = document.createElement('div'); cx.className = 'pgm'; cx.setAttribute('aria-labelledby', 'pgm-t'); dica.className = 'pgm-dica'; dica.hidden = true; dica.textContent = 'Ver horários'; document.body.append(cx, dica);
+    let sentido = 0, dia = 0;
+    const mostra = () => { const S = SENTIDOS[sentido], hoje = agoraNaMadeira(), L = S.h[dia].split(' ').map(q => [q.slice(0, 5), q.slice(5)]), min = q => +q.slice(0, 2) * 60 + +q.slice(3), eHoje = dia === hoje.dia && !hoje.natal, seg = eHoje ? L.findIndex(([q]) => min(q) >= hoje.min) : -1, usadas = [...new Set(L.map(q => q[1]))].sort();
+        cx.innerHTML = `<header><b>553</b><div><h2 id="pgm-t">${S.para}</h2><p>Paragem Campo do Canicense, a ${sentido ? 'descer' : 'subir'}</p></div></header><button type="button" class="pgm-x" aria-label="Fechar">×</button>
+<div class="pgm-c"><div class="pgm-d" role="group" aria-label="Dia">${DIAS.map((d, i) => `<button type="button" data-dia="${i}" aria-pressed="${i === dia}">${d}</button>`).join('')}</div>
+<p class="pgm-q"><b>Partidas ${S.de}</b>${hoje.natal ? '. Hoje, 25 de dezembro, não há autocarros.' : !eHoje ? '' : seg < 0 ? '. Hoje já não há mais.' : `. A próxima sai às <b>${L[seg][0]}</b>.`}</p>
+<ul>${L.map(([q, n], i) => `<li class="${!eHoje ? '' : i === seg ? 'ja' : seg < 0 || i < seg ? 'foi' : ''}">${q}<sup>${n}</sup></li>`).join('')}</ul>
+<p class="pgm-n">${usadas.map(n => `<b>${n}</b> ${NOTAS[n]}`).join(' · ')}</p>
+<p class="pgm-n">São as horas de saída do terminal. Aqui o autocarro passa uns minutos depois. A 25 de dezembro não há viagens. Conferido no SIGA a ${CONFERIDO}.</p>
+<div class="pgm-f"><button type="button" data-troca>Ver sentido ${SENTIDOS[1 - sentido].para}</button><a href="${OFICIAL}" target="_blank" rel="noopener">Horário oficial (PDF)</a></div></div>`; };
+    const abre = n => { sentido = n; dia = agoraNaMadeira().dia; mostra(); dica.hidden = true; if (!cx.open) cx.showModal(); cx.scrollTop = 0; };
+    cx.addEventListener('click', e => { const b = e.target.closest('button'); if (e.target === cx || b?.classList.contains('pgm-x')) return cx.close(); if (!b) return; const foco = b.dataset.dia !== undefined ? `[data-dia="${b.dataset.dia}"]` : '[data-troca]'; if (b.dataset.dia !== undefined) dia = +b.dataset.dia; else sentido = 1 - sentido; mostra(); cx.querySelector(foco).focus(); });
+    // um clique curto, sem arrastar: arrastar continua a rodar a maquete
+    let p0 = null; const fora = e => e.target.closest?.('button, a, .pgm') || !livre();
+    alvo.addEventListener('pointerdown', e => { p0 = !fora(e) && e.isPrimary ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
+    addEventListener('pointerup', e => { if (!p0) return; const curto = Math.hypot(e.clientX - p0.x, e.clientY - p0.y) < 8 && performance.now() - p0.t < 600; p0 = null; if (!curto) return; const q = estadio.paragem(e.clientX, e.clientY, e.pointerType !== 'mouse'); if (q) setTimeout(() => abre(q.n), 30); }, true);
+    let em = 0; alvo.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || e.timeStamp - em < 60) return; em = e.timeStamp; const q = fora(e) ? null : estadio.paragem(e.clientX, e.clientY); dica.hidden = !q; if (q) { dica.style.left = q.x + 'px'; dica.style.top = q.y + 'px'; alvo.style.cursor = 'pointer'; alvo.dataset.pgm = 1; } else if (alvo.dataset.pgm) { alvo.style.cursor = ''; delete alvo.dataset.pgm; } });
+    alvo.addEventListener('pointerleave', () => { dica.hidden = true; }); addEventListener('scroll', () => { dica.hidden = true; }, { passive: true });
+    return { abre, cx };
+};

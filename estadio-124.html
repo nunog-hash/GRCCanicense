@@ -41,7 +41,7 @@
         <!-- visita: a maquete 3D fica parada atrás e cada secção leva a câmara a um sítio (js/estadio.js e js/estadio-3d.js) -->
         <div class="est-tour sem-3d" id="est-tour">
             <div class="est-palco" id="est-palco">
-                <img class="est-capa" src="images/estadio/maquete-noite.webp?v=20261226s" alt="Maquete do estádio à noite, com as luzes acesas" width="1600" height="1000">
+                <img class="est-capa" src="images/estadio/maquete-noite.webp?v=20261227a" alt="Maquete do estádio à noite, com as luzes acesas" width="1600" height="1000">
                 <canvas id="est-tela" aria-hidden="true"></canvas>
                 <div class="est-etiquetas" aria-hidden="true">
                     <span data-etiqueta="sintetico">Sintético <em>a substituir</em></span>
@@ -74,7 +74,7 @@
                         
                         <div class="est-sub" id="est-acessos" role="group" aria-label="Os dois acessos" hidden>
                             <button type="button" data-acesso="0" aria-pressed="false" data-texto="Sócios: da porta na estrada, vira-se à direita e sobem-se os degraus até à passagem do Topo Poente, com 300 lugares. Arrasta para rodares à tua volta.">Topo Poente</button>
-                            <button type="button" data-acesso="1" aria-pressed="false" data-texto="Equipa visitante: da mesma porta, vira-se à esquerda e segue-se de nível, entre muros, até descer ao Sector Norte, com 360 lugares. Arrasta para rodares à tua volta.">Sector Norte</button>
+                            <button type="button" data-acesso="1" aria-pressed="false" data-texto="Equipa visitante: da mesma porta, vira-se à esquerda e descem-se as escadas, entre muros, até ao Sector Norte, com 360 lugares. Arrasta para rodares à tua volta.">Sector Norte</button>
                             <button type="button" class="est-parar" data-parar aria-pressed="false" hidden>Parar</button>
                         </div>
                         <div class="est-sub" id="est-andar" role="group" aria-label="Andar no Sector Norte" hidden><button type="button" data-andar="0" aria-pressed="true">Topo Sector Norte</button><button type="button" data-andar=".34" aria-pressed="false">Ao fundo</button><button type="button" data-andar="1" aria-pressed="false">Descer a bancada</button></div>
@@ -194,13 +194,13 @@
                         <button type="button" data-sala="6" aria-pressed="false" data-contactos data-texto="Espaço de convívio do clube, com churrasqueira, fogão e mesas corridas. Disponível para aluguer em festas e eventos, mediante reserva.">Cozinha</button>
                         <button type="button" data-sala="8" aria-pressed="false" data-texto="No piso 1, por baixo dos balneários 6 e 7. Entra-se pela porta da direita, ao cimo da escada de ferro. Um lobby com o emblema, gabinetes da presidência, da direção e da coordenação, e uma sala de reuniões com os emblemas antigo e atual do clube.">Área técnica</button>
                         <button type="button" data-sala="12" aria-pressed="false" data-texto="O parque de estacionamento, no piso 0, com entrada pelo portão junto às carrinhas do clube. Acesso exclusivo a dirigentes, treinadores e jogadores da equipa principal, e ao staff da Escola do Benfica e da Associação de Bilhar.">Estacionamento</button>
-                        <button type="button" data-sala="11" aria-pressed="false" data-texto="Três bancadas, com 1 636 lugares sentados no total. Escolhe uma para a veres de perto.">Bancadas</button>
+                        <button type="button" data-sala="11" aria-pressed="false" data-texto="Três bancadas, com 1 636 lugares sentados no total. Escolhe uma, ou passa por cima de um bloco de cadeiras para veres o nome e os lugares. No telemóvel, toca-lhe.">Bancadas</button>
                         <button type="button" data-sala="7" aria-pressed="false" data-liga="https://www.ambilhar.com/" data-rotulo="Associação Madeirense de Bilhar" data-texto="No piso 1, com seis mesas. Entra-se pela porta do patamar da escada de ferro que sobe do estacionamento.">Bilhar</button>
                         <button type="button" data-sala="9" aria-pressed="false" data-liga="https://www.facebook.com/efbmadeira/" data-rotulo="Facebook da escola" data-texto="No piso 0, por baixo do museu. A Escola do Benfica é parceira do clube na formação até Sub-13.">Formação Benfica</button>
                     </div>
                     <div class="est-sub" id="est-bancadas" role="group" aria-label="As três bancadas" hidden>
-                        <button type="button" data-bancada="0" aria-pressed="false" data-texto="Topo Poente: exclusiva para sócios. É a bancada de cima, coberta, com a cabine de som ao centro e 300 lugares.">Topo Poente</button>
-                        <button type="button" data-bancada="1" aria-pressed="false" data-texto="Central: a maior, junto ao relvado, com cadeiras brancas ao centro e azuis a sul: 936 lugares.">Central</button>
+                        <button type="button" data-bancada="0" aria-pressed="false" data-texto="Topo Poente: exclusiva para sócios. É a bancada de cima, coberta, com a cabine de som ao centro e 300 lugares, em três blocos: Sul, Central e Norte.">Topo Poente</button>
+                        <button type="button" data-bancada="1" aria-pressed="false" data-texto="Central: a maior, junto ao relvado, com 936 lugares: Central Sul e Central Norte, de cadeiras brancas, e Sector Sul, de cadeiras azuis.">Central</button>
                         <button type="button" data-bancada="2" aria-pressed="false" data-texto="Sector Norte: a bancada da equipa visitante, separada por uma divisória e com entrada própria: 400 lugares.">Sector Norte</button>
                         <button type="button" class="est-parar" data-sentar aria-pressed="false" hidden>Sentar</button>
                         <button type="button" class="est-parar" data-parar aria-pressed="false" hidden>Parar</button>
@@ -263,7 +263,7 @@
                         <a class="est-botao" href="calendario.html">Próximos jogos</a>
                         <a class="est-botao contorno" href="https://www.google.com/maps/dir/?api=1&amp;destination=Est%C3%A1dio+do+Grupo+Recreativo+Cruzado+Canicense" target="_blank" rel="noopener">Como chegar</a>
                     </div>
-                    <p style="margin:28px 0 0;font-size:.75rem;line-height:1.5;opacity:.7">Carrinhas em 3D adaptadas do modelo de <a href="https://sketchfab.com/razor24" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">razor24</a>, na versão <a href="https://github.com/vevalabs/openx-assets" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">OpenX Assets</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.pt" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">CC BY 4.0</a> e <a href="https://mozilla.org/MPL/2.0/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">MPL 2.0</a>).</p>
+                    <p style="margin:28px 0 0;font-size:.75rem;line-height:1.5;opacity:.7">Carrinhas e carros em 3D adaptados dos modelos de <a href="https://sketchfab.com/razor24" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">razor24</a>, <a href="https://sketchfab.com/armoredwave" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Armored Wave</a>, <a href="https://sketchfab.com/DanielZhabotinsky" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Daniel Zhabotinsky</a>, myedsu, kekomag, Max e Ajay Gawde, na versão <a href="https://github.com/vevalabs/openx-assets" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">OpenX Assets</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.pt" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">CC BY 4.0</a> e <a href="https://mozilla.org/MPL/2.0/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">MPL 2.0</a>).</p>
                 </div>
                 <!-- o Google só é contactado quando alguém pede o mapa -->
                 <div class="est-mapa-caixa" id="est-google"><button type="button">Ver no mapa</button></div>
@@ -279,7 +279,7 @@
     <script src="js/app.js"></script>
     <script src="js/header.js"></script>
     <script src="js/footer.js"></script>
-    <script src="js/estadio.js?v=20261226s"></script>
+    <script src="js/estadio.js?v=20261227a"></script>
 </body>
 
 </html>

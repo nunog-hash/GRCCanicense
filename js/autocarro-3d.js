@@ -24,10 +24,10 @@ export const autocarro = (THREE, { movel }) => {
     mete('fosco', cx(11.5, .9, 1.7), 0x08090a, -.05, .8, 0); mete('fosco', cx(11.6, .06, 2.3), 0x08090a, -.05, .34, 0);
     [[(562 - X0) / K, 1], [(1636 - X0) / K, 0]].forEach(([x, tras]) => [1, -1].forEach(k => { // rodas: pneu, jante de aço com dez furos e dez porcas, e o cubo
         const z = k * 1.09, n = movel ? 20 : 36, gira = p => new THREE.LatheGeometry(p.map(q => new THREE.Vector2(...q)), n).rotateX(k * Math.PI / 2), d = tras ? -.075 : .03;
-        mete('fosco', gira([[.29, -.13], [.4, -.145], [.475, -.14], [.497, -.12], [.5, -.09], [.5, .09], [.497, .12], [.475, .14], [.4, .148], [.33, .14], [.29, .12]]), 0x141517, x, .5, z);
-        mete('brilho', gira([[.318, .1], [.315, .13], [.3, .125], [.275, .1], [.255, .05 + d * .4], [.2, .02 + d], [.13, .03 + d], [.1, .06 + d], [.001, .06 + d]]), 0xb9bfc4, x, .5, z);
-        for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; mete('fosco', disco(.021, .01, 10), 0x0b0c0d, x + Math.cos(a) * .228, .5 + Math.sin(a) * .228, z + k * (.04 + d * .72)); if (!movel) mete('brilho', disco(.0155, .035, 6), 0xd5d9dc, x + Math.cos(a + .31) * .165, .5 + Math.sin(a + .31) * .165, z + k * (.04 + d)); }
-        mete('brilho', disco(.085, tras ? .05 : .075), 0x9ea5ab, x, .5, z + k * (.07 + d)); mete('fosco', disco(.05, .012), 0x24272b, x, .5, z + k * ((tras ? .1 : .112) + d));
+        mete('fosco@' + (tras ? 0 : 1), gira([[.29, -.13], [.4, -.145], [.475, -.14], [.497, -.12], [.5, -.09], [.5, .09], [.497, .12], [.475, .14], [.4, .148], [.33, .14], [.29, .12]]), 0x141517, x, .5, z);
+        mete('brilho@' + (tras ? 0 : 1), gira([[.318, .1], [.315, .13], [.3, .125], [.275, .1], [.255, .05 + d * .4], [.2, .02 + d], [.13, .03 + d], [.1, .06 + d], [.001, .06 + d]]), 0xb9bfc4, x, .5, z);
+        for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; mete('fosco@' + (tras ? 0 : 1), disco(.021, .01, 10), 0x0b0c0d, x + Math.cos(a) * .228, .5 + Math.sin(a) * .228, z + k * (.04 + d * .72)); if (!movel) mete('brilho@' + (tras ? 0 : 1), disco(.0155, .035, 6), 0xd5d9dc, x + Math.cos(a + .31) * .165, .5 + Math.sin(a + .31) * .165, z + k * (.04 + d)); }
+        mete('brilho@' + (tras ? 0 : 1), disco(.085, tras ? .05 : .075), 0x9ea5ab, x, .5, z + k * (.07 + d)); mete('fosco@' + (tras ? 0 : 1), disco(.05, .012), 0x24272b, x, .5, z + k * ((tras ? .1 : .112) + d));
         mete('fosco', cx(.03, .34, .3), 0x15171a, x - .62, .42, k * 1.05); })); // palas da lama
     { const f = new THREE.Shape(), a = 1.03, b = .82, r = .22; f.moveTo(-a + r, -b); f.lineTo(a - r, -b); f.quadraticCurveTo(a, -b, a, -b + r); f.lineTo(a, b - r); f.quadraticCurveTo(a, b, a - r, b); f.lineTo(-a + r, b); f.quadraticCurveTo(-a, b, -a, b - r); f.lineTo(-a, -b + r); f.quadraticCurveTo(-a, -b, -a + r, -b); mete('brilhoB', new THREE.ExtrudeGeometry(f, { depth: .08, bevelEnabled: true, bevelThickness: .075, bevelSize: .11, bevelOffset: -.11, bevelSegments: movel ? 2 : 5, curveSegments: movel ? 4 : 8 }).rotateX(-Math.PI / 2), 0xf2f3f3, 1.13, 3.27, 0); [-.45, .45].forEach(z => mete('fosco', cx(1.2, .012, .42), 0x2a2d31, 1.13, 3.43, z)); } // ar condicionado
     [1, -1].forEach(k => { // espelhos em pescoço de cisne, do canto de cima da frente para diante e para baixo
@@ -72,5 +72,5 @@ export const autocarro = (THREE, { movel }) => {
         c.setTransform(1, 0, 0, 1, 0, 0);
     };
     const pf = (y, f) => { const x = f(0, y); return [[x - .003, y - .056, -.26], [x + .003, y + .056, .26]]; };
-    return { casco, partes, letreiro, pintura, prop: [LG, AL * 3], pl: [pf(.49, frenteX), pf(1.47, trasX)], L: 12.05 };
+    return { casco, partes, letreiro, pintura, prop: [LG, AL * 3], rodas: [562, 1636].map(x => ({ x: (x - X0) / K, y: .5, r: .5 })), pl: [pf(.49, frenteX), pf(1.47, trasX)], L: 12.05 };
 };
